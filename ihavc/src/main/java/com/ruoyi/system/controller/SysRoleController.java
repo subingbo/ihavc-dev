@@ -1,4 +1,4 @@
-package com.ruoyi.system.controller.system;
+package com.ruoyi.system.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
