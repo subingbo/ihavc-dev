@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysUniversityMapper">
+    
+    <resultMap type="SysUniversity" id="SysUniversityResult">
+        <result property="universityId"    column="university_id"    />
+        <result property="universityName"    column="university_name"    />
+        <result property="universityCode"    column="university_code"    />
+        <result property="universityType"    column="university_type"    />
+        <result property="homepageUrl"    column="homepage_url"    />
+        <result property="locationProvince"    column="location_province"    />
+        <result property="locationCity"    column="location_city"    />
+        <result property="address"    column="address"    />
+        <result property="postalCode"    column="postal_code"    />
+        <result property="phone"    column="phone"    />
+        <result property="website"    column="website"    />
+        <result property="is985"    column="is_985"    />
+        <result property="is211"    column="is_211"    />
+        <result property="isDoubleFirstClass"    column="is_double_first_class"    />
+        <result property="isProvincialKey"    column="is_provincial_key"    />
+        <result property="description"    column="description"    />
+        <result property="remark"    column="remark"    />
+        <result property="columnName"    column="column_name"    />
+        <result property="columnName2"    column="column_name2"    />
+    </resultMap>
+
+    <sql id="selectSysUniversityVo">
+        select university_id, university_name, university_code, university_type, homepage_url, location_province, location_city, address, postal_code, phone, website, is_985, is_211, is_double_first_class, is_provincial_key, description, remark, column_name, column_name2 from sys_university
+    </sql>
+
+    <select id="selectSysUniversityList" parameterType="SysUniversity" resultMap="SysUniversityResult">
+        <include refid="selectSysUniversityVo"/>
+        <where>  
+            <if test="universityName != null  and universityName != ''"> and university_name like concat('%', #{universityName}, '%')</if>
+            <if test="universityCode != null  and universityCode != ''"> and university_code = #{universityCode}</if>
+            <if test="universityType != null  and universityType != ''"> and university_type = #{universityType}</if>
+            <if test="homepageUrl != null  and homepageUrl != ''"> and homepage_url = #{homepageUrl}</if>
+            <if test="locationProvince != null  and locationProvince != ''"> and location_province = #{locationProvince}</if>
+            <if test="locationCity != null  and locationCity != ''"> and location_city = #{locationCity}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="postalCode != null  and postalCode != ''"> and postal_code = #{postalCode}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="website != null  and website != ''"> and website = #{website}</if>
+            <if test="is985 != null "> and is_985 = #{is985}</if>
+            <if test="is211 != null "> and is_211 = #{is211}</if>
+            <if test="isDoubleFirstClass != null "> and is_double_first_class = #{isDoubleFirstClass}</if>
+            <if test="isProvincialKey != null "> and is_provincial_key = #{isProvincialKey}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="columnName != null "> and column_name like concat('%', #{columnName}, '%')</if>
+            <if test="columnName2 != null "> and column_name2 = #{columnName2}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysUniversityByUniversityId" parameterType="Long" resultMap="SysUniversityResult">
+        <include refid="selectSysUniversityVo"/>
+        where university_id = #{universityId}
+    </select>
+
+    <insert id="insertSysUniversity" parameterType="SysUniversity" useGeneratedKeys="true" keyProperty="universityId">
+        insert into sys_university
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="universityName != null and universityName != ''">university_name,</if>
+            <if test="universityCode != null">university_code,</if>
+            <if test="universityType != null and universityType != ''">university_type,</if>
+            <if test="homepageUrl != null">homepage_url,</if>
+            <if test="locationProvince != null">location_province,</if>
+            <if test="locationCity != null">location_city,</if>
+            <if test="address != null">address,</if>
+            <if test="postalCode != null">postal_code,</if>
+            <if test="phone != null">phone,</if>
+            <if test="website != null">website,</if>
+            <if test="is985 != null">is_985,</if>
+            <if test="is211 != null">is_211,</if>
+            <if test="isDoubleFirstClass != null">is_double_first_class,</if>
+            <if test="isProvincialKey != null">is_provincial_key,</if>
+            <if test="description != null">description,</if>
+            <if test="remark != null">remark,</if>
+            <if test="columnName != null">column_name,</if>
+            <if test="columnName2 != null">column_name2,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="universityName != null and universityName != ''">#{universityName},</if>
+            <if test="universityCode != null">#{universityCode},</if>
+            <if test="universityType != null and universityType != ''">#{universityType},</if>
+            <if test="homepageUrl != null">#{homepageUrl},</if>
+            <if test="locationProvince != null">#{locationProvince},</if>
+            <if test="locationCity != null">#{locationCity},</if>
+            <if test="address != null">#{address},</if>
+            <if test="postalCode != null">#{postalCode},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="website != null">#{website},</if>
+            <if test="is985 != null">#{is985},</if>
+            <if test="is211 != null">#{is211},</if>
+            <if test="isDoubleFirstClass != null">#{isDoubleFirstClass},</if>
+            <if test="isProvincialKey != null">#{isProvincialKey},</if>
+            <if test="description != null">#{description},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="columnName != null">#{columnName},</if>
+            <if test="columnName2 != null">#{columnName2},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysUniversity" parameterType="SysUniversity">
+        update sys_university
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="universityName != null and universityName != ''">university_name = #{universityName},</if>
+            <if test="universityCode != null">university_code = #{universityCode},</if>
+            <if test="universityType != null and universityType != ''">university_type = #{universityType},</if>
+            <if test="homepageUrl != null">homepage_url = #{homepageUrl},</if>
+            <if test="locationProvince != null">location_province = #{locationProvince},</if>
+            <if test="locationCity != null">location_city = #{locationCity},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="postalCode != null">postal_code = #{postalCode},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="website != null">website = #{website},</if>
+            <if test="is985 != null">is_985 = #{is985},</if>
+            <if test="is211 != null">is_211 = #{is211},</if>
+            <if test="isDoubleFirstClass != null">is_double_first_class = #{isDoubleFirstClass},</if>
+            <if test="isProvincialKey != null">is_provincial_key = #{isProvincialKey},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="columnName != null">column_name = #{columnName},</if>
+            <if test="columnName2 != null">column_name2 = #{columnName2},</if>
+        </trim>
+        where university_id = #{universityId}
+    </update>
+
+    <delete id="deleteSysUniversityByUniversityId" parameterType="Long">
+        delete from sys_university where university_id = #{universityId}
+    </delete>
+
+    <delete id="deleteSysUniversityByUniversityIds" parameterType="String">
+        delete from sys_university where university_id in 
+        <foreach item="universityId" collection="array" open="(" separator="," close=")">
+            #{universityId}
+        </foreach>
+    </delete>
+</mapper>
