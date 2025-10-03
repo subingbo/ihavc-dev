@@ -83,7 +83,23 @@ export const constantRoutes = [
         meta: { title: '个人中心', icon: 'user' }
       }
     ]
-  }
+  },
+    /* web界面路由 */
+  {
+    path: '/ihavc',
+    hidden: true,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'university',
+        component: () => import('@/web/university-web.vue'),
+      },
+      {
+        path: 'briefing',
+        component: () => import('@/web/briefing-web.vue'),
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载
