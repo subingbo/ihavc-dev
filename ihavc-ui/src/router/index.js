@@ -92,11 +92,11 @@ export const constantRoutes = [
     children: [
       {
         path: 'university',
-        component: () => import('@/web/university-web.vue'),
+        component: () => import('#/university-web.vue'),
       },
       {
         path: 'briefing',
-        component: () => import('@/web/briefing-web.vue'),
+        component: () => import('#/briefing-web.vue'),
       }
     ]
   },
