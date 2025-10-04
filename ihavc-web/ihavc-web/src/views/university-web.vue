@@ -14,7 +14,9 @@
                         <a class="nav-link" :class="{ active: currentNav === 'home' }" href="#" @click="setCurrentNav('home')">首页</a>
                         <a class="nav-link" :class="{ active: currentNav === 'universities' }" href="#" @click="setCurrentNav('universities')">高校库</a>
                         <a class="nav-link" :class="{ active: currentNav === 'schools' }" href="#" @click="setCurrentNav('schools')">中学库</a>
-                        <a class="nav-link" :class="{ active: currentNav === 'seminars' }" href="briefing" @click="setCurrentNav('seminars')">宣讲会</a>
+                        <router-link to="/presentations">
+                            <a class="nav-link" :class="{ active: currentNav === 'seminars' }" href="briefing" @click="setCurrentNav('seminars')">宣讲会</a>
+                        </router-link>
                         <a class="nav-link" :class="{ active: currentNav === 'news' }" href="#" @click="setCurrentNav('news')">资讯中心</a>
                     </nav>
                 </div>

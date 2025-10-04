@@ -12,7 +12,9 @@
                     </div>
                     <nav class="nav">
                         <a class="nav-link" :class="{ active: currentNav === 'home' }" href="#" @click="setCurrentNav('home')">首页</a>
+                        <router-link to="/content">
                         <a class="nav-link" :class="{ active: currentNav === 'universities' }" href="university" @click="setCurrentNav('universities')">高校库</a>
+                        </router-link>
                         <a class="nav-link" :class="{ active: currentNav === 'schools' }" href="#" @click="setCurrentNav('schools')">中学库</a>
                         <a class="nav-link" :class="{ active: currentNav === 'seminars' }" href="#" @click="setCurrentNav('seminars')">宣讲会</a>
                         <a class="nav-link" :class="{ active: currentNav === 'news' }" href="#" @click="setCurrentNav('news')">资讯中心</a>
