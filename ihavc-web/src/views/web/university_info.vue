@@ -1,5 +1,5 @@
 <template>
-    <div class="university-detail" :class="{ 'dark-mode': isDarkMode }">
+    <div class="university-detail">
         <div class="container">
             <!-- 学校信息卡片 -->
             <div class="university-card">
@@ -204,7 +204,6 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 export default {
     name: 'UniversityDetail',
     setup() {
-        const isDarkMode = ref(false)
         const isFavorite = ref(false)
         const currentSlide = ref(0)
         const autoPlayInterval = ref(null)
@@ -299,7 +298,6 @@ export default {
         })
 
         return {
-            isDarkMode,
             isFavorite,
             universityTags,
             carouselSlides,

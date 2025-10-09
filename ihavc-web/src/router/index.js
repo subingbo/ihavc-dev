@@ -1,6 +1,7 @@
 import { createWebHistory, createRouter } from 'vue-router'
 /* Layout */
 import Layout from '@/layout'
+import WebLayout from '@/layout/components/WebLayout.vue'
 
 /**
  * Note: 路由配置项
@@ -28,25 +29,34 @@ import Layout from '@/layout'
 export const constantRoutes = [
   {
     path: '/',
-    redirect: '/university'
-  },
-  {
-    path: '/university',
-    component: () => import('@/views/web/university-web.vue'),
-    name: 'University',
-    meta: { title: '高校库' }
-  },
-  {
-    path: '/university_info',
-    component: () => import('@/views/web/university_info.vue'),
-    name: 'university_info',
-    meta: { title: '院校信息' }
-  },
-  {
-    path: '/briefing',
-    component: () => import('@/views/web/briefing-web.vue'),
-    name: 'Briefing',
-    meta: { title: '宣讲会' }
+    component: () => import('@/views/web/index.vue'),
+    redirect: '/university',
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/web/Home.vue'),
+        name: 'Home',
+        meta: { title: '首页' }
+      },
+      {
+        path: 'university',
+        component: () => import('@/views/web/university-web.vue'),
+        name: 'University',
+        meta: { title: '高校库' }
+      },
+      {
+        path: 'university_info',
+        component: () => import('@/views/web/university_info.vue'),
+        name: 'university_info',
+        meta: { title: '院校信息' }
+      },
+      {
+        path: 'briefing',
+        component: () => import('@/views/web/briefing-web.vue'),
+        name: 'Briefing',
+        meta: { title: '宣讲会' }
+      }
+    ]
   },
   {
     path: "/:pathMatch(.*)*",
