@@ -95,6 +95,10 @@ export const constantRoutes = [
         component: () => import('#/university-web.vue'),
       },
       {
+        path: 'university_info',
+        component: () => import('#/university_info.vue'),
+      },
+      {
         path: 'briefing',
         component: () => import('#/briefing-web.vue'),
       }

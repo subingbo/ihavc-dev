@@ -6,7 +6,7 @@
                 <div class="header-left">
                     <div class="logo">
                         <svg class="logo-icon" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                            <path clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor" fill-rule="evenodd"></path>
+                            <path d="M6 6H42L36 24L42 42H6L12 24L6 6Z" fill="currentColor"></path>
                         </svg>
                         <h2 class="logo-text">升学资讯网</h2>
                     </div>
@@ -20,20 +20,19 @@
                 </div>
                 <div class="header-right">
                     <div class="search-box">
-                        <span class="search-icon">search</span>
                         <input
-                                v-model="searchKeyword"
-                                class="search-input"
-                                placeholder="搜索..."
-                                @keyup.enter="handleSearch"
+                            v-model="searchKeyword"
+                            class="search-input"
+                            placeholder="搜索"
+                            @keyup.enter="handleSearch"
                         />
                     </div>
                     <button class="icon-button" @click="toggleNotifications">
-                        <span class="icon">notifications</span>
+                        <span class="icon">我的</span>
                     </button>
                     <div
-                            class="user-avatar"
-                            :style="{ backgroundImage: `url('${userAvatar}')` }"
+                        class="user-avatar"
+                        :style="{ backgroundImage: `url('${userAvatar}')` }"
                     ></div>
                 </div>
             </header>
@@ -49,14 +48,14 @@
                     <!-- 分类标签 -->
                     <div class="category-tabs">
                         <button
-                                v-for="category in categories"
-                                :key="category.id"
-                                class="category-tab"
-                                :class="{
+                            v-for="category in categories"
+                            :key="category.id"
+                            class="category-tab"
+                            :class="{
                 'category-tab-active': category.active,
                 'category-tab-inactive': !category.active
               }"
-                                @click="setActiveCategory(category.id)"
+                            @click="setActiveCategory(category.id)"
                         >
                             {{ category.name }}
                         </button>
@@ -69,15 +68,15 @@
                             <h2 class="section-title">高校宣讲会</h2>
                             <div class="seminars-grid">
                                 <div
-                                        v-for="seminar in universitySeminars"
-                                        :key="seminar.id"
-                                        class="seminar-card"
-                                        @click="viewSeminarDetail(seminar)"
+                                    v-for="seminar in universitySeminars"
+                                    :key="seminar.id"
+                                    class="seminar-card"
+                                    @click="viewSeminarDetail(seminar)"
                                 >
                                     <div class="seminar-image-container">
                                         <div
-                                                class="seminar-image"
-                                                :style="{ backgroundImage: `url('${seminar.image}')` }"
+                                            class="seminar-image"
+                                            :style="{ backgroundImage: `url('${seminar.image}')` }"
                                         ></div>
                                         <div class="image-overlay"></div>
                                         <div class="image-content">
@@ -109,15 +108,15 @@
                             <h2 class="section-title">中学宣讲会</h2>
                             <div class="seminars-grid">
                                 <div
-                                        v-for="seminar in schoolSeminars"
-                                        :key="seminar.id"
-                                        class="seminar-card"
-                                        @click="viewSeminarDetail(seminar)"
+                                    v-for="seminar in schoolSeminars"
+                                    :key="seminar.id"
+                                    class="seminar-card"
+                                    @click="viewSeminarDetail(seminar)"
                                 >
                                     <div class="seminar-image-container">
                                         <div
-                                                class="seminar-image"
-                                                :style="{ backgroundImage: `url('${seminar.image}')` }"
+                                            class="seminar-image"
+                                            :style="{ backgroundImage: `url('${seminar.image}')` }"
                                         ></div>
                                         <div class="image-overlay"></div>
                                         <div class="image-content">
@@ -218,7 +217,7 @@ export default {
         ])
 
         // 用户头像
-        const userAvatar = ref('https://lh3.googleusercontent.com/aida-public/AB6AXuDsLq1A6x0ayJA633Av3HGECDf3_KpN-eQ17nvKYeguvYOB1LYDpc2yOGH-2y-fInGKxjyVbBItz19FIQopv07RhnIK0sfv4u9qel0I233ati9KsXBwu3wtRwTJ-01pmHL761bcFZbdle3YhdwM4SX7U3R4Ew5x5re-485ErOJ8iDfnBjGpvpQd4zSDdZpslAcl-AsD_z7wyvQIwmqmJ5KOtaMl9sTMLL-hLkWnq7LSOTyxjELso4RZ7zqOJALySGAxLggi2yHY5ijf')
+        const userAvatar = ref('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80')
 
         // 计算属性
         const activeCategory = computed(() => {
@@ -384,28 +383,18 @@ export default {
 
 .search-box {
     position: relative;
-    width: 256px;
 }
 
-.search-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: rgba(16, 25, 34, 0.5);
-}
-
-.dark-mode .search-icon {
+.dark-mode {
     color: rgba(246, 247, 248, 0.5);
 }
 
 .search-input {
-    width: 100%;
-    height: 40px;
-    padding: 0 16px 0 36px;
-    border: 1px solid rgba(19, 127, 236, 0.2);
+    width: 192px;
+    padding: 8px 12px 8px 36px;
+    border: 2px solid #bbbbc9;
     border-radius: 6px;
-    background-color: rgba(19, 127, 236, 0.1);
+    background-color: #f6f7f8;
     font-size: 14px;
     color: #101922;
 }
