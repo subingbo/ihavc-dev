@@ -1,49 +1,11 @@
 <template>
-    <div class="app" :class="{ 'dark-mode': isDarkMode }">
-        <div class="container">
-            <!-- 头部 -->
-            <header class="header">
-                <div class="header-left">
-                    <div class="logo">
-                        <img class="logo-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmbpyxtjllUfRN48Ylc60GF4ZJQ_PZzaGMGOwhj4a9naZB3iPABoAJ26mO_EGIaPk8FCmc-7DzOv_oyXCkC7Ha1PM7pXisRfccmUWj9AmiAXbM9CsvG8iI0iL1FxzMPi4s_RvT7SsR-D7ysF9OWMMuRt9rkvwmH6AWlhP2BQseWzIkTpFppCSPqgbznu9rmMDNeLACSuKCTEFJHYF0_FgJ35YtahQxCKO9pcpGg04E1-XF4KOC-CInCGL-o4yG6m2B2qEf33gVSafV" alt="Logo" />
-                    </div>
-<!--                    <nav class="nav">-->
-<!--                        <a class="nav-link" :class="{ active: currentNav === 'home' }" href="#" @click="setCurrentNav('home')">首页</a>-->
-<!--                        <a class="nav-link" :class="{ active: currentNav === 'universities' }" href="#" @click="setCurrentNav('universities')">高校库</a>-->
-<!--                        <a class="nav-link" :class="{ active: currentNav === 'schools' }" href="#" @click="setCurrentNav('schools')">中学库</a>-->
-<!--                        <router-link to="/briefing">-->
-<!--                            <a class="nav-link" :class="{ active: currentNav === 'seminars' }" @click="setCurrentNav('seminars')">宣讲会</a>-->
-<!--                        </router-link>-->
-<!--                        <a class="nav-link" :class="{ active: currentNav === 'news' }" href="#" @click="setCurrentNav('news')">资讯中心</a>-->
-<!--                    </nav>-->
-                    <div class="search-container">
-                        <input
-                            v-model="searchKeyword"
-                            class="search-input"
-                            placeholder="查大学、查专业、问报考"
-                            type="text"
-                            @keyup.enter="handleSearch"
-                        />
-                        <button class="search-btn" @click="handleSearch">搜索</button>
-                    </div>
-                </div>
-                <div class="header-right">
-                    <span class="location">广东 [切换]</span>
-                    <el-icon><BellFilled /></el-icon>
-                    <button class="login-btn" @click="handleLogin">登录/注册</button>
-                </div>
-            </header>
+    <div class="university-page">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h1 class="page-title">高校库</h1>
+        </div>
 
-            <!-- 导航 -->
-            <nav class="nav">
-                <a class="nav-link" :class="{ active: currentNav === 'home' }" href="#" @click="setCurrentNav('home')">首页</a>
-                <a class="nav-link" :class="{ active: currentNav === 'universities' }" href="#" @click="setCurrentNav('universities')">高校</a>
-                <a class="nav-link" :class="{ active: currentNav === 'majors' }" href="#" @click="setCurrentNav('majors')">中学</a>
-                <a class="nav-link" :class="{ active: currentNav === 'smart' }" href="briefing" @click="setCurrentNav('smart')">宣讲会</a>
-            </nav>
-
-            <!-- 主要内容 -->
-            <main class="main-content">
+        <!-- 主要内容 -->
                 <div class="content-left">
                     <!-- 院校库 -->
                     <div class="card university-library">
@@ -191,7 +153,6 @@
                         </div>
                     </div>
                 </div>
-            </main>
 
 <!--            分页-->
             <nav class="pagination-nav" aria-label="Page navigation">
@@ -268,7 +229,6 @@
                     </li>
                 </ul>
             </nav>
-        </div>
     </div>
 </template>
 
@@ -295,7 +255,8 @@ export default {
     },
     emits: ['page-change'],
     setup(props, { emit }) {
-        const isDarkMode = ref(false)
+        // 响应式数据
+        const universitySearch = ref('')
 
         // 计算可见页码
         const visiblePages = computed(() => {
@@ -355,11 +316,6 @@ export default {
             }
             emit('page-change', page)
         }
-        // 响应式数据
-        // const isDarkMode = ref(false)
-        const currentNav = ref('universities')
-        const searchKeyword = ref('')
-        const universitySearch = ref('')
 
         const data = reactive({
             queryParams: {
@@ -486,22 +442,9 @@ export default {
         })
 
         // 方法
-        const setCurrentNav = (nav) => {
-            currentNav.value = nav
-        }
-
-        const handleSearch = () => {
-            console.log('搜索关键词:', searchKeyword.value)
-            // 执行搜索逻辑
-        }
-
         const handleUniversitySearch = () => {
             console.log('院校搜索:', universitySearch.value)
             // 执行院校搜索逻辑
-        }
-
-        const handleLogin = () => {
-            console.log('登录/注册')
         }
 
         const filterByProvince = (province) => {
@@ -561,11 +504,8 @@ export default {
         return {
             universities,
             viewUniversity,
-            isDarkMode,
             visiblePages,
             goToPage,
-            currentNav,
-            searchKeyword,
             universitySearch,
             provinces,
             universityTypes,
@@ -573,12 +513,8 @@ export default {
             universityFeatures,
             departments,
             otherTags,
-            // schools,
             filteredSchools,
-            setCurrentNav,
-            handleSearch,
             handleUniversitySearch,
-            handleLogin,
             filterByProvince,
             filterByType,
             filterBySchoolType,
@@ -593,16 +529,25 @@ export default {
 </script>
 
 <style scoped>
-/* 基础样式 */
-.app {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+/* 页面基础样式 */
+.university-page {
     background-color: #F8F8F8;
     color: #333333;
-    min-height: 100vh;
 }
 
-.dark-mode {
-    background-color: #18181b;
+/* 页面标题 */
+.page-header {
+    background-color: white;
+    padding: 24px 0;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333333;
+    margin: 0;
 }
 
 /* 分页导航 */
@@ -752,158 +697,9 @@ export default {
     }
 }
 
-.dark-mode {
-    background-color: #121212;
-    color: #E0E0E0;
-}
-
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 16px;
-}
-
-/* 头部样式 */
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid #E5E5E5;
-}
-
-.dark-mode .header {
-    border-bottom-color: #333333;
-}
-
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-}
-
-.logo-img {
-    height: 32px;
-}
-
-.search-container {
-    position: relative;
-    width: 640px;
-}
-.search-container2 {
-    position: relative;
-    width: 340px;
-}
-
-.search-input {
-    width: 100%;
-    padding: 8px 40px 8px 40px;
-    border: 1px solid #E5E5E5;
-    border-radius: 4px;
-    background-color: white;
-    font-size: 14px;
-}
-
-.dark-mode .search-input {
-    border-color: #333333;
-    background-color: #1E1E1E;
-    color: #E0E0E0;
-}
-
-.search-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #666666;
-    font-size: 18px;
-}
-
-.search-btn {
-    position: absolute;
-    right: 0;
-    top: 0;
-    height: 100%;
-    padding: 0 24px;
-    background-color: #FF7800;
-    color: white;
-    border: none;
-    border-radius: 0 4px 4px 0;
-    cursor: pointer;
-}
-
-.header-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.location {
-    font-size: 14px;
-    color: #666666;
-}
-
-.dark-mode .location {
-    color: #A0A0A0;
-}
-
-.login-btn {
-    padding: 8px 16px;
-    color: #FF7800;
-    border: 1px solid #FF7800;
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
-}
-
-.download-btn {
-    padding: 8px 16px;
-    background-color: #FF7800;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-/* 导航样式 */
-.nav {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    padding: 16px 0;
-    font-size: 18px;
-    font-weight: 600;
-}
-
-.nav-link {
-    color: #333333;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.dark-mode .nav-link {
-    color: #E0E0E0;
-}
-
-.nav-link:hover,
-.nav-link.active {
-    color: #FF7800;
-}
-
-.fire-icon {
-    color: #FF0000;
-    font-size: 16px;
-}
-
 /* 主要内容布局 */
-.main-content {
-    display: flex;
-    /*display: grid;*/
-    grid-template-columns: 9fr 3fr;
-    gap: 32px;
-    margin-top: 16px;
+.content-left {
+    flex: 1;
 }
 
 /* 卡片通用样式 */
@@ -1468,11 +1264,13 @@ export default {
 }
 
 /* 响应式设计 */
-@media (max-width: 480px) {
-    .app {
-        padding: 16px;
+@media (max-width: 768px) {
+    .universities-grid {
+        grid-template-columns: 1fr;
     }
+}
 
+@media (max-width: 480px) {
     .university-card {
         flex-direction: column;
         text-align: center;
@@ -1495,10 +1293,6 @@ export default {
 }
 
 @media (max-width: 320px) {
-    .app {
-        padding: 12px;
-    }
-
     .university-card {
         padding: 16px;
     }
@@ -1519,38 +1313,6 @@ export default {
 
     .view-link {
         font-size: 13px;
-    }
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-    .container {
-        padding: 0 8px;
-    }
-
-    .header {
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    .header-left {
-        flex-direction: column;
-        gap: 16px;
-        width: 100%;
-    }
-
-    .search-container {
-        width: 100%;
-    }
-
-    .nav {
-        flex-wrap: wrap;
-        gap: 16px;
-        font-size: 16px;
-    }
-
-    .main-content {
-        grid-template-columns: 1fr;
     }
 }
 </style>

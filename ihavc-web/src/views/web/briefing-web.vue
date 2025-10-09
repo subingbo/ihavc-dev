@@ -1,51 +1,12 @@
 <template>
-    <div class="app" :class="{ 'dark-mode': isDarkMode }">
-        <div class="layout">
-            <!-- 头部导航 -->
-            <header class="header">
-                <div class="header-left">
-                    <div class="logo">
-                        <svg class="logo-icon" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M6 6H42L36 24L42 42H6L12 24L6 6Z" fill="currentColor"></path>
-                        </svg>
-                        <h2 class="logo-text">升学资讯网</h2>
-                    </div>
-                    <nav class="nav">
-                        <a class="nav-link" :class="{ active: currentNav === 'home' }" href="#" @click="setCurrentNav('home')">首页</a>
-                        <router-link to="/university">
-                        <a class="nav-link" :class="{ active: currentNav === 'universities' }" @click="setCurrentNav('universities')">高校库</a>
-                        </router-link>
-                        <a class="nav-link" :class="{ active: currentNav === 'schools' }" href="#" @click="setCurrentNav('schools')">中学库</a>
-                        <a class="nav-link" :class="{ active: currentNav === 'seminars' }" href="#" @click="setCurrentNav('seminars')">宣讲会</a>
-                        <a class="nav-link" :class="{ active: currentNav === 'news' }" href="#" @click="setCurrentNav('news')">资讯中心</a>
-                    </nav>
-                </div>
-                <div class="header-right">
-                    <div class="search-box">
-                        <input
-                            v-model="searchKeyword"
-                            class="search-input"
-                            placeholder="搜索"
-                            @keyup.enter="handleSearch"
-                        />
-                    </div>
-                    <button class="icon-button" @click="toggleNotifications">
-                        <span class="icon">我的</span>
-                    </button>
-                    <div
-                        class="user-avatar"
-                        :style="{ backgroundImage: `url('${userAvatar}')` }"
-                    ></div>
-                </div>
-            </header>
+    <div class="briefing-page">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h1 class="page-title">宣讲会信息</h1>
+        </div>
 
-            <!-- 主要内容区域 -->
-            <main class="main-content">
-                <div class="container">
-                    <!-- 页面标题 -->
-                    <div class="page-header">
-                        <h1 class="page-title">宣讲会信息</h1>
-                    </div>
+        <!-- 主要内容区域 -->
+        <div class="container">
 
                     <!-- 分类标签 -->
                     <div class="category-tabs">
@@ -146,8 +107,6 @@
                         </section>
                     </div>
                 </div>
-            </main>
-        </div>
     </div>
 </template>
 
@@ -158,8 +117,6 @@ export default {
     name: 'SeminarInfo',
     setup() {
         // 响应式数据
-        const isDarkMode = ref(false)
-        const currentNav = ref('seminars')
         const searchKeyword = ref('')
 
         // 分类数据
@@ -235,10 +192,6 @@ export default {
         })
 
         // 方法
-        const setCurrentNav = (nav) => {
-            currentNav.value = nav
-        }
-
         const setActiveCategory = (categoryId) => {
             categories.value.forEach(category => {
                 category.active = category.id === categoryId
@@ -248,10 +201,6 @@ export default {
         const handleSearch = () => {
             console.log('搜索关键词:', searchKeyword.value)
             // 执行搜索逻辑
-        }
-
-        const toggleNotifications = () => {
-            console.log('切换通知')
         }
 
         const viewSeminarDetail = (seminar) => {
@@ -269,8 +218,6 @@ export default {
         })
 
         return {
-            isDarkMode,
-            currentNav,
             searchKeyword,
             categories,
             universitySeminars,
@@ -279,10 +226,8 @@ export default {
             activeCategory,
             showUniversitySeminars,
             showSchoolSeminars,
-            setCurrentNav,
             setActiveCategory,
             handleSearch,
-            toggleNotifications,
             viewSeminarDetail,
             bookSeminar
         }
@@ -291,194 +236,33 @@ export default {
 </script>
 
 <style scoped>
-/* 基础样式 */
-.app {
+/* 页面基础样式 */
+.briefing-page {
     font-family: 'Public Sans', sans-serif;
     background-color: #f6f7f8;
     color: #101922;
-    min-height: 100vh;
 }
 
-.dark-mode {
-    background-color: #101922;
-    color: #f6f7f8;
+/* 页面标题 */
+.page-header {
+    background-color: white;
+    padding: 24px 0;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #E5E5E5;
 }
 
-.layout {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-/* 头部样式 */
-.header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 64px;
-    width: 100%;
-    padding: 0 40px;
-    border-bottom: 1px solid rgba(19, 127, 236, 0.2);
-    background-color: rgba(246, 247, 248, 0.8);
-    backdrop-filter: blur(4px);
-}
-
-.dark-mode .header {
-    border-bottom-color: rgba(19, 127, 236, 0.3);
-    background-color: rgba(16, 25, 34, 0.8);
-}
-
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #137fec;
-}
-
-.logo-icon {
-    width: 24px;
-    height: 24px;
-}
-
-.logo-text {
-    font-size: 20px;
+.page-title {
+    font-size: 28px;
     font-weight: bold;
-}
-
-.nav {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-}
-
-.nav-link {
-    font-size: 14px;
-    font-weight: 500;
     color: #101922;
-    text-decoration: none;
-    transition: color 0.3s;
-}
-
-.dark-mode .nav-link {
-    color: #f6f7f8;
-}
-
-.nav-link:hover,
-.nav-link.active {
-    color: #137fec;
-}
-
-.header-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.search-box {
-    position: relative;
-}
-
-.dark-mode {
-    color: rgba(246, 247, 248, 0.5);
-}
-
-.search-input {
-    width: 192px;
-    padding: 8px 12px 8px 36px;
-    border: 2px solid #bbbbc9;
-    border-radius: 6px;
-    background-color: #f6f7f8;
-    font-size: 14px;
-    color: #101922;
-}
-
-.dark-mode .search-input {
-    border-color: rgba(19, 127, 236, 0.3);
-    background-color: rgba(19, 127, 236, 0.2);
-    color: #f6f7f8;
-}
-
-.search-input::placeholder {
-    color: rgba(16, 25, 34, 0.5);
-}
-
-.dark-mode .search-input::placeholder {
-    color: rgba(246, 247, 248, 0.5);
-}
-
-.icon-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: #101922;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.dark-mode .icon-button {
-    color: #f6f7f8;
-}
-
-.icon-button:hover {
-    background-color: rgba(19, 127, 236, 0.1);
-}
-
-.dark-mode .icon-button:hover {
-    background-color: rgba(19, 127, 236, 0.2);
-}
-
-.user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-/* 主要内容区域 */
-.main-content {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    padding: 40px 0;
+    margin: 0;
 }
 
 .container {
     width: 100%;
     max-width: 64rem;
+    margin: 0 auto;
     padding: 0 16px;
-}
-
-.page-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 32px;
-}
-
-.page-title {
-    font-size: 36px;
-    font-weight: bold;
-    color: #101922;
-}
-
-.dark-mode .page-title {
-    color: #f6f7f8;
 }
 
 /* 分类标签 */
@@ -695,24 +479,12 @@ export default {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-    .header {
-        padding: 0 16px;
-    }
-
-    .nav {
-        display: none;
-    }
-
-    .search-box {
-        display: none;
-    }
-
     .container {
         padding: 0 8px;
     }
 
     .page-title {
-        font-size: 28px;
+        font-size: 24px;
     }
 
     .category-tabs {
