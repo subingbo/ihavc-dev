@@ -7,18 +7,16 @@
                     <div class="logo">
                         <img class="logo-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmbpyxtjllUfRN48Ylc60GF4ZJQ_PZzaGMGOwhj4a9naZB3iPABoAJ26mO_EGIaPk8FCmc-7DzOv_oyXCkC7Ha1PM7pXisRfccmUWj9AmiAXbM9CsvG8iI0iL1FxzMPi4s_RvT7SsR-D7ysF9OWMMuRt9rkvwmH6AWlhP2BQseWzIkTpFppCSPqgbznu9rmMDNeLACSuKCTEFJHYF0_FgJ35YtahQxCKO9pcpGg04E1-XF4KOC-CInCGL-o4yG6m2B2qEf33gVSafV" alt="Logo" />
                     </div>
-                    <nav class="nav">
-                        <a class="nav-link" :class="{ active: currentNav === 'home' }" href="#" @click="setCurrentNav('home')">首页</a>
-                        <a class="nav-link" :class="{ active: currentNav === 'universities' }" href="#" @click="setCurrentNav('universities')">高校库</a>
-                        <a class="nav-link" :class="{ active: currentNav === 'schools' }" href="#" @click="setCurrentNav('schools')">中学库</a>
-                        <router-link to="/briefing">
-                            <a class="nav-link" :class="{ active: currentNav === 'seminars' }" @click="setCurrentNav('seminars')">宣讲会</a>
-                        </router-link>
-                        <a class="nav-link" :class="{ active: currentNav === 'news' }" href="#" @click="setCurrentNav('news')">资讯中心</a>
-                    </nav>
-                </div>
-                <div class="header-right">
-                    <div class="search-box">
+<!--                    <nav class="nav">-->
+<!--                        <a class="nav-link" :class="{ active: currentNav === 'home' }" href="#" @click="setCurrentNav('home')">首页</a>-->
+<!--                        <a class="nav-link" :class="{ active: currentNav === 'universities' }" href="#" @click="setCurrentNav('universities')">高校库</a>-->
+<!--                        <a class="nav-link" :class="{ active: currentNav === 'schools' }" href="#" @click="setCurrentNav('schools')">中学库</a>-->
+<!--                        <router-link to="/briefing">-->
+<!--                            <a class="nav-link" :class="{ active: currentNav === 'seminars' }" @click="setCurrentNav('seminars')">宣讲会</a>-->
+<!--                        </router-link>-->
+<!--                        <a class="nav-link" :class="{ active: currentNav === 'news' }" href="#" @click="setCurrentNav('news')">资讯中心</a>-->
+<!--                    </nav>-->
+                    <div class="search-container">
                         <input
                             v-model="searchKeyword"
                             class="search-input"

@@ -37,6 +37,12 @@ export const constantRoutes = [
     meta: { title: '高校库' }
   },
   {
+    path: '/university_info',
+    component: () => import('@/views/web/university_info.vue'),
+    name: 'university_info',
+    meta: { title: '院校信息' }
+  },
+  {
     path: '/briefing',
     component: () => import('@/views/web/briefing-web.vue'),
     name: 'Briefing',

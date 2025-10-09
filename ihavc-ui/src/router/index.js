@@ -84,26 +84,6 @@ export const constantRoutes = [
       }
     ]
   },
-    /* web界面路由 */
-  {
-    path: '/ihavc',
-    hidden: true,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'university',
-        component: () => import('#/university-web.vue'),
-      },
-      {
-        path: 'university_info',
-        component: () => import('#/university_info.vue'),
-      },
-      {
-        path: 'briefing',
-        component: () => import('#/briefing-web.vue'),
-      }
-    ]
-  },
 ]
 
 // 动态路由，基于用户权限动态去加载
