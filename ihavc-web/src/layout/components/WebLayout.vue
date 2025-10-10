@@ -27,7 +27,7 @@
                   :class="{ active: currentNav === 'universities' }"
                   @click="setCurrentNav('universities')"
               >
-                高校库
+                高校
               </router-link>
               <router-link
                   to="/school"
@@ -35,7 +35,7 @@
                   :class="{ active: currentNav === 'schools' }"
                   @click="setCurrentNav('schools')"
               >
-                中学库
+                中学
               </router-link>
               <router-link
                   to="/briefing"
@@ -43,7 +43,7 @@
                   :class="{ active: currentNav === 'seminars' }"
                   @click="setCurrentNav('seminars')"
               >
-                宣讲会
+                直播
               </router-link>
               <a
                   class="nav-link"
@@ -51,7 +51,7 @@
                   href="#"
                   @click="setCurrentNav('news')"
               >
-                资讯中心
+                在线宣讲
               </a>
             </nav>
           </div>
@@ -144,7 +144,7 @@ onMounted(() => {
 }
 
 .container {
-  max-width: 1200px;
+  width: 1200px;
   margin: 0 auto;
   padding: 0 16px;
 }
