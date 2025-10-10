@@ -24,11 +24,11 @@
             <p>获取最新宣讲会信息</p>
           </router-link>
 
-          <div class="quick-link disabled">
+          <router-link to="/school" class="quick-link">
             <div class="link-icon">📚</div>
             <h3>中学库</h3>
-            <p>敬请期待</p>
-          </div>
+            <p>查询广东省中学信息</p>
+          </router-link>
 
           <div class="quick-link disabled">
             <div class="link-icon">📰</div>
