@@ -51,6 +51,12 @@ export const constantRoutes = [
         meta: { title: '院校信息' }
       },
       {
+        path: 'school',
+        component: () => import('@/views/web/middle-school-web.vue'),
+        name: 'School',
+        meta: { title: '中学库' }
+      },
+      {
         path: 'briefing',
         component: () => import('@/views/web/briefing-web.vue'),
         name: 'Briefing',

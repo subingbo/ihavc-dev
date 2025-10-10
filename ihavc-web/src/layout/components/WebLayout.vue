@@ -7,49 +7,49 @@
           <div class="header-left">
             <div class="logo">
               <img
-                class="logo-img"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmbpyxtjllUfRN48Ylc60GF4ZJQ_PZzaGMGOwhj4a9naZB3iPABoAJ26mO_EGIaPk8FCmc-7DzOv_oyXCkC7Ha1PM7pXisRfccmUWj9AmiAXbM9CsvG8iI0iL1FxzMPi4s_RvT7SsR-D7ysF9OWMMuRt9rkvwmH6AWlhP2BQseWzIkTpFppCSPqgbznu9rmMDNeLACSuKCTEFJHYF0_FgJ35YtahQxCKO9pcpGg04E1-XF4KOC-CInCGL-o4yG6m2B2qEf33gVSafV"
-                alt="Logo"
+                  class="logo-img"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmbpyxtjllUfRN48Ylc60GF4ZJQ_PZzaGMGOwhj4a9naZB3iPABoAJ26mO_EGIaPk8FCmc-7DzOv_oyXCkC7Ha1PM7pXisRfccmUWj9AmiAXbM9CsvG8iI0iL1FxzMPi4s_RvT7SsR-D7ysF9OWMMuRt9rkvwmH6AWlhP2BQseWzIkTpFppCSPqgbznu9rmMDNeLACSuKCTEFJHYF0_FgJ35YtahQxCKO9pcpGg04E1-XF4KOC-CInCGL-o4yG6m2B2qEf33gVSafV"
+                  alt="Logo"
               />
             </div>
             <nav class="nav">
               <router-link
-                to="/"
-                class="nav-link"
-                :class="{ active: currentNav === 'home' }"
-                @click="setCurrentNav('home')"
+                  to="/"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'home' }"
+                  @click="setCurrentNav('home')"
               >
                 首页
               </router-link>
               <router-link
-                to="/university"
-                class="nav-link"
-                :class="{ active: currentNav === 'universities' }"
-                @click="setCurrentNav('universities')"
+                  to="/university"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'universities' }"
+                  @click="setCurrentNav('universities')"
               >
                 高校库
               </router-link>
-              <a
-                class="nav-link"
-                :class="{ active: currentNav === 'schools' }"
-                href="#"
-                @click="setCurrentNav('schools')"
+              <router-link
+                  to="/school"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'schools' }"
+                  @click="setCurrentNav('schools')"
               >
                 中学库
-              </a>
+              </router-link>
               <router-link
-                to="/briefing"
-                class="nav-link"
-                :class="{ active: currentNav === 'seminars' }"
-                @click="setCurrentNav('seminars')"
+                  to="/briefing"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'seminars' }"
+                  @click="setCurrentNav('seminars')"
               >
                 宣讲会
               </router-link>
               <a
-                class="nav-link"
-                :class="{ active: currentNav === 'news' }"
-                href="#"
-                @click="setCurrentNav('news')"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'news' }"
+                  href="#"
+                  @click="setCurrentNav('news')"
               >
                 资讯中心
               </a>
@@ -58,11 +58,11 @@
           <div class="header-right">
             <div class="search-container">
               <input
-                v-model="searchKeyword"
-                class="search-input"
-                placeholder="查大学、查专业、问报考"
-                type="text"
-                @keyup.enter="handleSearch"
+                  v-model="searchKeyword"
+                  class="search-input"
+                  placeholder="查大学、查专业、问报考"
+                  type="text"
+                  @keyup.enter="handleSearch"
               />
               <button class="search-btn" @click="handleSearch">搜索</button>
             </div>
@@ -101,6 +101,8 @@ const updateNavFromRoute = () => {
     currentNav.value = 'home'
   } else if (path === '/university' || path.startsWith('/university_info')) {
     currentNav.value = 'universities'
+  } else if (path === '/school' || path.startsWith('/school_info')) {
+    currentNav.value = 'schools'
   } else if (path === '/briefing') {
     currentNav.value = 'seminars'
   }
