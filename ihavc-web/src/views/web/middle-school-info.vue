@@ -199,117 +199,98 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 
-export default {
-  name: 'SchoolDetail',
-  setup() {
-    const isFavorite = ref(false)
-    const currentSlide = ref(0)
-    const autoPlayInterval = ref(null)
+// 响应式数据
+const isFavorite = ref(false)
+const currentSlide = ref(0)
+const autoPlayInterval = ref(null)
 
-    // 学校标签数据
-    const schoolTags = ref([
-      '国家级示范性', '省重点', '示范性高中', '科技创新', '理科强校'
-    ])
+// 学校标签数据
+const schoolTags = ref([
+  '国家级示范性', '省重点', '示范性高中', '科技创新', '理科强校'
+])
 
-    // 轮播图数据
-    const carouselSlides = ref([
-      {
-        image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
-        title: '校园风光'
-      },
-      {
-        image: 'https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
-        title: '教学楼'
-      },
-      {
-        image: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
-        title: '实验室'
-      },
-      {
-        image: 'https://images.unsplash.com/photo-1588072432836-e10032774350?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
-        title: '图书馆'
-      }
-    ])
+// 轮播图数据
+const carouselSlides = ref([
+  {
+    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
+    title: '校园风光'
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
+    title: '教学楼'
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
+    title: '实验室'
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1588072432836-e10032774350?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80',
+    title: '图书馆'
+  }
+])
 
-    // 计算属性
-    const carouselStyle = computed(() => {
-      return {
-        transform: `translateX(-${currentSlide.value * 100}%)`
-      }
-    })
+// 计算属性
+const carouselStyle = computed(() => {
+  return {
+    transform: `translateX(-${currentSlide.value * 100}%)`
+  }
+})
 
-    // 方法
-    const toggleFavorite = () => {
-      isFavorite.value = !isFavorite.value
-      console.log('关注状态:', isFavorite.value ? '已关注' : '未关注')
-    }
+// 方法
+const toggleFavorite = () => {
+  isFavorite.value = !isFavorite.value
+  console.log('关注状态:', isFavorite.value ? '已关注' : '未关注')
+}
 
-    const handleContact = () => {
-      console.log('联系学校')
-    }
+const handleContact = () => {
+  console.log('联系学校')
+}
 
-    const handleLogin = () => {
-      console.log('跳转到登录页面')
-    }
+const handleLogin = () => {
+  console.log('跳转到登录页面')
+}
 
-    const showProbability = () => {
-      console.log('显示升学概率')
-    }
+const showProbability = () => {
+  console.log('显示升学概率')
+}
 
-    // 轮播图方法
-    const nextSlide = () => {
-      currentSlide.value = (currentSlide.value + 1) % carouselSlides.value.length
-    }
+// 轮播图方法
+const nextSlide = () => {
+  currentSlide.value = (currentSlide.value + 1) % carouselSlides.value.length
+}
 
-    const prevSlide = () => {
-      currentSlide.value = currentSlide.value === 0 ? carouselSlides.value.length - 1 : currentSlide.value - 1
-    }
+const prevSlide = () => {
+  currentSlide.value = currentSlide.value === 0 ? carouselSlides.value.length - 1 : currentSlide.value - 1
+}
 
-    const goToSlide = (index) => {
-      currentSlide.value = index
-    }
+const goToSlide = (index) => {
+  currentSlide.value = index
+}
 
-    const startAutoPlay = () => {
-      autoPlayInterval.value = setInterval(() => {
-        nextSlide()
-      }, 5000) // 5秒自动切换
-    }
+const startAutoPlay = () => {
+  autoPlayInterval.value = setInterval(() => {
+    nextSlide()
+  }, 5000) // 5秒自动切换
+}
 
-    const stopAutoPlay = () => {
-      if (autoPlayInterval.value) {
-        clearInterval(autoPlayInterval.value)
-        autoPlayInterval.value = null
-      }
-    }
-
-    onMounted(() => {
-      startAutoPlay()
-      console.log('SchoolDetail 组件已挂载')
-    })
-
-    onUnmounted(() => {
-      stopAutoPlay()
-    })
-
-    return {
-      isFavorite,
-      schoolTags,
-      carouselSlides,
-      currentSlide,
-      carouselStyle,
-      toggleFavorite,
-      handleContact,
-      handleLogin,
-      showProbability,
-      nextSlide,
-      prevSlide,
-      goToSlide
-    }
+const stopAutoPlay = () => {
+  if (autoPlayInterval.value) {
+    clearInterval(autoPlayInterval.value)
+    autoPlayInterval.value = null
   }
 }
+
+onMounted(() => {
+  startAutoPlay()
+  console.log('SchoolDetail 组件已挂载')
+})
+
+onUnmounted(() => {
+  stopAutoPlay()
+})
 </script>
 
 <style scoped>
