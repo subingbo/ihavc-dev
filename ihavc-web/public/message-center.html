@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Notification Center</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1173d4",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings:
+            'FILL' 0,
+            'wght' 400,
+            'GRAD' 0,
+            'opsz' 24
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+
+<div class="relative flex min-h-screen w-full flex-col">
+    <header class="flex w-full items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark/50 px-8 py-4">
+
+    </header>
+    <div class="flex-1 p-8">
+        <div class="mb-8">
+            <div class="relative w-full max-w-xl mx-auto">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">search</span>
+                <input class="w-full rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 py-3 pl-12 pr-4 text-slate-900 dark:text-slate-50 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-background-dark" placeholder="搜索" type="text"/>
+            </div>
+        </div>
+        <div class="flex flex-wrap justify-between gap-3 mb-8">
+            <div class="flex flex-col gap-3">
+                <p class="text-slate-900 dark:text-slate-50 text-4xl font-black leading-tight tracking-[-0.033em]">资讯中心</p>
+                <p class="text-slate-500 dark:text-slate-400 text-base font-normal leading-normal"></p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900/70 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-200">学校通知</h2>
+                    <span class="text-sm font-medium text-primary">3条未读</span>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="text-orange-500 flex items-center justify-center rounded-lg bg-orange-500/10 shrink-0 size-10">
+                            <span class="material-symbols-outlined">warning</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">。。。学校的讲座将。。。</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">5m ago</p>
+                        </div>
+                        <div class="size-2 bg-primary rounded-full shrink-0 ml-auto mt-1"></div>
+                    </div>
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="text-green-500 flex items-center justify-center rounded-lg bg-green-500/10 shrink-0 size-10">
+                            <span class="material-symbols-outlined">update</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">开放日</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">1h ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="text-red-500 flex items-center justify-center rounded-lg bg-red-500/10 shrink-0 size-10">
+                            <span class="material-symbols-outlined">error</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">Backup failed.</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">1d ago</p>
+                        </div>
+                        <div class="size-2 bg-primary rounded-full shrink-0 ml-auto mt-1"></div>
+                    </div>
+                </div>
+                <a class="text-primary text-sm font-medium mt-auto text-center hover:underline pt-4" href="#">查看所有</a>
+            </div>
+            <div class="bg-white dark:bg-slate-900/70 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-200">政策通知</h2>
+                    <span class="text-sm font-medium text-primary">2条未读</span>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 shrink-0" data-alt="User avatar for John Doe" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuACFSObhazYjidOoZa9_t7ui1TKXC2gGzzPZBddbt9YhUWqCL2JvvNF2Y0mXiNycONBe2HETnJARFrLU15wvONkoo2WU6eGMnXd50oWSwbTHT6eQkRERXLa2bePAuD37XrIC5nARpJHWm7kuCTX71anqiiCgttbo0skQMlolAE0fau5RlyK4WOq-yZx8vJx_fISgSYJFosNfFQFO2hm7aZ9Wdc9znmxRE-oSliU1hoPktVMV5vJQj4SEEs7k4DkHinlDMNn13wS7W4");'></div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">John Doe: Hey, are you free for a quick call?</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">12m ago</p>
+                        </div>
+                        <div class="size-2 bg-primary rounded-full shrink-0 ml-auto mt-1"></div>
+                    </div>
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 shrink-0" data-alt="User avatar for Jane Smith" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCYUNmEnLZlRp_FhlIemYhmLVRYOFv_wDS0RFLCeBzDMmM2PNU492O1yj9WDvbgatW-zm8AGI9CrLSWT-c7urGW9iiTSGJ6_Jyp8jgV5cMeukZFx2G958THyu5h3TMj5vEI6l1ZNlOCSK6i7nyTLY5Mo2EcevQPypKUSuseBTQv8Nqx8tsgW2BNTZ14tqxJLvLLOSFNpDM-nUGnON1QBqp9v3Kom8GRBB6bDt5kix0_yujrmw2jfRn9QBRy4XMXWYQwXObFAk5F8lk");'></div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">Jane Smith: I've sent the new designs.</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">45m ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 shrink-0" data-alt="User avatar for Alex Johnson" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCJbRHz8I9WcrvP-pZI6S6lff2l5kVc1lEw1rRlANajwt6BVpquKqL26Cz_PxDgf4Ivu0LX3bGk-F3nKYnw8s1Yf1lNC9cxO9WwBf9cj0AkPdXafmW8-LXBv6iei6vLGznq855eIm7lW1sLJ3D-oI99_tXwgMSHDnKIrX9393zBJpOI8FQThhHQwDzpemMI61v2PtVSz2yDQZ9pdElNXCyyMmr4VVwpnZ2eirbRMdx5hSOKDHTq2DWI0OR3rVr0Ar8onA5kMz_guOw");'></div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">Alex Johnson: Can you review my pull request?</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">2h ago</p>
+                        </div>
+                        <div class="size-2 bg-primary rounded-full shrink-0 ml-auto mt-1"></div>
+                    </div>
+                </div>
+                <a class="text-primary text-sm font-medium mt-auto text-center hover:underline pt-4" href="#">查看所有</a>
+            </div>
+            <div class="bg-white dark:bg-slate-900/70 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-200">网站通知</h2>
+                    <span class="text-sm font-medium text-primary">1条未读</span>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="text-blue-500 flex items-center justify-center rounded-lg bg-blue-500/10 shrink-0 size-10">
+                            <span class="material-symbols-outlined">folder_managed</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">Project 'Phoenix' has been updated.</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">20m ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="text-purple-500 flex items-center justify-center rounded-lg bg-purple-500/10 shrink-0 size-10">
+                            <span class="material-symbols-outlined">person_add</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">Sarah Lee mentioned you in a comment.</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">1h ago</p>
+                        </div>
+                        <div class="size-2 bg-primary rounded-full shrink-0 ml-auto mt-1"></div>
+                    </div>
+                </div>
+                <a class="text-primary text-sm font-medium mt-auto text-center hover:underline pt-4" href="#">查看所有</a>
+            </div>
+            <div class="bg-white dark:bg-slate-900/70 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-200">其他通知</h2>
+                    <span class="text-sm font-medium text-primary">1条未读</span>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="text-teal-500 flex items-center justify-center rounded-lg bg-teal-500/10 shrink-0 size-10">
+                            <span class="material-symbols-outlined">event</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">Team Meeting at 3:00 PM.</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">Today</p>
+                        </div>
+                        <div class="size-2 bg-primary rounded-full shrink-0 ml-auto mt-1"></div>
+                    </div>
+                    <div class="flex items-start gap-4 py-2 group">
+                        <div class="text-pink-500 flex items-center justify-center rounded-lg bg-pink-500/10 shrink-0 size-10">
+                            <span class="material-symbols-outlined">cake</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-900 dark:text-slate-50 text-sm font-medium leading-normal line-clamp-2">Submit your expense report.</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs font-normal leading-normal">Tomorrow</p>
+                        </div>
+                    </div>
+                </div>
+                <a class="text-primary text-sm font-medium mt-auto text-center hover:underline pt-4" href="#">查看所有</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body></html>

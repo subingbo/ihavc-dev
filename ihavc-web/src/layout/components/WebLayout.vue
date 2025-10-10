@@ -45,14 +45,15 @@
               >
                 直播
               </router-link>
-              <a
+              <div
                   class="nav-link"
+                  style="cursor:pointer"
                   :class="{ active: currentNav === 'news' }"
-                  href="#"
-                  @click="setCurrentNav('news')"
+
+                  @click="setCurrentNav('news');forceJump()"
               >
                 在线宣讲
-              </a>
+              </div>
             </nav>
           </div>
           <div class="header-right">
@@ -128,6 +129,19 @@ const handleLogin = () => {
 onMounted(() => {
   updateNavFromRoute()
 })
+</script>
+
+<script>
+export default{
+methods:{
+
+forceJump()
+{
+window.location.assign('/message-center.html')
+console.log("11")
+}
+}
+}
 </script>
 
 <style scoped>

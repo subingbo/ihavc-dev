@@ -1,4 +1,4 @@
-<template>
+F<template>
     <div class="university-detail">
         <div class="container">
             <!-- 学校信息卡片 -->
