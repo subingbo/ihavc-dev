@@ -18,6 +18,6 @@
 * 权限认证使用Jwt，支持多终端认证系统。
 * 支持加载动态权限菜单，多方式轻松权限控制。
 
-ihavc网站界面入口：http://localhost:81/ihavc/university
+ihavc网站界面入口：http://localhost:82
 
-ihavc后台管理入口：http://localhost:81/login?redirect=/ihavc
+ihavc后台管理入口：http://localhost:81
