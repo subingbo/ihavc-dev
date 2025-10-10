@@ -3,6 +3,17 @@
         <!-- 页面标题 -->
         <div class="page-header">
             <h1 class="page-title">宣讲会信息</h1>
+            <div class="search-box">
+                <input
+                    v-model="searchKeyword"
+                    class="search-input"
+                    placeholder="搜索宣讲会"
+                    @keyup.enter="handleSearch"
+                />
+                <button class="search-btn" @click="handleSearch">
+                    <el-icon><Search /></el-icon>
+                </button>
+            </div>
         </div>
 
         <!-- 主要内容区域 -->
@@ -28,7 +39,7 @@
                     <div class="seminars-content">
                         <!-- 高校宣讲会 -->
                         <section class="seminar-section" v-if="showUniversitySeminars">
-                            <h2 class="section-title">高校宣讲会</h2>
+                            <h2 class="section-title">高校直播</h2>
                             <div class="seminars-grid">
                                 <div
                                     v-for="seminar in universitySeminars"
@@ -58,7 +69,7 @@
                                                 查看详情
                                             </button>
                                             <button class="book-button" @click.stop="bookSeminar(seminar)">
-                                                在线预约
+                                                立即观看
                                             </button>
                                         </div>
                                     </div>
@@ -122,7 +133,7 @@ export default {
         // 分类数据
         const categories = ref([
             { id: 1, name: '全部', active: true },
-            { id: 2, name: '高校宣讲会', active: false },
+            { id: 2, name: '高校直播', active: false },
             { id: 3, name: '中学宣讲会', active: false },
             { id: 4, name: '其他', active: false }
         ])
@@ -184,7 +195,7 @@ export default {
         })
 
         const showUniversitySeminars = computed(() => {
-            return activeCategory.value.name === '全部' || activeCategory.value.name === '高校宣讲会'
+            return activeCategory.value.name === '全部' || activeCategory.value.name === '高校直播'
         })
 
         const showSchoolSeminars = computed(() => {
@@ -246,9 +257,13 @@ export default {
 /* 页面标题 */
 .page-header {
     background-color: white;
-    padding: 24px 0;
+    padding: 24px 12px;
     margin-bottom: 24px;
     border-bottom: 1px solid #E5E5E5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
 }
 
 .page-title {
@@ -256,13 +271,60 @@ export default {
     font-weight: bold;
     color: #101922;
     margin: 0;
+    flex-shrink: 0;
+}
+
+/* 搜索框样式 */
+.search-box {
+    position: relative;
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 40px 10px 16px;
+    border: 1px solid #E5E5E5;
+    border-radius: 6px;
+    background-color: #F8F9FA;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #ff6d00;
+    background-color: white;
+}
+
+.search-input::placeholder {
+    color: #999999;
+}
+
+.search-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #666666;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.search-btn:hover {
+    color: #ff6d00;
+    background-color: rgba(255, 109, 0, 0.1);
 }
 
 .container {
     width: 100%;
     max-width: 64rem;
     margin: 0 auto;
-    padding: 0 16px;
+    padding: 0 12px;
 }
 
 /* 分类标签 */
@@ -289,7 +351,7 @@ export default {
 }
 
 .category-tab-active {
-    background-color: #137fec;
+    background-color: #ff6d00;
     color: white;
     font-weight: 600;
 }
@@ -326,7 +388,7 @@ export default {
 .section-title {
     margin-bottom: 24px;
     padding-left: 16px;
-    border-left: 4px solid #137fec;
+    border-left: 4px solid #ff6d00;
     font-size: 24px;
     font-weight: bold;
     color: #101922;
@@ -446,7 +508,7 @@ export default {
     border: none;
     border-radius: 6px;
     background-color: transparent;
-    color: #137fec;
+    color: #ff6d00;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -454,7 +516,7 @@ export default {
 }
 
 .detail-button:hover {
-    background-color: rgba(19, 127, 236, 0.1);
+    background-color: rgba(236, 84, 19, 0.1);
 }
 
 .dark-mode .detail-button:hover {
@@ -465,7 +527,7 @@ export default {
     padding: 8px 16px;
     border: none;
     border-radius: 6px;
-    background-color: #137fec;
+    background-color: #ff6d00;
     color: white;
     font-size: 14px;
     font-weight: 600;
@@ -483,12 +545,38 @@ export default {
         padding: 0 8px;
     }
 
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
     .page-title {
         font-size: 24px;
     }
 
+    .search-box {
+        width: 100%;
+        max-width: 300px;
+    }
+
     .category-tabs {
         flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header {
+        padding: 16px 0;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+
+    .search-input {
+        padding: 8px 32px 8px 12px;
+        font-size: 13px;
     }
 }
 </style>

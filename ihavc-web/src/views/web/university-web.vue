@@ -538,7 +538,7 @@ export default {
 /* 页面标题 */
 .page-header {
     background-color: white;
-    padding: 24px 0;
+    padding: 24px 10px;
     margin-bottom: 24px;
     border-bottom: 1px solid #E5E5E5;
 }
