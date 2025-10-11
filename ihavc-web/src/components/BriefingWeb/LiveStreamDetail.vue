@@ -113,26 +113,12 @@
         <div class="related-streams">
           <h3>相关推荐</h3>
           <div class="related-list">
-            <div
-              v-for="related in relatedStreams"
-              :key="related.id"
-              class="related-item"
-              @click="switchStream(related)"
-            >
-              <div class="related-thumbnail">
-                <img :src="related.image" :alt="related.title">
-                <div class="related-status" :class="`status-${related.status}`">
-                  {{ related.statusText || related.status }}
-                </div>
-              </div>
-              <div class="related-info">
-                <h5 class="related-title">{{ related.title }}</h5>
-                <p class="related-institution">{{ related.institution }}</p>
-                <div class="related-stats">
-                  <span>👥 {{ related.viewers }}</span>
-                </div>
-              </div>
-            </div>
+            <RecommendedStreamCard
+              v-for="stream in relatedStreams"
+              :key="stream.id"
+              :stream="stream"
+              @click="handleRelatedStreamClick"
+            />
           </div>
         </div>
       </div>
@@ -143,6 +129,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import RecommendedStreamCard from './RecommendedStreamCard.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -154,7 +141,6 @@ const streamId = computed(() => parseInt(route.params.id))
 const isFollowing = ref(false)
 
 // 模拟直播数据
-
 const getData = [
 {
   id: 1,
@@ -189,7 +175,42 @@ const getData = [
   hostDescription: '官方直播间',
   hostAvatar: '/pku-logo.png',
   followers: '8.6万'
-}
+},
+{
+        id: 6,
+        title: '华中科技大学工程专业介绍',
+        institution: '华中科技大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
+        status: '即将开始'
+    },
+    {
+        id: 7,
+        title: '西安交通大学医学院宣讲',
+        institution: '西安交通大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
+        status: '回放'
+    },
+    {
+        id: 8,
+        title: '南京大学文科专业解读',
+        institution: '南京大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
+        status: '直播中'
+    },
+    {
+        id: 9,
+        title: '浙江大学计算机学院',
+        institution: '浙江大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
+        status: '预约中'
+    },
+    {
+        id: 10,
+        title: '同济大学建筑学院',
+        institution: '同济大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
+        status: '即将开始'
+    }
 ]
 
 // 直播数据（将通过loadStreamData函数动态加载）
@@ -255,6 +276,18 @@ const switchStream = (stream) => {
 const searchByTag = (tag) => {
   console.log('按标签搜索:', tag)
   // 可以添加搜索逻辑
+}
+
+// 处理相关推荐直播卡片点击事件
+const handleRelatedStreamClick = (stream) => {
+  console.log('点击相关推荐直播:', stream.title)
+  // 跳转到对应直播详情页
+  router.push({
+    name: 'LiveStreamDetail',
+    params: {
+      id: stream.id
+    }
+  })
 }
 
 // 加载数据的函数

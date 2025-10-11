@@ -27,7 +27,7 @@
             <!-- 主直播展示区域 -->
             <div class="main-stream">
                 <div class="stream-video">
-                    <img :src="currentStream.thumbnail" :alt="currentStream.title">
+                    <img :src="currentStream.image" :alt="currentStream.title">
                     <div class="live-indicator">🔴 直播中</div>
                     <div class="viewer-count">👥 {{ currentStream.viewers }}人观看</div>
                 </div>
@@ -58,7 +58,7 @@
                         @click="switchStream(stream)"
                     >
                         <div class="stream-thumbnail">
-                            <img :src="stream.thumbnail" :alt="stream.title">
+                            <img :src="stream.image" :alt="stream.title">
                             <div class="thumbnail-overlay">{{ stream.duration }}</div>
                         </div>
                         <div class="stream-details">
@@ -239,9 +239,15 @@ const switchStream = (stream) => {
     currentStream.value = stream;
 }
 
-const joinStream = (stream) => {
-    console.log('加入直播:', stream)
-    // 这里可以添加加入直播的逻辑
+const joinStream = () => {
+    console.log('加入直播:', currentStream.value.title)
+    // 跳转到对应直播详情页
+    router.push({
+        name: 'LiveStreamDetail',
+        params: {
+            id: currentStream.value.id
+        }
+    })
 }
 
 const bookmarkStream = (stream) => {

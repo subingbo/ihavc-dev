@@ -61,16 +61,13 @@ export const constantRoutes = [
         component: () => import('@/views/web/briefing-web.vue'),
         name: 'Briefing',
         meta: { title: '直播' },
-        children: [
-          // 直播的详情页
-          {
-            path: '/live/:id',
-            name: 'LiveStreamDetail',
-            component: () => import("@/components/BriefingWeb/LiveStreamDetail.vue"),
-            props: true
-          }
-
-        ]
+      },
+      // 直播的详情页
+      {
+        path: '/live/:id',
+        name: 'LiveStreamDetail',
+        component: () => import("@/components/BriefingWeb/LiveStreamDetail.vue"),
+        props: true
       }
     ]
   },
