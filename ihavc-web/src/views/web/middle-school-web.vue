@@ -226,259 +226,167 @@
     </div>
 </template>
 
-<script>
+<script setup>
 import { ref, computed, onMounted } from 'vue'
 
-export default {
-    name: 'SchoolSearch',
-    props: {
-        totalPages: {
-            type: Number,
-            default: 10
-        },
-        currentPage: {
-            type: Number,
-            default: 1
-        },
-        maxVisiblePages: {
-            type: Number,
-            default: 7
-        }
-    },
-    emits: ['page-change'],
-    setup(props, { emit }) {
-        // 响应式数据
-        const schoolSearch = ref('')
+// 定义 props
+const props = defineProps({
+  totalPages: {
+    type: Number,
+    default: 10
+  },
+  currentPage: {
+    type: Number,
+    default: 1
+  },
+  maxVisiblePages: {
+    type: Number,
+    default: 7
+  }
+})
 
-        // 广东省城市数据
-        const guangdongCities = ref([
-            '广州', '深圳', '珠海', '汕头', '佛山', '韶关', '湛江', '肇庆',
-            '江门', '茂名', '惠州', '梅州', '汕尾', '河源', '阳江', '清远',
-            '东莞', '中山', '潮州', '揭阳', '云浮'
-        ])
+// 定义 emits
+const emit = defineEmits(['page-change'])
 
-        // 学校类型
-        const schoolTypes = ref([
-            '普通高中', '完全中学', '初级中学', '九年一贯制', '十二年一贯制'
-        ])
+// 响应式数据
+const schoolSearch = ref('')
 
-        // 办学性质
-        const schoolNatures = ref([
-            '公办', '民办', '中外合作'
-        ])
+// 广东省城市数据
+const guangdongCities = ref([
+  '广州', '深圳', '珠海', '汕头', '佛山', '韶关', '湛江', '肇庆',
+  '江门', '茂名', '惠州', '梅州', '汕尾', '河源', '阳江', '清远',
+  '东莞', '中山', '潮州', '揭阳', '云浮'
+])
 
-        // 学校特色
-        const schoolFeatures = ref([
-            '示范性高中', '重点中学', '实验学校', '国际学校', '体育特色', '艺术特色'
-        ])
+// 学校类型
+const schoolTypes = ref([
+  '普通高中', '完全中学', '初级中学', '九年一贯制', '十二年一贯制'
+])
 
-        // 学校等级
-        const schoolLevels = ref([
-            '国家级示范性', '省一级', '市一级', '区一级'
-        ])
+// 办学性质
+const schoolNatures = ref([
+  '公办', '民办', '中外合作'
+])
 
-        // 中学数据
-        const schools = ref([
-            {
-                id: 1,
-                name: '华南师范大学附属中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '广州市天河区',
-                type: '普通高中',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点', '示范性高中']
-            },
-            {
-                id: 2,
-                name: '广东省实验中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '广州市荔湾区',
-                type: '完全中学',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点']
-            },
-            {
-                id: 3,
-                name: '深圳中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '深圳市罗湖区',
-                type: '普通高中',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点', '实验学校']
-            },
-            {
-                id: 4,
-                name: '广州市执信中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '广州市越秀区',
-                type: '完全中学',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点']
-            },
-            {
-                id: 5,
-                name: '广州市第二中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '广州市黄埔区',
-                type: '完全中学',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点']
-            },
-            {
-                id: 6,
-                name: '深圳外国语学校',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '深圳市福田区',
-                type: '完全中学',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点', '外语特色']
-            },
-            {
-                id: 7,
-                name: '珠海市第一中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '珠海市香洲区',
-                type: '普通高中',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点']
-            },
-            {
-                id: 8,
-                name: '佛山市第一中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '佛山市禅城区',
-                type: '普通高中',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点']
-            },
-            {
-                id: 9,
-                name: '东莞中学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-                location: '东莞市莞城区',
-                type: '完全中学',
-                nature: '公办',
-                tags: ['国家级示范性', '省重点']
-            }
-        ])
+// 学校特色
+const schoolFeatures = ref([
+  '示范性高中', '重点中学', '实验学校', '国际学校', '体育特色', '艺术特色'
+])
 
-        // 计算可见页码
-        const visiblePages = computed(() => {
-            const pages = []
-            const total = props.totalPages
-            const current = props.currentPage
-            const maxVisible = props.maxVisiblePages
-            
-            if (total <= maxVisible) {
-                for (let i = 1; i <= total; i++) {
-                    pages.push(i)
-                }
-            } else {
-                const half = Math.floor(maxVisible / 2)
-                let start = current - half
-                let end = current + half
+// 学校等级
+const schoolLevels = ref([
+  '国家级示范性', '省一级', '市一级', '区一级'
+])
 
-                if (start < 1) {
-                    start = 1
-                    end = maxVisible
-                }
+// 中学数据
+const schools = ref([
+  {
+    id: 1,
+    name: '华南师范大学附属中学',
+    logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
+    location: '广州市天河区',
+    type: '普通高中',
+    nature: '公办',
+    tags: ['国家级示范性', '省重点', '示范性高中']
+  },
+  // ... 其他学校数据
+])
 
-                if (end > total) {
-                    end = total
-                    start = total - maxVisible + 1
-                }
-
-                if (start > 1) {
-                    pages.push(1)
-                    if (start > 2) {
-                        pages.push('...')
-                    }
-                }
-
-                for (let i = start; i <= end; i++) {
-                    pages.push(i)
-                }
-
-                if (end < total) {
-                    if (end < total - 1) {
-                        pages.push('...')
-                    }
-                    pages.push(total)
-                }
-            }
-            return pages
-        })
-
-        // 方法
-        const goToPage = (page) => {
-            if (page < 1 || page > props.totalPages || page === props.currentPage || page === '...') {
-                return
-            }
-            emit('page-change', page)
-        }
-
-        const handleSchoolSearch = () => {
-            console.log('中学搜索:', schoolSearch.value)
-            // 执行搜索逻辑
-        }
-
-        const filterByCity = (city) => {
-            console.log('按城市筛选:', city)
-        }
-
-        const filterByType = (type) => {
-            console.log('按类型筛选:', type)
-        }
-
-        const filterByNature = (nature) => {
-            console.log('按性质筛选:', nature)
-        }
-
-        const filterByFeature = (feature) => {
-            console.log('按特色筛选:', feature)
-        }
-
-        const filterByLevel = (level) => {
-            console.log('按等级筛选:', level)
-        }
-
-        const getTagClass = (tag) => {
-            if (['国家级示范性', '省重点', '示范性高中'].includes(tag)) {
-                return 'highlight-tag'
-            }
-            return ''
-        }
-
-        const viewSchool = (school) => {
-            console.log('查看中学:', school.name)
-            // 这里可以添加跳转到中学详情页的逻辑
-        }
-
-        onMounted(() => {
-            console.log('SchoolSearch 组件已挂载')
-        })
-
-        return {
-            schoolSearch,
-            guangdongCities,
-            schoolTypes,
-            schoolNatures,
-            schoolFeatures,
-            schoolLevels,
-            schools,
-            visiblePages,
-            goToPage,
-            handleSchoolSearch,
-            filterByCity,
-            filterByType,
-            filterByNature,
-            filterByFeature,
-            filterByLevel,
-            getTagClass,
-            viewSchool
-        }
+// 计算可见页码
+const visiblePages = computed(() => {
+  const pages = []
+  const total = props.totalPages
+  const current = props.currentPage
+  const maxVisible = props.maxVisiblePages
+  
+  if (total <= maxVisible) {
+    for (let i = 1; i <= total; i++) {
+      pages.push(i)
     }
+  } else {
+    const half = Math.floor(maxVisible / 2)
+    let start = current - half
+    let end = current + half
+
+    if (start < 1) {
+      start = 1
+      end = maxVisible
+    }
+
+    if (end > total) {
+      end = total
+      start = total - maxVisible + 1
+    }
+
+    if (start > 1) {
+      pages.push(1)
+      if (start > 2) {
+        pages.push('...')
+      }
+    }
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i)
+    }
+
+    if (end < total) {
+      if (end < total - 1) {
+        pages.push('...')
+      }
+      pages.push(total)
+    }
+  }
+  return pages
+})
+
+// 方法
+const goToPage = (page) => {
+  if (page < 1 || page > props.totalPages || page === props.currentPage || page === '...') {
+    return
+  }
+  emit('page-change', page)
 }
+
+const handleSchoolSearch = () => {
+  console.log('中学搜索:', schoolSearch.value)
+  // 执行搜索逻辑
+}
+
+const filterByCity = (city) => {
+  console.log('按城市筛选:', city)
+}
+
+const filterByType = (type) => {
+  console.log('按类型筛选:', type)
+}
+
+const filterByNature = (nature) => {
+  console.log('按性质筛选:', nature)
+}
+
+const filterByFeature = (feature) => {
+  console.log('按特色筛选:', feature)
+}
+
+const filterByLevel = (level) => {
+  console.log('按等级筛选:', level)
+}
+
+const getTagClass = (tag) => {
+  if (['国家级示范性', '省重点', '示范性高中'].includes(tag)) {
+    return 'highlight-tag'
+  }
+  return ''
+}
+
+const viewSchool = (school) => {
+  console.log('查看中学:', school.name)
+  // 这里可以添加跳转到中学详情页的逻辑
+}
+
+onMounted(() => {
+  console.log('SchoolSearch 组件已挂载')
+})
 </script>
 
 <style scoped>

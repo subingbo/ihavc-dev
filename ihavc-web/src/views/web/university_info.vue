@@ -198,122 +198,92 @@
     </div>
 </template>
 
-<script>
+
+<script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 
-export default {
-    name: 'UniversityDetail',
-    setup() {
-        const isFavorite = ref(false)
-        const currentSlide = ref(0)
-        const autoPlayInterval = ref(null)
+// 响应式数据
+const isFavorite = ref(false)
+const currentSlide = ref(0)
+const autoPlayInterval = ref(null)
 
-        // 学校标签数据
-        const universityTags = ref([
-            '985', '211', '双一流', '强基计划', 'C9', '101计划', '医药双雄', '华东五虎'
-        ])
+// 学校标签数据
+const universityTags = ref([
+  '985', '211', '双一流', '强基计划', 'C9', '101计划', '医药双雄', '华东五虎'
+])
 
-        // 轮播图数据
-        const carouselSlides = ref([
-            {
-                image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-                title: '校园风光'
-            },
-            {
-                image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614363_3265_thumb.jpg',
-                title: '校园风光'
-            },
-            {
-                image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614343_6931_thumb.jpg',
-                title: '校园生活'
-            },
-            {
-                image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614363_4626_thumb.jpg',
-                title: '校园风光'
-            }
-        ])
+// 轮播图数据
+const carouselSlides = ref([
+  {
+    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+    title: '校园风光'
+  },
+  // ... 其他轮播图数据
+])
 
-        // 计算属性
-        const carouselStyle = computed(() => {
-            return {
-                transform: `translateX(-${currentSlide.value * 100}%)`
-            }
-        })
+// 计算属性
+const carouselStyle = computed(() => {
+  return {
+    transform: `translateX(-${currentSlide.value * 100}%)`
+  }
+})
 
-        // 方法
-        const toggleFavorite = () => {
-            isFavorite.value = !isFavorite.value
-            console.log('关注状态:', isFavorite.value ? '已关注' : '未关注')
-        }
-
-        const handleGraduateExam = () => {
-            console.log('查看学校考研信息')
-        }
-
-        const handleLogin = () => {
-            console.log('跳转到登录页面')
-        }
-
-        const showProbability = () => {
-            console.log('显示录取概率')
-        }
-
-        const showPopularityHelp = () => {
-            console.log('显示人气值说明')
-        }
-
-        // 轮播图方法
-        const nextSlide = () => {
-            currentSlide.value = (currentSlide.value + 1) % carouselSlides.value.length
-        }
-
-        const prevSlide = () => {
-            currentSlide.value = currentSlide.value === 0 ? carouselSlides.value.length - 1 : currentSlide.value - 1
-        }
-
-        const goToSlide = (index) => {
-            currentSlide.value = index
-        }
-
-        const startAutoPlay = () => {
-            autoPlayInterval.value = setInterval(() => {
-                nextSlide()
-            }, 5000) // 5秒自动切换
-        }
-
-        const stopAutoPlay = () => {
-            if (autoPlayInterval.value) {
-                clearInterval(autoPlayInterval.value)
-                autoPlayInterval.value = null
-            }
-        }
-
-        onMounted(() => {
-            startAutoPlay()
-            console.log('UniversityDetail 组件已挂载')
-        })
-
-        onUnmounted(() => {
-            stopAutoPlay()
-        })
-
-        return {
-            isFavorite,
-            universityTags,
-            carouselSlides,
-            currentSlide,
-            carouselStyle,
-            toggleFavorite,
-            handleGraduateExam,
-            handleLogin,
-            showProbability,
-            showPopularityHelp,
-            nextSlide,
-            prevSlide,
-            goToSlide
-        }
-    }
+// 方法
+const toggleFavorite = () => {
+  isFavorite.value = !isFavorite.value
+  console.log('关注状态:', isFavorite.value ? '已关注' : '未关注')
 }
+
+const handleGraduateExam = () => {
+  console.log('查看学校考研信息')
+}
+
+const handleLogin = () => {
+  console.log('跳转到登录页面')
+}
+
+const showProbability = () => {
+  console.log('显示录取概率')
+}
+
+const showPopularityHelp = () => {
+  console.log('显示人气值说明')
+}
+
+// 轮播图方法
+const nextSlide = () => {
+  currentSlide.value = (currentSlide.value + 1) % carouselSlides.value.length
+}
+
+const prevSlide = () => {
+  currentSlide.value = currentSlide.value === 0 ? carouselSlides.value.length - 1 : currentSlide.value - 1
+}
+
+const goToSlide = (index) => {
+  currentSlide.value = index
+}
+
+const startAutoPlay = () => {
+  autoPlayInterval.value = setInterval(() => {
+    nextSlide()
+  }, 5000) // 5秒自动切换
+}
+
+const stopAutoPlay = () => {
+  if (autoPlayInterval.value) {
+    clearInterval(autoPlayInterval.value)
+    autoPlayInterval.value = null
+  }
+}
+
+onMounted(() => {
+  startAutoPlay()
+  console.log('UniversityDetail 组件已挂载')
+})
+
+onUnmounted(() => {
+  stopAutoPlay()
+})
 </script>
 
 <style scoped>

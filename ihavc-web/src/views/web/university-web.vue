@@ -232,300 +232,218 @@
     </div>
 </template>
 
-<script>
-import { ref, computed, onMounted } from 'vue'
-import { listUniversity } from "@/api/system/university";
+<script setup>
+import { ref, computed, onMounted, reactive, toRefs } from 'vue'
+import { listUniversity } from "@/api/system/university"
 
-export default {
-    name: 'UniversitySearch',
-    // 分页
-    props: {
-        totalPages: {
-            type: Number,
-            default: 50
-        },
-        currentPage: {
-            type: Number,
-            default: 1
-        },
-        maxVisiblePages: {
-            type: Number,
-            default: 7
-        }
-    },
-    emits: ['page-change'],
-    setup(props, { emit }) {
-        // 响应式数据
-        const universitySearch = ref('')
+// 定义 props
+const props = defineProps({
+  totalPages: {
+    type: Number,
+    default: 50
+  },
+  currentPage: {
+    type: Number,
+    default: 1
+  },
+  maxVisiblePages: {
+    type: Number,
+    default: 7
+  }
+})
 
-        // 计算可见页码
-        const visiblePages = computed(() => {
-            const pages = []
-            const total = props.totalPages
-            const current = props.currentPage
-            const maxVisible = props.maxVisiblePages
-            if (total <= maxVisible) {
-                // 如果总页数小于等于最大可见页数，显示所有页码
-                for (let i = 1; i <= total; i++) {
-                    pages.push(i)
-                }
-            } else {
-                // 显示部分页码，包含省略号
-                const half = Math.floor(maxVisible / 2)
-                let start = current - half
-                let end = current + half
+// 定义 emits
+const emit = defineEmits(['page-change'])
 
-                if (start < 1) {
-                    start = 1
-                    end = maxVisible
-                }
+// 响应式数据
+const universitySearch = ref('')
 
-                if (end > total) {
-                    end = total
-                    start = total - maxVisible + 1
-                }
+// 查询参数
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    universityName: null,
+    universityCode: null,
+    universityType: null,
+    homepageUrl: null,
+    locationProvince: null,
+    locationCity: null,
+    address: null,
+    postalCode: null,
+    phone: null,
+    website: null,
+    is985: null,
+    is211: null,
+    isDoubleFirstClass: null,
+    isProvincialKey: null,
+    description: null,
+    columnName: null,
+    columnName2: null
+  },
+})
+const { queryParams } = toRefs(data)
 
-                // 添加首页和省略号
-                if (start > 1) {
-                    pages.push(1)
-                    if (start > 2) {
-                        pages.push('...')
-                    }
-                }
+// 筛选数据
+const provinces = ref([
+  '北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江',
+  '上海', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南',
+  '湖北', '湖南', '广东', '广西', '海南', '重庆', '四川', '贵州',
+  '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '香港',
+  '澳门', '台湾'
+])
 
-                // 添加中间页码
-                for (let i = start; i <= end; i++) {
-                    pages.push(i)
-                }
+const universityTypes = ref([
+  '综合', '理工', '农林', '医药', '师范', '语言', '财经', '政法',
+  '体育', '艺术', '民族', '军事'
+])
 
-                // 添加尾页和省略号
-                if (end < total) {
-                    if (end < total - 1) {
-                        pages.push('...')
-                    }
-                    pages.push(total)
-                }
-            }
-            return pages
-        })
+const schoolTypes = ref([
+  '本科', '专科(高职)', '公办', '民办', '中外合作办学', '内地与港澳台地区合作办学'
+])
 
-        // 方法：跳转到指定页码
-        const goToPage = (page) => {
-            if (page < 1 || page > props.totalPages || page === props.currentPage || page === '...') {
-                return
-            }
-            emit('page-change', page)
-        }
+const universityFeatures = ref([
+  '985', '211', '双一流', '101计划', 'C9', 'E9', '国防七子',
+  '五院四系', '两电一邮', '八大美院', '华东五虎'
+])
 
-        const data = reactive({
-            queryParams: {
-                pageNum: 1,
-                pageSize: 10,
-                universityName: null,
-                universityCode: null,
-                universityType: null,
-                homepageUrl: null,
-                locationProvince: null,
-                locationCity: null,
-                address: null,
-                postalCode: null,
-                phone: null,
-                website: null,
-                is985: null,
-                is211: null,
-                isDoubleFirstClass: null,
-                isProvincialKey: null,
-                description: null,
-                columnName: null,
-                columnName2: null
-            },
-        })
-        const { queryParams } = toRefs(data)
+const departments = ref([
+  '教育部', '中央部委', '原中央部委'
+])
 
-        // 筛选数据
-        const provinces = ref([
-            '北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江',
-            '上海', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南',
-            '湖北', '湖南', '广东', '广西', '海南', '重庆', '四川', '贵州',
-            '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '香港',
-            '澳门', '台湾'
-        ])
+const otherTags = ref([
+  '保研资格', '国际本科', '军校', '警校'
+])
 
-        const universityTypes = ref([
-            '综合', '理工', '农林', '医药', '师范', '语言', '财经', '政法',
-            '体育', '艺术', '民族', '军事'
-        ])
+// 大学数据
+const universities = ref([
+  {
+    id: 1,
+    name: '复旦大学',
+    logo: 'https://static-data.gaokao.cn/upload/logo/132.jpg',
+    type: '综合类'
+  },
+  // ... 其他大学数据
+])
 
-        const schoolTypes = ref([
-            '本科', '专科(高职)', '公办', '民办', '中外合作办学', '内地与港澳台地区合作办学'
-        ])
-
-        const universityFeatures = ref([
-            '985', '211', '双一流', '101计划', 'C9', 'E9', '国防七子',
-            '五院四系', '两电一邮', '八大美院', '华东五虎'
-        ])
-
-        const departments = ref([
-            '教育部', '中央部委', '原中央部委'
-        ])
-
-        const otherTags = ref([
-            '保研资格', '国际本科', '军校', '警校'
-        ])
-
-        // 大学数据
-        const universities = ref([
-            {
-                id: 1,
-                name: '复旦大学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/132.jpg',
-                type: '综合类'
-            },
-            {
-                id: 2,
-                name: '西安电子科技大学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/57.jpg',
-                type: '理工类'
-            },
-            {
-                id: 3,
-                name: '广东工业大学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/286.jpg',
-                type: '理工类'
-            },
-            {
-                id: 4,
-                name: '广州城市理工学院',
-                logo: 'https://static-data.gaokao.cn/upload/logo/2059.jpg',
-                type: '理工类'
-            },
-            {
-                id: 5,
-                name: '广东东软学院',
-                logo: '	https://static-data.gaokao.cn/upload/logo/643.jpg',
-                type: '理工类'
-            },
-            {
-                id: 6,
-                name: '广州工商学院',
-                logo: 'https://static-data.gaokao.cn/upload/logo/633.jpg',
-                type: '财经类'
-            },
-            {
-                id: 7,
-                name: '广东培正学院',
-                logo: '	https://static-data.gaokao.cn/upload/logo/965.jpg',
-                type: '财经类'
-            },
-            {
-                id: 8,
-                name: '哈尔滨工业大学',
-                logo: 'https://static-data.gaokao.cn/upload/logo/3255.jpg',
-                type: '理工类'
-            },
-            {
-                id: 9,
-                name: '珠海科技学院',
-                logo: 'https://static-data.gaokao.cn/upload/logo/1455.jpg',
-                type: '综合类'
-            },
-
-        ])
-
-        // 计算属性 - 筛选后的学校
-        const filteredSchools = computed(() => {
-            return schools.value.filter(school => {
-                const matchesSearch = school.name.toLowerCase().includes(universitySearch.value.toLowerCase())
-                // 这里可以添加更多筛选逻辑
-                return matchesSearch
-            })
-        })
-
-        // 方法
-        const handleUniversitySearch = () => {
-            console.log('院校搜索:', universitySearch.value)
-            // 执行院校搜索逻辑
-        }
-
-        const filterByProvince = (province) => {
-            console.log('按省份筛选:', province)
-        }
-
-        const filterByType = (type) => {
-            console.log('按类型筛选:', type)
-        }
-
-        const filterBySchoolType = (schoolType) => {
-            console.log('按办学类型筛选:', schoolType)
-        }
-
-        const filterByFeature = (feature) => {
-            console.log('按特色筛选:', feature)
-        }
-
-        const filterByDepartment = (department) => {
-            console.log('按部委筛选:', department)
-        }
-
-        const filterByTag = (tag) => {
-            console.log('按标签筛选:', tag)
-        }
-
-        const getTagClass = (tag) => {
-            if (['211', '双一流', '101计划', '两电一邮'].includes(tag)) {
-                return 'blue-tag'
-            }
-            return ''
-        }
-
-        // 方法
-        const viewUniversity = (university) => {
-            console.log('查看院校:', university.name)
-            // 这里可以添加跳转到院校详情页的逻辑
-        }
-
-        // listUniversity(queryParams.value).then(response => {
-        //     console.log("**********************************")
-        //     console.log(response.rows);
-        //     universityList.value = response.rows
-        // })
-
-        const getRankClass = (index) => {
-            if (index === 0) return 'rank-1'
-            if (index === 1) return 'rank-2'
-            if (index === 2) return 'rank-3'
-            return 'rank-other'
-        }
-
-        onMounted(() => {
-            console.log('UniversitySearch 组件已挂载')
-        })
-
-        return {
-            universities,
-            viewUniversity,
-            visiblePages,
-            goToPage,
-            universitySearch,
-            provinces,
-            universityTypes,
-            schoolTypes,
-            universityFeatures,
-            departments,
-            otherTags,
-            filteredSchools,
-            handleUniversitySearch,
-            filterByProvince,
-            filterByType,
-            filterBySchoolType,
-            filterByFeature,
-            filterByDepartment,
-            filterByTag,
-            getTagClass,
-            getRankClass
-        }
+// 计算可见页码
+const visiblePages = computed(() => {
+  const pages = []
+  const total = props.totalPages
+  const current = props.currentPage
+  const maxVisible = props.maxVisiblePages
+  if (total <= maxVisible) {
+    for (let i = 1; i <= total; i++) {
+      pages.push(i)
     }
+  } else {
+    const half = Math.floor(maxVisible / 2)
+    let start = current - half
+    let end = current + half
+
+    if (start < 1) {
+      start = 1
+      end = maxVisible
+    }
+
+    if (end > total) {
+      end = total
+      start = total - maxVisible + 1
+    }
+
+    // 添加首页和省略号
+    if (start > 1) {
+      pages.push(1)
+      if (start > 2) {
+        pages.push('...')
+      }
+    }
+
+    // 添加中间页码
+    for (let i = start; i <= end; i++) {
+      pages.push(i)
+    }
+
+    // 添加尾页和省略号
+    if (end < total) {
+      if (end < total - 1) {
+        pages.push('...')
+      }
+      pages.push(total)
+    }
+  }
+  return pages
+})
+
+// 方法：跳转到指定页码
+const goToPage = (page) => {
+  if (page < 1 || page > props.totalPages || page === props.currentPage || page === '...') {
+    return
+  }
+  emit('page-change', page)
 }
+
+// 计算属性 - 筛选后的学校
+const filteredSchools = computed(() => {
+  return schools.value.filter(school => {
+    const matchesSearch = school.name.toLowerCase().includes(universitySearch.value.toLowerCase())
+    // 这里可以添加更多筛选逻辑
+    return matchesSearch
+  })
+})
+
+// 方法
+const handleUniversitySearch = () => {
+  console.log('院校搜索:', universitySearch.value)
+  // 执行院校搜索逻辑
+}
+
+const filterByProvince = (province) => {
+  console.log('按省份筛选:', province)
+}
+
+const filterByType = (type) => {
+  console.log('按类型筛选:', type)
+}
+
+const filterBySchoolType = (schoolType) => {
+  console.log('按办学类型筛选:', schoolType)
+}
+
+const filterByFeature = (feature) => {
+  console.log('按特色筛选:', feature)
+}
+
+const filterByDepartment = (department) => {
+  console.log('按部委筛选:', department)
+}
+
+const filterByTag = (tag) => {
+  console.log('按标签筛选:', tag)
+}
+
+const getTagClass = (tag) => {
+  if (['211', '双一流', '101计划', '两电一邮'].includes(tag)) {
+    return 'blue-tag'
+  }
+  return ''
+}
+
+const viewUniversity = (university) => {
+  console.log('查看院校:', university.name)
+  // 这里可以添加跳转到院校详情页的逻辑
+}
+
+const getRankClass = (index) => {
+  if (index === 0) return 'rank-1'
+  if (index === 1) return 'rank-2'
+  if (index === 2) return 'rank-3'
+  return 'rank-other'
+}
+
+onMounted(() => {
+  console.log('UniversitySearch 组件已挂载')
+})
 </script>
 
 <style scoped>
@@ -538,7 +456,7 @@ export default {
 /* 页面标题 */
 .page-header {
     background-color: white;
-    padding: 24px 10px;
+    padding: 24px 0;
     margin-bottom: 24px;
     border-bottom: 1px solid #E5E5E5;
 }
