@@ -84,8 +84,13 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/404',
+    component: () => import('@/views/error/404.vue'),
+    hidden: true
+  },
+  {
     path: "/:pathMatch(.*)*",
-    redirect: '/university'
+    redirect: '/404'
   }
 ]
 
