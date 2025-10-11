@@ -45,14 +45,14 @@
               >
                 直播
               </router-link>
-              <a
+              <router-link
+                  to="/lecture"
                   class="nav-link"
-                  :class="{ active: currentNav === 'news' }"
-                  href="#"
-                  @click="setCurrentNav('news')"
+                  :class="{ active: currentNav === 'lecture' }"
+                  @click="setCurrentNav('lecture')"
               >
                 在线宣讲
-              </a>
+              </router-link>
             </nav>
           </div>
           <div class="header-right">
@@ -105,6 +105,8 @@ const updateNavFromRoute = () => {
     currentNav.value = 'schools'
   } else if (path === '/briefing') {
     currentNav.value = 'seminars'
+  } else if (path === '/lecture') {
+    currentNav.value = 'lecture'
   }
 }
 
