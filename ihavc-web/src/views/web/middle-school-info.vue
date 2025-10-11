@@ -202,7 +202,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 
-// 响应式数据
 const isFavorite = ref(false)
 const currentSlide = ref(0)
 const autoPlayInterval = ref(null)
