@@ -86,6 +86,20 @@ export const constantRoutes = [
         name: 'LiveStreamDetail',
         component: () => import("@/components/BriefingWeb/LiveStreamDetail.vue"),
         props: true
+      },
+      // 注册页面
+      {
+        path: 'register',
+        component: () => import('@/views/web/register.vue'),
+        name: 'Register',
+        meta: { title: '用户注册' }
+      },
+      // 登录页面
+      {
+        path: 'login',
+        component: () => import('@/views/web/login.vue'),
+        name: 'Login',
+        meta: { title: '用户登录' }
       }
     ]
   },
