@@ -22,18 +22,16 @@
           @submit.prevent="handleLogin"
         >
           <!-- 用户名/邮箱 -->
-          <el-form-item label="用户名/邮箱" prop="username">
             <el-input
               v-model="loginForm.username"
               placeholder="请输入用户名或邮箱地址"
               prefix-icon="User"
               clearable
               @keyup.enter="handleLogin"
+              class="login-input-username"
             />
-          </el-form-item>
 
           <!-- 密码 -->
-          <el-form-item label="密码" prop="password">
             <el-input
               v-model="loginForm.password"
               type="password"
@@ -43,7 +41,6 @@
               clearable
               @keyup.enter="handleLogin"
             />
-          </el-form-item>
 
           <!-- 记住密码和自动登录 -->
           <div class="login-options">
@@ -59,7 +56,6 @@
           </div>
 
           <!-- 登录按钮 -->
-          <el-form-item>
             <el-button
               type="primary"
               class="login-btn"
@@ -68,13 +64,18 @@
             >
               立即登录
             </el-button>
-          </el-form-item>
+          
         </el-form>
 
         <!-- 注册链接 -->
         <div class="register-link">
           <span>还没有账户？</span>
           <router-link to="/register" class="link-text">立即注册</router-link>
+        </div>
+
+        <!-- 返回首页链接 -->
+        <div class="back-to-home">
+          <router-link to="/" class="link-text">返回首页</router-link>
         </div>
 
         <!-- 第三方登录 -->
@@ -251,6 +252,10 @@ onMounted(() => {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   max-width: 500px;
   width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
 }
 
 /* 登录头部 */
@@ -275,6 +280,10 @@ onMounted(() => {
 /* 表单样式 */
 .login-form {
   margin-bottom: 24px;
+}
+
+.login-input-username {
+  margin-bottom: 16px;
 }
 
 :deep(.el-form-item__label) {
@@ -320,6 +329,11 @@ onMounted(() => {
   color: #FF6600;
 }
 
+:deep(.el-form-item) {
+  justify-content: center;
+  align-items: center;
+}
+
 /* 登录按钮 */
 .login-btn {
   width: 100%;
@@ -330,6 +344,8 @@ onMounted(() => {
   background-color: #FF7800;
   border-color: #FF7800;
   transition: all 0.3s ease;
+  margin: auto;
+  
 }
 
 .login-btn:hover {
@@ -341,6 +357,14 @@ onMounted(() => {
 
 /* 注册链接 */
 .register-link {
+  text-align: center;
+  font-size: 14px;
+  color: #666666;
+  margin-bottom: 16px;
+}
+
+/* 返回首页链接 */
+.back-to-home {
   text-align: center;
   font-size: 14px;
   color: #666666;

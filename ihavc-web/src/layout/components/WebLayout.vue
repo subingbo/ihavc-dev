@@ -68,7 +68,7 @@
             </div>
             <span class="location">广东 [切换]</span>
             <el-icon><BellFilled /></el-icon>
-            <button class="login-btn" @click="handleLogin">登录/注册</button>
+            <router-link to="/login" class="login-btn">登录/注册</router-link>
           </div>
         </div>
       </div>
@@ -123,9 +123,6 @@ const handleSearch = () => {
   // 执行搜索逻辑
 }
 
-const handleLogin = () => {
-  console.log('登录/注册')
-}
 
 onMounted(() => {
   updateNavFromRoute()
@@ -286,18 +283,21 @@ onMounted(() => {
 }
 
 .login-btn {
+  display: inline-block;
   padding: 8px 16px;
   color: #FF7800;
   border: 1px solid #FF7800;
   border-radius: 4px;
   background: transparent;
-  cursor: pointer;
+  text-decoration: none;
+  font-size: 14px;
   transition: all 0.3s ease;
 }
 
 .login-btn:hover {
   background-color: #FF7800;
   color: white;
+  text-decoration: none;
 }
 
 /* 主要内容区域 */

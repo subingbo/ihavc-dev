@@ -101,6 +101,11 @@
           <span>已有账户？</span>
           <router-link to="/login" class="link-text">立即登录</router-link>
         </div>
+
+        <!-- 返回首页链接 -->
+        <div class="back-to-home">
+          <router-link to="/" class="link-text">返回首页</router-link>
+        </div>
       </div>
     </div>
   </div>
@@ -109,6 +114,10 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
+
+// 路由实例
+const router = useRouter()
 
 // 表单引用
 const registerFormRef = ref()
@@ -189,8 +198,11 @@ const handleSubmit = async () => {
     // 模拟注册请求
     setTimeout(() => {
       loading.value = false
-      ElMessage.success('注册成功！')
-      // 这里可以跳转到登录页面
+      ElMessage.success('注册成功！即将跳转到登录页面...')
+      // 跳转到登录页面
+      setTimeout(() => {
+        router.push('/login')
+      }, 1500)
     }, 1500)
 
   } catch (error) {
@@ -302,6 +314,14 @@ const handleSubmit = async () => {
 
 /* 登录链接 */
 .login-link {
+  text-align: center;
+  font-size: 14px;
+  color: #666666;
+  margin-bottom: 16px;
+}
+
+/* 返回首页链接 */
+.back-to-home {
   text-align: center;
   font-size: 14px;
   color: #666666;
