@@ -5,13 +5,6 @@
       <div class="container">
         <div class="header-content">
           <div class="header-left">
-            <div class="logo">
-              <img
-                  class="logo-img"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmbpyxtjllUfRN48Ylc60GF4ZJQ_PZzaGMGOwhj4a9naZB3iPABoAJ26mO_EGIaPk8FCmc-7DzOv_oyXCkC7Ha1PM7pXisRfccmUWj9AmiAXbM9CsvG8iI0iL1FxzMPi4s_RvT7SsR-D7ysF9OWMMuRt9rkvwmH6AWlhP2BQseWzIkTpFppCSPqgbznu9rmMDNeLACSuKCTEFJHYF0_FgJ35YtahQxCKO9pcpGg04E1-XF4KOC-CInCGL-o4yG6m2B2qEf33gVSafV"
-                  alt="Logo"
-              />
-            </div>
             <nav class="nav">
               <router-link
                   to="/"
@@ -43,7 +36,7 @@
                   :class="{ active: currentNav === 'seminars' }"
                   @click="setCurrentNav('seminars')"
               >
-                直播
+                直播院校
               </router-link>
               <router-link
                   to="/lecture"
@@ -51,7 +44,7 @@
                   :class="{ active: currentNav === 'lecture' }"
                   @click="setCurrentNav('lecture')"
               >
-                在线宣讲
+                在线宣讲会
               </router-link>
             </nav>
           </div>
@@ -60,7 +53,7 @@
               <input
                   v-model="searchKeyword"
                   class="search-input"
-                  placeholder="查大学、查专业、问报考"
+                  placeholder="查大学"
                   type="text"
                   @keyup.enter="handleSearch"
               />

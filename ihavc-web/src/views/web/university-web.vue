@@ -1,27 +1,23 @@
 <template>
   <div class="school-page">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h1 class="page-title">高校库</h1>
-    </div>
 
     <!-- 主要内容 -->
     <div class="container">
       <!-- 高校库 -->
       <div class="card school-library">
-        <div class="card-header">
-          <button class="tab-btn active">院校</button>
-          <div class="search-container2">
-            <input
-                v-model="universitySearch"
-                class="search-input"
-                placeholder="请输入院校名称"
-                type="text"
-                @keyup.enter="handleUniversitySearch"
-            />
-            <button class="search-btn" @click="handleUniversitySearch">搜索</button>
-          </div>
-        </div>
+<!--        <div class="card-header">-->
+<!--          <button class="tab-btn active">院校</button>-->
+<!--          <div class="search-container2">-->
+<!--            <input-->
+<!--                v-model="universitySearch"-->
+<!--                class="search-input"-->
+<!--                placeholder="请输入院校名称"-->
+<!--                type="text"-->
+<!--                @keyup.enter="handleUniversitySearch"-->
+<!--            />-->
+<!--            <button class="search-btn" @click="handleUniversitySearch">搜索</button>-->
+<!--          </div>-->
+<!--        </div>-->
 
         <!-- 筛选条件 -->
         <div class="filter-section">
@@ -72,6 +68,22 @@
               </a>
             </div>
           </div>
+
+          <div class="filter-item">
+                      <span class="filter-label">办学层次:</span>
+                      <div class="filter-options">
+                        <a class="filter-option active" href="#">全部</a>
+                        <a
+                            v-for="schoolType in schoolLevels"
+                            :key="schoolType"
+                            class="filter-option"
+                            href="#"
+                            @click="filterBySchoolType(schoolType)"
+                        >
+                          {{ schoolType }}
+                        </a>
+                      </div>
+                    </div>
 
           <div class="filter-item">
             <span class="filter-label">院校特色:</span>
@@ -283,6 +295,10 @@ const universityTypes = ref([
 ])
 
 const schoolTypes = ref([
+  '公办', '民办'
+])
+
+const schoolLevels = ref([
   '本科', '专科(高职)', '公办', '民办', '中外合作办学', '内地与港澳台地区合作办学'
 ])
 

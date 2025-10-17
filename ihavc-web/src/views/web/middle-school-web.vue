@@ -1,27 +1,10 @@
 <template>
   <div class="school-page">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h1 class="page-title">中学库</h1>
-    </div>
 
     <!-- 主要内容 -->
     <div class="container">
       <!-- 中学库 -->
       <div class="card school-library">
-        <div class="card-header">
-          <button class="tab-btn active">中学</button>
-          <div class="search-container2">
-            <input
-                v-model="schoolSearch"
-                class="search-input"
-                placeholder="请输入中学名称"
-                type="text"
-                @keyup.enter="handleSchoolSearch"
-            />
-            <button class="search-btn" @click="handleSchoolSearch">搜索</button>
-          </div>
-        </div>
 
         <!-- 筛选条件 -->
         <div class="filter-section">
