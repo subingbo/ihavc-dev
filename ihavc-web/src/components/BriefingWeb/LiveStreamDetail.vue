@@ -130,6 +130,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
+import streamsData from '../../data/streams.json'
 
 const route = useRoute()
 const router = useRouter()
@@ -140,109 +141,28 @@ const streamId = computed(() => parseInt(route.params.id))
 // 状态管理
 const isFollowing = ref(false)
 
-// 模拟直播数据
-const getData = [
-{
-  id: 1,
-  title: '北京大学2024年招生宣讲会',
-  institution: '北京大学',
-  description: '北京大学招生办公室为广大考生和家长详细介绍2024年招生政策、专业设置、培养方案等重要信息。本次直播将包含以下内容：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。',
-  image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-  viewers: '2.3万',
-  likes: '12.3万',
-  startTime: '2024-03-15 14:00',
-  duration: '01:23:45',
-  status: 'live',
-  tags: ['招生政策', '专业介绍', '答疑解惑', '北京大学', '高考'],
-  hostName: '北京大学招生办',
-  hostDescription: '官方直播间',
-  hostAvatar: '/pku-logo.png',
-  followers: '8.6万'
-},
-{
-  id: 2,
-  title: '清华大学2024年招生宣讲会',
-  institution: '清华大学',
-  description: '清华大学招生办公室为广大考生和家长详细介绍2024年招生政策、专业设置、培养方案等重要信息。本次直播将包含以下内容：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。',
-  image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-  viewers: '2.3万',
-  likes: '12.3万',
-  startTime: '2024-03-15 14:00',
-  duration: '01:23:45',
-  status: 'live',
-  tags: ['招生政策', '专业介绍', '答疑解惑', '清华大学', '高考'],
-  hostName: '清华大学招生办',
-  hostDescription: '官方直播间',
-  hostAvatar: '/pku-logo.png',
-  followers: '8.6万'
-},
-{
-        id: 6,
-        title: '华中科技大学工程专业介绍',
-        institution: '华中科技大学',
-        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-        status: '即将开始'
-    },
-    {
-        id: 7,
-        title: '西安交通大学医学院宣讲',
-        institution: '西安交通大学',
-        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
-        status: '回放'
-    },
-    {
-        id: 8,
-        title: '南京大学文科专业解读',
-        institution: '南京大学',
-        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
-        status: '直播中'
-    },
-    {
-        id: 9,
-        title: '浙江大学计算机学院',
-        institution: '浙江大学',
-        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-        status: '预约中'
-    },
-    {
-        id: 10,
-        title: '同济大学建筑学院',
-        institution: '同济大学',
-        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-        status: '即将开始'
-    }
-]
+// 从JSON文件加载直播数据
+const allStreamsData = ref(streamsData.streams)
 
 // 直播数据（将通过loadStreamData函数动态加载）
 const streamData = ref(null)
 
-// 相关推荐数据
-const relatedStreams = ref([
-  {
-    id: 2,
-    title: '清华大学招生宣讲会',
-    institution: '清华大学',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-    viewers: '1.8万',
-    status: 'live'
-  },
-  {
-    id: 3,
-    title: '复旦大学专业介绍',
-    institution: '复旦大学',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
-    viewers: '1.2万',
-    status: 'upcoming'
-  },
-  {
-    id: 4,
-    title: '上海交通大学招生咨询',
-    institution: '上海交通大学',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
-    viewers: '9500',
-    status: 'replay'
-  }
-])
+// 相关推荐数据（动态计算）
+const relatedStreams = computed(() => {
+  if (!streamData.value) return []
+
+  return allStreamsData.value
+    .filter(stream => stream.id !== streamData.value.id)
+    .slice(0, 4)
+    .map(stream => ({
+      id: stream.id,
+      title: stream.title,
+      institution: stream.institution,
+      image: stream.image,
+      status: stream.status,
+      statusText: stream.status
+    }))
+})
 
 // 方法
 const joinStream = () => {
@@ -292,9 +212,20 @@ const handleRelatedStreamClick = (stream) => {
 
 // 加载数据的函数
 const loadStreamData = () => {
-  const data = getData.find(item => item.id === streamId.value)
+  const data = allStreamsData.value.find(stream => stream.id === streamId.value)
   if (data) {
-    streamData.value = data
+    // 扩展数据以包含详情页需要的额外字段
+    streamData.value = {
+      ...data,
+      startTime: data.time || '2025-06-25 20:15',
+      duration: '01:23:45',
+      likes: data.viewers || '10万',
+      tags: ['招生政策', '专业介绍', '答疑解惑', data.institution, '高考'],
+      hostName: data.institution + '招生办',
+      hostDescription: '官方直播间',
+      hostAvatar: '/default-avatar.png',
+      followers: '8.6万'
+    }
     console.log('已加载直播数据:', data.title)
   } else {
     console.error('未找到对应的直播数据，ID:', streamId.value)

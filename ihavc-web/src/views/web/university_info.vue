@@ -263,6 +263,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import router from '../../router'
 import RecommendedStreamCard from '../../components/BriefingWeb/RecommendedStreamCard.vue'
+import streamsData from '../../data/streams.json'
 
 const isFavorite = ref(false)
 const currentSlide = ref(0)
@@ -341,41 +342,20 @@ const colleges = ref([
   }
 ])
 
-// 相关直播数据
-const relatedStreams = ref([
-  {
-    id: 1,
-    title: '复旦大学2025年招生宣讲会',
-    institution: '复旦大学',
-    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-    status: '直播中',
-    statusText: '直播中'
-  },
-  {
-    id: 2,
-    title: '计算机科学学院专业介绍',
-    institution: '复旦大学',
-    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614363_3265_thumb.jpg',
-    status: '即将开始',
-    statusText: '即将开始'
-  },
-  {
-    id: 3,
-    title: '医学院研究生招生说明会',
-    institution: '复旦大学',
-    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614343_6931_thumb.jpg',
-    status: '预约中',
-    statusText: '预约中'
-  },
-  {
-    id: 4,
-    title: '经济学院就业前景分析',
-    institution: '复旦大学',
-    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614363_4626_thumb.jpg',
-    status: '回放',
-    statusText: '回放'
-  }
-])
+// 相关直播数据（从JSON数据中筛选与当前学校相关的直播）
+const relatedStreams = computed(() => {
+  return streamsData.streams
+    .filter(stream => stream.institution === '复旦大学')
+    .slice(0, 4)
+    .map(stream => ({
+      id: stream.id,
+      title: stream.title,
+      institution: stream.institution,
+      image: stream.image,
+      status: stream.status,
+      statusText: stream.status
+    }))
+})
 
 // 计算属性
 const carouselStyle = computed(() => {
@@ -964,21 +944,21 @@ onUnmounted(() => {
 }
 
 .tab-item:hover {
-  color: #4299E1;
+  color: #ff6600;
 }
 
 .dark-mode .tab-item:hover {
-  color: #63B3ED;
+  color: #ff9933;
 }
 
 .tab-item.active {
-  color: #4299E1;
-  border-bottom-color: #4299E1;
+  color: #ff6600;
+  border-bottom-color: #ff6600;
 }
 
 .dark-mode .tab-item.active {
-  color: #63B3ED;
-  border-bottom-color: #63B3ED;
+  color: #ff9933;
+  border-bottom-color: #ff9933;
 }
 
 /* Tab内容区域 */
@@ -1083,7 +1063,7 @@ onUnmounted(() => {
 }
 
 .college-card:hover {
-  border-color: #4299E1;
+  border-color: #ff6600;
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
@@ -1091,7 +1071,7 @@ onUnmounted(() => {
 .college-icon {
   width: 60px;
   height: 60px;
-  background: linear-gradient(45deg, #4299E1, #667EEA);
+  background: linear-gradient(45deg, #ff6600, #ff9933);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1131,8 +1111,8 @@ onUnmounted(() => {
 
 .college-tag {
   padding: 4px 12px;
-  background-color: #E6FFFA;
-  color: #319795;
+  background-color: #fff3e6;
+  color: #ff6600;
   border-radius: 16px;
   font-size: 12px;
   font-weight: 600;
@@ -1140,7 +1120,7 @@ onUnmounted(() => {
 
 .dark-mode .college-tag {
   background-color: #2D3748;
-  color: #4FD1C5;
+  color: #ff9933;
 }
 
 /* 相关直播样式 */
