@@ -63,6 +63,12 @@ export const constantRoutes = [
         meta: { title: '中学信息' }
       },
       {
+        path: 'contact',
+        component: () => import('@/views/web/ContactUniversity.vue'),
+        name: 'ContactUniversity',
+        meta: { title: '高校沟通' }
+      },
+      {
         path: 'briefing',
         component: () => import('@/views/web/briefing-web.vue'),
         name: 'Briefing',
@@ -100,6 +106,12 @@ export const constantRoutes = [
         component: () => import('@/views/web/login.vue'),
         name: 'Login',
         meta: { title: '用户登录' }
+      },
+      {
+        path: 'profile',
+        component: () => import('@/views/web/Profile.vue'),
+        name: 'Profile',
+        meta: { title: '个人资料' }
       }
     ]
   },

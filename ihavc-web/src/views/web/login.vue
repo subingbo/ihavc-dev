@@ -176,7 +176,7 @@ const handleLogin = async () => {
         }
 
         // 跳转到首页
-        router.push('/')
+        router.push('/profile')
       } else {
         ElMessage.error('用户名或密码错误')
       }

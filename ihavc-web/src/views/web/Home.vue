@@ -20,6 +20,13 @@
             <p>查询全国高校信息</p>
           </router-link>
 
+          <router-link to="/contact" class="quick-link contact-link">
+            <div class="link-icon">💬</div>
+            <h3>高校沟通</h3>
+            <p>直接与招生老师交流</p>
+            <span class="live-badge">实时排队</span>
+          </router-link>
+
           <router-link to="/briefing" class="quick-link">
             <div class="link-icon">📢</div>
             <h3>宣讲会</h3>
