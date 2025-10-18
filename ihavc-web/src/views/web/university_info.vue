@@ -170,27 +170,88 @@
 
       <!-- 基本信息卡片 -->
       <div class="basic-info-card">
-        <h2 class="card-title">学校介绍</h2>
-        <div class="info-grid">
-          <div class="info-item">
-            <span class="info-label">学校地址:</span>
-            <span class="info-value">上海市杨浦区邯郸路220号</span>
+        <!-- Tab栏 -->
+        <div class="tab-container">
+          <div
+            v-for="tab in tabs"
+            :key="tab.id"
+            :class="['tab-item', { active: activeTab === tab.id }]"
+            @click="setActiveTab(tab.id)"
+          >
+            {{ tab.name }}
           </div>
-          <div class="info-item">
-            <span class="info-label">联系电话:</span>
-            <span class="info-value">021-65642222</span>
+        </div>
+
+        <!-- Tab内容区域 -->
+        <div class="tab-content">
+          <!-- 学校介绍Tab -->
+          <div v-if="activeTab === 'introduction'" class="tab-pane">
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">学校地址:</span>
+                <span class="info-value">上海市杨浦区邯郸路220号</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">联系电话:</span>
+                <span class="info-value">021-65642222</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">官方网址:</span>
+                <a class="info-link" href="https://www.fudan.edu.cn" target="_blank">https://www.fudan.edu.cn</a>
+              </div>
+              <div class="info-item">
+                <span class="info-label">招生网址:</span>
+                <a class="info-link" href="http://www.ao.fudan.edu.cn" target="_blank">http://www.ao.fudan.edu.cn</a>
+              </div>
+              <div class="info-item full-width">
+                <span class="info-label">办学理念:</span>
+                <span class="info-value">博学而笃志，切问而近思</span>
+              </div>
+            </div>
           </div>
-          <div class="info-item">
-            <span class="info-label">官方网址:</span>
-            <a class="info-link" href="https://www.fudan.edu.cn" target="_blank">https://www.fudan.edu.cn</a>
+
+          <!-- 二级学院Tab -->
+          <div v-if="activeTab === 'colleges'" class="tab-pane">
+            <div class="colleges-grid">
+              <div
+                v-for="college in colleges"
+                :key="college.id"
+                class="college-card"
+                @click="handleCollegeClick(college)"
+              >
+                <div class="college-icon">
+                  <el-icon><OfficeBuilding /></el-icon>
+                </div>
+                <h3 class="college-name">{{ college.name }}</h3>
+                <p class="college-description">{{ college.description }}</p>
+                <div class="college-tags">
+                  <span
+                    v-for="tag in college.tags"
+                    :key="tag"
+                    class="college-tag"
+                  >
+                    {{ tag }}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="info-item">
-            <span class="info-label">招生网址:</span>
-            <a class="info-link" href="http://www.ao.fudan.edu.cn" target="_blank">http://www.ao.fudan.edu.cn</a>
-          </div>
-          <div class="info-item full-width">
-            <span class="info-label">办学理念:</span>
-            <span class="info-value">博学而笃志，切问而近思</span>
+
+          <!-- 相关直播Tab -->
+          <div v-if="activeTab === 'streams'" class="tab-pane">
+            <div class="streams-grid">
+              <RecommendedStreamCard
+                v-for="stream in relatedStreams"
+                :key="stream.id"
+                :stream="stream"
+                @click="handleStreamClick"
+              />
+            </div>
+            <div v-if="relatedStreams.length === 0" class="empty-state">
+              <div class="empty-icon">📺</div>
+              <p class="empty-text">暂无相关直播内容</p>
+              <p class="empty-desc">请稍后查看更多精彩直播</p>
+            </div>
           </div>
         </div>
       </div>
@@ -200,10 +261,20 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import router from '../../router'
+import RecommendedStreamCard from '../../components/BriefingWeb/RecommendedStreamCard.vue'
 
 const isFavorite = ref(false)
 const currentSlide = ref(0)
 const autoPlayInterval = ref(null)
+const activeTab = ref('introduction')
+
+// Tab数据
+const tabs = ref([
+  { id: 'introduction', name: '学校介绍' },
+  { id: 'colleges', name: '二级学院' },
+  { id: 'streams', name: '相关直播' }
+])
 
 // 学校标签数据
 const universityTags = ref([
@@ -230,6 +301,82 @@ const carouselSlides = ref([
   }
 ])
 
+// 二级学院数据
+const colleges = ref([
+  {
+    id: 1,
+    name: '计算机科学学院',
+    description: '培养计算机科学与技术领域的高级专门人才，涵盖人工智能、软件工程等专业方向。',
+    tags: ['人工智能', '软件工程', '数据科学', '计算机科学']
+  },
+  {
+    id: 2,
+    name: '医学院',
+    description: '致力于培养医学领域的精英人才，拥有完善的临床医学和基础医学教育体系。',
+    tags: ['临床医学', '基础医学', '药学', '护理学']
+  },
+  {
+    id: 3,
+    name: '经济学院',
+    description: '培养经济学理论和实践相结合的高素质人才，涵盖金融、贸易、经济管理等领域。',
+    tags: ['经济学', '金融学', '国际贸易', '经济管理']
+  },
+  {
+    id: 4,
+    name: '文学院',
+    description: '传承中华优秀传统文化，培养人文社科领域的复合型人才。',
+    tags: ['中国语言文学', '历史学', '哲学', '新闻传播']
+  },
+  {
+    id: 5,
+    name: '法学院',
+    description: '培养具备扎实法律基础和实务能力的法律专业人才。',
+    tags: ['法学', '政治学', '社会学', '行政管理']
+  },
+  {
+    id: 6,
+    name: '管理学院',
+    description: '培养具有国际视野和创新精神的管理精英，涵盖工商管理等专业。',
+    tags: ['工商管理', '市场营销', '人力资源管理', '会计学']
+  }
+])
+
+// 相关直播数据
+const relatedStreams = ref([
+  {
+    id: 1,
+    title: '复旦大学2025年招生宣讲会',
+    institution: '复旦大学',
+    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+    status: '直播中',
+    statusText: '直播中'
+  },
+  {
+    id: 2,
+    title: '计算机科学学院专业介绍',
+    institution: '复旦大学',
+    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614363_3265_thumb.jpg',
+    status: '即将开始',
+    statusText: '即将开始'
+  },
+  {
+    id: 3,
+    title: '医学院研究生招生说明会',
+    institution: '复旦大学',
+    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614343_6931_thumb.jpg',
+    status: '预约中',
+    statusText: '预约中'
+  },
+  {
+    id: 4,
+    title: '经济学院就业前景分析',
+    institution: '复旦大学',
+    image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614363_4626_thumb.jpg',
+    status: '回放',
+    statusText: '回放'
+  }
+])
+
 // 计算属性
 const carouselStyle = computed(() => {
   return {
@@ -238,6 +385,11 @@ const carouselStyle = computed(() => {
 })
 
 // 方法
+const setActiveTab = (tabId) => {
+  activeTab.value = tabId
+  console.log('切换到Tab:', tabId)
+}
+
 const toggleFavorite = () => {
   isFavorite.value = !isFavorite.value
   console.log('关注状态:', isFavorite.value ? '已关注' : '未关注')
@@ -257,6 +409,21 @@ const showProbability = () => {
 
 const showPopularityHelp = () => {
   console.log('显示人气值说明')
+}
+
+const handleCollegeClick = (college) => {
+  console.log('点击学院:', college.name)
+}
+
+const handleStreamClick = (stream) => {
+  console.log('点击直播:', stream.title)
+  // 跳转到直播详情页
+  router.push({
+    name: 'LiveStreamDetail',
+    params: {
+      id: stream.id
+    }
+  })
 }
 
 // 轮播图方法
@@ -763,22 +930,75 @@ onUnmounted(() => {
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
   overflow: hidden;
-  padding: 24px;
 }
 
 .dark-mode .basic-info-card {
   background-color: #2D3748;
 }
 
-.card-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #1A202C;
-  margin: 0 0 16px 0;
+/* Tab栏样式 */
+.tab-container {
+  display: flex;
+  border-bottom: 2px solid #F7FAFC;
+  margin-bottom: 24px;
 }
 
-.dark-mode .card-title {
-  color: #EDF2F7;
+.dark-mode .tab-container {
+  border-bottom-color: #4A5568;
+}
+
+.tab-item {
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #718096;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 3px solid transparent;
+  position: relative;
+  background: transparent;
+}
+
+.dark-mode .tab-item {
+  color: #A0AEC0;
+}
+
+.tab-item:hover {
+  color: #4299E1;
+}
+
+.dark-mode .tab-item:hover {
+  color: #63B3ED;
+}
+
+.tab-item.active {
+  color: #4299E1;
+  border-bottom-color: #4299E1;
+}
+
+.dark-mode .tab-item.active {
+  color: #63B3ED;
+  border-bottom-color: #63B3ED;
+}
+
+/* Tab内容区域 */
+.tab-content {
+  padding: 0 24px 24px;
+}
+
+.tab-pane {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .info-grid {
@@ -842,6 +1062,136 @@ onUnmounted(() => {
   font-size: 18px;
 }
 
+/* 二级学院样式 */
+.colleges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.college-card {
+  background-color: #F7FAFC;
+  border-radius: 12px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.dark-mode .college-card {
+  background-color: #4A5568;
+}
+
+.college-card:hover {
+  border-color: #4299E1;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.college-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(45deg, #4299E1, #667EEA);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: white;
+  font-size: 24px;
+}
+
+.college-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #1A202C;
+  margin: 0 0 12px 0;
+}
+
+.dark-mode .college-name {
+  color: #EDF2F7;
+}
+
+.college-description {
+  font-size: 14px;
+  color: #718096;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.dark-mode .college-description {
+  color: #A0AEC0;
+}
+
+.college-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.college-tag {
+  padding: 4px 12px;
+  background-color: #E6FFFA;
+  color: #319795;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dark-mode .college-tag {
+  background-color: #2D3748;
+  color: #4FD1C5;
+}
+
+/* 相关直播样式 */
+.streams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.stream-item {
+  cursor: pointer;
+}
+
+/* 空状态样式 */
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+.empty-text {
+  font-size: 18px;
+  font-weight: 500;
+  color: #333;
+  margin: 0 0 8px 0;
+}
+
+.dark-mode .empty-text {
+  color: #EDF2F7;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+.dark-mode .empty-desc {
+  color: #A0AEC0;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .header-content {
@@ -878,6 +1228,55 @@ onUnmounted(() => {
 
   .carousel-button .material-symbols-outlined {
     font-size: 16px;
+  }
+
+  .tab-container {
+    overflow-x: auto;
+  }
+
+  .tab-item {
+    padding: 12px 16px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .colleges-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .college-card {
+    padding: 20px;
+  }
+
+  .streams-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tab-item {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .college-card {
+    padding: 16px;
+  }
+
+  .college-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+
+  .college-name {
+    font-size: 16px;
+  }
+
+  .college-description {
+    font-size: 13px;
   }
 }
 </style>

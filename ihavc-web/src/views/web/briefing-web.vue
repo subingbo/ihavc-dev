@@ -81,6 +81,14 @@
 
         <!-- 直播卡片网格 -->
         <div class="streams-grid">
+            <!-- 空状态提示 -->
+            <div v-if="allStreams.length === 0" class="empty-state">
+                <div class="empty-icon">📺</div>
+                <p class="empty-text">暂无相关直播内容</p>
+                <p class="empty-desc">请尝试切换其他标签或调整筛选条件</p>
+            </div>
+            
+            <!-- 直播卡片 -->
             <div 
                 v-for="stream in allStreams" 
                 :key="stream.id"
@@ -181,69 +189,83 @@ const selectedNature = ref('all')
 const selectedLevel = ref('all')
 const searchQuery = ref('')
 
-// 合并所有直播数据
+// 合并所有直播数据并根据tab筛选
 const allStreams = computed(() => {
-    return [
+    const allData = [
         ...sidebarStreams.value,
         ...recommendedStreams.value
     ]
+    
+    // 根据当前激活的tab筛选数据
+    if (activeTopTab.value === 'schools') {
+        // 直播院校：显示正在直播的内容
+        return allData.filter(stream => stream.status === '直播中')
+    } else if (activeTopTab.value === 'preview') {
+        // 直播预告：显示即将开始和预约中的内容
+        return allData.filter(stream => stream.status === '即将开始' || stream.status === '预约中')
+    } else if (activeTopTab.value === 'replay') {
+        // 直播回放：显示回放内容
+        return allData.filter(stream => stream.status === '回放')
+    }
+    
+    return allData
 })
 
 // 侧边栏直播列表数据
 const sidebarStreams = ref([
     {
         id: 1,
-        title: '广东培正学院智领商业未来：创新·领导力·国际视野',
-        institution: '广东培正学院',
+        title: '华南理工大学2025年夏季高考招生直播咨询会',
+        institution: '华南理工大学',
         image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-        viewers: '2.3万',
-        time: '2025-06-30 15:00-16:00',
-        status: '回放'
+        viewers: '12.5万',
+        time: '2025-06-25 20:15-21:15',
+        status: '直播中'
     },
     {
         id: 2,
-        title: '广东培正学院 洞见经济新博弈：数据·金融·全球竞争力',
-        institution: '广东培正学院',
+        title: '中山大学2025年夏季高考招生直播咨询会',
+        institution: '中山大学',
         image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-        viewers: '1.8万',
-        time: '2025-06-30 10:00-11:00',
-        status: '回放'
+        viewers: '8.3万',
+        time: '2025-06-25 20:15-21:15',
+        status: '预约中'
     },
     {
         id: 3,
-        title: '广东松山职业技术学院2025年夏季高考招生直播咨询会（一）',
-        institution: '广东松山职业技术学院',
+        title: '暨南大学2025年夏季高考招生直播咨询会',
+        institution: '暨南大学',
         image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
-        viewers: '1.2万',
-        time: '2025-06-28 18:45-19:45',
-        status: '回放'
+        viewers: '6.7万',
+        time: '2025-06-25 20:15-21:15',
+        status: '即将开始'
     },
     {
         id: 4,
-        title: '广东松山职业技术学院2025年夏季高考招生直播咨询会（二）',
-        institution: '广东松山职业技术学院',
+        title: '华南师范大学2025年夏季高考招生直播咨询会',
+        institution: '华南师范大学',
         image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
-        viewers: '9500',
-        time: '2025-06-28 17:30-18:30',
-        status: '回放'
+        viewers: '4.2万',
+        time: '2025-06-25 20:15-21:15',
+        status: '直播中'
     },
     {
         id: 5,
-        title: '广东财贸职业学院2025年夏季高考招生直播咨询会-基础...',
-        institution: '广东财贸职业学院',
+        title: '深圳大学2025年夏季高考招生直播咨询会',
+        institution: '深圳大学',
         image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-        viewers: '7800',
-        time: '2025-06-26 19:00-20:00',
+        viewers: '3.8万',
+        time: '2025-06-25 20:15-21:15',
         status: '回放'
     },
     {
         id: 6,
-        title: '广东培正学院创艺无界设计，文化产业融合',
-        institution: '广东培正学院',
+        title: '广东工业大学2025年夏季高考招生直播咨询会',
+        institution: '广东工业大学',
         image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-        viewers: '6200',
-        time: '2025-06-26 15:00-16:00',
-        status: '回放'
+        viewers: '7200',
+        time: '2025-06-25 20:15-21:15',
+        status: '预约中'
     },
     {
         id: 7,
@@ -623,6 +645,36 @@ onMounted(() => {
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* 空状态样式 */
+.empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.6;
+}
+
+.empty-text {
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+    margin: 0 0 8px 0;
+}
+
+.empty-desc {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
 }
 
 /* 响应式设计 */
