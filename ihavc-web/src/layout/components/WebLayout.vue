@@ -22,6 +22,15 @@
               >
                 高校
               </router-link>
+              <!-- 新增高校沟通导航项 -->
+              <router-link
+                  to="/contact"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'contact' }"
+                  @click="setCurrentNav('contact')"
+              >
+                高校沟通
+              </router-link>
               <router-link
                   to="/school"
                   class="nav-link"
