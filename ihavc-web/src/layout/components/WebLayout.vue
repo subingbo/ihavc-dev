@@ -5,13 +5,6 @@
       <div class="container">
         <div class="header-content">
           <div class="header-left">
-            <div class="logo">
-              <img
-                  class="logo-img"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmbpyxtjllUfRN48Ylc60GF4ZJQ_PZzaGMGOwhj4a9naZB3iPABoAJ26mO_EGIaPk8FCmc-7DzOv_oyXCkC7Ha1PM7pXisRfccmUWj9AmiAXbM9CsvG8iI0iL1FxzMPi4s_RvT7SsR-D7ysF9OWMMuRt9rkvwmH6AWlhP2BQseWzIkTpFppCSPqgbznu9rmMDNeLACSuKCTEFJHYF0_FgJ35YtahQxCKO9pcpGg04E1-XF4KOC-CInCGL-o4yG6m2B2qEf33gVSafV"
-                  alt="Logo"
-              />
-            </div>
             <nav class="nav">
               <router-link
                   to="/"
@@ -43,17 +36,16 @@
                   :class="{ active: currentNav === 'seminars' }"
                   @click="setCurrentNav('seminars')"
               >
-                直播
+                直播院校
               </router-link>
-              <div
+              <router-link
+                  to="/lecture"
                   class="nav-link"
-                  style="cursor:pointer"
-                  :class="{ active: currentNav === 'news' }"
-
-                  @click="setCurrentNav('news');forceJump()"
+                  :class="{ active: currentNav === 'lecture' }"
+                  @click="setCurrentNav('lecture')"
               >
-                在线宣讲
-              </div>
+                在线宣讲会
+              </router-link>
             </nav>
           </div>
           <div class="header-right">
@@ -61,7 +53,7 @@
               <input
                   v-model="searchKeyword"
                   class="search-input"
-                  placeholder="查大学、查专业、问报考"
+                  placeholder="查大学"
                   type="text"
                   @keyup.enter="handleSearch"
               />
@@ -69,7 +61,7 @@
             </div>
             <span class="location">广东 [切换]</span>
             <el-icon><BellFilled /></el-icon>
-            <button class="login-btn" @click="handleLogin">登录/注册</button>
+            <router-link to="/login" class="login-btn">登录/注册</router-link>
           </div>
         </div>
       </div>
@@ -106,6 +98,8 @@ const updateNavFromRoute = () => {
     currentNav.value = 'schools'
   } else if (path === '/briefing') {
     currentNav.value = 'seminars'
+  } else if (path === '/lecture') {
+    currentNav.value = 'lecture'
   }
 }
 
@@ -122,26 +116,10 @@ const handleSearch = () => {
   // 执行搜索逻辑
 }
 
-const handleLogin = () => {
-  console.log('登录/注册')
-}
 
 onMounted(() => {
   updateNavFromRoute()
 })
-</script>
-
-<script>
-export default{
-methods:{
-
-forceJump()
-{
-window.location.assign('/message-center.html')
-console.log("11")
-}
-}
-}
 </script>
 
 <style scoped>
@@ -298,18 +276,21 @@ console.log("11")
 }
 
 .login-btn {
+  display: inline-block;
   padding: 8px 16px;
   color: #FF7800;
   border: 1px solid #FF7800;
   border-radius: 4px;
   background: transparent;
-  cursor: pointer;
+  text-decoration: none;
+  font-size: 14px;
   transition: all 0.3s ease;
 }
 
 .login-btn:hover {
   background-color: #FF7800;
   color: white;
+  text-decoration: none;
 }
 
 /* 主要内容区域 */

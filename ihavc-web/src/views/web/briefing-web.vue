@@ -27,7 +27,7 @@
             <!-- 主直播展示区域 -->
             <div class="main-stream">
                 <div class="stream-video">
-                    <img :src="currentStream.thumbnail" :alt="currentStream.title">
+                    <img :src="currentStream.image" :alt="currentStream.title">
                     <div class="live-indicator">🔴 直播中</div>
                     <div class="viewer-count">👥 {{ currentStream.viewers }}人观看</div>
                 </div>
@@ -58,7 +58,7 @@
                         @click="switchStream(stream)"
                     >
                         <div class="stream-thumbnail">
-                            <img :src="stream.thumbnail" :alt="stream.title">
+                            <img :src="stream.image" :alt="stream.title">
                             <div class="thumbnail-overlay">{{ stream.duration }}</div>
                         </div>
                         <div class="stream-details">
@@ -78,7 +78,7 @@
         <div class="recommended-section">
             <h3 class="section-title">推荐直播</h3>
             <div class="recommended-grid">
-                <div 
+                <!-- <div 
                     v-for="stream in recommendedStreams" 
                     :key="stream.id"
                     class="recommended-item"
@@ -94,178 +94,185 @@
                         <h4 class="recommended-title">{{ stream.title }}</h4>
                         <p class="recommended-institution">{{ stream.institution }}</p>
                     </div>
-                </div>
+                </div> -->
+                <RecommendedStreamCard
+                v-for="stream in recommendedStreams"
+                :key="stream.id"
+                :stream="stream"
+                @click="goToLiveDetail(stream.id)"
+                />
             </div>
         </div>
     </div>
 </template>
 
-<script>
+<script setup>
 import { ref, computed, onMounted } from 'vue'
+import RecommendedStreamCard from '../../components/BriefingWeb/RecommendedStreamCard.vue'
+import router from '../../router'
 
-export default {
-    name: 'BriefingWeb',
-    setup() {
-        // 响应式数据
-        const searchQuery = ref('')
-        const selectedCategory = ref('全部')
+// 响应式数据
+const searchQuery = ref('')
+const selectedCategory = ref('全部')
 
-        // 分类数据
-        const categories = ref(['全部', '技术分享', '学术讲座', '企业培训', '在线课程', '研讨会'])
+// 分类数据
+const categories = ref(['全部', '技术分享', '学术讲座', '企业培训', '在线课程', '研讨会'])
 
-        // 当前主直播数据
-        const currentStream = ref({
-            id: 1,
-            title: '北京大学2024年招生宣讲会',
-            institution: '北京大学',
-            description: '北京大学招生办公室为广大考生和家长详细介绍2024年招生政策、专业设置、培养方案等重要信息。',
-            image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-            viewers: '2.3万',
-            tags: ['招生政策', '专业介绍', '答疑解惑'],
-            status: 'live'
-        })
+// 当前主直播数据
+const currentStream = ref({
+    id: 1,
+    title: '北京大学2024年招生宣讲会',
+    institution: '北京大学',
+    description: '北京大学招生办公室为广大考生和家长详细介绍2024年招生政策、专业设置、培养方案等重要信息。',
+    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
+    viewers: '2.3万',
+    tags: ['招生政策', '专业介绍', '答疑解惑'],
+    status: 'live'
+})
 
-        // 侧边栏直播列表数据
-        const sidebarStreams = ref([
-            {
-                id: 1,
-                title: '北京大学2024年招生宣讲会',
-                institution: '北京大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-                viewers: '2.3万',
-                duration: '1:23:45',
-                startTime: '14:00',
-                status: 'live'
-            },
-            {
-                id: 2,
-                title: '清华大学招生宣讲会',
-                institution: '清华大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-                viewers: '1.8万',
-                duration: '0:45:12',
-                startTime: '10:00',
-                status: 'live'
-            },
-            {
-                id: 3,
-                title: '复旦大学专业介绍',
-                institution: '复旦大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
-                viewers: '1.2万',
-                duration: '2:10:30',
-                startTime: '15:30',
-                status: 'live'
-            },
-            {
-                id: 4,
-                title: '上海交通大学招生咨询',
-                institution: '上海交通大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
-                viewers: '9500',
-                duration: '0:32:18',
-                startTime: '16:00',
-                status: 'live'
-            },
-            {
-                id: 5,
-                title: '中山大学线上开放日',
-                institution: '中山大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-                viewers: '7800',
-                duration: '1:05:42',
-                startTime: '09:30',
-                status: 'live'
-            }
-        ])
-
-        // 推荐直播数据
-        const recommendedStreams = ref([
-            {
-                id: 6,
-                title: '华中科技大学工程专业介绍',
-                institution: '华中科技大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-                status: '即将开始'
-            },
-            {
-                id: 7,
-                title: '西安交通大学医学院宣讲',
-                institution: '西安交通大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
-                status: '回放'
-            },
-            {
-                id: 8,
-                title: '南京大学文科专业解读',
-                institution: '南京大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
-                status: '直播中'
-            },
-            {
-                id: 9,
-                title: '浙江大学计算机学院',
-                institution: '浙江大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
-                status: '预约中'
-            },
-            {
-                id: 10,
-                title: '同济大学建筑学院',
-                institution: '同济大学',
-                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
-                status: '即将开始'
-            }
-        ])
-
-        // 计算属性
-        const activeCategory = computed(() => {
-            return categories.value.find(category => category.active)
-        })
-
-        // 方法
-        const setActiveCategory = (categoryId) => {
-            categories.value.forEach(category => {
-                category.active = category.id === categoryId
-            })
-        }
-
-        const switchStream = (stream) => {
-            currentStream.value = stream;
-        }
-
-        const joinStream = (stream) => {
-            console.log('加入直播:', stream)
-            // 这里可以添加加入直播的逻辑
-        }
-
-        const bookmarkStream = (stream) => {
-            console.log('收藏直播:', stream)
-            // 这里可以添加收藏直播的逻辑
-        }
-
-        const handleSearch = () => {
-            console.log('搜索关键词:', searchKeyword.value)
-            // 执行搜索逻辑
-        }
-
-        onMounted(() => {
-            console.log('BriefingWeb 组件已挂载')
-        })
-
-        return {
-            searchQuery,
-            selectedCategory,
-            categories,
-            currentStream,
-            sidebarStreams,
-            recommendedStreams,
-            switchStream,
-            joinStream,
-            bookmarkStream
-        }
+// 侧边栏直播列表数据
+const sidebarStreams = ref([
+    {
+        id: 1,
+        title: '北京大学2024年招生宣讲会',
+        institution: '北京大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
+        viewers: '2.3万',
+        duration: '1:23:45',
+        startTime: '14:00',
+        status: 'live'
+    },
+    {
+        id: 2,
+        title: '清华大学招生宣讲会',
+        institution: '清华大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
+        viewers: '1.8万',
+        duration: '0:45:12',
+        startTime: '10:00',
+        status: 'live'
+    },
+    {
+        id: 3,
+        title: '复旦大学专业介绍',
+        institution: '复旦大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
+        viewers: '1.2万',
+        duration: '2:10:30',
+        startTime: '15:30',
+        status: 'live'
+    },
+    {
+        id: 4,
+        title: '上海交通大学招生咨询',
+        institution: '上海交通大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
+        viewers: '9500',
+        duration: '0:32:18',
+        startTime: '16:00',
+        status: 'live'
+    },
+    {
+        id: 5,
+        title: '中山大学线上开放日',
+        institution: '中山大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
+        viewers: '7800',
+        duration: '1:05:42',
+        startTime: '09:30',
+        status: 'live'
     }
+])
+
+// 推荐直播数据
+const recommendedStreams = ref([
+    {
+        id: 6,
+        title: '华中科技大学工程专业介绍',
+        institution: '华中科技大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
+        status: '即将开始'
+    },
+    {
+        id: 7,
+        title: '西安交通大学医学院宣讲',
+        institution: '西安交通大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFdUi5hdi5aZgyCzFz3iVf82vhKwHvk21toHMdCNKD4GmbaYqXO8tMfejyCVUbB9vFobydi0lIh4nFSzr2WN4kmv-ttRfSA9I7SQvZ0ixV0eNYQqRAbcSBhDCqgP3oCBG8J5mQgPnvjsoODG8uGWZUmg51E9ZCjSMA9_fI2TrbXtIH_QX-PqFW_pPgiFI38qexVcjujsl-5OSpgPtlaGtMC42-Cwww0nCBeys5s6mKjx1K6UvuEXLZS8JBCwuA9RxykiALl21x3zjy',
+        status: '回放'
+    },
+    {
+        id: 8,
+        title: '南京大学文科专业解读',
+        institution: '南京大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQ9i5epKpGQVpmKfPjRgMiJaVZ7AtRdzt1iT7FTu0hBHMwdbwcbaKFNlJMU4KoleaEvtobjlCI1tOClGR_KdH16DkePTP3VVOzAsNdRMkk3HDZLvjnppylZfAHRiwzOtQmo38l4smblJ6jVQQZg05KLUd83y1y8N_ydn8gyniJQqUUPDEGzNJmQka4HwDnMqKj90fAG9QSanM7NcG-trbqR4o2ezu_t9rhprUvEi-HOxq5TBAeo_1EWAWCK7NWefsrkmX469gqMRiT',
+        status: '直播中'
+    },
+    {
+        id: 9,
+        title: '浙江大学计算机学院',
+        institution: '浙江大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCymv6CxAzshIP6OUzPU03xgx7g7I7HLxBStKqLXBE2pttO6IT0P2Gc4ava0qNsCIRZlFqitfgxyCuOeUEzcOeItHTypEfzs1aqmz8HKL47GuaZ5jn6jJGJBzJJKT0v_UTJWEzR28uiFv0_LC569edu5rovdU84drHGPwRwi91Db6GN8t1Ydh32KgM_CcdN4XXoafL6AGNUihomCb6aDc-kCnXKrHpHOBO2Ix-j6j0FSk-C1tWUeicDTdhZeYNI8kGBXqOz6up6I_zu',
+        status: '预约中'
+    },
+    {
+        id: 10,
+        title: '同济大学建筑学院',
+        institution: '同济大学',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuANWlnlHhGv5e794cD73Nqa6c-4XzFM4SiBAj8LlsIec9hXo99uwYq8a3v-XBdLotxA40j6DkkjMIKo6jxzp71uJEG1pG7HVOpsFkr17avBYAPZMdKws5w0Z_LWAA9EKDPZIrLLAww5I1ksP3GWzxrwM6Dc_m4M8Af15iXbv6jLgSds6XueKl1OygwP1sDLvRwIxbnmNhWsdLEzqoQAr1I8FZrMe4eXFNqKI1QMSttYR7BX3xWQyKumcFYe8G3laQ2rw8Tbz5N6ZtRp',
+        status: '即将开始'
+    }
+])
+
+// 计算属性
+const activeCategory = computed(() => {
+    return categories.value.find(category => category.active)
+})
+
+// 方法
+const setActiveCategory = (categoryId) => {
+    categories.value.forEach(category => {
+        category.active = category.id === categoryId
+    })
 }
+
+const switchStream = (stream) => {
+    currentStream.value = stream;
+}
+
+const joinStream = () => {
+    console.log('加入直播:', currentStream.value.title)
+    // 跳转到对应直播详情页
+    router.push({
+        name: 'LiveStreamDetail',
+        params: {
+            id: currentStream.value.id
+        }
+    })
+}
+
+const bookmarkStream = (stream) => {
+    console.log('收藏直播:', stream)
+    // 这里可以添加收藏直播的逻辑
+}
+
+const handleSearch = () => {
+    console.log('搜索关键词:', searchQuery.value)
+    // 执行搜索逻辑
+}
+
+// 点击直播卡片跳转
+const goToLiveDetail = (liveID) => {
+    router.push({
+        name:'LiveStreamDetail',
+        params:{
+            id:liveID
+        }
+    })
+}
+
+onMounted(() => {
+    console.log('BriefingWeb 组件已挂载')
+})
 </script>
 
 <style scoped>

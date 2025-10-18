@@ -17,7 +17,7 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, computed } from 'vue'
+import { defineEmits, computed } from 'vue'
 
 // 定义组件属性
 const props = defineProps({

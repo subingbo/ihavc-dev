@@ -57,16 +57,60 @@ export const constantRoutes = [
         meta: { title: '中学库' }
       },
       {
+        path: 'school_info',
+        name: 'school_info',
+        component: () => import('@/views/web/middle-school-info.vue'),
+        meta: { title: '中学信息' }
+      },
+      {
         path: 'briefing',
         component: () => import('@/views/web/briefing-web.vue'),
         name: 'Briefing',
-        meta: { title: '宣讲会' }
+        meta: { title: '直播' },
+      },
+      {
+        path: 'lecture',
+        component: () => import('@/views/web/lecture-web.vue'),
+        name: 'Lecture',
+        meta: { title: '在线宣讲' },
+      },
+      {
+        path: '/lecture/:id',
+        name: 'LectureDetail',
+        component: () => import('@/components/LectureWeb/LectureDetailNew.vue'),
+        props: true
+      },
+      // 直播的详情页
+      {
+        path: '/live/:id',
+        name: 'LiveStreamDetail',
+        component: () => import("@/components/BriefingWeb/LiveStreamDetail.vue"),
+        props: true
+      },
+      // 注册页面
+      {
+        path: 'register',
+        component: () => import('@/views/web/register.vue'),
+        name: 'Register',
+        meta: { title: '用户注册' }
+      },
+      // 登录页面
+      {
+        path: 'login',
+        component: () => import('@/views/web/login.vue'),
+        name: 'Login',
+        meta: { title: '用户登录' }
       }
     ]
   },
   {
+    path: '/404',
+    component: () => import('@/views/error/404.vue'),
+    hidden: true
+  },
+  {
     path: "/:pathMatch(.*)*",
-    redirect: '/university'
+    redirect: '/404'
   }
 ]
 
