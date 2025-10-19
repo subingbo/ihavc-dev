@@ -199,6 +199,12 @@
             <artifactId>druid-spring-boot-starter</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-common</artifactId>
+            <version>3.9.0</version>
+        </dependency>
+
 <!--        quartz定时任务-->
         <!-- 定时任务 -->
         <dependency>
@@ -210,6 +216,12 @@
                     <artifactId>c3p0</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-system</artifactId>
+            <version>3.9.0</version>
+            <scope>compile</scope>
         </dependency>
 
     </dependencies>
