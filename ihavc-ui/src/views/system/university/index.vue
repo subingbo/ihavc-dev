@@ -25,38 +25,6 @@
                         @keyup.enter="handleQuery"
                 />
             </el-form-item>
-<!--            <el-form-item label="是否985院校" prop="is985">-->
-<!--                <el-input-->
-<!--                        v-model="queryParams.is985"-->
-<!--                        placeholder="请输入是否985院校"-->
-<!--                        clearable-->
-<!--                        @keyup.enter="handleQuery"-->
-<!--                />-->
-<!--            </el-form-item>-->
-<!--            <el-form-item label="是否211院校" prop="is211">-->
-<!--                <el-input-->
-<!--                        v-model="queryParams.is211"-->
-<!--                        placeholder="请输入是否211院校"-->
-<!--                        clearable-->
-<!--                        @keyup.enter="handleQuery"-->
-<!--                />-->
-<!--            </el-form-item>-->
-<!--            <el-form-item label="是否双一流" prop="isDoubleFirstClass">-->
-<!--                <el-input-->
-<!--                        v-model="queryParams.isDoubleFirstClass"-->
-<!--                        placeholder="请输入是否双一流"-->
-<!--                        clearable-->
-<!--                        @keyup.enter="handleQuery"-->
-<!--                />-->
-<!--            </el-form-item>-->
-<!--            <el-form-item label="是否省重点" prop="isProvincialKey">-->
-<!--                <el-input-->
-<!--                        v-model="queryParams.isProvincialKey"-->
-<!--                        placeholder="请输入是否省重点"-->
-<!--                        clearable-->
-<!--                        @keyup.enter="handleQuery"-->
-<!--                />-->
-<!--            </el-form-item>-->
             <el-form-item>
                 <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
                 <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -101,6 +69,14 @@
                         @click="handleExport"
                         v-hasPermi="['system:university:export']"
                 >导出</el-button>
+            </el-col>
+            <el-col :span="1.5">
+                <el-button
+                    type="success"
+                    icon="el-icon-upload"
+                    size="mini"
+                    @click="universityOpen = true"
+                >批量导入院校信息</el-button>
             </el-col>
             <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
@@ -156,11 +132,45 @@
                 </div>
             </template>
         </el-dialog>
+
+        <!-- 添加或修改批量上传院校信息对话框 -->
+        <el-dialog :title="universityTitle" v-model="universityOpen" width="500px" center append-to-body>
+            <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+                <!--action 后台的接口地址 -->
+                <!--headers 后端的接口需要的请求头 -->
+                <el-upload
+                    style="text-align: center"
+                    drag
+                    ref="uploadRef"
+                    :limit="1"
+                    accept=".xlsx"
+                    :action="upload.url"
+                    :headers="upload.headers"
+                    :file-list="upload.fileList"
+                    :on-progress="handleFileUploadProgress"
+                    :on-success="handleFileSuccess"
+                    :auto-upload="false"
+                >
+                    <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+                    <div class="el-upload__text">拖拽文件到此处或 <em>点击上传</em></div>
+                    <div class="el-upload__tip" slot="tip">仅限xlsx文件</div>
+                </el-upload>
+            </el-form>
+            <template #footer>
+                <div class="dialog-footer">
+                    <el-button type="primary" :loading="upload.isUploading" @click="submitUpload">确 定</el-button>
+                    <el-button @click="universityOpen = false">取 消</el-button>
+                </div>
+            </template>
+        </el-dialog>
+
     </div>
 </template>
 
 <script setup name="University">
 import { listUniversity, getUniversity, delUniversity, addUniversity, updateUniversity } from "@/api/system/university"
+import { getToken } from "@/utils/auth";
+import { UploadFilled } from '@element-plus/icons-vue'
 
 const { proxy } = getCurrentInstance()
 
@@ -173,6 +183,20 @@ const single = ref(true)
 const multiple = ref(true)
 const total = ref(0)
 const title = ref("")
+const universityTitle = ref("")
+const universityOpen = ref(false)
+const uploadRef = ref({})
+// 上传参数
+const upload = ref({
+    // 是否禁用上传
+    isUploading: false,
+    // 设置上传的请求头部
+    headers: { Authorization: "Bearer " + getToken() },
+    // 上传的地址
+    url: import.meta.env.VITE_APP_BASE_API + "/system/university/excelUpload",
+    // 上传的文件列表
+    fileList: []
+})
 
 const data = reactive({
     form: {},
@@ -266,7 +290,7 @@ function resetQuery() {
 // 多选框选中数据
 function handleSelectionChange(selection) {
     ids.value = selection.map(item => item.universityId)
-    single.value = selection.length != 1
+    single.value = selection.length !== 1
     multiple.value = !selection.length
 }
 
@@ -325,6 +349,26 @@ function handleExport() {
     proxy.download('system/university/export', {
         ...queryParams.value
     }, `university_${new Date().getTime()}.xlsx`)
+}
+
+// 文件提交处理
+function submitUpload() {
+    uploadRef.value.submit();
+}
+// 文件上传中处理
+function handleFileUploadProgress(event, file, fileList) {
+    upload.isUploading = true;
+}
+
+// 文件上传成功处理
+function handleFileSuccess(response, file, fileList) {
+    upload.isUploading = false;
+    this.form.filePath = response.url;
+    if (response.code !== 200) {
+        this.msgError(response.msg)
+    } else {
+        this.msgSuccess(response.msg);
+    }
 }
 
 getList()
