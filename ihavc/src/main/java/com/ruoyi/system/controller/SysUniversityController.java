@@ -1,10 +1,19 @@
 package com.ruoyi.system.controller;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.common.config.RuoYiConfig;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +32,7 @@ import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.service.ISysUniversityService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 院校信息Controller
@@ -118,4 +128,25 @@ public class SysUniversityController extends BaseController
     {
         return toAjax(sysUniversityService.deleteSysUniversityByUniversityIds(universityIds));
     }
+
+    /**
+     * 实现批量上传
+     */
+    @ApiOperation("实现批量上传")
+    @Log(title = "实现批量上传", businessType = BusinessType.UPDATE)
+    @PostMapping("/excelUpload")
+    public AjaxResult excelUpload(MultipartFile file) throws IOException {
+        if (file.isEmpty()) {
+            return AjaxResult.error("上传文件为空");
+        }
+        String path = RuoYiConfig.getUploadPath() + "/university";
+        File desc = new File(path + "/" + file.getOriginalFilename());
+        file.transferTo(desc);
+        /* 实现将Excel数据批量存入数据库 */
+        /*================================================================================================*/
+
+        /*================================================================================================*/
+        return AjaxResult.success();
+    }
+
 }

@@ -1,36 +1,29 @@
 <template>
   <div class="school-page">
-
     <!-- 主要内容 -->
     <div class="container">
       <!-- 高校库 -->
       <div class="card school-library">
-<!--        <div class="card-header">-->
-<!--          <button class="tab-btn active">院校</button>-->
-<!--          <div class="search-container2">-->
-<!--            <input-->
-<!--                v-model="universitySearch"-->
-<!--                class="search-input"-->
-<!--                placeholder="请输入院校名称"-->
-<!--                type="text"-->
-<!--                @keyup.enter="handleUniversitySearch"-->
-<!--            />-->
-<!--            <button class="search-btn" @click="handleUniversitySearch">搜索</button>-->
-<!--          </div>-->
-<!--        </div>-->
-
         <!-- 筛选条件 -->
         <div class="filter-section">
           <div class="filter-item">
             <span class="filter-label">院校所属:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedProvince === '全部' }"
+                  href="#"
+                  @click.prevent="filterByProvince('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="province in provinces"
                   :key="province"
                   class="filter-option"
+                  :class="{ active: selectedProvince === province }"
                   href="#"
-                  @click="filterByProvince(province)"
+                  @click.prevent="filterByProvince(province)"
               >
                 {{ province }}
               </a>
@@ -40,13 +33,21 @@
           <div class="filter-item">
             <span class="filter-label">院校类型:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedType === '全部' }"
+                  href="#"
+                  @click.prevent="filterByType('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="type in universityTypes"
                   :key="type"
                   class="filter-option"
+                  :class="{ active: selectedType === type }"
                   href="#"
-                  @click="filterByType(type)"
+                  @click.prevent="filterByType(type)"
               >
                 {{ type }}
               </a>
@@ -56,13 +57,21 @@
           <div class="filter-item">
             <span class="filter-label">办学类型:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedSchoolType === '全部' }"
+                  href="#"
+                  @click.prevent="filterBySchoolType('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="schoolType in schoolTypes"
                   :key="schoolType"
                   class="filter-option"
+                  :class="{ active: selectedSchoolType === schoolType }"
                   href="#"
-                  @click="filterBySchoolType(schoolType)"
+                  @click.prevent="filterBySchoolType(schoolType)"
               >
                 {{ schoolType }}
               </a>
@@ -70,31 +79,47 @@
           </div>
 
           <div class="filter-item">
-                      <span class="filter-label">办学层次:</span>
-                      <div class="filter-options">
-                        <a class="filter-option active" href="#">全部</a>
-                        <a
-                            v-for="schoolType in schoolLevels"
-                            :key="schoolType"
-                            class="filter-option"
-                            href="#"
-                            @click="filterBySchoolType(schoolType)"
-                        >
-                          {{ schoolType }}
-                        </a>
-                      </div>
-                    </div>
+            <span class="filter-label">办学层次:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedLevel === '全部' }"
+                  href="#"
+                  @click.prevent="filterByLevel('全部')"
+              >
+                全部
+              </a>
+              <a
+                  v-for="level in schoolLevels"
+                  :key="level"
+                  class="filter-option"
+                  :class="{ active: selectedLevel === level }"
+                  href="#"
+                  @click.prevent="filterByLevel(level)"
+              >
+                {{ level }}
+              </a>
+            </div>
+          </div>
 
           <div class="filter-item">
             <span class="filter-label">院校特色:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedFeature === '全部' }"
+                  href="#"
+                  @click.prevent="filterByFeature('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="feature in universityFeatures"
                   :key="feature"
                   class="filter-option"
+                  :class="{ active: selectedFeature === feature }"
                   href="#"
-                  @click="filterByFeature(feature)"
+                  @click.prevent="filterByFeature(feature)"
               >
                 {{ feature }}
               </a>
@@ -104,13 +129,21 @@
           <div class="filter-item">
             <span class="filter-label">所属部委:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedDepartment === '全部' }"
+                  href="#"
+                  @click.prevent="filterByDepartment('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="department in departments"
                   :key="department"
                   class="filter-option"
+                  :class="{ active: selectedDepartment === department }"
                   href="#"
-                  @click="filterByDepartment(department)"
+                  @click.prevent="filterByDepartment(department)"
               >
                 {{ department }}
               </a>
@@ -120,16 +153,40 @@
           <div class="filter-item">
             <span class="filter-label">其他标签:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedTag === '全部' }"
+                  href="#"
+                  @click.prevent="filterByTag('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="tag in otherTags"
                   :key="tag"
                   class="filter-option"
+                  :class="{ active: selectedTag === tag }"
                   href="#"
-                  @click="filterByTag(tag)"
+                  @click.prevent="filterByTag(tag)"
               >
                 {{ tag }}
               </a>
+            </div>
+          </div>
+
+          <!-- 已选筛选条件 -->
+          <div v-if="hasActiveFilters" class="active-filters">
+            <span class="filter-label">已选条件:</span>
+            <div class="active-filter-tags">
+              <span
+                  v-for="filter in activeFilters"
+                  :key="filter.type + filter.value"
+                  class="active-filter-tag"
+              >
+                {{ filter.text }}
+                <el-icon @click="removeFilter(filter.type, filter.value)"><Close /></el-icon>
+              </span>
+              <a href="#" @click.prevent="clearAllFilters" class="clear-all">清空所有</a>
             </div>
           </div>
         </div>
@@ -153,10 +210,17 @@
               <span class="type">{{ university.type }}</span>
             </div>
             <div class="school-tags">
-              <span class="tag highlight-tag">{{ university.type }}</span>
+              <span
+                  v-for="tag in university.tags"
+                  :key="tag"
+                  class="tag"
+                  :class="getTagClass(tag)"
+              >
+                {{ tag }}
+              </span>
             </div>
             <nav class="nav">
-              <a class="view-link" href="university_info" @click="viewUniversity(university)">查看院校 ></a>
+              <router-link :to="`/university_info?id=${university.id}`" class="view-link" @click="viewUniversity(university)">查看院校 ></router-link>
             </nav>
           </div>
         </div>
@@ -242,8 +306,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, reactive, toRefs } from 'vue'
-// import { listUniversity } from "@/api/system/university";
+import { ref, computed, onMounted } from 'vue'
+import { Close } from '@element-plus/icons-vue'
 
 // 定义props
 const props = defineProps({
@@ -264,21 +328,17 @@ const props = defineProps({
 // 定义emits
 const emit = defineEmits(['page-change'])
 
-// 搜索功能实现
-// 新增：搜索功能实现
-const filteredUniversities = computed(() => {
-  if (!universitySearch.value) {
-    return universities.value
-  }
-  const searchTerm = universitySearch.value.toLowerCase()
-  return universities.value.filter(university =>
-      university.name.toLowerCase().includes(searchTerm) ||
-      university.type.toLowerCase().includes(searchTerm)
-  )
-})
-
 // 响应式数据
 const universitySearch = ref('')
+
+// 筛选状态
+const selectedProvince = ref('全部')
+const selectedType = ref('全部')
+const selectedSchoolType = ref('全部')
+const selectedLevel = ref('全部')
+const selectedFeature = ref('全部')
+const selectedDepartment = ref('全部')
+const selectedTag = ref('全部')
 
 // 筛选数据
 const provinces = ref([
@@ -321,71 +381,155 @@ const universities = ref([
     id: 1,
     name: '复旦大学',
     logo: 'https://static-data.gaokao.cn/upload/logo/132.jpg',
-    type: '综合类'
+    type: '综合类',
+    province: '上海',
+    schoolType: '公办',
+    level: '本科',
+    department: '教育部',
+    tags: ['985', '211', '双一流', 'C9', '华东五虎', '保研资格']
   },
   {
     id: 2,
     name: '西安电子科技大学',
     logo: 'https://static-data.gaokao.cn/upload/logo/57.jpg',
-    type: '理工类'
+    type: '理工类',
+    province: '陕西',
+    schoolType: '公办',
+    level: '本科',
+    department: '教育部',
+    tags: ['211', '双一流', '两电一邮', '保研资格']
   },
   {
     id: 3,
     name: '广东工业大学',
     logo: 'https://static-data.gaokao.cn/upload/logo/286.jpg',
-    type: '理工类'
+    type: '理工类',
+    province: '广东',
+    schoolType: '公办',
+    level: '本科',
+    department: '教育部',
+    tags: ['省重点', '保研资格']
   },
   {
     id: 4,
     name: '广州城市理工学院',
     logo: 'https://static-data.gaokao.cn/upload/logo/2059.jpg',
-    type: '理工类'
+    type: '理工类',
+    province: '广东',
+    schoolType: '民办',
+    level: '本科',
+    department: '原中央部委',
+    tags: ['应用型']
   },
   {
     id: 5,
     name: '广东东软学院',
     logo: 'https://static-data.gaokao.cn/upload/logo/643.jpg',
-    type: '理工类'
+    type: '理工类',
+    province: '广东',
+    schoolType: '民办',
+    level: '本科',
+    department: '原中央部委',
+    tags: ['IT特色']
   },
   {
     id: 6,
     name: '广州工商学院',
     logo: 'https://static-data.gaokao.cn/upload/logo/633.jpg',
-    type: '财经类'
+    type: '财经类',
+    province: '广东',
+    schoolType: '民办',
+    level: '本科',
+    department: '原中央部委',
+    tags: ['商科特色']
   },
   {
     id: 7,
     name: '广东培正学院',
     logo: 'https://static-data.gaokao.cn/upload/logo/965.jpg',
-    type: '财经类'
+    type: '财经类',
+    province: '广东',
+    schoolType: '民办',
+    level: '本科',
+    department: '原中央部委',
+    tags: ['商科特色']
   },
   {
     id: 8,
     name: '哈尔滨工业大学',
     logo: 'https://static-data.gaokao.cn/upload/logo/3255.jpg',
-    type: '理工类'
+    type: '理工类',
+    province: '黑龙江',
+    schoolType: '公办',
+    level: '本科',
+    department: '教育部',
+    tags: ['985', '211', '双一流', 'C9', '国防七子', '保研资格']
   },
   {
     id: 9,
     name: '珠海科技学院',
     logo: 'https://static-data.gaokao.cn/upload/logo/1455.jpg',
-    type: '综合类'
-  },
+    type: '综合类',
+    province: '广东',
+    schoolType: '民办',
+    level: '本科',
+    department: '原中央部委',
+    tags: ['应用型']
+  }
 ])
 
-// 计算可见页码
+// 计算属性
+const filteredUniversities = computed(() => {
+  return universities.value.filter(university => {
+    // 省份筛选
+    if (selectedProvince.value !== '全部' && university.province !== selectedProvince.value) {
+      return false
+    }
+
+    // 类型筛选
+    if (selectedType.value !== '全部' && !university.type.includes(selectedType.value)) {
+      return false
+    }
+
+    // 办学类型筛选
+    if (selectedSchoolType.value !== '全部' && university.schoolType !== selectedSchoolType.value) {
+      return false
+    }
+
+    // 办学层次筛选
+    if (selectedLevel.value !== '全部' && university.level !== selectedLevel.value) {
+      return false
+    }
+
+    // 特色筛选
+    if (selectedFeature.value !== '全部' && !university.tags.includes(selectedFeature.value)) {
+      return false
+    }
+
+    // 部委筛选
+    if (selectedDepartment.value !== '全部' && university.department !== selectedDepartment.value) {
+      return false
+    }
+
+    // 标签筛选
+    if (selectedTag.value !== '全部' && !university.tags.includes(selectedTag.value)) {
+      return false
+    }
+
+    return true
+  })
+})
+
 const visiblePages = computed(() => {
   const pages = []
   const total = props.totalPages
   const current = props.currentPage
   const maxVisible = props.maxVisiblePages
   if (total <= maxVisible) {
-    // 如果总页数小于等于最大可见页数，显示所有页码
     for (let i = 1; i <= total; i++) {
       pages.push(i)
     }
   } else {
-    // 显示部分页码，包含省略号
     const half = Math.floor(maxVisible / 2)
     let start = current - half
     let end = current + half
@@ -400,7 +544,6 @@ const visiblePages = computed(() => {
       start = total - maxVisible + 1
     }
 
-    // 添加首页和省略号
     if (start > 1) {
       pages.push(1)
       if (start > 2) {
@@ -408,12 +551,10 @@ const visiblePages = computed(() => {
       }
     }
 
-    // 添加中间页码
     for (let i = start; i <= end; i++) {
       pages.push(i)
     }
 
-    // 添加尾页和省略号
     if (end < total) {
       if (end < total - 1) {
         pages.push('...')
@@ -424,7 +565,75 @@ const visiblePages = computed(() => {
   return pages
 })
 
-// 方法：跳转到指定页码
+// 已激活的筛选条件
+const activeFilters = computed(() => {
+  const filters = []
+
+  if (selectedProvince.value !== '全部') {
+    filters.push({
+      type: 'province',
+      value: selectedProvince.value,
+      text: `地区: ${selectedProvince.value}`
+    })
+  }
+
+  if (selectedType.value !== '全部') {
+    filters.push({
+      type: 'type',
+      value: selectedType.value,
+      text: `类型: ${selectedType.value}`
+    })
+  }
+
+  if (selectedSchoolType.value !== '全部') {
+    filters.push({
+      type: 'schoolType',
+      value: selectedSchoolType.value,
+      text: `办学: ${selectedSchoolType.value}`
+    })
+  }
+
+  if (selectedLevel.value !== '全部') {
+    filters.push({
+      type: 'level',
+      value: selectedLevel.value,
+      text: `层次: ${selectedLevel.value}`
+    })
+  }
+
+  if (selectedFeature.value !== '全部') {
+    filters.push({
+      type: 'feature',
+      value: selectedFeature.value,
+      text: `特色: ${selectedFeature.value}`
+    })
+  }
+
+  if (selectedDepartment.value !== '全部') {
+    filters.push({
+      type: 'department',
+      value: selectedDepartment.value,
+      text: `部委: ${selectedDepartment.value}`
+    })
+  }
+
+  if (selectedTag.value !== '全部') {
+    filters.push({
+      type: 'tag',
+      value: selectedTag.value,
+      text: `标签: ${selectedTag.value}`
+    })
+  }
+
+  return filters
+})
+
+// 是否有激活的筛选条件
+const hasActiveFilters = computed(() => {
+  return activeFilters.value.length > 0
+})
+
+// 方法
 const goToPage = (page) => {
   if (page < 1 || page > props.totalPages || page === props.currentPage || page === '...') {
     return
@@ -432,94 +641,79 @@ const goToPage = (page) => {
   emit('page-change', page)
 }
 
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    universityName: null,
-    universityCode: null,
-    universityType: null,
-    homepageUrl: null,
-    locationProvince: null,
-    locationCity: null,
-    address: null,
-    postalCode: null,
-    phone: null,
-    website: null,
-    is985: null,
-    is211: null,
-    isDoubleFirstClass: null,
-    isProvincialKey: null,
-    description: null,
-    columnName: null,
-    columnName2: null
-  },
-})
-const { queryParams } = toRefs(data)
-
-// 计算属性 - 筛选后的学校
-const filteredSchools = computed(() => {
-  return schools.value.filter(school => {
-    const matchesSearch = school.name.toLowerCase().includes(universitySearch.value.toLowerCase())
-    // 这里可以添加更多筛选逻辑
-    return matchesSearch
-  })
-})
-
-// 方法
-const handleUniversitySearch = () => {
-  console.log('院校搜索:', universitySearch.value)
-  // 执行院校搜索逻辑
-}
-
 const filterByProvince = (province) => {
-  console.log('按省份筛选:', province)
+  selectedProvince.value = province
 }
 
 const filterByType = (type) => {
-  console.log('按类型筛选:', type)
+  selectedType.value = type
 }
 
 const filterBySchoolType = (schoolType) => {
-  console.log('按办学类型筛选:', schoolType)
+  selectedSchoolType.value = schoolType
+}
+
+const filterByLevel = (level) => {
+  selectedLevel.value = level
 }
 
 const filterByFeature = (feature) => {
-  console.log('按特色筛选:', feature)
+  selectedFeature.value = feature
 }
 
 const filterByDepartment = (department) => {
-  console.log('按部委筛选:', department)
+  selectedDepartment.value = department
 }
 
 const filterByTag = (tag) => {
-  console.log('按标签筛选:', tag)
+  selectedTag.value = tag
+}
+
+const removeFilter = (type, value) => {
+  switch(type) {
+    case 'province':
+      selectedProvince.value = '全部'
+      break
+    case 'type':
+      selectedType.value = '全部'
+      break
+    case 'schoolType':
+      selectedSchoolType.value = '全部'
+      break
+    case 'level':
+      selectedLevel.value = '全部'
+      break
+    case 'feature':
+      selectedFeature.value = '全部'
+      break
+    case 'department':
+      selectedDepartment.value = '全部'
+      break
+    case 'tag':
+      selectedTag.value = '全部'
+      break
+  }
+}
+
+const clearAllFilters = () => {
+  selectedProvince.value = '全部'
+  selectedType.value = '全部'
+  selectedSchoolType.value = '全部'
+  selectedLevel.value = '全部'
+  selectedFeature.value = '全部'
+  selectedDepartment.value = '全部'
+  selectedTag.value = '全部'
 }
 
 const getTagClass = (tag) => {
-  if (['211', '双一流', '101计划', '两电一邮'].includes(tag)) {
+  if (['985', '211', '双一流', 'C9'].includes(tag)) {
     return 'highlight-tag'
   }
   return ''
 }
 
-// 方法
 const viewUniversity = (university) => {
   console.log('查看院校:', university.name)
-  // 这里可以添加跳转到院校详情页的逻辑
-}
-
-// listUniversity(queryParams.value).then(response => {
-//     console.log("**********************************")
-//     console.log(response.rows);
-//     universityList.value = response.rows
-// })
-
-const getRankClass = (index) => {
-  if (index === 0) return 'rank-1'
-  if (index === 1) return 'rank-2'
-  if (index === 2) return 'rank-3'
-  return 'rank-other'
 }
 
 onMounted(() => {
@@ -565,78 +759,6 @@ onMounted(() => {
   margin-bottom: 24px;
 }
 
-.dark-mode .card {
-  background-color: #1E1E1E;
-}
-
-/* 卡片头部 */
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #E5E5E5;
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-}
-
-.dark-mode .card-header {
-  border-bottom-color: #333333;
-}
-
-.tab-btn {
-  font-size: 18px;
-  font-weight: bold;
-  background: none;
-  border: none;
-  padding: 8px 0;
-  cursor: pointer;
-  color: #666666;
-}
-
-.dark-mode .tab-btn {
-  color: #A0A0A0;
-}
-
-.tab-btn.active {
-  color: #FF7800;
-  border-bottom: 2px solid #FF7800;
-}
-
-.search-container2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.search-input {
-  padding: 8px 12px;
-  border: 1px solid #E5E5E5;
-  border-radius: 4px;
-  font-size: 14px;
-  width: 200px;
-}
-
-.dark-mode .search-input {
-  background-color: #2D2D2D;
-  border-color: #444444;
-  color: #E0E0E0;
-}
-
-.search-btn {
-  padding: 8px 16px;
-  background-color: #FF7800;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.search-btn:hover {
-  background-color: #E65C00;
-}
-
 /* 筛选区域样式 */
 .filter-section {
   display: flex;
@@ -657,10 +779,6 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.dark-mode .filter-label {
-  color: #A0A0A0;
-}
-
 .filter-options {
   display: flex;
   flex-wrap: wrap;
@@ -675,16 +793,56 @@ onMounted(() => {
   padding: 4px 8px;
   border-radius: 4px;
   transition: all 0.3s;
-}
-
-.dark-mode .filter-option {
-  color: #E0E0E0;
+  cursor: pointer;
 }
 
 .filter-option:hover,
 .filter-option.active {
   color: #FF7800;
   background-color: rgba(255, 120, 0, 0.1);
+}
+
+/* 已激活筛选条件样式 */
+.active-filters {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.active-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.active-filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background-color: rgba(255, 120, 0, 0.1);
+  color: #FF7800;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.active-filter-tag .el-icon {
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.clear-all {
+  color: #666;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.clear-all:hover {
+  color: #FF7800;
 }
 
 /* 学校网格布局 */
@@ -719,18 +877,9 @@ onMounted(() => {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dark-mode .school-card {
-  background-color: #1f2937;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-}
-
 .school-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
-}
-
-.dark-mode .school-card:hover {
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
 }
 
 /* 学校logo样式 */
@@ -738,13 +887,9 @@ onMounted(() => {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  flex-shrink: 0;
   object-fit: cover;
   border: 2px solid #e5e7eb;
-}
-
-.dark-mode .school-logo {
-  border-color: #374151;
+  flex-shrink: 0;
 }
 
 /* 学校信息样式 */
@@ -761,10 +906,6 @@ onMounted(() => {
   line-height: 1.4;
 }
 
-.dark-mode .school-name {
-  color: #f9fafb;
-}
-
 .school-basic {
   font-size: 14px;
   color: #6b7280;
@@ -773,14 +914,6 @@ onMounted(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.dark-mode .school-basic {
-  color: #9ca3af;
-}
-
-.separator {
-  color: #d1d5db;
 }
 
 /* 学校标签样式 */
@@ -801,19 +934,9 @@ onMounted(() => {
   font-weight: 500;
 }
 
-.dark-mode .tag {
-  background-color: #374151;
-  color: #9ca3af;
-}
-
 .highlight-tag {
   background-color: rgba(255, 120, 0, 0.1);
   color: #FF7800;
-}
-
-.dark-mode .highlight-tag {
-  background-color: rgba(255, 120, 0, 0.2);
-  color: #FF9D4D;
 }
 
 /* 查看链接样式 */
@@ -825,10 +948,6 @@ onMounted(() => {
   text-decoration: none;
   transition: color 0.2s ease;
   margin-top: 8px;
-}
-
-.dark-mode .view-link {
-  color: #9ca3af;
 }
 
 .view-link:hover {
@@ -875,41 +994,15 @@ onMounted(() => {
   min-width: 36px;
 }
 
-.dark-mode .pagination-button {
-  color: #e4e4e7;
-  background-color: #27272a;
-}
-
 .pagination-button:hover:not(.disabled) {
   background-color: #e5e7eb;
 }
 
-.dark-mode .pagination-button:hover:not(.disabled) {
-  background-color: #374151;
-}
-
-/* 带图标的按钮 */
-.pagination-button-with-icon {
-  gap: 4px;
-}
-
-/* 页码按钮 */
-.pagination-page {
-  padding: 8px 16px;
-  min-width: 40px;
-}
-
-/* 激活状态 */
 .pagination-button.active {
   color: #ffffff;
   background-color: #ff6d00;
 }
 
-.pagination-button.active:hover {
-  background-color: #e65c00;
-}
-
-/* 禁用状态 */
 .pagination-button.disabled {
   color: #9ca3af;
   background-color: #f3f4f6;
@@ -917,12 +1010,6 @@ onMounted(() => {
   opacity: 0.6;
 }
 
-.dark-mode .pagination-button.disabled {
-  color: #6b7280;
-  background-color: #374151;
-}
-
-/* 省略号 */
 .pagination-ellipsis {
   display: inline-flex;
   align-items: center;
@@ -937,28 +1024,19 @@ onMounted(() => {
   min-width: 36px;
 }
 
-.dark-mode .pagination-ellipsis {
-  color: #e4e4e7;
-}
-
 /* 响应式设计 */
 @media (max-width: 768px) {
   .container {
     padding: 0 8px;
   }
 
-  .card-header {
+  .filter-item {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+    gap: 8px;
   }
 
-  .search-container2 {
+  .filter-label {
     width: 100%;
-  }
-
-  .search-input {
-    flex: 1;
   }
 
   .schools-grid {
