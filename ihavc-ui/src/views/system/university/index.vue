@@ -362,7 +362,6 @@ function handleFileUploadProgress(event, file, fileList) {
 
 // 文件上传成功处理
 function handleFileSuccess(response, file, fileList) {
-    console.log(this.upload);
     upload.isUploading = false;
     this.form.filePath = response.url;
     if (response.code !== 200) {

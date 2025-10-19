@@ -139,7 +139,6 @@ public class SysUniversityController extends BaseController
         if (file.isEmpty()) {
             return AjaxResult.error("上传文件为空");
         }
-        // 将上传的Excel表格存在desc目录下
         String path = RuoYiConfig.getUploadPath() + "/university";
         File desc = new File(path + "/" + file.getOriginalFilename());
         file.transferTo(desc);
