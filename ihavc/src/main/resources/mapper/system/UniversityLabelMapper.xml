@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UniversityLabelMapper">
+    
+    <resultMap type="UniversityLabel" id="UniversityLabelResult">
+        <result property="id"    column="id"    />
+        <result property="universityId"    column="university_id"    />
+        <result property="labelId"    column="label_id"    />
+    </resultMap>
+
+    <resultMap id="UniversityLabelLabelInfoResult" type="UniversityLabel" extends="UniversityLabelResult">
+        <collection property="labelInfoList" ofType="LabelInfo" column="id" select="selectLabelInfoList" />
+    </resultMap>
+
+    <resultMap type="LabelInfo" id="LabelInfoResult">
+        <result property="id"    column="id"    />
+        <result property="label"    column="label"    />
+    </resultMap>
+
+    <sql id="selectUniversityLabelVo">
+        select id, university_id, label_id from university_label
+    </sql>
+
+    <select id="selectUniversityLabelList" parameterType="UniversityLabel" resultMap="UniversityLabelResult">
+        <include refid="selectUniversityLabelVo"/>
+        <where>  
+            <if test="universityId != null "> and university_id = #{universityId}</if>
+            <if test="labelId != null "> and label_id = #{labelId}</if>
+        </where>
+    </select>
+    
+    <select id="selectUniversityLabelById" parameterType="Long" resultMap="UniversityLabelLabelInfoResult">
+        select ul.id, ul.university_id, ul.label_id, li.label
+        from university_label ul
+        left join label_info li on ul.label_id = li.id
+        where ul.university_id = #{id}
+    </select>
+
+    <select id="selectLabelInfoList" resultMap="LabelInfoResult">
+        select id, label
+        from label_info
+        where id = #{id}
+    </select>
+
+    <insert id="insertUniversityLabel" parameterType="UniversityLabel" useGeneratedKeys="true" keyProperty="id">
+        insert into university_label
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="universityId != null">university_id,</if>
+            <if test="labelId != null">label_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="universityId != null">#{universityId},</if>
+            <if test="labelId != null">#{labelId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUniversityLabel" parameterType="UniversityLabel">
+        update university_label
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="universityId != null">university_id = #{universityId},</if>
+            <if test="labelId != null">label_id = #{labelId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUniversityLabelById" parameterType="Long">
+        delete from university_label where id = #{id}
+    </delete>
+
+    <delete id="deleteUniversityLabelByIds" parameterType="String">
+        delete from university_label where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteLabelInfoByIds" parameterType="String">
+        delete from label_info where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteLabelInfoById" parameterType="Long">
+        delete from label_info where id = #{id}
+    </delete>
+
+    <insert id="batchLabelInfo">
+        insert into label_info( id, label) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.label})
+        </foreach>
+    </insert>
+</mapper>
