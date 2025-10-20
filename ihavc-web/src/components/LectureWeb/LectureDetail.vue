@@ -1,3 +1,5 @@
+<!-- !!该组件已弃用!! -->
+
 <template>
   <div class="lecture-detail">
     <div class="container">

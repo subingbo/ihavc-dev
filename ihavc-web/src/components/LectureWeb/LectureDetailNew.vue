@@ -68,117 +68,7 @@
           </div>
         </div>
 
-        <!-- 主要内容区域 -->
-        <div class="main-content">
-          <!-- 左侧轮播图区域 -->
-          <div class="carousel-section">
-            <div class="carousel-container">
-              <div class="carousel-inner" :style="carouselStyle">
-                <div
-                  v-for="(slide, index) in currentSchoolData.carouselSlides"
-                  :key="index"
-                  class="carousel-item"
-                >
-                  <img
-                    class="carousel-image"
-                    :src="slide.image"
-                    :alt="slide.title"
-                  />
-                  <div class="slide-label">{{ slide.title }}</div>
-                </div>
-              </div>
-
-              <!-- 轮播图控制按钮 -->
-              <button class="carousel-button prev" @click="prevSlide">
-                <el-icon><ArrowLeft /></el-icon>
-              </button>
-              <button class="carousel-button next" @click="nextSlide">
-                <el-icon><ArrowRight /></el-icon>
-              </button>
-
-              <!-- 轮播图指示器 -->
-              <div class="carousel-indicators">
-                <span
-                  v-for="(slide, index) in currentSchoolData.carouselSlides"
-                  :key="index"
-                  class="indicator"
-                  :class="{ active: currentSlide === index }"
-                  @click="goToSlide(index)"
-                ></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 右侧信息区域 -->
-          <div class="info-section">
-            <!-- 宣讲统计 -->
-            <div class="lecture-stats">
-              <div class="stat-card">
-                <div class="stat-icon">
-                  <el-icon><Calendar /></el-icon>
-                  <span class="stat-label">总宣讲场次</span>
-                </div>
-                <p class="stat-value">{{ totalLectures }}</p>
-              </div>
-              <div class="stat-card">
-                <div class="stat-icon">
-                  <el-icon><Clock /></el-icon>
-                  <span class="stat-label">下一场宣讲</span>
-                </div>
-                <p class="stat-value">{{ nextLectureTime }}</p>
-              </div>
-            </div>
-
-            <!-- 学校基本信息卡片 -->
-            <div class="info-cards">
-              <div class="info-card">
-                <div class="card-icon">
-                  <el-icon><Timer /></el-icon>
-                  <span class="card-label">建校时间</span>
-                </div>
-                <p class="card-value">{{ currentSchoolData.schoolData.foundedYear }}</p>
-              </div>
-              <div class="info-card">
-                <div class="card-icon">
-                  <el-icon><UserFilled /></el-icon>
-                  <span class="card-label">在校学生</span>
-                </div>
-                <p class="card-value">{{ currentSchoolData.schoolData.studentCount }}</p>
-              </div>
-              <div class="info-card full-width">
-                <div class="card-icon">
-                  <el-icon><OfficeBuilding /></el-icon>
-                  <span class="card-label">学校地址</span>
-                </div>
-                <p class="card-value">{{ currentSchoolData.schoolData.address }}</p>
-              </div>
-            </div>
-          </div>
         </div>
-
-        <!-- 联系信息 -->
-        <div class="contact-section">
-          <div class="contact-item">
-            <el-icon><Position /></el-icon>
-            <span>学校地址：{{ currentSchoolData.schoolData.address }}</span>
-          </div>
-          <div class="contact-item">
-            <el-icon><ChatDotSquare /></el-icon>
-            <div class="website-links">
-              <span>官方网址: </span>
-              <a :href="currentSchoolData.schoolData.website" target="_blank">{{ currentSchoolData.schoolData.website }}</a>
-            </div>
-          </div>
-          <div class="contact-item">
-            <el-icon><Phone /></el-icon>
-            <span>联系电话: {{ currentSchoolData.schoolData.phone }}</span>
-          </div>
-          <div class="contact-item">
-            <el-icon><Tickets /></el-icon>
-            <span>招生邮箱: {{ currentSchoolData.schoolData.email }}</span>
-          </div>
-        </div>
-      </div>
 
       <!-- 宣讲安排卡片 -->
       <div class="lecture-card">
@@ -770,8 +660,8 @@ onUnmounted(() => {
 .loading-spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #E2E8F0;
-  border-top: 4px solid #4299E1;
+  border: 4px solid #FFE4CC;
+  border-top: 4px solid #FF7800;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 16px;
@@ -1196,8 +1086,8 @@ onUnmounted(() => {
 }
 
 .tab-btn.active {
-  color: #4299E1;
-  border-bottom-color: #4299E1;
+  color: #FF7800;
+  border-bottom-color: #FF7800;
 }
 
 /* 宣讲列表 */
@@ -1228,7 +1118,7 @@ onUnmounted(() => {
 }
 
 .lecture-item:not(.past-lecture) {
-  border-left-color: #4299E1;
+  border-left-color: #FF7800;
 }
 
 /* 日期显示 */
@@ -1239,7 +1129,7 @@ onUnmounted(() => {
   justify-content: center;
   min-width: 60px;
   padding: 8px;
-  background: linear-gradient(135deg, #4299E1, #3182CE);
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
   color: white;
   border-radius: 8px;
   text-align: center;
@@ -1292,18 +1182,18 @@ onUnmounted(() => {
 }
 
 .lecture-status.upcoming {
-  background-color: #EBF8FF;
-  color: #2B6CB0;
+  background-color: #FFF4E6;
+  color: #E65C00;
 }
 
 .lecture-status.registering {
-  background-color: #F0FDF4;
-  color: #22543D;
+  background-color: #E6F7E6;
+  color: #52C41A;
 }
 
 .lecture-status.finished {
-  background-color: #F7FAFC;
-  color: #718096;
+  background-color: #F5F5F5;
+  color: #999999;
 }
 
 .lecture-details {
@@ -1334,37 +1224,44 @@ onUnmounted(() => {
 
 .register-btn {
   padding: 8px 20px;
-  background-color: #4299E1;
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
   color: white;
   border: none;
   border-radius: 6px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(255, 120, 0, 0.3);
 }
 
 .register-btn:hover:not(.registered) {
-  background-color: #3182CE;
+  background: linear-gradient(135deg, #FF6600, #FF8800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 120, 0, 0.4);
 }
 
 .register-btn.registered {
-  background-color: #48BB78;
+  background: linear-gradient(135deg, #52C41A, #73D13D);
   cursor: not-allowed;
+  box-shadow: 0 2px 4px rgba(82, 196, 26, 0.3);
 }
 
 .replay-btn {
   padding: 8px 20px;
-  background-color: #805AD5;
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
   color: white;
   border: none;
   border-radius: 6px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(255, 120, 0, 0.3);
 }
 
 .replay-btn:hover {
-  background-color: #6B46C1;
+  background: linear-gradient(135deg, #FF6600, #FF8800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 120, 0, 0.4);
 }
 
 /* 空状态 */
