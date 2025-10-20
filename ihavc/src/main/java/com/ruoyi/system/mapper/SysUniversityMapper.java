@@ -58,4 +58,11 @@ public interface SysUniversityMapper
      * @return 结果
      */
     public int deleteSysUniversityByUniversityIds(Long[] universityIds);
+
+    /**
+     * 批量新增院校信息
+     * @param sysUniversityList
+     * @return
+     */
+    public int insertSysUniversityBatch(List<SysUniversity> sysUniversityList);
 }

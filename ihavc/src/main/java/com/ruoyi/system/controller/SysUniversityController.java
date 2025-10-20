@@ -14,6 +14,7 @@ import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.Test;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -132,10 +133,11 @@ public class SysUniversityController extends BaseController
     /**
      * 实现批量上传
      */
+    //@Test
     @ApiOperation("实现批量上传")
     @Log(title = "实现批量上传", businessType = BusinessType.UPDATE)
     @PostMapping("/excelUpload")
-    public AjaxResult excelUpload(MultipartFile file) throws IOException {
+    public AjaxResult excelUpload(MultipartFile file) throws Exception {
         if (file.isEmpty()) {
             return AjaxResult.error("上传文件为空");
         }
@@ -144,9 +146,12 @@ public class SysUniversityController extends BaseController
         file.transferTo(desc);
         /* 实现将Excel数据批量存入数据库 */
         /*================================================================================================*/
+        ExcelUtil<SysUniversity> util = new ExcelUtil<SysUniversity>(SysUniversity.class);
+        List<SysUniversity> list = util.importEasyExcel(file.getInputStream());
 
         /*================================================================================================*/
-        return AjaxResult.success();
+        return toAjax(sysUniversityService.insertSysUniversityBatch(list)); //影响行数大于0会返回成功，否则失败
+        //return AjaxResult.success();
     }
 
 }
