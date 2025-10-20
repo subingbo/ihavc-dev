@@ -134,6 +134,7 @@ public class SysUniversityController extends BaseController
      * 实现批量上传
      */
     //@Test
+    @PreAuthorize("@ss.hasPermi('system:university:add')")
     @ApiOperation("实现批量上传")
     @Log(title = "实现批量上传", businessType = BusinessType.UPDATE)
     @PostMapping("/excelUpload")
@@ -144,6 +145,18 @@ public class SysUniversityController extends BaseController
         String path = RuoYiConfig.getUploadPath() + "/university";
         File desc = new File(path + "/" + file.getOriginalFilename());
         file.transferTo(desc);
+
+//        // 1. 准备目录
+//        String path = RuoYiConfig.getUploadPath() + "/university";
+//        File dir = new File(path);
+//        if (!dir.exists()) dir.mkdirs();
+//
+//        // 2. 落盘
+//        String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+//        File target = new File(dir, fileName);
+//        file.transferTo(target);
+
+
         /* 实现将Excel数据批量存入数据库 */
         /*================================================================================================*/
         ExcelUtil<SysUniversity> util = new ExcelUtil<SysUniversity>(SysUniversity.class);
