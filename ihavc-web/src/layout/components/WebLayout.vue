@@ -22,7 +22,6 @@
               >
                 高校
               </router-link>
-              <!-- 新增高校沟通导航项 -->
               <router-link
                   to="/contact"
                   class="nav-link"
@@ -70,7 +69,25 @@
             </div>
             <span class="location">广东 [切换]</span>
             <el-icon><BellFilled /></el-icon>
-            <router-link to="/login" class="login-btn">登录/注册</router-link>
+
+            <!-- 动态显示用户头像或登录按钮 -->
+            <div v-if="isProfilePage" class="user-avatar-nav">
+              <el-avatar :size="32" :src="userInfo.avatar" />
+              <el-dropdown @command="handleUserCommand">
+                <span class="el-dropdown-link">
+                  {{ userInfo.name }}
+                  <el-icon><ArrowDown /></el-icon>
+                </span>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="profile">个人资料</el-dropdown-item>
+                    <el-dropdown-item command="settings">账户设置</el-dropdown-item>
+                    <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
+            <router-link v-else to="/login" class="login-btn">登录/注册</router-link>
           </div>
         </div>
       </div>
@@ -87,14 +104,28 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { BellFilled, ArrowDown } from '@element-plus/icons-vue'
 
 const route = useRoute()
+const router = useRouter()
 
 // 响应式数据
 const isDarkMode = ref(false)
 const currentNav = ref('home')
 const searchKeyword = ref('')
+
+// 用户信息（模拟数据）
+const userInfo = ref({
+  name: '用户昵称',
+  avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+})
+
+// 计算属性：判断是否在个人资料页面
+const isProfilePage = computed(() => {
+  return route.path === '/profile'
+})
 
 // 根据当前路由路径设置导航状态
 const updateNavFromRoute = () => {
@@ -103,13 +134,46 @@ const updateNavFromRoute = () => {
     currentNav.value = 'home'
   } else if (path === '/university' || path.startsWith('/university_info')) {
     currentNav.value = 'universities'
+  } else if (path === '/contact') {
+    currentNav.value = 'contact'
   } else if (path === '/school' || path.startsWith('/school_info')) {
     currentNav.value = 'schools'
   } else if (path === '/briefing') {
     currentNav.value = 'seminars'
   } else if (path === '/lecture') {
     currentNav.value = 'lecture'
+  } else if (path === '/profile') {
+    currentNav.value = 'profile'
   }
+}
+
+// 处理用户下拉菜单命令
+const handleUserCommand = (command) => {
+  if (command === 'logout') {
+    handleLogout()
+  } else if (command === 'profile') {
+    router.push('/profile')
+  } else if (command === 'settings') {
+    ElMessage.info('账户设置功能开发中...')
+  }
+}
+
+// 退出登录
+const handleLogout = () => {
+  ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    // 清除登录状态
+    localStorage.removeItem('token')
+    localStorage.removeItem('userInfo')
+
+    ElMessage.success('退出登录成功')
+    router.push('/login')
+  }).catch(() => {
+    // 用户取消操作
+  })
 }
 
 // 监听路由变化
@@ -125,9 +189,14 @@ const handleSearch = () => {
   // 执行搜索逻辑
 }
 
-
 onMounted(() => {
   updateNavFromRoute()
+
+  // 从本地存储加载用户信息
+  const savedUserInfo = localStorage.getItem('userInfo')
+  if (savedUserInfo) {
+    userInfo.value = JSON.parse(savedUserInfo)
+  }
 })
 </script>
 
@@ -141,7 +210,7 @@ onMounted(() => {
 }
 
 .dark-mode {
-  background-color: #18181b;
+  background-color: #1A202C;
 }
 
 .container {
@@ -177,10 +246,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 32px;
-}
-
-.logo-img {
-  height: 32px;
 }
 
 .nav {
@@ -302,6 +367,30 @@ onMounted(() => {
   text-decoration: none;
 }
 
+/* 用户头像导航样式 */
+.user-avatar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.el-dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: #333333;
+  font-size: 14px;
+}
+
+.dark-mode .el-dropdown-link {
+  color: #E0E0E0;
+}
+
+.el-dropdown-link:hover {
+  color: #FF7800;
+}
+
 /* 主要内容区域 */
 .main-content {
   padding: 24px 0;
@@ -339,6 +428,11 @@ onMounted(() => {
 
   .location {
     display: none;
+  }
+
+  .user-avatar-nav {
+    flex-direction: column;
+    gap: 4px;
   }
 }
 

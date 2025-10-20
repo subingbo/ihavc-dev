@@ -1,293 +1,299 @@
 package com.ruoyi.system.domain;
 
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
+import com.alibaba.excel.annotation.ExcelIgnore;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.write.style.ColumnWidth;
+import com.alibaba.excel.annotation.write.style.HeadFontStyle;
+import com.alibaba.excel.annotation.write.style.HeadRowHeight;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
+
+import java.util.List;
 
 /**
- * 院校信息对象 sys_university
- * 
- * @author htwng
- * @date 2025-10-01
+ * 学校信息对象 sys_university
+ *
+ * @author ruoyi
+ * @date 2025-10-19
  */
+
+//@ExcelIgnoreUnannotated //导出excel时，忽略没有被任何注解标注的字段
+@Data
+@ColumnWidth(16) //设置列的宽度
+@HeadRowHeight(14) //设置表头行的高度
+@HeadFontStyle(fontHeightInPoints = 11)//设置表头行的字体样式
+@NoArgsConstructor
+@AllArgsConstructor
 public class SysUniversity extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 院校ID */
-    private Long universityId;
+    /** 学校名 */
+    @ExcelProperty("学校名")
+    @Excel(name = "学校名")
+    private String name;
 
-    /** 院校名称 */
-    @Excel(name = "院校名称")
-    private String universityName;
+    /** 省份id */
+    @ExcelProperty("省份id")
+    @Excel(name = "省份id")
+    private Long provinceId;
 
-    /** 院校代码 */
-    @Excel(name = "院校代码")
-    private String universityCode;
+    /** 学校编号 */
+    @ExcelProperty("学校编号")
+    private Long id;
 
-    /** 院校类型 */
-    @Excel(name = "院校类型")
+    /** 办学类型,公办或民办 */
+    @ExcelProperty("办学类型")
+    @Excel(name = "办学类型,公办或民办")
     private String universityType;
 
-    /** 院校界面图片URL */
-    @Excel(name = "院校界面图片URL")
-    private String homepageUrl;
+    /** 所属部委，教育部等 */
+    @ExcelProperty("所属部委")
+    @Excel(name = "所属部委，教育部等")
+    private String department;
 
-    /** 所在省份 */
-    @Excel(name = "所在省份")
-    private String locationProvince;
+    /** 办学层次，本专科，中外合作，内地与港澳台 */
+    @ExcelProperty("办学层次")
+    @Excel(name = "办学层次，本专科，中外合作，内地与港澳台")
+    private String eucationalLevel;
 
-    /** 所在城市 */
-    @Excel(name = "所在城市")
-    private String locationCity;
+    /** 院校类型，综合，理工，财经，政法等 */
+    @ExcelProperty("院校类型")
+    @Excel(name = "院校类型，综合，理工，财经，政法等")
+    private String professionalType;
 
-    /** 详细地址 */
-    @Excel(name = "详细地址")
+    /** 学校地址 */
+    @ExcelProperty("学校地址")
+    @Excel(name = "学校地址")
     private String address;
 
-    /** 邮政编码 */
-    @Excel(name = "邮政编码")
-    private String postalCode;
+    /** 学校邮箱 */
+    @ExcelProperty("学校邮箱")
+    @Excel(name = "学校邮箱")
+    private String email;
 
-    /** 联系电话 */
-    @Excel(name = "联系电话")
+    /** 学校电话 */
+    @ExcelProperty("学校电话")
+    @Excel(name = "学校电话")
     private String phone;
 
-    /** 官方网站 */
-    @Excel(name = "官方网站")
-    private String website;
+    /** 学校官网 */
+    @ExcelProperty("学校官网")
+    @Excel(name = "学校官网")
+    private String webAddress;
 
-    /** 是否985院校 */
-    @Excel(name = "是否985院校")
-    private Integer is985;
+    /** 创建时间 */
+    @ExcelProperty("创建时间")
+    @Excel(name = "创建时间")
+    private String buildYear;
 
-    /** 是否211院校 */
-    @Excel(name = "是否211院校")
-    private Integer is211;
+    /** 学校面积 */
+    @ExcelProperty("学校面积")
+    @Excel(name = "学校面积")
+    private String area;
 
-    /** 是否双一流 */
-    @Excel(name = "是否双一流")
-    private Integer isDoubleFirstClass;
+    /** 主管部门 */
+    @ExcelProperty("主管部门")
+    @Excel(name = "主管部门")
+    private String leader;
 
-    /** 是否省重点 */
-    @Excel(name = "是否省重点")
-    private Integer isProvincialKey;
+    /** 是否删除 */
+//    @ExcelProperty("是否删除")
+//    @Excel(name = "是否删除")
+//    private String isDeleted;
 
-    /** 院校简介 */
-    @Excel(name = "院校简介")
-    private String description;
+    //@ExcelProperty("标签保研名额")
 
-    /** $column.columnComment */
-    @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
-    private Long columnName;
+    //@Excel(name = "标签保研名额，军校等")
+    private List<String> label;
 
-    /** $column.columnComment */
-    @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
-    private Long columnName2;
+    //@ExcelProperty("院校特色985，211，华伍等")
 
-    public void setUniversityId(Long universityId) 
-    {
-        this.universityId = universityId;
+    //@Excel(name = "院校特色985，211，华伍等")
+    private List<String> characteristics;
+
+
+
+    public List<String> getCharacteristics() {
+        return characteristics;
     }
 
-    public Long getUniversityId() 
-    {
-        return universityId;
+    public void setCharacteristics(List<String> characteristics) {
+        this.characteristics = characteristics;
     }
 
-    public void setUniversityName(String universityName) 
-    {
-        this.universityName = universityName;
+    public List<String> getLabel() {
+        return label;
     }
 
-    public String getUniversityName() 
-    {
-        return universityName;
+    public void setLabel(List<String> label) {
+        this.label = label;
     }
 
-    public void setUniversityCode(String universityCode) 
+    public void setName(String name)
     {
-        this.universityCode = universityCode;
+        this.name = name;
     }
 
-    public String getUniversityCode() 
+    public String getName()
     {
-        return universityCode;
+        return name;
     }
 
-    public void setUniversityType(String universityType) 
+    public void setProvinceId(Long provinceId)
+    {
+        this.provinceId = provinceId;
+    }
+
+    public Long getProvinceId()
+    {
+        return provinceId;
+    }
+
+    public void setId(Long id)
+    {
+        this.id = id;
+    }
+
+    public Long getId()
+    {
+        return id;
+    }
+
+    public void setUniversityType(String universityType)
     {
         this.universityType = universityType;
     }
 
-    public String getUniversityType() 
+    public String getUniversityType()
     {
         return universityType;
     }
 
-    public void setHomepageUrl(String homepageUrl) 
+    public void setDepartment(String department)
     {
-        this.homepageUrl = homepageUrl;
+        this.department = department;
     }
 
-    public String getHomepageUrl() 
+    public String getDepartment()
     {
-        return homepageUrl;
+        return department;
     }
 
-    public void setLocationProvince(String locationProvince) 
+    public void setEucationalLevel(String eucationalLevel)
     {
-        this.locationProvince = locationProvince;
+        this.eucationalLevel = eucationalLevel;
     }
 
-    public String getLocationProvince() 
+    public String getEucationalLevel()
     {
-        return locationProvince;
+        return eucationalLevel;
     }
 
-    public void setLocationCity(String locationCity) 
+    public void setProfessionalType(String professionalType)
     {
-        this.locationCity = locationCity;
+        this.professionalType = professionalType;
     }
 
-    public String getLocationCity() 
+    public String getProfessionalType()
     {
-        return locationCity;
+        return professionalType;
     }
 
-    public void setAddress(String address) 
+    public void setAddress(String address)
     {
         this.address = address;
     }
 
-    public String getAddress() 
+    public String getAddress()
     {
         return address;
     }
 
-    public void setPostalCode(String postalCode) 
+    public void setEmail(String email)
     {
-        this.postalCode = postalCode;
+        this.email = email;
     }
 
-    public String getPostalCode() 
+    public String getEmail()
     {
-        return postalCode;
+        return email;
     }
 
-    public void setPhone(String phone) 
+    public void setPhone(String phone)
     {
         this.phone = phone;
     }
 
-    public String getPhone() 
+    public String getPhone()
     {
         return phone;
     }
 
-    public void setWebsite(String website) 
+    public void setWebAddress(String webAddress)
     {
-        this.website = website;
+        this.webAddress = webAddress;
     }
 
-    public String getWebsite() 
+    public String getWebAddress()
     {
-        return website;
+        return webAddress;
     }
 
-    public void setIs985(Integer is985) 
+    public void setBuildYear(String buildYear)
     {
-        this.is985 = is985;
+        this.buildYear = buildYear;
     }
 
-    public Integer getIs985() 
+    public String getBuildYear()
     {
-        return is985;
+        return buildYear;
     }
 
-    public void setIs211(Integer is211) 
+    public void setArea(String area)
     {
-        this.is211 = is211;
+        this.area = area;
     }
 
-    public Integer getIs211() 
+    public String getArea()
     {
-        return is211;
+        return area;
     }
 
-    public void setIsDoubleFirstClass(Integer isDoubleFirstClass) 
+    public void setLeader(String leader)
     {
-        this.isDoubleFirstClass = isDoubleFirstClass;
+        this.leader = leader;
     }
 
-    public Integer getIsDoubleFirstClass() 
+    public String getLeader()
     {
-        return isDoubleFirstClass;
+        return leader;
     }
 
-    public void setIsProvincialKey(Integer isProvincialKey) 
-    {
-        this.isProvincialKey = isProvincialKey;
-    }
-
-    public Integer getIsProvincialKey() 
-    {
-        return isProvincialKey;
-    }
-
-    public void setDescription(String description) 
-    {
-        this.description = description;
-    }
-
-    public String getDescription() 
-    {
-        return description;
-    }
-
-    public void setColumnName(Long columnName) 
-    {
-        this.columnName = columnName;
-    }
-
-    public Long getColumnName() 
-    {
-        return columnName;
-    }
-
-    public void setColumnName2(Long columnName2) 
-    {
-        this.columnName2 = columnName2;
-    }
-
-    public Long getColumnName2() 
-    {
-        return columnName2;
-    }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-            .append("universityId", getUniversityId())
-            .append("universityName", getUniversityName())
-            .append("universityCode", getUniversityCode())
-            .append("universityType", getUniversityType())
-            .append("homepageUrl", getHomepageUrl())
-            .append("locationProvince", getLocationProvince())
-            .append("locationCity", getLocationCity())
-            .append("address", getAddress())
-            .append("postalCode", getPostalCode())
-            .append("phone", getPhone())
-            .append("website", getWebsite())
-            .append("is985", getIs985())
-            .append("is211", getIs211())
-            .append("isDoubleFirstClass", getIsDoubleFirstClass())
-            .append("isProvincialKey", getIsProvincialKey())
-            .append("description", getDescription())
-            .append("remark", getRemark())
-            .append("columnName", getColumnName())
-            .append("columnName2", getColumnName2())
-            .toString();
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+                .append("name", getName())
+                .append("provinceId", getProvinceId())
+                .append("id", getId())
+                .append("universityType", getUniversityType())
+                .append("department", getDepartment())
+                .append("eucationalLevel", getEucationalLevel())
+                .append("professionalType", getProfessionalType())
+                .append("address", getAddress())
+                .append("email", getEmail())
+                .append("phone", getPhone())
+                .append("webAddress", getWebAddress())
+                .append("buildYear", getBuildYear())
+                .append("area", getArea())
+                .append("leader", getLeader())
+                .toString();
     }
 }

@@ -1,23 +1,29 @@
 <template>
   <div class="school-page">
-
     <!-- 主要内容 -->
     <div class="container">
       <!-- 中学库 -->
       <div class="card school-library">
-
         <!-- 筛选条件 -->
         <div class="filter-section">
           <div class="filter-item">
             <span class="filter-label">所在地区:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedCity === '全部' }"
+                  href="#"
+                  @click.prevent="filterByCity('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="city in guangdongCities"
                   :key="city"
                   class="filter-option"
+                  :class="{ active: selectedCity === city }"
                   href="#"
-                  @click="filterByCity(city)"
+                  @click.prevent="filterByCity(city)"
               >
                 {{ city }}
               </a>
@@ -27,13 +33,21 @@
           <div class="filter-item">
             <span class="filter-label">学校类型:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedType === '全部' }"
+                  href="#"
+                  @click.prevent="filterByType('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="type in schoolTypes"
                   :key="type"
                   class="filter-option"
+                  :class="{ active: selectedType === type }"
                   href="#"
-                  @click="filterByType(type)"
+                  @click.prevent="filterByType(type)"
               >
                 {{ type }}
               </a>
@@ -43,13 +57,21 @@
           <div class="filter-item">
             <span class="filter-label">办学性质:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedNature === '全部' }"
+                  href="#"
+                  @click.prevent="filterByNature('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="nature in schoolNatures"
                   :key="nature"
                   class="filter-option"
+                  :class="{ active: selectedNature === nature }"
                   href="#"
-                  @click="filterByNature(nature)"
+                  @click.prevent="filterByNature(nature)"
               >
                 {{ nature }}
               </a>
@@ -59,13 +81,21 @@
           <div class="filter-item">
             <span class="filter-label">学校特色:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedFeature === '全部' }"
+                  href="#"
+                  @click.prevent="filterByFeature('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="feature in schoolFeatures"
                   :key="feature"
                   class="filter-option"
+                  :class="{ active: selectedFeature === feature }"
                   href="#"
-                  @click="filterByFeature(feature)"
+                  @click.prevent="filterByFeature(feature)"
               >
                 {{ feature }}
               </a>
@@ -75,16 +105,40 @@
           <div class="filter-item">
             <span class="filter-label">学校等级:</span>
             <div class="filter-options">
-              <a class="filter-option active" href="#">全部</a>
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedLevel === '全部' }"
+                  href="#"
+                  @click.prevent="filterByLevel('全部')"
+              >
+                全部
+              </a>
               <a
                   v-for="level in schoolLevels"
                   :key="level"
                   class="filter-option"
+                  :class="{ active: selectedLevel === level }"
                   href="#"
-                  @click="filterByLevel(level)"
+                  @click.prevent="filterByLevel(level)"
               >
                 {{ level }}
               </a>
+            </div>
+          </div>
+
+          <!-- 已选筛选条件 -->
+          <div v-if="hasActiveFilters" class="active-filters">
+            <span class="filter-label">已选条件:</span>
+            <div class="active-filter-tags">
+              <span
+                  v-for="filter in activeFilters"
+                  :key="filter.type + filter.value"
+                  class="active-filter-tag"
+              >
+                {{ filter.text }}
+                <el-icon @click="removeFilter(filter.type, filter.value)"><Close /></el-icon>
+              </span>
+              <a href="#" @click.prevent="clearAllFilters" class="clear-all">清空所有</a>
             </div>
           </div>
         </div>
@@ -211,6 +265,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { Close } from '@element-plus/icons-vue'
 
 // 定义props
 const props = defineProps({
@@ -231,21 +286,44 @@ const props = defineProps({
 // 定义emits
 const emit = defineEmits(['page-change'])
 
+// 筛选状态
+const selectedCity = ref('全部')
+const selectedType = ref('全部')
+const selectedNature = ref('全部')
+const selectedFeature = ref('全部')
+const selectedLevel = ref('全部')
+
 // 搜索功能实现
 const filteredSchools = computed(() => {
-  if (!schoolSearch.value) {
-    return schools.value
-  }
-  const searchTerm = schoolSearch.value.toLowerCase()
-  return schools.value.filter(school =>
-      school.name.toLowerCase().includes(searchTerm) ||
-      school.location.toLowerCase().includes(searchTerm) ||
-      school.type.toLowerCase().includes(searchTerm) ||
-      school.nature.toLowerCase().includes(searchTerm) ||
-      school.tags.some(tag => tag.toLowerCase().includes(searchTerm))
-  )
-})
+  return schools.value.filter(school => {
+    // 城市筛选
+    if (selectedCity.value !== '全部' && !school.location.includes(selectedCity.value)) {
+      return false
+    }
 
+    // 类型筛选
+    if (selectedType.value !== '全部' && school.type !== selectedType.value) {
+      return false
+    }
+
+    // 性质筛选
+    if (selectedNature.value !== '全部' && school.nature !== selectedNature.value) {
+      return false
+    }
+
+    // 特色筛选
+    if (selectedFeature.value !== '全部' && !school.tags.includes(selectedFeature.value)) {
+      return false
+    }
+
+    // 等级筛选
+    if (selectedLevel.value !== '全部' && !school.tags.includes(selectedLevel.value)) {
+      return false
+    }
+
+    return true
+  })
+})
 
 // 响应式数据
 const schoolSearch = ref('')
@@ -409,6 +487,58 @@ const visiblePages = computed(() => {
   return pages
 })
 
+// 已激活的筛选条件
+const activeFilters = computed(() => {
+  const filters = []
+
+  if (selectedCity.value !== '全部') {
+    filters.push({
+      type: 'city',
+      value: selectedCity.value,
+      text: `地区: ${selectedCity.value}`
+    })
+  }
+
+  if (selectedType.value !== '全部') {
+    filters.push({
+      type: 'type',
+      value: selectedType.value,
+      text: `类型: ${selectedType.value}`
+    })
+  }
+
+  if (selectedNature.value !== '全部') {
+    filters.push({
+      type: 'nature',
+      value: selectedNature.value,
+      text: `性质: ${selectedNature.value}`
+    })
+  }
+
+  if (selectedFeature.value !== '全部') {
+    filters.push({
+      type: 'feature',
+      value: selectedFeature.value,
+      text: `特色: ${selectedFeature.value}`
+    })
+  }
+
+  if (selectedLevel.value !== '全部') {
+    filters.push({
+      type: 'level',
+      value: selectedLevel.value,
+      text: `等级: ${selectedLevel.value}`
+    })
+  }
+
+  return filters
+})
+
+// 是否有激活的筛选条件
+const hasActiveFilters = computed(() => {
+  return activeFilters.value.length > 0
+})
+
 // 方法
 const goToPage = (page) => {
   if (page < 1 || page > props.totalPages || page === props.currentPage || page === '...') {
@@ -417,29 +547,52 @@ const goToPage = (page) => {
   emit('page-change', page)
 }
 
-const handleSchoolSearch = () => {
-  console.log('中学搜索:', schoolSearch.value)
-  // 执行搜索逻辑
-}
-
 const filterByCity = (city) => {
-  console.log('按城市筛选:', city)
+  selectedCity.value = city
 }
 
 const filterByType = (type) => {
-  console.log('按类型筛选:', type)
+  selectedType.value = type
 }
 
 const filterByNature = (nature) => {
-  console.log('按性质筛选:', nature)
+  selectedNature.value = nature
 }
 
 const filterByFeature = (feature) => {
-  console.log('按特色筛选:', feature)
+  selectedFeature.value = feature
 }
 
 const filterByLevel = (level) => {
-  console.log('按等级筛选:', level)
+  selectedLevel.value = level
+}
+
+const removeFilter = (type, value) => {
+  switch(type) {
+    case 'city':
+      selectedCity.value = '全部'
+      break
+    case 'type':
+      selectedType.value = '全部'
+      break
+    case 'nature':
+      selectedNature.value = '全部'
+      break
+    case 'feature':
+      selectedFeature.value = '全部'
+      break
+    case 'level':
+      selectedLevel.value = '全部'
+      break
+  }
+}
+
+const clearAllFilters = () => {
+  selectedCity.value = '全部'
+  selectedType.value = '全部'
+  selectedNature.value = '全部'
+  selectedFeature.value = '全部'
+  selectedLevel.value = '全部'
 }
 
 const getTagClass = (tag) => {
@@ -501,74 +654,6 @@ onMounted(() => {
   background-color: #1E1E1E;
 }
 
-/* 卡片头部 */
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #E5E5E5;
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-}
-
-.dark-mode .card-header {
-  border-bottom-color: #333333;
-}
-
-.tab-btn {
-  font-size: 18px;
-  font-weight: bold;
-  background: none;
-  border: none;
-  padding: 8px 0;
-  cursor: pointer;
-  color: #666666;
-}
-
-.dark-mode .tab-btn {
-  color: #A0A0A0;
-}
-
-.tab-btn.active {
-  color: #FF7800;
-  border-bottom: 2px solid #FF7800;
-}
-
-.search-container2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.search-input {
-  padding: 8px 12px;
-  border: 1px solid #E5E5E5;
-  border-radius: 4px;
-  font-size: 14px;
-  width: 200px;
-}
-
-.dark-mode .search-input {
-  background-color: #2D2D2D;
-  border-color: #444444;
-  color: #E0E0E0;
-}
-
-.search-btn {
-  padding: 8px 16px;
-  background-color: #FF7800;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.search-btn:hover {
-  background-color: #E65C00;
-}
-
 /* 筛选区域样式 */
 .filter-section {
   display: flex;
@@ -607,6 +692,7 @@ onMounted(() => {
   padding: 4px 8px;
   border-radius: 4px;
   transition: all 0.3s;
+  cursor: pointer;
 }
 
 .dark-mode .filter-option {
@@ -617,6 +703,49 @@ onMounted(() => {
 .filter-option.active {
   color: #FF7800;
   background-color: rgba(255, 120, 0, 0.1);
+}
+
+/* 已激活筛选条件样式 */
+.active-filters {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.active-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.active-filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background-color: rgba(255, 120, 0, 0.1);
+  color: #FF7800;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.active-filter-tag .el-icon {
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.clear-all {
+  color: #666;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.clear-all:hover {
+  color: #FF7800;
 }
 
 /* 学校网格布局 */
@@ -879,18 +1008,13 @@ onMounted(() => {
     padding: 0 8px;
   }
 
-  .card-header {
+  .filter-item {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+    gap: 8px;
   }
 
-  .search-container2 {
+  .filter-label {
     width: 100%;
-  }
-
-  .search-input {
-    flex: 1;
   }
 
   .schools-grid {

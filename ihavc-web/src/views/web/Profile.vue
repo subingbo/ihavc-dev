@@ -1,10 +1,5 @@
 <template>
   <div class="profile-page">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h1 class="page-title">个人中心</h1>
-    </div>
-
     <!-- 主要内容 -->
     <div class="container">
       <div class="profile-content">
@@ -26,6 +21,7 @@
             >
               <el-icon><ChatDotRound /></el-icon>
               <span>我的消息</span>
+              <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount }}</span>
             </div>
             <div
                 class="menu-item"
@@ -48,28 +44,6 @@
 
         <!-- 右侧内容区域 -->
         <div class="profile-main">
-          <!-- 右上角用户信息 -->
-          <div class="user-header">
-            <div class="user-avatar">
-              <el-avatar :size="40" :src="userInfo.avatar" />
-              <div class="user-dropdown">
-                <span class="user-name">{{ userInfo.name }}</span>
-                <el-dropdown @command="handleUserCommand">
-                  <span class="el-dropdown-link">
-                    <el-icon><ArrowDown /></el-icon>
-                  </span>
-                  <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item command="profile">个人资料</el-dropdown-item>
-                      <el-dropdown-item command="settings">账户设置</el-dropdown-item>
-                      <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
-                    </el-dropdown-menu>
-                  </template>
-                </el-dropdown>
-              </div>
-            </div>
-          </div>
-
           <!-- 内容区域 -->
           <div class="content-area">
             <!-- 个人资料 -->
@@ -143,7 +117,39 @@
 
             <!-- 我的消息 -->
             <div v-if="activeMenu === 'messages'" class="messages-section">
-              <h2 class="section-title">我的消息</h2>
+              <div class="messages-header">
+                <h2 class="section-title">我的消息</h2>
+                <div class="messages-actions">
+                  <el-button
+                      type="primary"
+                      text
+                      @click="markAllAsRead"
+                      :disabled="unreadCount === 0"
+                  >
+                    全部标记为已读
+                  </el-button>
+                  <el-button
+                      type="danger"
+                      text
+                      @click="clearAllMessages"
+                      :disabled="messages.length === 0"
+                  >
+                    清空消息
+                  </el-button>
+                </div>
+              </div>
+
+              <div class="messages-stats">
+                <div class="stat-item">
+                  <span class="stat-label">未读消息</span>
+                  <span class="stat-value unread">{{ unreadCount }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">总消息数</span>
+                  <span class="stat-value total">{{ messages.length }}</span>
+                </div>
+              </div>
+
               <div class="messages-list">
                 <div v-if="messages.length === 0" class="empty-state">
                   <el-icon><ChatDotRound /></el-icon>
@@ -154,13 +160,42 @@
                     v-for="message in messages"
                     :key="message.id"
                     class="message-item"
+                    :class="{ unread: !message.read, [message.type]: true }"
                 >
-                  <div class="message-header">
-                    <span class="message-title">{{ message.title }}</span>
-                    <span class="message-time">{{ message.time }}</span>
+                  <div class="message-icon">
+                    <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
+                    <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
+                    <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
+                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
+                    <el-icon v-else><Bell /></el-icon>
                   </div>
                   <div class="message-content">
-                    {{ message.content }}
+                    <div class="message-header">
+                      <span class="message-title">{{ message.title }}</span>
+                      <span class="message-time">{{ message.time }}</span>
+                    </div>
+                    <div class="message-body">
+                      {{ message.content }}
+                    </div>
+                  </div>
+                  <div class="message-actions">
+                    <el-button
+                        v-if="!message.read"
+                        type="primary"
+                        text
+                        size="small"
+                        @click="markAsRead(message.id)"
+                    >
+                      标记已读
+                    </el-button>
+                    <el-button
+                        type="danger"
+                        text
+                        size="small"
+                        @click="deleteMessage(message.id)"
+                    >
+                      删除
+                    </el-button>
                   </div>
                 </div>
               </div>
@@ -255,20 +290,18 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { useRouter } from 'vue-router'
 import {
   User,
   ChatDotRound,
   VideoCamera,
   Microphone,
-  ArrowDown,
   Clock,
-  School
+  School,
+  InfoFilled,
+  Bell
 } from '@element-plus/icons-vue'
-
-const router = useRouter()
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -290,8 +323,49 @@ const identityOptions = [
   { value: 'individual', label: '个人' }
 ]
 
-// 消息数据
-const messages = ref([])
+// 消息数据 - 有消息的示例数据
+const messages = ref([
+  {
+    id: 1,
+    title: '系统通知',
+    content: '您的直播预约"复旦大学2024年招生政策解读"即将开始，请提前做好准备。',
+    time: '2024-01-15 10:30',
+    type: 'system',
+    read: false
+  },
+  {
+    id: 2,
+    title: '预约成功',
+    content: '您已成功预约"浙江大学专业选择指导"直播，直播时间：2024-01-20 14:00',
+    time: '2024-01-14 16:45',
+    type: 'reservation',
+    read: true
+  },
+  {
+    id: 3,
+    title: '沟通提醒',
+    content: '您与"华南师范大学附属中学"的沟通排队已到，请立即进入沟通室。',
+    time: '2024-01-14 09:15',
+    type: 'contact',
+    read: false
+  },
+  {
+    id: 4,
+    title: '新消息通知',
+    content: '您关注的"中山大学"发布了新的招生简章，请及时查看。',
+    time: '2024-01-13 18:20',
+    type: 'info',
+    read: true
+  },
+  {
+    id: 5,
+    title: '宣讲会提醒',
+    content: '您创建的"华南师范大学附属中学招生宣讲"将于明天下午开始，请做好准备。',
+    time: '2024-01-13 14:30',
+    type: 'lecture',
+    read: true
+  }
+])
 
 // 预约数据
 const reservations = ref([])
@@ -299,8 +373,56 @@ const reservations = ref([])
 // 宣讲数据
 const lectures = ref([])
 
+// 计算未读消息数量
+const unreadCount = computed(() => {
+  return messages.value.filter(msg => !msg.read).length
+})
+
+// 标记单条消息为已读
+const markAsRead = (messageId) => {
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    message.read = true
+    ElMessage.success('消息已标记为已读')
+  }
+}
+
+// 标记所有消息为已读
+const markAllAsRead = () => {
+  messages.value.forEach(msg => {
+    msg.read = true
+  })
+  ElMessage.success('所有消息已标记为已读')
+}
+
+// 删除单条消息
+const deleteMessage = (messageId) => {
+  ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    messages.value = messages.value.filter(msg => msg.id !== messageId)
+    ElMessage.success('消息删除成功')
+  })
+}
+
+// 清空所有消息
+const clearAllMessages = () => {
+  ElMessageBox.confirm('确定要清空所有消息吗？此操作不可恢复', '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    messages.value = []
+    ElMessage.success('所有消息已清空')
+  })
+}
+
 // 保存个人资料
 const saveProfile = () => {
+  // 保存到本地存储
+  localStorage.setItem('userInfo', JSON.stringify(userInfo))
   ElMessage.success('个人资料保存成功')
 }
 
@@ -308,35 +430,6 @@ const saveProfile = () => {
 const resetForm = () => {
   // 这里应该重置为原始数据，简化处理
   ElMessage.info('已重置表单')
-}
-
-// 处理用户下拉菜单命令
-const handleUserCommand = (command) => {
-  if (command === 'logout') {
-    handleLogout()
-  } else if (command === 'profile') {
-    activeMenu.value = 'profile'
-  } else if (command === 'settings') {
-    ElMessage.info('账户设置功能开发中...')
-  }
-}
-
-// 退出登录
-const handleLogout = () => {
-  ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    // 清除登录状态
-    localStorage.removeItem('token')
-    localStorage.removeItem('userInfo')
-
-    ElMessage.success('退出登录成功')
-    router.push('/login')
-  }).catch(() => {
-    // 用户取消操作
-  })
 }
 
 // 进入直播
@@ -390,35 +483,11 @@ const getStatusText = (status) => {
 
 // 模拟数据加载
 onMounted(() => {
-  // 模拟加载消息数据
-  // messages.value = [
-  //   {
-  //     id: 1,
-  //     title: '系统通知',
-  //     content: '您的直播预约已成功',
-  //     time: '2023-10-01 10:00'
-  //   }
-  // ]
-
-  // 模拟加载预约数据
-  // reservations.value = [
-  //   {
-  //     id: 1,
-  //     title: '复旦大学2024年招生政策解读',
-  //     time: '2023-10-15 14:00',
-  //     university: '复旦大学'
-  //   }
-  // ]
-
-  // 模拟加载宣讲数据
-  // lectures.value = [
-  //   {
-  //     id: 1,
-  //     title: '华南师范大学附属中学招生宣讲',
-  //     time: '2023-10-20 15:00',
-  //     status: 'upcoming'
-  //   }
-  // ]
+  // 从本地存储加载用户信息
+  const savedUserInfo = localStorage.getItem('userInfo')
+  if (savedUserInfo) {
+    Object.assign(userInfo, JSON.parse(savedUserInfo))
+  }
 })
 </script>
 
@@ -428,22 +497,6 @@ onMounted(() => {
   background-color: #F8F8F8;
   color: #333333;
   min-height: 80vh;
-}
-
-/* 页面标题 */
-.page-header {
-  background-color: white;
-  padding: 24px 0;
-  margin-bottom: 24px;
-  border-bottom: 1px solid #E5E5E5;
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-  text-align: center;
 }
 
 .container {
@@ -480,6 +533,7 @@ onMounted(() => {
   cursor: pointer;
   transition: all 0.3s ease;
   border-left: 3px solid transparent;
+  position: relative;
 }
 
 .menu-item:hover {
@@ -502,40 +556,25 @@ onMounted(() => {
   font-weight: 500;
 }
 
+.unread-badge {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #ff4d4f;
+  color: white;
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 12px;
+  min-width: 18px;
+  text-align: center;
+}
+
 /* 右侧内容区域 */
 .profile-main {
   flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-/* 用户头部 */
-.user-header {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 24px;
-}
-
-.user-avatar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-dropdown {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.user-name {
-  font-size: 14px;
-  color: #333333;
-}
-
-.el-dropdown-link {
-  cursor: pointer;
-  color: #666666;
 }
 
 /* 内容区域 */
@@ -588,32 +627,156 @@ onMounted(() => {
   border-top: 1px solid #E5E5E5;
 }
 
-/* 空状态 */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: #999999;
+/* 消息头部 */
+.messages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
 }
 
-.empty-state .el-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
+.messages-actions {
+  display: flex;
+  gap: 12px;
 }
 
-.empty-state p {
-  margin: 0;
-  font-size: 16px;
+.messages-actions :deep(.el-button--primary) {
+  color: #333333 !important;
+}
+
+.messages-actions :deep(.el-button--primary:hover) {
+  color: #000000 !important;
+}
+
+.messages-actions :deep(.el-button--primary.is-disabled) {
+  color: #C0C4CC !important;
+}
+
+/* 修改标记已读按钮的字体颜色为黑色 */
+.message-actions :deep(.el-button--primary) {
+  color: #333333 !important;
+}
+
+.message-actions :deep(.el-button--primary:hover) {
+  color: #000000 !important;
+}
+
+.message-actions :deep(.el-button--primary.is-disabled) {
+  color: #C0C4CC !important;
+}
+/* 消息统计 */
+.messages-stats {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.stat-value.unread {
+  color: #ff4d4f;
+}
+
+.stat-value.total {
+  color: #1890ff;
 }
 
 /* 消息列表 */
+.messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .message-item {
-  padding: 16px;
-  border-bottom: 1px solid #E5E5E5;
-  transition: background-color 0.3s;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #e5e7eb;
+  transition: all 0.3s ease;
 }
 
 .message-item:hover {
-  background-color: #f9f9f9;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.message-item.unread {
+  background-color: #f0f7ff;
+  border-left-color: #1890ff;
+}
+
+.message-item.system {
+  border-left-color: #52c41a;
+}
+
+.message-item.reservation {
+  border-left-color: #fa8c16;
+}
+
+.message-item.contact {
+  border-left-color: #722ed1;
+}
+
+.message-item.lecture {
+  border-left-color: #13c2c2;
+}
+
+.message-item.info {
+  border-left-color: #1890ff;
+}
+
+/* 消息图标 */
+.message-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #f5f5f5;
+  flex-shrink: 0;
+}
+
+.message-item.unread .message-icon {
+  background-color: #e6f7ff;
+}
+
+.message-icon .el-icon {
+  font-size: 18px;
+  color: #666;
+}
+
+.message-item.unread .message-icon .el-icon {
+  color: #1890ff;
+}
+
+/* 消息内容 */
+.message-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .message-header {
@@ -624,18 +787,49 @@ onMounted(() => {
 }
 
 .message-title {
+  font-size: 16px;
   font-weight: 600;
-  color: #333333;
+  color: #333;
+}
+
+.message-item.unread .message-title {
+  color: #1890ff;
 }
 
 .message-time {
   font-size: 12px;
-  color: #999999;
+  color: #999;
 }
 
-.message-content {
-  color: #666666;
+.message-body {
+  font-size: 14px;
+  color: #666;
   line-height: 1.5;
+}
+
+/* 消息操作 */
+.message-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #999;
+}
+
+.empty-state .el-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 16px;
 }
 
 /* 预约卡片 */
@@ -756,6 +950,28 @@ onMounted(() => {
     gap: 16px;
   }
 
+  .messages-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .messages-stats {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .message-item {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .message-actions {
+    flex-direction: row;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
   .reservation-card,
   .lecture-card {
     flex-direction: column;
@@ -771,10 +987,6 @@ onMounted(() => {
 }
 
 @media (max-width: 480px) {
-  .page-title {
-    font-size: 24px;
-  }
-
   .container {
     padding: 0 12px;
   }

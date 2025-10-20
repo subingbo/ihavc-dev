@@ -58,4 +58,11 @@ public interface ISysUniversityService
      * @return 结果
      */
     public int deleteSysUniversityByUniversityId(Long universityId);
+
+    /**
+     * 批量新增院校信息
+     * @param sysUniversityList
+     * @return
+     */
+    public int insertSysUniversityBatch(List<SysUniversity> sysUniversityList);
 }

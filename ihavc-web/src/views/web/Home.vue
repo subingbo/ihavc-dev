@@ -1,3 +1,5 @@
+
+
 <template>
   <div class="home-page">
     <!-- 页面标题 -->
@@ -37,16 +39,28 @@
             <p>查询广东省中学信息</p>
           </router-link>
 
-          <div class="quick-link disabled">
+          <div class="quick-link" @click="forceJump">
             <div class="link-icon">📰</div>
             <h3>资讯中心</h3>
-            <p>敬请期待</p>
           </div>
-        </div>
+          </div>
       </div>
     </div>
   </div>
 </template>
+
+<script>
+export default{
+methods:{
+
+forceJump()
+{
+window.location.assign('/message-center.html')
+console.log("11")
+}
+}
+}
+</script>
 
 <script setup>
 // 首页逻辑

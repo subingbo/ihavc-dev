@@ -30,6 +30,14 @@ public class FileUtils
     public static String FILENAME_PATTERN = "[a-zA-Z0-9_\\-\\|\\.\\u4e00-\\u9fa5]+";
 
     /**
+     * 获取文件磁盘路径
+     */
+    public static String getPath(){
+        return FileUtils.class.getResource("/").getPath().replace("classes/", "");
+    }
+
+
+    /**
      * 输出指定文件的byte数组
      * 
      * @param filePath 文件路径
@@ -300,4 +308,6 @@ public class FileUtils
         String baseName = FilenameUtils.getBaseName(fileName);
         return baseName;
     }
+
+
 }

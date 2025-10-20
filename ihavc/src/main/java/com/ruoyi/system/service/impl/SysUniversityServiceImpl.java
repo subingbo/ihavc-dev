@@ -90,4 +90,14 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     {
         return sysUniversityMapper.deleteSysUniversityByUniversityId(universityId);
     }
+
+    /**
+     * 批量新增院校信息
+     * @param sysUniversityList
+     * @return
+     */
+    @Override
+    public int insertSysUniversityBatch(List<SysUniversity> sysUniversityList) {
+        return sysUniversityMapper.insertSysUniversityBatch(sysUniversityList);
+    }
 }
