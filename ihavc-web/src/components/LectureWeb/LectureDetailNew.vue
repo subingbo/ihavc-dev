@@ -155,6 +155,14 @@
               </div>
               <div class="lecture-actions">
                 <button
+                  v-if="activeTab === 'video'"
+                  class="live-btn"
+                  @click="goToLive(lecture)"
+                >
+                  <el-icon><VideoPlay /></el-icon>
+                  <span>进入直播</span>
+                </button>
+                <button
                   class="register-btn"
                   :class="{ registered: lecture.isRegistered }"
                   @click="handleRegister(lecture)"
@@ -192,7 +200,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Warning } from '@element-plus/icons-vue'
+import { Warning, VideoPlay } from '@element-plus/icons-vue'
 
 // 接收路由参数和JSON数据
 const props = defineProps({
@@ -734,6 +742,20 @@ const prevSlide = () => {
 
 const goToSlide = (index) => {
   currentSlide.value = index
+}
+
+// 跳转到直播间
+const goToLive = (lecture) => {
+  router.push({
+    name: 'VideoLive',
+    params: {
+      lectureId: lecture.id
+    },
+    query: {
+      school: currentSchoolData.value.name,
+      university: lecture.universityName
+    }
+  })
 }
 
 const startAutoPlay = () => {
@@ -1416,6 +1438,49 @@ onUnmounted(() => {
   display: flex;
   gap: 8px;
   margin-top: auto;
+}
+
+.live-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #52C41A, #73D13D);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.live-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.live-btn:hover::before {
+  left: 100%;
+}
+
+.live-btn:hover {
+  background: linear-gradient(135deg, #389E0D, #52C41A);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(82, 196, 26, 0.4);
+}
+
+.live-btn:active {
+  transform: translateY(0);
 }
 
 .register-btn {

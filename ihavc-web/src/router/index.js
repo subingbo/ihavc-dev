@@ -86,9 +86,17 @@ export const constantRoutes = [
         component: () => import('@/components/LectureWeb/LectureDetailNew.vue'),
         props: true
       },
-      // 直播的详情页
+      // 视频直播详情页
       {
-        path: '/live/:id',
+        path: '/live/:lectureId',
+        name: 'VideoLive',
+        component: () => import("@/components/LectureWeb/VideoLectureLive.vue"),
+        props: true,
+        meta: { title: '视频直播' }
+      },
+      // 直播的详情页（保留原有的）
+      {
+        path: '/live-stream/:id',
         name: 'LiveStreamDetail',
         component: () => import("@/components/BriefingWeb/LiveStreamDetail.vue"),
         props: true
