@@ -1,0 +1,277 @@
+{
+  "schools": [
+    {
+      "id": 1,
+      "name": "华南师范大学附属中学",
+      "location": "广东广州",
+      "type": "公办",
+      "level": "省重点",
+      "category": "完全中学",
+      "foundedYear": "1952年",
+      "studentCount": "3000+",
+      "address": "广州市天河区中山大道西1号",
+      "website": "http://www.hsfz.net.cn",
+      "phone": "020-38630548",
+      "email": "hsfz@scnu.edu.cn",
+      "tags": ["广东省重点中学", "国家级示范性高中", "华南师范大学附属中学", "省一级学校", "现代教育技术实验学校"],
+      "carouselSlides": [
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "校园风光"
+        },
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "教学楼"
+        },
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "体育场"
+        }
+      ],
+      "lectures": {
+        "videoLectures": [
+          {
+            "id": 1,
+            "universityName": "清华大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1001.jpg",
+            "title": "清华大学招生政策与专业介绍",
+            "time": "2024年3月15日 14:00-16:00",
+            "speaker": "清华大学招生办主任",
+            "description": "详细介绍清华大学2024年招生计划、录取分数线、专业设置等重要信息，欢迎家长和学生参加。",
+            "status": "即将开始",
+            "statusClass": "upcoming",
+            "day": "15",
+            "month": "3月",
+            "isRegistered": false
+          },
+          {
+            "id": 2,
+            "universityName": "北京大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1002.jpg",
+            "title": "北京大学优势学科与校园生活",
+            "time": "2024年3月18日 19:00-20:30",
+            "speaker": "北京大学招生组",
+            "description": "重点介绍北京大学数学、物理、化学等优势学科的教学特色和竞赛成果，展示丰富多彩的校园生活。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "18",
+            "month": "3月",
+            "isRegistered": true
+          },
+          {
+            "id": 3,
+            "universityName": "复旦大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1003.jpg",
+            "title": "复旦大学医学院专业介绍",
+            "time": "2024年3月22日 14:00-15:30",
+            "speaker": "复旦大学医学院教授",
+            "description": "介绍复旦大学医学专业设置、培养模式、就业前景等，为有志于医学事业的学生提供指导。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "22",
+            "month": "3月",
+            "isRegistered": false
+          }
+        ],
+        "chatLectures": [
+          {
+            "id": 4,
+            "universityName": "浙江大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1004.jpg",
+            "title": "浙江大学工科专业发展前景",
+            "time": "2024年3月16日 15:00-16:00",
+            "speaker": "浙江大学工程学院副院长",
+            "description": "在线答疑，介绍浙江大学工科专业的学科优势、就业方向、国际交流机会等。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "16",
+            "month": "3月",
+            "isRegistered": false
+          },
+          {
+            "id": 5,
+            "universityName": "上海交通大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1005.jpg",
+            "title": "上海交通大学国际项目介绍",
+            "time": "2024年3月19日 19:00-20:00",
+            "speaker": "上海交通大学国际合作处",
+            "description": "介绍上海交大与海外名校的合作项目、交换生计划、双学位项目等国际交流机会。",
+            "status": "即将开始",
+            "statusClass": "upcoming",
+            "day": "19",
+            "month": "3月",
+            "isRegistered": false
+          },
+          {
+            "id": 6,
+            "universityName": "南京大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1006.jpg",
+            "title": "南京大学人文社科专业咨询",
+            "time": "2024年3月23日 14:00-15:00",
+            "speaker": "南京大学文学院院长",
+            "description": "在线咨询南京大学文学、历史、哲学等专业设置、课程安排、考研就业等信息。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "23",
+            "month": "3月",
+            "isRegistered": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "石门中学",
+      "location": "广东佛山",
+      "type": "公办",
+      "level": "省重点",
+      "category": "完全中学",
+      "foundedYear": "1932年",
+      "studentCount": "4000+",
+      "address": "佛山市南海区狮山镇人民西路",
+      "website": "http://www.shimenzx.net",
+      "phone": "0757-85938187",
+      "email": "smzx@nanhai.gov.cn",
+      "tags": ["广东省重点中学", "国家级示范性高中", "佛山市重点中学", "省一级学校"],
+      "carouselSlides": [
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "石门中学校门"
+        },
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "实验楼"
+        },
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "运动场"
+        }
+      ],
+      "lectures": {
+        "videoLectures": [
+          {
+            "id": 7,
+            "universityName": "中山大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1007.jpg",
+            "title": "中山大学医学专业优势介绍",
+            "time": "2024年3月17日 15:30-17:00",
+            "speaker": "中山大学医学院副院长",
+            "description": "介绍中山大学临床医学、口腔医学等专业特色、教学资源、就业前景等。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "17",
+            "month": "3月",
+            "isRegistered": false
+          },
+          {
+            "id": 8,
+            "universityName": "华南理工大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1008.jpg",
+            "title": "华南理工大学工科创新实验班",
+            "time": "2024年3月20日 16:00-17:30",
+            "speaker": "华南理工大学教务处",
+            "description": "介绍华南理工大学的工科实验班培养模式、创新项目、学科竞赛成绩等。",
+            "status": "即将开始",
+            "statusClass": "upcoming",
+            "day": "20",
+            "month": "3月",
+            "isRegistered": false
+          }
+        ],
+        "chatLectures": [
+          {
+            "id": 9,
+            "universityName": "西安交通大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1009.jpg",
+            "title": "西安交通大学能源动力专业答疑",
+            "time": "2024年3月24日 19:00-20:00",
+            "speaker": "西安交通大学能源学院教授",
+            "description": "在线解答能源与动力工程专业的课程设置、研究方向、就业去向等问题。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "24",
+            "month": "3月",
+            "isRegistered": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "佛山市南海中学",
+      "location": "广东佛山",
+      "type": "公办",
+      "level": "省重点",
+      "category": "完全中学",
+      "foundedYear": "1913年",
+      "studentCount": "3500+",
+      "address": "佛山市南海区桂城街道天佑四路",
+      "website": "http://www.nhzx.net",
+      "phone": "0757-86228522",
+      "email": "nhzx@nanhai.gov.cn",
+      "tags": ["广东省重点中学", "佛山市重点中学", "百年名校", "省一级学校"],
+      "carouselSlides": [
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "南海中学正门"
+        },
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "图书馆"
+        },
+        {
+          "image": "https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg",
+          "title": "体育馆"
+        }
+      ],
+      "lectures": {
+        "videoLectures": [
+          {
+            "id": 10,
+            "universityName": "同济大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1010.jpg",
+            "title": "同济大学建筑城市规划专业",
+            "time": "2024年3月25日 16:00-17:30",
+            "speaker": "同济大学建筑学院教授",
+            "description": "介绍同济大学建筑学、城乡规划等专业的教学特色和实践项目。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "25",
+            "month": "3月",
+            "isRegistered": false
+          },
+          {
+            "id": 11,
+            "universityName": "哈尔滨工业大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1011.jpg",
+            "title": "哈尔滨工业大学航天工程专业",
+            "time": "2024年3月28日 14:00-15:30",
+            "speaker": "哈尔滨工业大学航天学院教授",
+            "description": "介绍哈工大在航天工程领域的学科优势、科研成果和人才培养模式。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "28",
+            "month": "3月",
+            "isRegistered": false
+          }
+        ],
+        "chatLectures": [
+          {
+            "id": 12,
+            "universityName": "武汉大学",
+            "universityLogo": "https://static-data.gaokao.cn/upload/logo/1012.jpg",
+            "title": "武汉大学法学专业咨询",
+            "time": "2024年3月30日 15:00-16:00",
+            "speaker": "武汉大学法学院教授",
+            "description": "在线咨询武汉大学法学专业的课程设置、实践教学、就业方向等信息。",
+            "status": "报名中",
+            "statusClass": "registering",
+            "day": "30",
+            "month": "3月",
+            "isRegistered": false
+          }
+        ]
+      }
+    }
+  ]
+}

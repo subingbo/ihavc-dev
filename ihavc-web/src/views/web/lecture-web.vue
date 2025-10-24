@@ -24,28 +24,6 @@
         <div class="filter-section">
           <div class="filter-row">
             <div class="filter-item">
-              <span class="filter-label">举办形式</span>
-              <div class="filter-options">
-                <a
-                  class="filter-option"
-                  :class="{ active: selectedFormat === '' }"
-                  @click="selectFormat('')"
-                >
-                  全部
-                </a>
-                <a
-                  v-for="format in lectureFormats"
-                  :key="format"
-                  class="filter-option"
-                  :class="{ active: selectedFormat === format }"
-                  @click="selectFormat(format)"
-                >
-                  {{ format }}
-                </a>
-              </div>
-            </div>
-
-            <div class="filter-item">
               <span class="filter-label">高校地区</span>
               <div class="filter-options">
                 <a
@@ -63,30 +41,6 @@
                   @click="selectCity(city)"
                 >
                   {{ city }}
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div class="filter-row">
-            <div class="filter-item">
-              <span class="filter-label">举办时间</span>
-              <div class="filter-options">
-                <a
-                  class="filter-option"
-                  :class="{ active: selectedTimeRange === '' }"
-                  @click="selectTimeRange('')"
-                >
-                  全部
-                </a>
-                <a
-                  v-for="range in timeRanges"
-                  :key="range"
-                  class="filter-option"
-                  :class="{ active: selectedTimeRange === range }"
-                  @click="selectTimeRange(range)"
-                >
-                  {{ range }}
                 </a>
               </div>
             </div>
@@ -110,6 +64,31 @@
                 >
                   {{ target }}
                 </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-item">
+              <span class="filter-label">举办时间</span>
+              <div class="date-range-picker">
+                <el-date-picker
+                  v-model="startTime"
+                  type="datetime"
+                  placeholder="开始时间"
+                  format="YYYY-MM-DD HH:mm"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  class="date-picker"
+                />
+                <span class="date-separator">至</span>
+                <el-date-picker
+                  v-model="endTime"
+                  type="datetime"
+                  placeholder="结束时间"
+                  format="YYYY-MM-DD HH:mm"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  class="date-picker"
+                />
               </div>
             </div>
           </div>
@@ -190,15 +169,13 @@ const pageSize = ref(10)
 const totalCount = ref(0)
 
 // 筛选条件
-const selectedFormat = ref('')
 const selectedCity = ref('')
-const selectedTimeRange = ref('')
 const selectedTarget = ref('')
+const startTime = ref('')
+const endTime = ref('')
 
 // 筛选选项数据
-const lectureFormats = ref(['线上宣讲', '线下宣讲'])
 const cities = ref(['广州', '深圳', '珠海', '汕头', '佛山', '韶关', '湛江', '肇庆', '江门', '茂名', '惠州', '梅州', '汕尾', '河源', '阳江', '清远', '东莞', '中山', '潮州', '揭阳', '云浮'])
-const timeRanges = ref(['今天', '明天', '本周', '本月'])
 const targets = ref(['高中生', '大学生', '研究生', '社会人士'])
 
 // 宣讲数据
@@ -302,20 +279,31 @@ const filteredLectureList = computed(() => {
     )
   }
 
-  // 举办形式筛选
-  if (selectedFormat.value) {
-    result = result.filter(item => item.format === selectedFormat.value)
-  }
-
   // 地区筛选
   if (selectedCity.value) {
     result = result.filter(item => item.city === selectedCity.value)
   }
 
   // 时间范围筛选
-  if (selectedTimeRange.value) {
-    // 这里可以添加具体的时间筛选逻辑
-    // 暂时做简单处理
+  if (startTime.value || endTime.value) {
+    result = result.filter(item => {
+      const lectureDateTime = new Date(item.lectureTime.replace(/年|月|日/g, (match) => {
+        return match === '年' ? '-' : match === '月' ? '-' : ' '
+      }).trim())
+
+      if (startTime.value && endTime.value) {
+        const start = new Date(startTime.value)
+        const end = new Date(endTime.value)
+        return lectureDateTime >= start && lectureDateTime <= end
+      } else if (startTime.value) {
+        const start = new Date(startTime.value)
+        return lectureDateTime >= start
+      } else if (endTime.value) {
+        const end = new Date(endTime.value)
+        return lectureDateTime <= end
+      }
+      return true
+    })
   }
 
   // 招聘对象筛选
@@ -327,18 +315,8 @@ const filteredLectureList = computed(() => {
 })
 
 // 筛选方法
-const selectFormat = (format) => {
-  selectedFormat.value = format
-  currentPage.value = 1
-}
-
 const selectCity = (city) => {
   selectedCity.value = city
-  currentPage.value = 1
-}
-
-const selectTimeRange = (range) => {
-  selectedTimeRange.value = range
   currentPage.value = 1
 }
 
@@ -471,6 +449,23 @@ onMounted(() => {
   gap: 8px;
 }
 
+/* 日期选择器样式 */
+.date-range-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.date-picker {
+  flex: 1;
+}
+
+.date-separator {
+  color: #666666;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .filter-option {
   color: #666666;
   text-decoration: none;
@@ -503,8 +498,8 @@ onMounted(() => {
 }
 
 .lecture-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -512,12 +507,15 @@ onMounted(() => {
 /* 宣讲会卡片 */
 .lecture-card {
   background: white;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border-radius: 6px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
   cursor: pointer;
   transition: all 0.3s ease;
   border: 1px solid #E5E5E5;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .lecture-card:hover {
@@ -529,16 +527,16 @@ onMounted(() => {
 .lecture-header {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .school-logo {
-  width: 60px;
-  height: 60px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #F0F0F0;
+  border: 1px solid #F0F0F0;
   flex-shrink: 0;
 }
 
@@ -548,11 +546,11 @@ onMounted(() => {
 }
 
 .school-name {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
   color: #333333;
-  margin: 0 0 8px 0;
-  line-height: 1.4;
+  margin: 0 0 4px 0;
+  line-height: 1.3;
 }
 
 .school-name:hover {
@@ -560,11 +558,15 @@ onMounted(() => {
 }
 
 .lecture-title {
-  font-size: 16px;
+  font-size: 13px;
   color: #666666;
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.4;
   font-weight: 400;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .lecture-status {
@@ -573,12 +575,13 @@ onMounted(() => {
 
 .status-tag {
   display: inline-block;
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
 }
 
 .status-active {
@@ -602,29 +605,33 @@ onMounted(() => {
 
 /* 宣讲会详细信息 */
 .lecture-details {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
   border-top: 1px solid #F0F0F0;
+  margin-top: auto;
 }
 
 .detail-item {
   display: flex;
   align-items: center;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .detail-item .label {
   color: #FF7800;
-  margin-right: 8px;
+  margin-right: 6px;
   flex-shrink: 0;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .detail-item .value {
   color: #333333;
-  font-weight: 500;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 分页区域 */
@@ -638,6 +645,12 @@ onMounted(() => {
 }
 
 /* 响应式设计 */
+@media (max-width: 1200px) {
+  .lecture-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 1024px) {
   .filter-row {
     flex-direction: column;
@@ -646,6 +659,11 @@ onMounted(() => {
 
   .filter-item {
     min-width: auto;
+  }
+
+  .lecture-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
   }
 }
 
@@ -661,6 +679,7 @@ onMounted(() => {
 
   .filter-row {
     gap: 20px;
+    flex-direction: column;
   }
 
   .lecture-header {
@@ -668,11 +687,6 @@ onMounted(() => {
     align-items: center;
     text-align: center;
     gap: 12px;
-  }
-
-  .lecture-details {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
 
   .filter-options {
@@ -687,6 +701,21 @@ onMounted(() => {
   .search-input {
     max-width: 100%;
   }
+
+  .lecture-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .date-range-picker {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .date-separator {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
@@ -699,20 +728,33 @@ onMounted(() => {
   }
 
   .lecture-card {
-    padding: 16px;
+    padding: 12px;
   }
 
   .school-logo {
-    width: 50px;
-    height: 50px;
+    width: 35px;
+    height: 35px;
   }
 
   .school-name {
-    font-size: 16px;
+    font-size: 13px;
   }
 
   .lecture-title {
-    font-size: 14px;
+    font-size: 12px;
+  }
+
+  .lecture-details {
+    gap: 4px;
+  }
+
+  .detail-item {
+    font-size: 11px;
+  }
+
+  .status-tag {
+    font-size: 9px;
+    padding: 3px 6px;
   }
 
   .filter-row {

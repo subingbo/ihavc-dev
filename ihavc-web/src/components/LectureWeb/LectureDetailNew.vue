@@ -7,7 +7,7 @@
     </div>
 
     <!-- 主要内容 -->
-    <div v-else class="container">
+    <div v-else-if="currentSchoolData.name" class="container">
       <!-- 学校信息卡片 -->
       <div class="school-card">
         <!-- 头部信息 -->
@@ -17,22 +17,22 @@
               <img
                 class="school-logo"
                 src="https://static-data.gaokao.cn/upload/logo/132.jpg"
-                :alt="currentSchoolData.schoolData.name + ' Logo'"
+                :alt="currentSchoolData.name + ' Logo'"
               />
               <div class="school-details">
                 <div class="title-section">
-                  <h1 class="school-name">{{ currentSchoolData.schoolData.name }}</h1>
+                  <h1 class="school-name">{{ currentSchoolData.name }}</h1>
                   <div class="location-tag">
                     <el-icon><LocationInformation /></el-icon>
-                    <span class="location-text">{{ currentSchoolData.schoolData.location }}</span>
+                    <span class="location-text">{{ currentSchoolData.location }}</span>
                   </div>
                 </div>
                 <div class="basic-info">
-                  <span>{{ currentSchoolData.schoolData.type }}</span>
+                  <span>{{ currentSchoolData.type }}</span>
                   <span class="separator">|</span>
-                  <span>{{ currentSchoolData.schoolData.level }}</span>
+                  <span>{{ currentSchoolData.level }}</span>
                   <span class="separator">|</span>
-                  <span>{{ currentSchoolData.schoolData.category }}</span>
+                  <span>{{ currentSchoolData.category }}</span>
                 </div>
               </div>
             </div>
@@ -59,7 +59,7 @@
           <!-- 标签区域 -->
           <div class="tags-section">
             <span
-              v-for="tag in currentSchoolData.schoolTags"
+              v-for="tag in schoolTags"
               :key="tag"
               class="tag"
             >
@@ -74,22 +74,33 @@
       <div class="lecture-card">
         <h2 class="card-title">宣讲安排</h2>
 
+        <!-- 搜索框 -->
+        <div class="search-section">
+          <el-input
+            v-model="searchKeyword"
+            placeholder="搜索高校名称或宣讲主题"
+            prefix-icon="Search"
+            class="search-input"
+            @keyup.enter="handleSearch"
+          />
+        </div>
+
         <!-- 选项卡 -->
         <div class="tabs-section">
           <div class="tabs">
             <button
               class="tab-btn"
-              :class="{ active: activeTab === 'upcoming' }"
-              @click="setActiveTab('upcoming')"
+              :class="{ active: activeTab === 'video' }"
+              @click="setActiveTab('video')"
             >
-              即将进行
+              在线视频宣讲
             </button>
             <button
               class="tab-btn"
-              :class="{ active: activeTab === 'past' }"
-              @click="setActiveTab('past')"
+              :class="{ active: activeTab === 'chat' }"
+              @click="setActiveTab('chat')"
             >
-              已结束
+              在线聊天宣讲
             </button>
           </div>
         </div>
@@ -100,7 +111,6 @@
             v-for="lecture in displayedLectures"
             :key="lecture.id"
             class="lecture-item"
-            :class="{ 'past-lecture': activeTab === 'past' }"
           >
             <div class="lecture-date">
               <div class="date-day">{{ lecture.day }}</div>
@@ -108,7 +118,17 @@
             </div>
             <div class="lecture-content">
               <div class="lecture-header">
-                <h3 class="lecture-title">{{ lecture.title }}</h3>
+                <div class="university-info">
+                  <img
+                    class="university-logo"
+                    :src="lecture.universityLogo"
+                    :alt="lecture.universityName"
+                  />
+                  <div class="university-details">
+                    <h3 class="university-name">{{ lecture.universityName }}</h3>
+                    <h4 class="lecture-title">{{ lecture.title }}</h4>
+                  </div>
+                </div>
                 <span
                   class="lecture-status"
                   :class="lecture.statusClass"
@@ -123,7 +143,7 @@
                 </div>
                 <div class="detail-item">
                   <el-icon><Position /></el-icon>
-                  <span>{{ lecture.location }}</span>
+                  <span>{{ activeTab === 'video' ? '在线视频宣讲' : '在线聊天宣讲' }}</span>
                 </div>
                 <div class="detail-item">
                   <el-icon><User /></el-icon>
@@ -135,19 +155,11 @@
               </div>
               <div class="lecture-actions">
                 <button
-                  v-if="activeTab === 'upcoming'"
                   class="register-btn"
                   :class="{ registered: lecture.isRegistered }"
                   @click="handleRegister(lecture)"
                 >
-                  {{ lecture.isRegistered ? '已报名' : '立即报名' }}
-                </button>
-                <button
-                  v-if="activeTab === 'past' && lecture.hasReplay"
-                  class="replay-btn"
-                  @click="watchReplay(lecture)"
-                >
-                  观看回放
+                  {{ lecture.isRegistered ? '已报名' : '立即参与' }}
                 </button>
               </div>
             </div>
@@ -158,10 +170,20 @@
         <div v-if="displayedLectures.length === 0" class="empty-state">
           <el-icon class="empty-icon"><Calendar /></el-icon>
           <p class="empty-text">
-            {{ activeTab === 'upcoming' ? '暂无即将进行的宣讲' : '暂无已结束的宣讲' }}
+            {{ searchKeyword ? `未找到包含"${searchKeyword}"的宣讲` : `暂无${activeTab === 'video' ? '在线视频宣讲' : '在线聊天宣讲'}` }}
           </p>
         </div>
       </div>
+    </div>
+
+    <!-- 错误状态 -->
+    <div v-else class="error-container">
+      <el-icon class="error-icon"><Warning /></el-icon>
+      <h2>未找到学校信息</h2>
+      <p>抱歉，我们无法找到ID为 {{ props.id }} 的学校信息。</p>
+      <el-button type="primary" @click="router.push('/lecture')">
+        返回宣讲会列表
+      </el-button>
     </div>
   </div>
 </template>
@@ -170,12 +192,17 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { Warning } from '@element-plus/icons-vue'
 
-// 接收路由参数
+// 接收路由参数和JSON数据
 const props = defineProps({
   id: {
     type: [String, Number],
     required: true
+  },
+  schoolData: {
+    type: Object,
+    default: null
   }
 })
 
@@ -184,9 +211,10 @@ const router = useRouter()
 // 响应式数据
 const isFavorite = ref(false)
 const currentSlide = ref(0)
-const activeTab = ref('upcoming')
+const activeTab = ref('video')
 const autoPlayInterval = ref(null)
 const loading = ref(true)
+const searchKeyword = ref('')
 
 // 模拟学校数据库
 const schoolsDatabase = ref([
@@ -218,14 +246,15 @@ const schoolsDatabase = ref([
         title: '体育场'
       }
     ],
-    upcomingLectures: [
+    videoLectures: [
       {
         id: 1,
-        title: '2024年招生政策解读',
+        universityName: '清华大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
+        title: '清华大学招生政策与专业介绍',
         time: '2024年3月15日 14:00-16:00',
-        location: '学校报告厅',
-        speaker: '张校长',
-        description: '详细介绍我校2024年招生计划、录取分数线、专业设置等重要信息，欢迎家长和学生参加。',
+        speaker: '清华大学招生办主任',
+        description: '详细介绍清华大学2024年招生计划、录取分数线、专业设置等重要信息，欢迎家长和学生参加。',
         status: '即将开始',
         statusClass: 'upcoming',
         day: '15',
@@ -234,31 +263,75 @@ const schoolsDatabase = ref([
       },
       {
         id: 2,
-        title: '学科优势介绍会',
-        time: '2024年3月20日 19:00-20:30',
-        location: '多媒体教室A',
-        speaker: '李主任',
-        description: '重点介绍我校数学、物理、化学等优势学科的教学特色和竞赛成果。',
+        universityName: '北京大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1002.jpg',
+        title: '北京大学优势学科与校园生活',
+        time: '2024年3月18日 19:00-20:30',
+        speaker: '北京大学招生组',
+        description: '重点介绍北京大学数学、物理、化学等优势学科的教学特色和竞赛成果，展示丰富多彩的校园生活。',
         status: '报名中',
         statusClass: 'registering',
-        day: '20',
+        day: '18',
         month: '3月',
         isRegistered: true
-      }
-    ],
-    pastLectures: [
+      },
       {
         id: 3,
-        title: '高中学习方法分享',
-        time: '2024年2月28日 14:00-15:30',
-        location: '学校报告厅',
-        speaker: '陈老师',
-        description: '优秀毕业生分享高中三年的学习方法和心得体会，帮助新生快速适应高中学习。',
-        status: '已结束',
-        statusClass: 'finished',
-        day: '28',
-        month: '2月',
-        hasReplay: true
+        universityName: '复旦大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1003.jpg',
+        title: '复旦大学医学院专业介绍',
+        time: '2024年3月22日 14:00-15:30',
+        speaker: '复旦大学医学院教授',
+        description: '介绍复旦大学医学专业设置、培养模式、就业前景等，为有志于医学事业的学生提供指导。',
+        status: '报名中',
+        statusClass: 'registering',
+        day: '22',
+        month: '3月',
+        isRegistered: false
+      }
+    ],
+    chatLectures: [
+      {
+        id: 4,
+        universityName: '浙江大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1004.jpg',
+        title: '浙江大学工科专业发展前景',
+        time: '2024年3月16日 15:00-16:00',
+        speaker: '浙江大学工程学院副院长',
+        description: '在线答疑，介绍浙江大学工科专业的学科优势、就业方向、国际交流机会等。',
+        status: '报名中',
+        statusClass: 'registering',
+        day: '16',
+        month: '3月',
+        isRegistered: false
+      },
+      {
+        id: 5,
+        universityName: '上海交通大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1005.jpg',
+        title: '上海交通大学国际项目介绍',
+        time: '2024年3月19日 19:00-20:00',
+        speaker: '上海交通大学国际合作处',
+        description: '介绍上海交大与海外名校的合作项目、交换生计划、双学位项目等国际交流机会。',
+        status: '即将开始',
+        statusClass: 'upcoming',
+        day: '19',
+        month: '3月',
+        isRegistered: false
+      },
+      {
+        id: 6,
+        universityName: '南京大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1006.jpg',
+        title: '南京大学人文社科专业咨询',
+        time: '2024年3月23日 14:00-15:00',
+        speaker: '南京大学文学院院长',
+        description: '在线咨询南京大学文学、历史、哲学等专业设置、课程安排、考研就业等信息。',
+        status: '报名中',
+        statusClass: 'registering',
+        day: '23',
+        month: '3月',
+        isRegistered: true
       }
     ]
   },
@@ -290,47 +363,50 @@ const schoolsDatabase = ref([
         title: '运动场'
       }
     ],
-    upcomingLectures: [
+    videoLectures: [
       {
-        id: 4,
-        title: '艺术与人文学科展示',
-        time: '2024年3月16日 15:30-17:00',
-        location: '艺术中心',
-        speaker: '王老师',
-        description: '展示我校艺术教育成果，包括音乐、美术、戏剧等社团活动介绍。',
+        id: 7,
+        universityName: '中山大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1007.jpg',
+        title: '中山大学医学专业优势介绍',
+        time: '2024年3月17日 15:30-17:00',
+        speaker: '中山大学医学院副院长',
+        description: '介绍中山大学临床医学、口腔医学等专业特色、教学资源、就业前景等。',
         status: '报名中',
         statusClass: 'registering',
-        day: '16',
+        day: '17',
         month: '3月',
         isRegistered: false
       },
       {
-        id: 5,
-        title: '国际教育交流项目',
-        time: '2024年3月22日 14:00-16:00',
-        location: '国际交流中心',
-        speaker: '李主任',
-        description: '介绍我校与海外学校的交流项目，为学生提供国际化学习机会。',
+        id: 8,
+        universityName: '华南理工大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1008.jpg',
+        title: '华南理工大学工科创新实验班',
+        time: '2024年3月20日 16:00-17:30',
+        speaker: '华南理工大学教务处',
+        description: '介绍华南理工大学的工科实验班培养模式、创新项目、学科竞赛成绩等。',
         status: '即将开始',
         statusClass: 'upcoming',
-        day: '22',
+        day: '20',
         month: '3月',
         isRegistered: false
       }
     ],
-    pastLectures: [
+    chatLectures: [
       {
-        id: 6,
-        title: '科技创新成果展',
-        time: '2024年2月25日 09:00-12:00',
-        location: '科技馆',
-        speaker: '张老师',
-        description: '展示学生在科技创新竞赛中的获奖作品和研究成果。',
-        status: '已结束',
-        statusClass: 'finished',
-        day: '25',
-        month: '2月',
-        hasReplay: true
+        id: 9,
+        universityName: '西安交通大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1009.jpg',
+        title: '西安交通大学能源动力专业答疑',
+        time: '2024年3月24日 19:00-20:00',
+        speaker: '西安交通大学能源学院教授',
+        description: '在线解答能源与动力工程专业的课程设置、研究方向、就业去向等问题。',
+        status: '报名中',
+        statusClass: 'registering',
+        day: '24',
+        month: '3月',
+        isRegistered: false
       }
     ]
   },
@@ -362,22 +438,23 @@ const schoolsDatabase = ref([
         title: '体育馆'
       }
     ],
-    upcomingLectures: [
+    videoLectures: [
       {
-        id: 7,
-        title: '商业与创业洞察',
-        time: '2024年3月17日 16:00-17:30',
-        location: '学术报告厅',
-        speaker: '陈教授',
-        description: '邀请知名企业家分享创业经验，为学生提供商业思维培养指导。',
-        status: '即将开始',
-        statusClass: 'upcoming',
-        day: '17',
+        id: 10,
+        universityName: '同济大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1010.jpg',
+        title: '同济大学建筑城市规划专业',
+        time: '2024年3月25日 16:00-17:30',
+        speaker: '同济大学建筑学院教授',
+        description: '介绍同济大学建筑学、城乡规划等专业的教学特色和实践项目。',
+        status: '报名中',
+        statusClass: 'registering',
+        day: '25',
         month: '3月',
         isRegistered: false
       }
     ],
-    pastLectures: []
+    chatLectures: []
   },
   {
     id: 4,
@@ -407,14 +484,15 @@ const schoolsDatabase = ref([
         title: '实验室'
       }
     ],
-    upcomingLectures: [
+    videoLectures: [
       {
-        id: 8,
-        title: '医学与健康科学概览',
+        id: 11,
+        universityName: '武汉大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1011.jpg',
+        title: '武汉大学法学专业介绍',
         time: '2024年3月18日 14:30-16:00',
-        location: '生物实验室',
-        speaker: '刘医生',
-        description: '邀请医学专家介绍健康科学知识，为有志于医学事业的学生提供指导。',
+        speaker: '武汉大学法学院教授',
+        description: '介绍武汉大学法学院的师资力量、课程设置、就业前景等。',
         status: '报名中',
         statusClass: 'registering',
         day: '18',
@@ -422,19 +500,20 @@ const schoolsDatabase = ref([
         isRegistered: false
       }
     ],
-    pastLectures: [
+    chatLectures: [
       {
-        id: 9,
-        title: '科技创新大赛宣讲',
-        time: '2024年2月20日 14:00-16:00',
-        location: '科技楼',
-        speaker: '张教授',
-        description: '介绍各类科技创新竞赛，鼓励学生参与科研活动。',
-        status: '已结束',
-        statusClass: 'finished',
-        day: '20',
-        month: '2月',
-        hasReplay: true
+        id: 12,
+        universityName: '华中科技大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1012.jpg',
+        title: '华中科技大学机械工程专业咨询',
+        time: '2024年3月26日 15:00-16:00',
+        speaker: '华中科技大学机械学院',
+        description: '在线咨询机械工程专业课程、实验室、就业方向等信息。',
+        status: '报名中',
+        statusClass: 'registering',
+        day: '26',
+        month: '3月',
+        isRegistered: false
       }
     ]
   },
@@ -466,14 +545,15 @@ const schoolsDatabase = ref([
         title: '图书馆'
       }
     ],
-    upcomingLectures: [
+    videoLectures: [
       {
-        id: 10,
-        title: '工程与技术未来',
+        id: 13,
+        universityName: '北京航空航天大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1013.jpg',
+        title: '北航航空航天工程专业介绍',
         time: '2024年3月19日 15:00-17:00',
-        location: '工程技术中心',
-        speaker: '王工程师',
-        description: '介绍工程技术领域的发展趋势和职业前景，为理工科学生提供指导。',
+        speaker: '北航工程学院院长',
+        description: '介绍航空航天工程专业的课程设置、实验设施、就业前景等。',
         status: '报名中',
         statusClass: 'registering',
         day: '19',
@@ -481,45 +561,95 @@ const schoolsDatabase = ref([
         isRegistered: false
       },
       {
-        id: 11,
-        title: '人工智能与编程思维',
-        time: '2024年3月26日 14:00-16:00',
-        location: '计算机实验室',
-        speaker: '李教授',
-        description: '介绍人工智能基础知识和编程思维培养，激发学生对科技的兴趣。',
+        id: 14,
+        universityName: '北京理工大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1014.jpg',
+        title: '北理工人工智能与计算机科学',
+        time: '2024年3月27日 14:00-16:00',
+        speaker: '北理工计算机学院教授',
+        description: '介绍人工智能、计算机科学等专业的学科优势和研究方向。',
         status: '即将开始',
         statusClass: 'upcoming',
-        day: '26',
+        day: '27',
         month: '3月',
         isRegistered: true
       }
     ],
-    pastLectures: [
+    chatLectures: [
       {
-        id: 12,
-        title: '国际升学规划讲座',
-        time: '2024年2月15日 19:00-21:00',
-        location: '国际部',
-        speaker: '陈顾问',
-        description: '为有留学意向的学生提供升学规划和申请指导。',
-        status: '已结束',
-        statusClass: 'finished',
-        day: '15',
-        month: '2月',
-        hasReplay: true
+        id: 15,
+        universityName: '东南大学',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1015.jpg',
+        title: '东南大学建筑学专业答疑',
+        time: '2024年3月28日 16:00-17:00',
+        speaker: '东南大学建筑学院',
+        description: '在线解答建筑学专业课程设置、培养方案、就业方向等问题。',
+        status: '报名中',
+        statusClass: 'registering',
+        day: '28',
+        month: '3月',
+        isRegistered: false
       }
     ]
   }
 ])
 
-// 当前学校数据
-const currentSchoolData = ref({
-  schoolData: {},
-  schoolTags: [],
-  carouselSlides: [],
-  upcomingLectures: [],
-  pastLectures: []
+// 数据适配：兼容JSON数据格式和旧格式
+const currentSchoolData = computed(() => {
+  // 如果传入了schoolData，优先使用传入的数据
+  if (props.schoolData) {
+    const data = props.schoolData
+    // 检查是否是新格式（有lectures对象）
+    if (data.lectures) {
+      return {
+        name: data.name || '',
+        location: data.location || '',
+        type: data.type || '',
+        level: data.level || '',
+        category: data.category || '',
+        tags: data.tags || [],
+        carouselSlides: data.carouselSlides || [],
+        videoLectures: data.lectures.videoLectures || [],
+        chatLectures: data.lectures.chatLectures || [],
+        website: data.website || ''
+      }
+    }
+    // 旧格式直接返回，但确保有默认值
+    return {
+      name: data.name || '',
+      location: data.location || '',
+      type: data.type || '',
+      level: data.level || '',
+      category: data.category || '',
+      tags: data.tags || [],
+      carouselSlides: data.carouselSlides || [],
+      videoLectures: data.videoLectures || [],
+      chatLectures: data.chatLectures || [],
+      website: data.website || ''
+    }
+  }
+  // 否则从数据库中查找
+  const school = schoolsDatabase.value.find(school => school.id === parseInt(props.id))
+  if (school) {
+    return school
+  }
+  // 返回安全的默认对象
+  return {
+    name: '',
+    location: '',
+    type: '',
+    level: '',
+    category: '',
+    tags: [],
+    carouselSlides: [],
+    videoLectures: [],
+    chatLectures: [],
+    website: ''
+  }
 })
+
+// 获取学校标签
+const schoolTags = computed(() => currentSchoolData.value.tags || [])
 
 // 计算属性
 const carouselStyle = computed(() => {
@@ -529,16 +659,28 @@ const carouselStyle = computed(() => {
 })
 
 const displayedLectures = computed(() => {
-  return activeTab.value === 'upcoming' ? currentSchoolData.value.upcomingLectures : currentSchoolData.value.pastLectures
+  const lectures = activeTab.value === 'video' ? currentSchoolData.value.videoLectures : currentSchoolData.value.chatLectures
+
+  // 搜索筛选
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    return lectures.filter(lecture =>
+      lecture.universityName.toLowerCase().includes(keyword) ||
+      lecture.title.toLowerCase().includes(keyword)
+    )
+  }
+
+  return lectures
 })
 
 const totalLectures = computed(() => {
-  return currentSchoolData.value.upcomingLectures?.length + currentSchoolData.value.pastLectures?.length || 0
+  return (currentSchoolData.value.videoLectures?.length || 0) + (currentSchoolData.value.chatLectures?.length || 0)
 })
 
 const nextLectureTime = computed(() => {
-  if (currentSchoolData.value.upcomingLectures?.length > 0) {
-    const next = currentSchoolData.value.upcomingLectures[0]
+  const allLectures = [...(currentSchoolData.value.videoLectures || []), ...(currentSchoolData.value.chatLectures || [])]
+  if (allLectures.length > 0) {
+    const next = allLectures[0]
     return next.time.split(' ')[1]
   }
   return '暂无'
@@ -550,8 +692,12 @@ const toggleFavorite = () => {
   ElMessage.success(isFavorite.value ? '已关注' : '已取消关注')
 }
 
+const handleSearch = () => {
+  // 搜索逻辑在计算属性中处理
+}
+
 const handleWebsite = () => {
-  window.open(currentSchoolData.value.schoolData.website, '_blank')
+  window.open(currentSchoolData.value.website, '_blank')
 }
 
 const setActiveTab = (tab) => {
@@ -573,11 +719,17 @@ const watchReplay = (lecture) => {
 
 // 轮播图方法
 const nextSlide = () => {
-  currentSlide.value = (currentSlide.value + 1) % currentSchoolData.value.carouselSlides.length
+  const slides = currentSchoolData.value.carouselSlides
+  if (slides && slides.length > 0) {
+    currentSlide.value = (currentSlide.value + 1) % slides.length
+  }
 }
 
 const prevSlide = () => {
-  currentSlide.value = currentSlide.value === 0 ? currentSchoolData.value.carouselSlides.length - 1 : currentSlide.value - 1
+  const slides = currentSchoolData.value.carouselSlides
+  if (slides && slides.length > 0) {
+    currentSlide.value = currentSlide.value === 0 ? slides.length - 1 : currentSlide.value - 1
+  }
 }
 
 const goToSlide = (index) => {
@@ -606,13 +758,7 @@ const loadSchoolData = (schoolId) => {
     const school = schoolsDatabase.value.find(s => s.id === parseInt(schoolId))
 
     if (school) {
-      currentSchoolData.value = {
-        schoolData: { ...school },
-        schoolTags: [...school.tags],
-        carouselSlides: [...school.carouselSlides],
-        upcomingLectures: [...school.upcomingLectures],
-        pastLectures: [...school.pastLectures]
-      }
+      // 数据现在通过 computed 属性加载，这里只需要检查数据是否存在
       loading.value = false
       console.log('已加载学校数据:', school.name)
     } else {
@@ -1059,6 +1205,15 @@ onUnmounted(() => {
   margin: 0 0 24px 0;
 }
 
+/* 搜索框样式 */
+.search-section {
+  margin-bottom: 20px;
+}
+
+.search-input {
+  max-width: 100%;
+}
+
 /* 选项卡 */
 .tabs-section {
   margin-bottom: 24px;
@@ -1092,33 +1247,31 @@ onUnmounted(() => {
 
 /* 宣讲列表 */
 .lecture-list {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
 }
 
 .lecture-item {
   display: flex;
+  flex-direction: column;
   gap: 16px;
   padding: 20px;
   background-color: #F7FAFC;
   border-radius: 8px;
-  border-left: 4px solid transparent;
+  border-top: 4px solid transparent;
   transition: all 0.2s ease;
+  height: 100%;
 }
 
 .lecture-item:hover {
   background-color: #EDF2F7;
-  transform: translateX(4px);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
 }
 
-.lecture-item.past-lecture {
-  opacity: 0.8;
-  border-left-color: #CBD5E0;
-}
-
-.lecture-item:not(.past-lecture) {
-  border-left-color: #FF7800;
+.lecture-item {
+  border-top-color: #FF7800;
 }
 
 /* 日期显示 */
@@ -1127,28 +1280,30 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 60px;
-  padding: 8px;
+  padding: 8px 12px;
   background: linear-gradient(135deg, #FF7800, #FF9D4D);
   color: white;
-  border-radius: 8px;
+  border-radius: 6px;
   text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  width: fit-content;
+  min-width: 50px;
 }
 
 .date-day {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1;
 }
 
 .date-month {
   font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
   margin-top: 2px;
 }
 
-.past-lecture .lecture-date {
-  background: linear-gradient(135deg, #718096, #4A5568);
-}
 
 /* 宣讲内容 */
 .lecture-content {
@@ -1160,17 +1315,53 @@ onUnmounted(() => {
 
 .lecture-header {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.university-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.university-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #F0F0F0;
+  flex-shrink: 0;
+}
+
+.university-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.university-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A202C;
+  margin: 0 0 2px 0;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lecture-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #1A202C;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4A5568;
   margin: 0;
-  flex: 1;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .lecture-status {
@@ -1205,30 +1396,37 @@ onUnmounted(() => {
 .detail-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  gap: 6px;
+  font-size: 12px;
   color: #4A5568;
 }
 
 .lecture-description {
-  font-size: 14px;
+  font-size: 12px;
   color: #4A5568;
-  line-height: 1.5;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
 }
 
 .lecture-actions {
   display: flex;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 8px;
+  margin-top: auto;
 }
 
 .register-btn {
-  padding: 8px 20px;
+  flex: 1;
+  padding: 8px 12px;
   background: linear-gradient(135deg, #FF7800, #FF9D4D);
   color: white;
   border: none;
   border-radius: 6px;
   font-weight: 500;
+  font-size: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 2px 4px rgba(255, 120, 0, 0.3);
@@ -1244,24 +1442,6 @@ onUnmounted(() => {
   background: linear-gradient(135deg, #52C41A, #73D13D);
   cursor: not-allowed;
   box-shadow: 0 2px 4px rgba(82, 196, 26, 0.3);
-}
-
-.replay-btn {
-  padding: 8px 20px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(255, 120, 0, 0.3);
-}
-
-.replay-btn:hover {
-  background: linear-gradient(135deg, #FF6600, #FF8800);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(255, 120, 0, 0.4);
 }
 
 /* 空状态 */
@@ -1283,6 +1463,13 @@ onUnmounted(() => {
 }
 
 /* 响应式设计 */
+@media (max-width: 1200px) {
+  .lecture-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+}
+
 @media (max-width: 768px) {
   .header-content {
     flex-direction: column;
@@ -1311,9 +1498,20 @@ onUnmounted(() => {
     height: 200px;
   }
 
+  .lecture-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
   .lecture-item {
+    padding: 16px;
+  }
+
+  .university-info {
     flex-direction: column;
+    align-items: center;
     text-align: center;
+    gap: 8px;
   }
 
   .lecture-header {
@@ -1324,5 +1522,83 @@ onUnmounted(() => {
   .lecture-details {
     align-items: center;
   }
+}
+
+@media (max-width: 480px) {
+  .lecture-item {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .university-logo {
+    width: 35px;
+    height: 35px;
+  }
+
+  .university-name {
+    font-size: 13px;
+  }
+
+  .lecture-title {
+    font-size: 11px;
+  }
+
+  .lecture-date {
+    padding: 6px 10px;
+    min-width: 45px;
+  }
+
+  .date-day {
+    font-size: 14px;
+  }
+
+  .date-month {
+    font-size: 10px;
+  }
+
+  .detail-item {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .lecture-description {
+    font-size: 11px;
+  }
+
+  .register-btn {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+}
+
+/* 错误状态 */
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  min-height: 400px;
+}
+
+.error-icon {
+  font-size: 64px;
+  color: #FF7800;
+  margin-bottom: 20px;
+}
+
+.error-container h2 {
+  color: #333333;
+  margin: 0 0 12px 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.error-container p {
+  color: #666666;
+  margin: 0 0 24px 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 </style>
