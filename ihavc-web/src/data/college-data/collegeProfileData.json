@@ -1,0 +1,33 @@
+{
+  "collegeInfo": {
+    "name": "",
+    "code": "",
+    "parentUniversity": "",
+    "contactPerson": "",
+    "phone": "",
+    "email": "",
+    "region": "",
+    "description": "",
+    "specialties": "",
+    "studentCount": "",
+    "facultyCount": ""
+  },
+  "messages": [
+    {
+      "id": 1,
+      "title": "大学通知",
+      "content": "请及时更新学院最新的招生信息。",
+      "time": "2024-01-15 10:30",
+      "type": "system",
+      "read": false
+    },
+    {
+      "id": 2,
+      "title": "审核通过",
+      "content": "您提交的直播摊位申请已通过大学审核。",
+      "time": "2024-01-14 16:45",
+      "type": "reservation",
+      "read": true
+    }
+  ]
+}

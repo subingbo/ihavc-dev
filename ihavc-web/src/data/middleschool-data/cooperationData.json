@@ -1,0 +1,26 @@
+{
+  "cooperationList": [
+    {
+      "id": 1,
+      "universityName": "清华大学",
+      "description": "建立长期合作关系，开展招生宣讲活动",
+      "status": "established",
+      "applyTime": "2024-01-10",
+      "contactPerson": "张老师"
+    },
+    {
+      "id": 2,
+      "universityName": "北京大学",
+      "description": "申请合作开展校园开放日活动",
+      "status": "pending",
+      "applyTime": "2024-01-15"
+    },
+    {
+      "id": 3,
+      "universityName": "复旦大学",
+      "description": "建立生源基地合作关系",
+      "status": "rejected",
+      "applyTime": "2024-01-08"
+    }
+  ]
+}

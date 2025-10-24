@@ -1,0 +1,30 @@
+{
+  "universityInfo": {
+    "name": "",
+    "code": "",
+    "contactPerson": "",
+    "phone": "",
+    "email": "",
+    "region": "",
+    "description": "",
+    "specialties": ""
+  },
+  "messages": [
+    {
+      "id": 1,
+      "title": "系统通知",
+      "content": "您的直播摊位\"2024年招生咨询\"即将开始，请提前做好准备。",
+      "time": "2024-01-15 10:30",
+      "type": "system",
+      "read": false
+    },
+    {
+      "id": 2,
+      "title": "新预约",
+      "content": "有新的学生预约了您的直播摊位\"专业选择指导\"。",
+      "time": "2024-01-14 16:45",
+      "type": "reservation",
+      "read": true
+    }
+  ]
+}

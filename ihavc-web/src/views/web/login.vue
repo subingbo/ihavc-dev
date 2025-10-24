@@ -10,37 +10,99 @@
       <div class="login-card">
         <div class="login-header">
           <h2>欢迎回来</h2>
-          <p>登录您的账户继续使用</p>
+          <p>选择您的身份登录系统</p>
+        </div>
+
+        <!-- 身份选择按钮 -->
+        <div class="identity-buttons">
+          <div
+              class="identity-button"
+              :class="{ active: selectedIdentity === 'university' }"
+              @click="selectIdentity('university')"
+          >
+            <div class="button-icon">
+              <el-icon><School /></el-icon>
+            </div>
+            <div class="button-content">
+              <h3>大学登录</h3>
+              <p>高校招生团队入口</p>
+            </div>
+          </div>
+
+          <div
+              class="identity-button"
+              :class="{ active: selectedIdentity === 'college' }"
+              @click="selectIdentity('college')"
+          >
+            <div class="button-icon">
+              <el-icon><OfficeBuilding /></el-icon>
+            </div>
+            <div class="button-content">
+              <h3>学院登录</h3>
+              <p>学院招生团队入口</p>
+            </div>
+          </div>
+
+          <div
+              class="identity-button"
+              :class="{ active: selectedIdentity === 'school' }"
+              @click="selectIdentity('school')"
+          >
+            <div class="button-icon">
+              <el-icon><Reading /></el-icon>
+            </div>
+            <div class="button-content">
+              <h3>中学登录</h3>
+              <p>中学教师团队入口</p>
+            </div>
+          </div>
+
+          <div
+              class="identity-button"
+              :class="{ active: selectedIdentity === 'individual' }"
+              @click="selectIdentity('individual')"
+          >
+            <div class="button-icon">
+              <el-icon><User /></el-icon>
+            </div>
+            <div class="button-content">
+              <h3>个人登录</h3>
+              <p>学生/家长入口</p>
+            </div>
+          </div>
         </div>
 
         <el-form
-          ref="loginFormRef"
-          :model="loginForm"
-          :rules="rules"
-          label-width="100px"
-          class="login-form"
-          @submit.prevent="handleLogin"
+            ref="loginFormRef"
+            :model="loginForm"
+            :rules="rules"
+            class="login-form"
+            @submit.prevent="handleLogin"
         >
           <!-- 用户名/邮箱 -->
+          <div class="form-item">
             <el-input
-              v-model="loginForm.username"
-              placeholder="请输入用户名或邮箱地址"
-              prefix-icon="User"
-              clearable
-              @keyup.enter="handleLogin"
-              class="login-input-username"
+                v-model="loginForm.username"
+                placeholder="请输入用户名或邮箱地址"
+                prefix-icon="User"
+                clearable
+                @keyup.enter="handleLogin"
+                class="login-input-username"
             />
+          </div>
 
           <!-- 密码 -->
+          <div class="form-item">
             <el-input
-              v-model="loginForm.password"
-              type="password"
-              placeholder="请输入密码"
-              prefix-icon="Lock"
-              show-password
-              clearable
-              @keyup.enter="handleLogin"
+                v-model="loginForm.password"
+                type="password"
+                placeholder="请输入密码"
+                prefix-icon="Lock"
+                show-password
+                clearable
+                @keyup.enter="handleLogin"
             />
+          </div>
 
           <!-- 记住密码和自动登录 -->
           <div class="login-options">
@@ -56,15 +118,17 @@
           </div>
 
           <!-- 登录按钮 -->
+          <div class="form-item">
             <el-button
-              type="primary"
-              class="login-btn"
-              :loading="loading"
-              @click="handleLogin"
+                type="primary"
+                class="login-btn"
+                :loading="loading"
+                @click="handleLogin"
+                :disabled="!selectedIdentity"
             >
               立即登录
             </el-button>
-          
+          </div>
         </el-form>
 
         <!-- 注册链接 -->
@@ -107,6 +171,13 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
+import {
+  School,
+  OfficeBuilding,
+  Reading,
+  User,
+  Lock
+} from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -115,6 +186,9 @@ const loginFormRef = ref()
 
 // 加载状态
 const loading = ref(false)
+
+// 选中的身份
+const selectedIdentity = ref('')
 
 // 表单数据
 const loginForm = reactive({
@@ -136,8 +210,34 @@ const rules = reactive({
   ]
 })
 
+// 选择身份
+const selectIdentity = (identity) => {
+  selectedIdentity.value = identity
+}
+
+// 计算身份对应的重定向路径
+const getRedirectPath = () => {
+  switch (selectedIdentity.value) {
+    case 'university':
+      return '/university-profile'
+    case 'college':
+      return '/college-profile'
+    case 'school':
+      return '/school-profile'
+    case 'individual':
+      return '/profile'
+    default:
+      return '/profile'
+  }
+}
+
 // 登录处理
 const handleLogin = async () => {
+  if (!selectedIdentity.value) {
+    ElMessage.warning('请选择登录身份')
+    return
+  }
+
   if (!loginFormRef.value) return
 
   try {
@@ -150,13 +250,11 @@ const handleLogin = async () => {
       [isEmail ? 'email' : 'username']: loginForm.username,
       password: loginForm.password,
       rememberMe: loginForm.rememberMe,
-      autoLogin: loginForm.autoLogin
+      autoLogin: loginForm.autoLogin,
+      identity: selectedIdentity.value
     }
 
     console.log('登录信息：', loginData)
-
-    // 这里添加实际的登录逻辑
-    // const response = await loginApi(loginData)
 
     // 模拟登录请求
     setTimeout(() => {
@@ -175,8 +273,13 @@ const handleLogin = async () => {
           localStorage.removeItem('username')
         }
 
-        // 跳转到首页
-        router.push('/profile')
+        // 保存身份信息
+        localStorage.setItem('userIdentity', selectedIdentity.value)
+
+        // 根据身份跳转到对应的资料页面
+        const redirectPath = getRedirectPath()
+        console.log('跳转路径:', redirectPath)
+        router.push(redirectPath)
       } else {
         ElMessage.error('用户名或密码错误')
       }
@@ -277,9 +380,84 @@ onMounted(() => {
   margin: 0;
 }
 
+/* 身份选择按钮 */
+.identity-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+  width: 100%;
+}
+
+.identity-button {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  border: 2px solid #E5E5E5;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #fafafa;
+}
+
+.identity-button:hover {
+  border-color: #FF7800;
+  background-color: rgba(255, 120, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.identity-button.active {
+  border-color: #FF7800;
+  background-color: rgba(255, 120, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.2);
+}
+
+.button-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background-color: white;
+  border-radius: 8px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.identity-button.active .button-icon {
+  background-color: #FF7800;
+  color: white;
+}
+
+.button-icon .el-icon {
+  font-size: 20px;
+}
+
+.button-content h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333333;
+  margin: 0 0 4px 0;
+}
+
+.button-content p {
+  font-size: 12px;
+  color: #666666;
+  margin: 0;
+}
+
+.identity-button.active .button-content h3 {
+  color: #FF7800;
+}
+
 /* 表单样式 */
 .login-form {
   margin-bottom: 24px;
+  width: 100%;
+}
+
+.form-item {
+  margin-bottom: 20px;
 }
 
 .login-input-username {
@@ -345,14 +523,21 @@ onMounted(() => {
   border-color: #FF7800;
   transition: all 0.3s ease;
   margin: auto;
-  
 }
 
-.login-btn:hover {
+.login-btn:hover:not(:disabled) {
   background-color: #FF6600;
   border-color: #FF6600;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(255, 120, 0, 0.3);
+}
+
+.login-btn:disabled {
+  background-color: #cccccc;
+  border-color: #cccccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 /* 注册链接 */
@@ -388,6 +573,7 @@ onMounted(() => {
 .third-party-login {
   border-top: 1px solid #E5E5E5;
   padding-top: 24px;
+  width: 100%;
 }
 
 .divider {
@@ -476,6 +662,25 @@ onMounted(() => {
     font-size: 28px;
   }
 
+  .identity-buttons {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .identity-button {
+    padding: 12px;
+  }
+
+  .button-icon {
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+  }
+
+  .button-icon .el-icon {
+    font-size: 18px;
+  }
+
   :deep(.el-form-item__label) {
     font-size: 14px;
   }
@@ -508,13 +713,24 @@ onMounted(() => {
     font-size: 24px;
   }
 
-  :deep(.el-form-item) {
-    margin-bottom: 20px;
+  .form-item {
+    margin-bottom: 16px;
   }
 
   .login-btn {
     height: 44px;
     font-size: 15px;
+  }
+
+  .identity-button {
+    flex-direction: column;
+    text-align: center;
+    padding: 16px 12px;
+  }
+
+  .button-icon {
+    margin-right: 0;
+    margin-bottom: 8px;
   }
 }
 

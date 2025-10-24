@@ -1,0 +1,30 @@
+{
+    "schoolInfo": {
+    "name": "",
+        "code": "",
+        "contactPerson": "",
+        "phone": "",
+        "email": "",
+        "region": "",
+        "description": "",
+        "graduates": ""
+},
+    "messages": [
+    {
+        "id": 1,
+        "title": "系统通知",
+        "content": "您预约的\"清华大学招生直播\"即将开始。",
+        "time": "2024-01-15 10:30",
+        "type": "system",
+        "read": false
+    },
+    {
+        "id": 2,
+        "title": "合作申请",
+        "content": "北京大学已接受您的合作申请。",
+        "time": "2024-01-14 16:45",
+        "type": "cooperation",
+        "read": true
+    }
+]
+}

@@ -1,0 +1,110 @@
+{
+  "boothStatusOptions": [
+    {
+      "label": "待审核",
+      "value": "pending"
+    },
+    {
+      "label": "已通过",
+      "value": "approved"
+    },
+    {
+      "label": "已拒绝",
+      "value": "rejected"
+    }
+  ],
+  "universityTypes": [
+    "综合",
+    "理工",
+    "农林",
+    "医药",
+    "师范",
+    "语言",
+    "财经",
+    "政法",
+    "体育",
+    "艺术",
+    "民族",
+    "军事"
+  ],
+  "booths": [
+    {
+      "id": 1,
+      "universityName": "清华大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/132.jpg",
+      "universityType": "综合类",
+      "title": "2024年招生政策解读",
+      "schedule": "2024-01-20 14:00-16:00",
+      "description": "申请清华大学2024年招生政策解读直播摊位，了解最新招生政策和录取要求",
+      "status": "approved",
+      "applyTime": "2024-01-15 10:30",
+      "contactPerson": "张老师",
+      "contactPhone": "13800138000"
+    },
+    {
+      "id": 2,
+      "universityName": "北京大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/57.jpg",
+      "universityType": "综合类",
+      "title": "专业选择指导",
+      "schedule": "2024-01-25 10:00-12:00",
+      "description": "申请北京大学专业选择指导直播摊位，帮助学生了解各专业特点",
+      "status": "pending",
+      "applyTime": "2024-01-16 14:20",
+      "contactPerson": "李老师",
+      "contactPhone": "13900139000"
+    },
+    {
+      "id": 3,
+      "universityName": "复旦大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/286.jpg",
+      "universityType": "综合类",
+      "title": "校园生活介绍",
+      "schedule": "2024-01-22 15:00-16:00",
+      "description": "申请复旦大学校园生活介绍直播摊位，展示校园环境和学生活动",
+      "status": "rejected",
+      "applyTime": "2024-01-14 09:15",
+      "contactPerson": "王老师",
+      "contactPhone": "13700137000"
+    },
+    {
+      "id": 4,
+      "universityName": "上海交通大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/3255.jpg",
+      "universityType": "理工类",
+      "title": "工程专业介绍",
+      "schedule": "2024-01-28 13:00-15:00",
+      "description": "申请上海交通大学工程专业介绍直播摊位",
+      "status": "approved",
+      "applyTime": "2024-01-17 11:00",
+      "contactPerson": "陈老师",
+      "contactPhone": "13600136000"
+    },
+    {
+      "id": 5,
+      "universityName": "浙江大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/1455.jpg",
+      "universityType": "综合类",
+      "title": "创新人才培养",
+      "schedule": "2024-01-30 09:00-11:00",
+      "description": "申请浙江大学创新人才培养模式介绍直播摊位",
+      "status": "pending",
+      "applyTime": "2024-01-18 16:45",
+      "contactPerson": "刘老师",
+      "contactPhone": "13500135000"
+    },
+    {
+      "id": 6,
+      "universityName": "南京大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/643.jpg",
+      "universityType": "综合类",
+      "title": "文科专业解析",
+      "schedule": "2024-02-01 14:00-16:00",
+      "description": "申请南京大学文科专业深度解析直播摊位",
+      "status": "approved",
+      "applyTime": "2024-01-19 10:20",
+      "contactPerson": "赵老师",
+      "contactPhone": "13400134000"
+    }
+  ]
+}
