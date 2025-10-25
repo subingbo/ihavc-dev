@@ -1,0 +1,34 @@
+{
+  "booths": [
+    {
+      "id": 1,
+      "title": "计算机学院专业介绍",
+      "schedule": "2024-01-20 14:00-16:00",
+      "description": "详细介绍计算机学院各专业特色和就业前景",
+      "status": "approved",
+      "reservations": 45,
+      "views": 0,
+      "universityApproval": "approved"
+    },
+    {
+      "id": 2,
+      "title": "软件工程实践教学",
+      "schedule": "2024-01-25 10:00-12:00",
+      "description": "展示软件工程专业的实践教学环境和项目案例",
+      "status": "pending",
+      "reservations": 32,
+      "views": 0,
+      "universityApproval": "pending"
+    },
+    {
+      "id": 3,
+      "title": "人工智能实验室开放日",
+      "schedule": "2024-01-22 15:00-16:00",
+      "description": "人工智能实验室设备和研究成果展示",
+      "status": "rejected",
+      "reservations": 28,
+      "views": 0,
+      "universityApproval": "rejected"
+    }
+  ]
+}
