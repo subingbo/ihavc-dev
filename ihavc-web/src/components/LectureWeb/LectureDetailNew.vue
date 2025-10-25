@@ -163,6 +163,14 @@
                   <span>进入直播</span>
                 </button>
                 <button
+                  v-if="activeTab === 'chat'"
+                  class="chat-btn"
+                  @click="goToChat(lecture)"
+                >
+                  <el-icon><ChatDotRound /></el-icon>
+                  <span>进入聊天</span>
+                </button>
+                <button
                   class="register-btn"
                   :class="{ registered: lecture.isRegistered }"
                   @click="handleRegister(lecture)"
@@ -200,7 +208,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Warning, VideoPlay } from '@element-plus/icons-vue'
+import { Warning, VideoPlay, ChatDotRound } from '@element-plus/icons-vue'
 
 // 接收路由参数和JSON数据
 const props = defineProps({
@@ -748,6 +756,20 @@ const goToSlide = (index) => {
 const goToLive = (lecture) => {
   router.push({
     name: 'VideoLive',
+    params: {
+      lectureId: lecture.id
+    },
+    query: {
+      school: currentSchoolData.value.name,
+      university: lecture.universityName
+    }
+  })
+}
+
+// 跳转到聊天宣讲详情页
+const goToChat = (lecture) => {
+  router.push({
+    name: 'ChatLectureDetail',
     params: {
       lectureId: lecture.id
     },
@@ -1480,6 +1502,49 @@ onUnmounted(() => {
 }
 
 .live-btn:active {
+  transform: translateY(0);
+}
+
+.chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #1890FF, #40A9FF);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.chat-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.chat-btn:hover::before {
+  left: 100%;
+}
+
+.chat-btn:hover {
+  background: linear-gradient(135deg, #096DD9, #1890FF);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+}
+
+.chat-btn:active {
   transform: translateY(0);
 }
 

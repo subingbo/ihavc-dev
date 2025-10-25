@@ -1,7 +1,19 @@
 <template>
   <div class="live-container">
-    <!-- 直播页面标题 -->
-    <div class="live-page-title">
+    <!-- 错误状态 -->
+    <div v-if="!lectureInfo" class="error-container">
+      <el-icon class="error-icon"><Warning /></el-icon>
+      <h2>未找到宣讲信息</h2>
+      <p>抱歉，我们无法找到ID为 {{ lectureId }} 的宣讲信息。</p>
+      <el-button type="primary" @click="goBack">
+        返回上一页
+      </el-button>
+    </div>
+
+    <!-- 主要内容 -->
+    <div v-else>
+      <!-- 直播页面标题 -->
+      <div class="live-page-title">
       <div class="title-content">
         <div class="back-button" @click="goBack">
           <el-icon><ArrowLeft /></el-icon>
@@ -13,6 +25,7 @@
           <span class="viewers">{{ viewerCount }}人观看</span>
         </div>
       </div>
+    </div>
     </div>
 
     <!-- 主要内容区域 -->
@@ -215,8 +228,9 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   ArrowLeft, VideoPlay, User, FullScreen, Check, ArrowDown,
-  Star, Share, Delete, Setting, Promotion, Close
+  Star, Share, Delete, Setting, Promotion, Close, Warning
 } from '@element-plus/icons-vue'
+import lectureDataJson from '@/data/lectureData.json'
 
 const router = useRouter()
 const route = useRoute()
@@ -239,65 +253,134 @@ const qualities = ['4K', '超清', '高清', '标清']
 // 表情符号
 const emojis = ['😊', '😂', '❤️', '👍', '🎉', '🔥', '💪', '🎓', '📚', '✨']
 
-// 模拟宣讲数据
+// 从路由参数获取宣讲ID
+const lectureId = parseInt(route.params.lectureId)
+
+// 从JSON数据中查找对应的宣讲
+const findLectureById = (id) => {
+  for (const school of lectureDataJson.schools) {
+    const allLectures = [
+      ...(school.lectures?.videoLectures || []),
+      ...(school.lectures?.chatLectures || [])
+    ]
+    const lecture = allLectures.find(l => l.id === id)
+    if (lecture) {
+      return {
+        ...lecture,
+        schoolName: school.name,
+        schoolLocation: school.location
+      }
+    }
+  }
+  return null
+}
+
+// 获取宣讲数据
+const lectureInfo = findLectureById(lectureId)
+
+// 宣讲数据
 const lectureData = ref({
-  id: route.params.lectureId || 1,
-  title: '清华大学招生政策与专业介绍',
-  universityName: '清华大学',
-  universityLogo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-  speaker: '清华大学招生办主任',
-  description: '详细介绍清华大学2024年招生计划、录取分数线、专业设置等重要信息，欢迎家长和学生参加。',
-  time: '2024年3月15日 14:00-16:00',
-  coverImage: 'https://via.placeholder.com/800x450/FF7800/FFFFFF?text=清华大学宣讲'
+  id: lectureId,
+  title: lectureInfo?.title || '未知宣讲',
+  universityName: lectureInfo?.universityName || '未知大学',
+  universityLogo: lectureInfo?.universityLogo || '',
+  speaker: lectureInfo?.speaker || '未知主讲人',
+  description: lectureInfo?.description || '暂无描述',
+  time: lectureInfo?.time || '',
+  coverImage: `https://via.placeholder.com/800x450/FF7800/FFFFFF?text=${lectureInfo?.universityName || '宣讲'}`,
+  schoolName: lectureInfo?.schoolName || '未知中学',
+  schoolLocation: lectureInfo?.schoolLocation || ''
 })
 
-// 聊天消息
-const chatMessages = ref([
-  {
-    id: 1,
-    type: 'system',
-    content: '欢迎来到清华大学宣讲直播间！',
-    time: Date.now() - 300000
-  },
-  {
-    id: 2,
-    type: 'user',
-    username: '小明同学',
-    avatar: 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=明',
-    content: '请问清华大学的计算机专业录取分数线大概多少？',
-    color: '#FF7800',
-    time: Date.now() - 240000
-  },
-  {
-    id: 3,
-    type: 'user',
-    username: '张同学家长',
-    avatar: 'https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=张',
-    content: '想了解下医学院的招生情况',
-    color: '#4CAF50',
-    time: Date.now() - 180000
-  }
-])
+// 动态生成聊天消息
+const chatMessages = ref([])
+const recommendedLectures = ref([])
 
-// 相关推荐宣讲
-const recommendedLectures = ref([
-  {
-    id: 2,
-    title: '北京大学优势学科与校园生活',
-    universityName: '北京大学',
-    coverImage: 'https://via.placeholder.com/160x90/FF7800/FFFFFF?text=北大',
-    status: '即将开始',
-    statusClass: 'upcoming'
-  },
-  {
-    id: 3,
-    title: '复旦大学医学院专业介绍',
-    universityName: '复旦大学',
-    coverImage: 'https://via.placeholder.com/160x90/4CAF50/FFFFFF?text=复旦',
-    status: '报名中',
-    statusClass: 'registering'
+// 初始化聊天消息和推荐列表
+const initializeData = () => {
+  if (!lectureInfo) {
+    chatMessages.value = []
+    recommendedLectures.value = []
+    return
   }
-])
+
+  // 初始化聊天消息
+  const messages = [
+    {
+      id: 1,
+      type: 'system',
+      content: `欢迎来到${lectureInfo.universityName}宣讲直播间！`,
+      time: Date.now() - 300000
+    }
+  ]
+
+  // 根据宣讲类型生成相关问题
+  if (lectureInfo.title.includes('专业介绍') || lectureInfo.title.includes('招生')) {
+    messages.push({
+      id: 2,
+      type: 'user',
+      username: '小明同学',
+      avatar: `https://via.placeholder.com/40x40/FF7800/FFFFFF?text=明`,
+      content: `请问${lectureInfo.universityName}的录取分数线大概多少？`,
+      color: '#FF7800',
+      time: Date.now() - 240000
+    })
+  }
+
+  if (lectureInfo.title.includes('医学院')) {
+    messages.push({
+      id: 3,
+      type: 'user',
+      username: '张同学家长',
+      avatar: `https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=张`,
+      content: '想了解下医学院的招生情况',
+      color: '#4CAF50',
+      time: Date.now() - 180000
+    })
+  }
+
+  if (lectureInfo.title.includes('工科') || lectureInfo.title.includes('工程')) {
+    messages.push({
+      id: 4,
+      type: 'user',
+      username: '李同学',
+      avatar: `https://via.placeholder.com/40x40/2196F3/FFFFFF?text=李`,
+      content: '请问工科专业的就业前景如何？',
+      color: '#2196F3',
+      time: Date.now() - 120000
+    })
+  }
+
+  chatMessages.value = messages
+
+  // 生成相关推荐宣讲
+  const recommendations = []
+  const usedIds = new Set([lectureId])
+
+  // 从JSON中获取其他宣讲作为推荐
+  for (const school of lectureDataJson.schools) {
+    const allLectures = [
+      ...(school.lectures?.videoLectures || []),
+      ...(school.lectures?.chatLectures || [])
+    ]
+
+    for (const lecture of allLectures) {
+      if (!usedIds.has(lecture.id) && recommendations.length < 3) {
+        recommendations.push({
+          id: lecture.id,
+          title: lecture.title,
+          universityName: lecture.universityName,
+          coverImage: `https://via.placeholder.com/160x90/FF7800/FFFFFF?text=${lecture.universityName.slice(0, 2)}`,
+          status: lecture.status,
+          statusClass: lecture.statusClass
+        })
+        usedIds.add(lecture.id)
+      }
+    }
+  }
+
+  recommendedLectures.value = recommendations
+}
 
 // 默认封面图
 const defaultCover = 'https://via.placeholder.com/800x450/CCCCCC/666666?text=直播封面'
@@ -450,13 +533,63 @@ const startViewerCountSimulation = () => {
 }
 
 const startChatSimulation = () => {
-  const sampleMessages = [
-    { username: '学生小李', content: '老师好！请问文科专业有哪些优势？' },
-    { username: '家长王先生', content: '想知道毕业生的就业情况如何' },
-    { username: '高三学生', content: '请问专业可以调剂吗？' },
-    { username: '赵同学', content: '校园环境怎么样？有照片看看吗？' }
-  ]
+  // 根据宣讲内容生成相关的模拟消息
+  const generateContextualMessages = () => {
+    const baseMessages = []
 
+    if (lectureInfo) {
+      // 基于大学名称的通用问题
+      baseMessages.push(
+        { username: '学生小李', content: `老师好！请问${lectureInfo.universityName}的录取分数线大概多少？` }
+      )
+
+      // 基于宣讲标题的具体问题
+      if (lectureInfo.title.includes('工科')) {
+        baseMessages.push(
+          { username: '家长王先生', content: '想知道工科专业的就业情况如何' }
+        )
+        baseMessages.push(
+          { username: '高三学生', content: '请问工科专业对数学要求高吗？' }
+        )
+      }
+
+      if (lectureInfo.title.includes('医学院') || lectureInfo.title.includes('医学')) {
+        baseMessages.push(
+          { username: '学生小张', content: '医学院的专业课程设置怎么样？' }
+        )
+        baseMessages.push(
+          { username: '家长李女士', content: '想了解一下医学专业的就业前景' }
+        )
+      }
+
+      if (lectureInfo.title.includes('文科') || lectureInfo.title.includes('人文社科')) {
+        baseMessages.push(
+          { username: '文科生小王', content: '文科专业的考研率高吗？' }
+        )
+      }
+
+      if (lectureInfo.title.includes('国际项目')) {
+        baseMessages.push(
+          { username: '学生小陈', content: '国际交流项目的费用大概是多少？' }
+        )
+      }
+
+      // 通用问题
+      baseMessages.push(
+        { username: '赵同学', content: `${lectureInfo.universityName}的校园环境怎么样？` }
+      )
+    } else {
+      // 默认消息（当找不到宣讲信息时）
+      baseMessages.push(
+        { username: '学生小李', content: '老师好！请问录取要求是什么？' },
+        { username: '家长王先生', content: '想知道专业的就业情况' }
+      )
+    }
+
+    return baseMessages
+  }
+
+  const sampleMessages = generateContextualMessages()
   const colors = ['#FF7800', '#4CAF50', '#2196F3', '#9C27B0', '#FF5722']
 
   const interval = setInterval(() => {
@@ -486,6 +619,9 @@ const startChatSimulation = () => {
 
 // 生命周期
 onMounted(() => {
+  // 初始化数据
+  initializeData()
+
   // 初始化页面
   console.log('直播间已加载:', lectureData.value.title)
 
@@ -1315,5 +1451,37 @@ onUnmounted(() => {
   .emoji-grid {
     grid-template-columns: repeat(6, 1fr);
   }
+}
+
+/* 错误状态样式 */
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  min-height: 400px;
+  background-color: #f5f5f7;
+}
+
+.error-icon {
+  font-size: 64px;
+  color: #FF7800;
+  margin-bottom: 20px;
+}
+
+.error-container h2 {
+  color: #333333;
+  margin: 0 0 12px 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.error-container p {
+  color: #666666;
+  margin: 0 0 24px 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 </style>

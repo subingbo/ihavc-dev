@@ -94,6 +94,14 @@ export const constantRoutes = [
         props: true,
         meta: { title: '视频直播' }
       },
+      // 聊天宣讲详情页
+      {
+        path: '/chat/:lectureId',
+        name: 'ChatLectureDetail',
+        component: () => import("@/components/LectureWeb/ChatLectureDetail.vue"),
+        props: true,
+        meta: { title: '在线聊天宣讲' }
+      },
       // 直播的详情页（保留原有的）
       {
         path: '/live-stream/:id',
