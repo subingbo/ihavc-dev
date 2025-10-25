@@ -5,18 +5,18 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.config.RuoYiConfig;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.file.FileUploadUtils;
+import com.ruoyi.common.utils.file.FileUtils;
+import com.ruoyi.common.utils.file.MimeTypeUtils;
+import com.ruoyi.framework.web.service.TokenService;
+import com.ruoyi.system.service.ISysUserService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -40,6 +40,12 @@ public class SysUniversityController extends BaseController
 {
     @Autowired
     private ISysUniversityService sysUniversityService;
+
+    @Autowired
+    private ISysUserService userService;
+
+    @Autowired
+    private TokenService tokenService;
 
     /**
      * 查询大学信息列表
@@ -164,4 +170,91 @@ public class SysUniversityController extends BaseController
         //return AjaxResult.success();
     }
 
+//    /**
+//     * 校徽上传
+//     */
+//    @Log(title = "校徽图像", businessType = BusinessType.UPDATE)
+//    @PostMapping("/avatar")
+//    public AjaxResult avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception
+//    {
+//        if (!file.isEmpty())
+//        {
+//            LoginUser loginUser = getLoginUser();
+//            String avatar = FileUploadUtils.upload(RuoYiConfig.getAvatarPath(), file, MimeTypeUtils.IMAGE_EXTENSION,true);
+//            if (userService.updateUserAvatar(loginUser.getUserId(), avatar))
+//            {
+//                String oldAvatar = loginUser.getUser().getAvatar();
+//                if (StringUtils.isNotEmpty(oldAvatar))
+//                {
+//                    FileUtils.deleteFile(RuoYiConfig.getProfile() + FileUtils.stripPrefix(oldAvatar));
+//                }
+//                AjaxResult ajax = AjaxResult.success();
+//                ajax.put("imgUrl", avatar);
+//                // 更新缓存用户头像
+//                loginUser.getUser().setAvatar(avatar);
+//                tokenService.setLoginUser(loginUser);
+//                return ajax;
+//            }
+//        }
+//        return error("上传图片异常，请联系管理员");
+//    }
+
+    /**
+     * 校徽上传（专门用于大学校徽）
+     */
+    @ApiOperation("校徽上传")
+    @PreAuthorize("@ss.hasPermi('system:university:edit')")
+    @Log(title = "校徽上传", businessType = BusinessType.UPDATE)
+    @PostMapping("/uploadBadge")
+    public AjaxResult uploadBadge(@RequestParam("file") MultipartFile file) throws Exception
+    {
+        if (file.isEmpty())
+        {
+            return error("上传文件不能为空");
+        }
+
+//        // 验证文件类型
+//        if (!FileUploadUtils.isAllowedExtension(file, MimeTypeUtils.IMAGE_EXTENSION))
+//        {
+//            return error("文件格式不正确，请上传图片文件");
+//        }
+
+        try {
+            // 1. 准备校徽存储目录
+            String badgePath = RuoYiConfig.getUploadPath() + "/university/badges";
+            File badgeDir = new File(badgePath);
+            if (!badgeDir.exists()) {
+                badgeDir.mkdirs(); // 递归创建目录
+                logger.info("创建校徽存储目录: " + badgeDir.getAbsolutePath());
+            }
+
+            // 2. 生成唯一文件名
+            String originalFileName = file.getOriginalFilename();
+            String fileExtension = "";
+            if (originalFileName != null && originalFileName.contains(".")) {
+                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
+            }
+            String newFileName = "university_badge_" + System.currentTimeMillis() + fileExtension;
+
+            // 3. 保存文件到本地
+            File targetFile = new File(badgeDir, newFileName);
+            file.transferTo(targetFile);
+
+            logger.info("校徽文件保存成功: " + targetFile.getAbsolutePath());
+
+            // 4. 返回访问路径
+            // 相对路径，便于前端访问
+            String relativePath = "/profile/university/badges/" + newFileName;
+
+            AjaxResult ajax = AjaxResult.success();
+            ajax.put("imgUrl", relativePath);
+            ajax.put("fileName", newFileName);
+            ajax.put("filePath", relativePath); // 保存到数据库的路径
+            return ajax;
+
+        } catch (Exception e) {
+            logger.error("校徽上传失败", e);
+            return error("上传失败: " + e.getMessage());
+        }
+    }
 }
