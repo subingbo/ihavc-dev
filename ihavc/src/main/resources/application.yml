@@ -113,6 +113,12 @@ pagehelper:
   supportMethodsArguments: true
   params: count=countSql
 
+minio:
+   url: http://192.168.10.102:9000
+   accessKey: minioadmin
+   secretKey: minioadmin
+   bucketName: ihavc-files
+
 # Swagger配置
 swagger:
   # 是否开启swagger

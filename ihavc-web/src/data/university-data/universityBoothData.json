@@ -1,0 +1,58 @@
+{
+  "booths": [
+    {
+      "id": 1,
+      "title": "2024年招生政策解读",
+      "schedule": "2024-01-20 14:00-16:00",
+      "description": "详细介绍2024年招生政策变化和录取要求",
+      "status": "upcoming",
+      "reservations": 45,
+      "views": 0
+    },
+    {
+      "id": 2,
+      "title": "专业选择指导",
+      "schedule": "2024-01-25 10:00-12:00",
+      "description": "为学生提供专业选择的建议和指导",
+      "status": "live",
+      "reservations": 32,
+      "views": 156
+    },
+    {
+      "id": 3,
+      "title": "校园生活介绍",
+      "schedule": "2024-01-18 15:00-16:00",
+      "description": "展示校园环境和学生生活",
+      "status": "completed",
+      "reservations": 28,
+      "views": 289
+    },
+    {
+      "id": 4,
+      "title": "国际交流项目介绍",
+      "schedule": "2024-02-05 14:00-15:30",
+      "description": "介绍学校的国际交流项目和合作院校",
+      "status": "upcoming",
+      "reservations": 23,
+      "views": 0
+    },
+    {
+      "id": 5,
+      "title": "研究生招生说明会",
+      "schedule": "2024-02-10 09:00-11:00",
+      "description": "面向本科生的研究生招生政策解读",
+      "status": "upcoming",
+      "reservations": 67,
+      "views": 0
+    },
+    {
+      "id": 6,
+      "title": "就业前景分析",
+      "schedule": "2024-02-15 15:00-17:00",
+      "description": "分析各专业就业前景和职业发展",
+      "status": "upcoming",
+      "reservations": 89,
+      "views": 0
+    }
+  ]
+}

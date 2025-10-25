@@ -8,10 +8,10 @@ import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.service.ISysUniversityService;
 
 /**
- * 院校信息Service业务层处理
+ * 大学信息Service业务层处理
  * 
- * @author htwng
- * @date 2025-10-01
+ * @author subingbo
+ * @date 2025-10-24
  */
 @Service
 public class SysUniversityServiceImpl implements ISysUniversityService 
@@ -20,22 +20,22 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     private SysUniversityMapper sysUniversityMapper;
 
     /**
-     * 查询院校信息
+     * 查询大学信息
      * 
-     * @param universityId 院校信息主键
-     * @return 院校信息
+     * @param id 大学信息主键
+     * @return 大学信息
      */
     @Override
-    public SysUniversity selectSysUniversityByUniversityId(Long universityId)
+    public SysUniversity selectSysUniversityById(Long id)
     {
-        return sysUniversityMapper.selectSysUniversityByUniversityId(universityId);
+        return sysUniversityMapper.selectSysUniversityById(id);
     }
 
     /**
-     * 查询院校信息列表
+     * 查询大学信息列表
      * 
-     * @param sysUniversity 院校信息
-     * @return 院校信息
+     * @param sysUniversity 大学信息
+     * @return 大学信息
      */
     @Override
     public List<SysUniversity> selectSysUniversityList(SysUniversity sysUniversity)
@@ -44,9 +44,9 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     }
 
     /**
-     * 新增院校信息
+     * 新增大学信息
      * 
-     * @param sysUniversity 院校信息
+     * @param sysUniversity 大学信息
      * @return 结果
      */
     @Override
@@ -56,9 +56,9 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     }
 
     /**
-     * 修改院校信息
+     * 修改大学信息
      * 
-     * @param sysUniversity 院校信息
+     * @param sysUniversity 大学信息
      * @return 结果
      */
     @Override
@@ -68,34 +68,29 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     }
 
     /**
-     * 批量删除院校信息
+     * 批量删除大学信息
      * 
-     * @param universityIds 需要删除的院校信息主键
+     * @param ids 需要删除的大学信息主键
      * @return 结果
      */
     @Override
-    public int deleteSysUniversityByUniversityIds(Long[] universityIds)
+    public int deleteSysUniversityByIds(Long[] ids)
     {
-        return sysUniversityMapper.deleteSysUniversityByUniversityIds(universityIds);
+        return sysUniversityMapper.deleteSysUniversityByIds(ids);
     }
 
     /**
-     * 删除院校信息信息
+     * 删除大学信息信息
      * 
-     * @param universityId 院校信息主键
+     * @param id 大学信息主键
      * @return 结果
      */
     @Override
-    public int deleteSysUniversityByUniversityId(Long universityId)
+    public int deleteSysUniversityById(Long id)
     {
-        return sysUniversityMapper.deleteSysUniversityByUniversityId(universityId);
+        return sysUniversityMapper.deleteSysUniversityById(id);
     }
 
-    /**
-     * 批量新增院校信息
-     * @param sysUniversityList
-     * @return
-     */
     @Override
     public int insertSysUniversityBatch(List<SysUniversity> sysUniversityList) {
         return sysUniversityMapper.insertSysUniversityBatch(sysUniversityList);

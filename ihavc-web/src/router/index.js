@@ -156,6 +156,22 @@ export const constantRoutes = [
         component: () => import('@/views/web/Profile.vue'),
         name: 'Profile',
         meta: { title: '个人资料' }
+      },
+      {
+        path: 'university-profile',
+        component: () => import('@/views/web/UniversityProfile.vue'),
+        name: 'UniversityProfile',
+        meta: { title: '高校资料' }
+      },{
+        path: 'school-profile',
+        component: () => import('@/views/web/SchoolProfile.vue'),
+        name: 'SchoolProfile',
+        meta: { title: '中学资料' }
+      }, {
+        path: 'college-profile',
+        component: () => import('@/views/web/CollegeProfile.vue'),
+        name: 'CollegeProfile',
+        meta: { title: '学院资料' }
       }
     ]
   },
