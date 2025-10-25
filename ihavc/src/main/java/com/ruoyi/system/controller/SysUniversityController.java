@@ -1,20 +1,12 @@
 package com.ruoyi.system.controller;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.config.RuoYiConfig;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellType;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.junit.Test;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,12 +28,12 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 院校信息Controller
+ * 大学信息Controller
  * 
- * @author htwng
- * @date 2025-10-01
+ * @author subingbo
+ * @date 2025-10-24
  */
-@Api("院校信息管理")
+@Api(tags = "大学信息管理")
 @RestController
 @RequestMapping("/system/university")
 public class SysUniversityController extends BaseController
@@ -50,8 +42,9 @@ public class SysUniversityController extends BaseController
     private ISysUniversityService sysUniversityService;
 
     /**
-     * 查询院校信息列表
+     * 查询大学信息列表
      */
+    @ApiOperation("查询大学信息列表")
     @PreAuthorize("@ss.hasPermi('system:university:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysUniversity sysUniversity)
@@ -62,32 +55,33 @@ public class SysUniversityController extends BaseController
     }
 
     /**
-     * 导出院校信息列表
+     * 导出大学信息列表
      */
+    @ApiOperation("导出大学信息列表")
     @PreAuthorize("@ss.hasPermi('system:university:export')")
-    @Log(title = "院校信息", businessType = BusinessType.EXPORT)
+    @Log(title = "大学信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysUniversity sysUniversity)
     {
         List<SysUniversity> list = sysUniversityService.selectSysUniversityList(sysUniversity);
         ExcelUtil<SysUniversity> util = new ExcelUtil<SysUniversity>(SysUniversity.class);
-        util.exportExcel(response, list, "院校信息数据");
+        util.exportExcel(response, list, "大学信息数据");
     }
 
     /**
-     * 获取院校信息详细信息
+     * 获取大学信息详细信息
      */
-    @ApiOperation("根据Id获取院校信息")
+    @ApiOperation("获取大学信息详细信息")
     @PreAuthorize("@ss.hasPermi('system:university:query')")
-    @GetMapping(value = "/{universityId}")
-    public AjaxResult getInfo(@PathVariable("universityId") Long universityId)
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id)
     {
-        return success(sysUniversityService.selectSysUniversityByUniversityId(universityId));
+        return success(sysUniversityService.selectSysUniversityById(id));
     }
 
     /**
-    * 获取所有院校信息
-    */
+     * 获取所有院校信息
+     */
     @ApiOperation("获取所有院校信息")
     @PreAuthorize("@ss.hasPermi('system:university:query')")
     @GetMapping("/getAllInfo")
@@ -98,10 +92,11 @@ public class SysUniversityController extends BaseController
     }
 
     /**
-     * 新增院校信息
+     * 新增大学信息
      */
+    @ApiOperation("新增大学信息")
     @PreAuthorize("@ss.hasPermi('system:university:add')")
-    @Log(title = "院校信息", businessType = BusinessType.INSERT)
+    @Log(title = "大学信息", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody SysUniversity sysUniversity)
     {
@@ -109,10 +104,11 @@ public class SysUniversityController extends BaseController
     }
 
     /**
-     * 修改院校信息
+     * 修改大学信息
      */
+    @ApiOperation("修改大学信息")
     @PreAuthorize("@ss.hasPermi('system:university:edit')")
-    @Log(title = "院校信息", businessType = BusinessType.UPDATE)
+    @Log(title = "大学信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody SysUniversity sysUniversity)
     {
@@ -120,14 +116,15 @@ public class SysUniversityController extends BaseController
     }
 
     /**
-     * 删除院校信息
+     * 删除大学信息
      */
+    @ApiOperation("删除大学信息")
     @PreAuthorize("@ss.hasPermi('system:university:remove')")
-    @Log(title = "院校信息", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{universityIds}")
-    public AjaxResult remove(@PathVariable Long[] universityIds)
+    @Log(title = "大学信息", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids)
     {
-        return toAjax(sysUniversityService.deleteSysUniversityByUniversityIds(universityIds));
+        return toAjax(sysUniversityService.deleteSysUniversityByIds(ids));
     }
 
     /**
@@ -139,12 +136,12 @@ public class SysUniversityController extends BaseController
     @Log(title = "实现批量上传", businessType = BusinessType.UPDATE)
     @PostMapping("/excelUpload")
     public AjaxResult excelUpload(MultipartFile file) throws Exception {
-        if (file.isEmpty()) {
-            return AjaxResult.error("上传文件为空");
-        }
-        String path = RuoYiConfig.getUploadPath() + "/university";
-        File desc = new File(path + "/" + file.getOriginalFilename());
-        file.transferTo(desc);
+//        if (file.isEmpty()) {
+//            return AjaxResult.error("上传文件为空");
+//        }
+//        String path = RuoYiConfig.getUploadPath() + "/university";
+//        File desc = new File(path + "/" + file.getOriginalFilename());
+//        file.transferTo(desc);
 
 //        // 1. 准备目录
 //        String path = RuoYiConfig.getUploadPath() + "/university";
