@@ -41,11 +41,6 @@ public class SysUniversityController extends BaseController
     @Autowired
     private ISysUniversityService sysUniversityService;
 
-    @Autowired
-    private ISysUserService userService;
-
-    @Autowired
-    private TokenService tokenService;
 
     /**
      * 查询大学信息列表
@@ -206,7 +201,7 @@ public class SysUniversityController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:university:edit')")
     @Log(title = "校徽上传", businessType = BusinessType.UPDATE)
     @PostMapping("/uploadBadge")
-    public AjaxResult uploadBadge(@RequestParam("file") MultipartFile file) throws Exception
+    public AjaxResult uploadBadge(@RequestParam("file") MultipartFile file, @RequestParam Long id) throws Exception
     {
         if (file.isEmpty())
         {
@@ -246,6 +241,10 @@ public class SysUniversityController extends BaseController
             // 相对路径，便于前端访问
             String relativePath = "/profile/university/badges/" + newFileName;
 
+            SysUniversity sysUniversity = sysUniversityService.selectSysUniversityById(id);
+            sysUniversity.setLogo(relativePath);
+            sysUniversityService.updateSysUniversity(sysUniversity);
+
             AjaxResult ajax = AjaxResult.success();
             ajax.put("imgUrl", relativePath);
             ajax.put("fileName", newFileName);
@@ -257,4 +256,99 @@ public class SysUniversityController extends BaseController
             return error("上传失败: " + e.getMessage());
         }
     }
+
+    /**
+     * 更新大学校徽
+     */
+    @ApiOperation("更新大学校徽")
+    @PreAuthorize("@ss.hasPermi('system:university:edit')")
+    @Log(title = "更新大学校徽", businessType = BusinessType.UPDATE)
+    @PostMapping("/updateBadge/{universityId}")
+    public AjaxResult updateUniversityBadge(
+            @PathVariable Long universityId,
+            @RequestParam("file") MultipartFile file) throws Exception
+    {
+        if (file.isEmpty()) {
+            return error("上传文件不能为空");
+        }
+
+        // 获取大学信息
+        SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+        if (university == null) {
+            return error("大学信息不存在");
+        }
+
+        // 删除旧的校徽文件（如果有）
+        if (StringUtils.isNotEmpty(university.getLogo())) {
+            deleteBadgeFile(university.getLogo());
+        }
+
+        // 上传新校徽
+        AjaxResult uploadResult = uploadBadge(file, universityId);
+        if (!uploadResult.isSuccess()) {
+            return uploadResult;
+        }
+
+        // 获取上传的文件路径
+        String newBadgePath = (String) uploadResult.get("filePath");
+
+        // 更新数据库中的校徽路径
+        university.setLogo(newBadgePath);
+        int result = sysUniversityService.updateSysUniversity(university);
+
+        if (result > 0) {
+            return success("校徽更新成功");
+        } else {
+            // 如果数据库更新失败，删除刚上传的文件
+            deleteBadgeFile(newBadgePath);
+            return error("校徽更新失败");
+        }
+    }
+
+    private boolean deleteBadgeFile(String badgePath) {
+        if (StringUtils.isEmpty(badgePath)) {
+            return false;
+        }
+        return FileUtils.deleteFile(badgePath);
+    }
+
+    /**
+     * 删除大学校徽
+     */
+    @ApiOperation("删除大学校徽")
+    @PreAuthorize("@ss.hasPermi('system:university:edit')")
+    @Log(title = "删除大学校徽", businessType = BusinessType.DELETE)
+    @DeleteMapping("/deleteBadge/{universityId}")
+    public AjaxResult deleteUniversityBadge(@PathVariable Long universityId)
+    {
+        try {
+            SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+            if (university == null) {
+                return error("大学信息不存在");
+            }
+
+            if (StringUtils.isEmpty(university.getLogo())) {
+                return error("该大学没有校徽文件");
+            }
+
+            // 删除物理文件
+            boolean fileDeleted = deleteBadgeFile(university.getLogo());
+
+            // 更新数据库，清空校徽路径
+            university.setLogo("");
+            int result = sysUniversityService.updateSysUniversity(university);
+
+            if (result > 0) {
+                String message = fileDeleted ? "校徽删除成功" : "校徽路径已清除，但文件删除失败";
+                return success(message);
+            } else {
+                return error("校徽删除失败");
+            }
+
+        } catch (Exception e) {
+            logger.error("删除校徽失败", e);
+            return error("删除校徽失败: " + e.getMessage());
+        }
+    }
+
 }
