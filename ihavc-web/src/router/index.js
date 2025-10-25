@@ -81,6 +81,34 @@ export const constantRoutes = [
         meta: { title: '在线宣讲' },
       },
       {
+        path: 'open-day',
+        component: () => import('@/views/web/open-day-web.vue'),
+        name: 'OpenDay',
+        meta: { title: '高校开放日' },
+      },
+      {
+        path: '/open-day/:id',
+        name: 'OpenDayDetail',
+        component: () => import('@/components/OpenDayWeb/OpenDayDetailFixed.vue'),
+        props: true
+      },
+      // 高校开放日直播详情页
+      {
+        path: '/open-day-live/:collegeId',
+        name: 'OpenDayLive',
+        component: () => import("@/components/OpenDayWeb/OpenDayLive.vue"),
+        props: true,
+        meta: { title: '学院直播间' }
+      },
+      // 高校开放日在线聊天页面
+      {
+        path: '/open-day-chat/:collegeId',
+        name: 'OpenDayChat',
+        component: () => import("@/components/OpenDayWeb/OpenDayChatNew.vue"),
+        props: true,
+        meta: { title: '学院在线咨询' }
+      },
+      {
         path: '/lecture/:id',
         name: 'LectureDetail',
         component: () => import('@/components/LectureWeb/LectureDetailNew.vue'),

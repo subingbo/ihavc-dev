@@ -54,6 +54,14 @@
               >
                 在线宣讲会
               </router-link>
+              <router-link
+                  to="/open-day"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'open-day' }"
+                  @click="setCurrentNav('open-day')"
+              >
+                高校开放日
+              </router-link>
             </nav>
           </div>
           <div class="header-right">
@@ -142,6 +150,8 @@ const updateNavFromRoute = () => {
     currentNav.value = 'seminars'
   } else if (path === '/lecture') {
     currentNav.value = 'lecture'
+  } else if (path === '/open-day') {
+    currentNav.value = 'open-day'
   } else if (path === '/profile') {
     currentNav.value = 'profile'
   }
