@@ -155,7 +155,7 @@
         </trim>
     </insert>
     <update id="updateSysUniversity" parameterType="SysUniversity">
-        update sys_university
+        update sys_university su
         <trim prefix="SET" suffixOverrides=",">
             <if test="name != null">name = #{name},</if>
             <if test="provinceId != null">province_id = #{provinceId},</if>

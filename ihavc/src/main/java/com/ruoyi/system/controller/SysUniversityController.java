@@ -166,32 +166,66 @@ public class SysUniversityController extends BaseController
     }
 
 //    /**
-//     * 校徽上传
+//     * 校徽上传（专门用于大学校徽）
 //     */
-//    @Log(title = "校徽图像", businessType = BusinessType.UPDATE)
-//    @PostMapping("/avatar")
-//    public AjaxResult avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception
+//    @ApiOperation("校徽上传")
+//    @PreAuthorize("@ss.hasPermi('system:university:edit')")
+//    @Log(title = "校徽上传", businessType = BusinessType.UPDATE)
+//    @PostMapping("/uploadBadge")
+//    public AjaxResult uploadBadge(@RequestParam("file") MultipartFile file, @RequestParam Long id) throws Exception
 //    {
-//        if (!file.isEmpty())
+//        if (file.isEmpty())
 //        {
-//            LoginUser loginUser = getLoginUser();
-//            String avatar = FileUploadUtils.upload(RuoYiConfig.getAvatarPath(), file, MimeTypeUtils.IMAGE_EXTENSION,true);
-//            if (userService.updateUserAvatar(loginUser.getUserId(), avatar))
-//            {
-//                String oldAvatar = loginUser.getUser().getAvatar();
-//                if (StringUtils.isNotEmpty(oldAvatar))
-//                {
-//                    FileUtils.deleteFile(RuoYiConfig.getProfile() + FileUtils.stripPrefix(oldAvatar));
-//                }
-//                AjaxResult ajax = AjaxResult.success();
-//                ajax.put("imgUrl", avatar);
-//                // 更新缓存用户头像
-//                loginUser.getUser().setAvatar(avatar);
-//                tokenService.setLoginUser(loginUser);
-//                return ajax;
-//            }
+//            return error("上传文件不能为空");
 //        }
-//        return error("上传图片异常，请联系管理员");
+//
+////        // 验证文件类型
+////        if (!FileUploadUtils.isAllowedExtension(file, MimeTypeUtils.IMAGE_EXTENSION))
+////        {
+////            return error("文件格式不正确，请上传图片文件");
+////        }
+//
+//        try {
+//            // 1. 准备校徽存储目录
+//            String badgePath = RuoYiConfig.getUploadPath() + "/university/badges";
+//            File badgeDir = new File(badgePath);
+//            if (!badgeDir.exists()) {
+//                badgeDir.mkdirs(); // 递归创建目录
+//                logger.info("创建校徽存储目录: " + badgeDir.getAbsolutePath());
+//            }
+//
+//            // 2. 生成唯一文件名
+//            String originalFileName = file.getOriginalFilename();
+//            String fileExtension = "";
+//            if (originalFileName != null && originalFileName.contains(".")) {
+//                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
+//            }
+//            String newFileName = "university_badge_" + System.currentTimeMillis() + fileExtension;
+//
+//            // 3. 保存文件到本地
+//            File targetFile = new File(badgeDir, newFileName);
+//            file.transferTo(targetFile);
+//
+//            logger.info("校徽文件保存成功: " + targetFile.getAbsolutePath());
+//
+//            // 4. 返回访问路径
+//            // 相对路径，便于前端访问
+//            String relativePath = "/profile/university/badges/" + newFileName;
+//
+//            SysUniversity sysUniversity = sysUniversityService.selectSysUniversityById(id);
+//            sysUniversity.setLogo(relativePath);
+//            sysUniversityService.updateSysUniversity(sysUniversity);
+//
+//            AjaxResult ajax = AjaxResult.success();
+//            ajax.put("imgUrl", relativePath);
+//            ajax.put("fileName", newFileName);
+//            ajax.put("filePath", relativePath); // 保存到数据库的路径
+//            return ajax;
+//
+//        } catch (Exception e) {
+//            logger.error("校徽上传失败", e);
+//            return error("上传失败: " + e.getMessage());
+//        }
 //    }
 
     /**
@@ -215,40 +249,44 @@ public class SysUniversityController extends BaseController
 //        }
 
         try {
-            // 1. 准备校徽存储目录
-            String badgePath = RuoYiConfig.getUploadPath() + "/university/badges";
-            File badgeDir = new File(badgePath);
-            if (!badgeDir.exists()) {
-                badgeDir.mkdirs(); // 递归创建目录
-                logger.info("创建校徽存储目录: " + badgeDir.getAbsolutePath());
-            }
+//            // 1. 准备校徽存储目录
+//            String badgePath = RuoYiConfig.getUploadPath() + "/university/badges";
+//            File badgeDir = new File(badgePath);
+//            if (!badgeDir.exists()) {
+//                badgeDir.mkdirs(); // 递归创建目录
+//                logger.info("创建校徽存储目录: " + badgeDir.getAbsolutePath());
+//            }
+//
+//            // 2. 生成唯一文件名
+//            String originalFileName = file.getOriginalFilename();
+//            String fileExtension = "";
+//            if (originalFileName != null && originalFileName.contains(".")) {
+//                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
+//            }
+//            String newFileName = "university_badge_" + System.currentTimeMillis() + fileExtension;
+//
+//            // 3. 保存文件到本地
+//            File targetFile = new File(badgeDir, newFileName);
+//            file.transferTo(targetFile);
+//
+//            logger.info("校徽文件保存成功: " + targetFile.getAbsolutePath());
+//
+//            // 4. 返回访问路径
+//            // 相对路径，便于前端访问
+//            String relativePath = "/profile/university/badges/" + newFileName;
 
-            // 2. 生成唯一文件名
-            String originalFileName = file.getOriginalFilename();
-            String fileExtension = "";
-            if (originalFileName != null && originalFileName.contains(".")) {
-                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
-            }
-            String newFileName = "university_badge_" + System.currentTimeMillis() + fileExtension;
+            String path = FileUploadUtils.upload(file);
 
-            // 3. 保存文件到本地
-            File targetFile = new File(badgeDir, newFileName);
-            file.transferTo(targetFile);
-
-            logger.info("校徽文件保存成功: " + targetFile.getAbsolutePath());
-
-            // 4. 返回访问路径
-            // 相对路径，便于前端访问
-            String relativePath = "/profile/university/badges/" + newFileName;
+            logger.info("校徽文件保存成功");
 
             SysUniversity sysUniversity = sysUniversityService.selectSysUniversityById(id);
-            sysUniversity.setLogo(relativePath);
+            sysUniversity.setLogo(path);
             sysUniversityService.updateSysUniversity(sysUniversity);
 
             AjaxResult ajax = AjaxResult.success();
-            ajax.put("imgUrl", relativePath);
-            ajax.put("fileName", newFileName);
-            ajax.put("filePath", relativePath); // 保存到数据库的路径
+            ajax.put("imgUrl", path);
+            ajax.put("fileName", file.getOriginalFilename());
+            ajax.put("filePath", path); // 保存到数据库的路径
             return ajax;
 
         } catch (Exception e) {
