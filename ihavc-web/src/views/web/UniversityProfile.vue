@@ -61,35 +61,53 @@
                       />
                     </div>
                     <div class="form-group">
-                      <label class="form-label">高校代码</label>
+                      <label class="form-label">高校编号(国际或统一的招生编号)</label>
                       <el-input
                           v-model="universityInfo.code"
-                          placeholder="请输入高校代码"
+                          placeholder="请输入高校编号"
                           clearable
                       />
                     </div>
                   </div>
                   <div class="form-row">
                     <div class="form-group">
-                      <label class="form-label">联系人</label>
+                      <label class="form-label">所属部委(教育部，工信部等)</label>
                       <el-input
                           v-model="universityInfo.contactPerson"
-                          placeholder="请输入联系人姓名"
+                          placeholder="请输入院校所属部委"
                           clearable
                       />
                     </div>
                     <div class="form-group">
-                      <label class="form-label">联系电话</label>
+                      <label class="form-label">办学层次，本专科，中外合作</label>
                       <el-input
                           v-model="universityInfo.phone"
-                          placeholder="请输入联系电话"
+                          placeholder="请输入办学层次"
                           clearable
                       />
                     </div>
                   </div>
                   <div class="form-row">
                     <div class="form-group">
-                      <label class="form-label">邮箱</label>
+                      <label class="form-label">院校类型，综合，理工，财经，政法等</label>
+                      <el-input
+                          v-model="universityInfo.email"
+                          placeholder="请输入院校类型"
+                          clearable
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">办学类型，公办或民办</label>
+                      <el-input
+                          v-model="universityInfo.region"
+                          placeholder="请输入办学类型"
+                          clearable
+                      />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">学校邮箱</label>
                       <el-input
                           v-model="universityInfo.email"
                           placeholder="请输入邮箱"
@@ -97,40 +115,64 @@
                       />
                     </div>
                     <div class="form-group">
-                      <label class="form-label">所在地区</label>
+                      <label class="form-label">学校电话</label>
                       <el-input
                           v-model="universityInfo.region"
-                          placeholder="请输入所在地区"
+                          placeholder="请输入电话"
+                          clearable
+                      />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">学校学校官网</label>
+                      <el-input
+                          v-model="universityInfo.email"
+                          placeholder="请输入官网地址"
+                          clearable
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">学校创建时间(年份)</label>
+                      <el-input
+                          v-model="universityInfo.region"
+                          placeholder="请输入创建时间"
+                          clearable
+                      />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">学校占地面积</label>
+                      <el-input
+                          v-model="universityInfo.email"
+                          placeholder="请输入占地面积"
+                          clearable
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">学校主管部门(如教育部等)</label>
+                      <el-input
+                          v-model="universityInfo.region"
+                          placeholder="请输入主管部门"
                           clearable
                       />
                     </div>
                   </div>
                   <div class="form-row">
                     <div class="form-group full-width">
-                      <label class="form-label">高校简介</label>
+                      <label class="form-label">学校地址</label>
                       <el-input
                           v-model="universityInfo.description"
                           type="textarea"
-                          :rows="4"
+                          :rows="1"
                           placeholder="请输入高校简介"
-                          maxlength="500"
+                          maxlength="50"
                           show-word-limit
                       />
                     </div>
                   </div>
-                  <div class="form-row">
-                    <div class="form-group full-width">
-                      <label class="form-label">特色专业</label>
-                      <el-input
-                          v-model="universityInfo.specialties"
-                          type="textarea"
-                          :rows="3"
-                          placeholder="请输入特色专业，用逗号分隔"
-                          maxlength="200"
-                          show-word-limit
-                      />
-                    </div>
-                  </div>
+
                   <div class="form-actions">
                     <el-button type="primary" @click="saveProfile">保存修改</el-button>
                     <el-button @click="resetForm">重置</el-button>
