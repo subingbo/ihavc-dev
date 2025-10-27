@@ -2,12 +2,16 @@
   "universityInfo": {
     "name": "",
     "code": "",
-    "contactPerson": "",
-    "phone": "",
+    "department": "",
+    "eucational_level": "",
+    "professional_type": "",
+    "university_type": "",
     "email": "",
-    "region": "",
-    "description": "",
-    "specialties": ""
+    "phone": "",
+    "web_address": "",
+    "build_year": "",
+    "area": "",
+    "leader": ""
   },
   "messages": [
     {

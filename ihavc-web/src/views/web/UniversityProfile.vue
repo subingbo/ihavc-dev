@@ -73,7 +73,7 @@
                     <div class="form-group">
                       <label class="form-label">所属部委(教育部，工信部等)</label>
                       <el-input
-                          v-model="universityInfo.contactPerson"
+                          v-model="universityInfo.department"
                           placeholder="请输入院校所属部委"
                           clearable
                       />
@@ -81,7 +81,7 @@
                     <div class="form-group">
                       <label class="form-label">办学层次，本专科，中外合作</label>
                       <el-input
-                          v-model="universityInfo.phone"
+                          v-model="universityInfo.eucational_level"
                           placeholder="请输入办学层次"
                           clearable
                       />
@@ -91,7 +91,7 @@
                     <div class="form-group">
                       <label class="form-label">院校类型，综合，理工，财经，政法等</label>
                       <el-input
-                          v-model="universityInfo.email"
+                          v-model="universityInfo.professional_type"
                           placeholder="请输入院校类型"
                           clearable
                       />
@@ -99,7 +99,7 @@
                     <div class="form-group">
                       <label class="form-label">办学类型，公办或民办</label>
                       <el-input
-                          v-model="universityInfo.region"
+                          v-model="universityInfo.university_type"
                           placeholder="请输入办学类型"
                           clearable
                       />
@@ -117,7 +117,7 @@
                     <div class="form-group">
                       <label class="form-label">学校电话</label>
                       <el-input
-                          v-model="universityInfo.region"
+                          v-model="universityInfo.phone"
                           placeholder="请输入电话"
                           clearable
                       />
@@ -127,7 +127,7 @@
                     <div class="form-group">
                       <label class="form-label">学校学校官网</label>
                       <el-input
-                          v-model="universityInfo.email"
+                          v-model="universityInfo.web_address"
                           placeholder="请输入官网地址"
                           clearable
                       />
@@ -135,7 +135,7 @@
                     <div class="form-group">
                       <label class="form-label">学校创建时间(年份)</label>
                       <el-input
-                          v-model="universityInfo.region"
+                          v-model="universityInfo.build_year"
                           placeholder="请输入创建时间"
                           clearable
                       />
@@ -145,7 +145,7 @@
                     <div class="form-group">
                       <label class="form-label">学校占地面积</label>
                       <el-input
-                          v-model="universityInfo.email"
+                          v-model="universityInfo.area"
                           placeholder="请输入占地面积"
                           clearable
                       />
@@ -153,7 +153,7 @@
                     <div class="form-group">
                       <label class="form-label">学校主管部门(如教育部等)</label>
                       <el-input
-                          v-model="universityInfo.region"
+                          v-model="universityInfo.leader"
                           placeholder="请输入主管部门"
                           clearable
                       />
@@ -163,7 +163,7 @@
                     <div class="form-group full-width">
                       <label class="form-label">学校地址</label>
                       <el-input
-                          v-model="universityInfo.description"
+                          v-model="universityInfo.address"
                           type="textarea"
                           :rows="1"
                           placeholder="请输入高校简介"
