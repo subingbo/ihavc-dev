@@ -360,7 +360,7 @@ const schools = ref([
   {
     id: 1,
     name: '华南师范大学附属中学',
-    logo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
+    logo: '../../assets/middle_school_logo/img.png',
     location: '广州市天河区',
     type: '普通高中',
     nature: '公办',

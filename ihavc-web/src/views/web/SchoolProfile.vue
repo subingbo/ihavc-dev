@@ -29,7 +29,7 @@
                 @click="activeMenu = 'booths'"
             >
               <el-icon><VideoCamera /></el-icon>
-              <span>直播摊位管理</span>
+              <span>直播管理</span>
             </div>
             <div
                 class="menu-item"
@@ -225,10 +225,10 @@
               </div>
             </div>
 
-            <!-- 直播摊位管理 -->
+            <!-- 直播管理 -->
             <div v-if="activeMenu === 'booths'" class="booth-management-section">
               <div class="booth-header">
-                <h2 class="section-title">直播摊位管理</h2>
+                <h2 class="section-title">直播管理</h2>
                 <div class="header-actions">
                   <el-button type="primary" @click="applyForBooth">
                     <el-icon><Plus /></el-icon>

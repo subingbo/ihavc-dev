@@ -22,14 +22,14 @@
               >
                 高校
               </router-link>
-              <router-link
-                  to="/contact"
-                  class="nav-link"
-                  :class="{ active: currentNav === 'contact' }"
-                  @click="setCurrentNav('contact')"
-              >
-                高校沟通
-              </router-link>
+<!--              <router-link-->
+<!--                  to="/contact"-->
+<!--                  class="nav-link"-->
+<!--                  :class="{ active: currentNav === 'contact' }"-->
+<!--                  @click="setCurrentNav('contact')"-->
+<!--              >-->
+<!--                高校沟通-->
+<!--              </router-link>-->
               <router-link
                   to="/school"
                   class="nav-link"
@@ -44,7 +44,7 @@
                   :class="{ active: currentNav === 'seminars' }"
                   @click="setCurrentNav('seminars')"
               >
-                直播院校
+                院校直播
               </router-link>
               <router-link
                   to="/lecture"
@@ -52,7 +52,7 @@
                   :class="{ active: currentNav === 'lecture' }"
                   @click="setCurrentNav('lecture')"
               >
-                在线宣讲会
+                中学在线宣讲会
               </router-link>
               <router-link
                   to="/open-day"

@@ -10,16 +10,16 @@
     <!-- 主要内容 -->
     <div class="container">
       <!-- 顶部筛选栏 -->
-      <div class="filter-header">
-        <div class="search-section">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="搜索高校名称或开放日主题"
-            prefix-icon="Search"
-            class="search-input"
-            @keyup.enter="handleSearch"
-          />
-        </div>
+<!--      <div class="filter-header">-->
+<!--        <div class="search-section">-->
+<!--          <el-input-->
+<!--            v-model="searchKeyword"-->
+<!--            placeholder="搜索高校名称或开放日主题"-->
+<!--            prefix-icon="Search"-->
+<!--            class="search-input"-->
+<!--            @keyup.enter="handleSearch"-->
+<!--          />-->
+<!--        </div>-->
 
         <div class="filter-section">
           <div class="filter-row">

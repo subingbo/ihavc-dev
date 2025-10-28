@@ -72,18 +72,18 @@
 
       <!-- 宣讲安排卡片 -->
       <div class="lecture-card">
-        <h2 class="card-title">宣讲安排</h2>
+<!--        <h2 class="card-title">宣讲安排</h2>-->
 
-        <!-- 搜索框 -->
-        <div class="search-section">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="搜索高校名称或宣讲主题"
-            prefix-icon="Search"
-            class="search-input"
-            @keyup.enter="handleSearch"
-          />
-        </div>
+<!--        &lt;!&ndash; 搜索框 &ndash;&gt;-->
+<!--        <div class="search-section">-->
+<!--          <el-input-->
+<!--            v-model="searchKeyword"-->
+<!--            placeholder="搜索高校名称或宣讲主题"-->
+<!--            prefix-icon="Search"-->
+<!--            class="search-input"-->
+<!--            @keyup.enter="handleSearch"-->
+<!--          />-->
+<!--        </div>-->
 
         <!-- 选项卡 -->
         <div class="tabs-section">
@@ -170,13 +170,13 @@
                   <el-icon><ChatDotRound /></el-icon>
                   <span>进入聊天</span>
                 </button>
-                <button
-                  class="register-btn"
-                  :class="{ registered: lecture.isRegistered }"
-                  @click="handleRegister(lecture)"
-                >
-                  {{ lecture.isRegistered ? '已报名' : '立即参与' }}
-                </button>
+<!--                <button-->
+<!--                  class="register-btn"-->
+<!--                  :class="{ registered: lecture.isRegistered }"-->
+<!--                  @click="handleRegister(lecture)"-->
+<!--                >-->
+<!--                  {{ lecture.isRegistered ? '已报名' : '进入' }}-->
+<!--                </button>-->
               </div>
             </div>
           </div>

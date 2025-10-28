@@ -29,7 +29,7 @@
                 @click="activeMenu = 'booths'"
             >
               <el-icon><VideoCamera /></el-icon>
-              <span>直播摊位管理</span>
+              <span>直播管理</span>
             </div>
             <div
                 class="menu-item"
@@ -254,19 +254,19 @@
               </div>
             </div>
 
-            <!-- 直播摊位管理 -->
-            <div v-if="activeMenu === 'booths'" class="reservations-section">
-              <div class="reservations-header">
-                <h2 class="section-title">直播摊位管理</h2>
-                <el-button type="primary" @click="createBooth">
-                  <el-icon><Plus /></el-icon>
-                  创建新摊位
-                </el-button>
-              </div>
+            <!-- 直播管理 -->
+<!--            <div v-if="activeMenu === 'booths'" class="reservations-section">-->
+<!--              <div class="reservations-header">-->
+<!--                <h2 class="section-title">直播管理</h2>-->
+<!--                <el-button type="primary" @click="createBooth">-->
+<!--                  <el-icon><Plus /></el-icon>-->
+<!--                  创建新摊位-->
+<!--                </el-button>-->
+<!--              </div>-->
 
               <div class="reservations-stats">
                 <div class="stat-item">
-                  <span class="stat-label">总摊位数</span>
+                  <span class="stat-label">总直播场数</span>
                   <span class="stat-value total">{{ booths.length }}</span>
                 </div>
                 <div class="stat-item">
@@ -282,7 +282,7 @@
               <div class="reservations-list">
                 <div v-if="booths.length === 0" class="empty-state">
                   <el-icon><VideoCamera /></el-icon>
-                  <p>暂无直播摊位</p>
+                  <p>暂无直播</p>
                   <el-button type="primary" @click="createBooth">立即创建</el-button>
                 </div>
                 <div
