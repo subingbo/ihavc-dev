@@ -31,14 +31,6 @@
               <el-icon><VideoCamera /></el-icon>
               <span>直播管理</span>
             </div>
-            <div
-                class="menu-item"
-                :class="{ active: activeMenu === 'cooperation' }"
-                @click="activeMenu = 'cooperation'"
-            >
-              <el-icon><Connection /></el-icon>
-              <span>高校合作</span>
-            </div>
           </div>
         </div>
 
@@ -190,7 +182,6 @@
                     <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
                     <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
                     <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
-                    <el-icon v-else-if="message.type === 'cooperation'"><Connection /></el-icon>
                     <el-icon v-else><Bell /></el-icon>
                   </div>
                   <div class="message-content">
@@ -203,20 +194,32 @@
                     </div>
                   </div>
                   <div class="message-actions">
-                    <el-button
-                        v-if="!message.read"
-                        type="primary"
-                        text
-                        size="small"
-                        @click="markAsRead(message.id)"
-                    >
-                      标记已读
-                    </el-button>
+                    <div class="action-buttons" v-if="!message.read">
+                      <el-button
+                          type="success"
+                          size="small"
+                          @click="approveMessage(message.id)"
+                          class="approve-btn"
+                      >
+                        <el-icon><CircleCheck /></el-icon>
+                        通过
+                      </el-button>
+                      <el-button
+                          type="danger"
+                          size="small"
+                          @click="rejectMessage(message.id)"
+                          class="reject-btn"
+                      >
+                        <el-icon><CircleClose /></el-icon>
+                        拒绝
+                      </el-button>
+                    </div>
                     <el-button
                         type="danger"
                         text
                         size="small"
                         @click="deleteMessage(message.id)"
+                        class="delete-btn"
                     >
                       删除
                     </el-button>
@@ -232,7 +235,7 @@
                 <div class="header-actions">
                   <el-button type="primary" @click="applyForBooth">
                     <el-icon><Plus /></el-icon>
-                    申请新摊位
+                    新建宣讲会
                   </el-button>
                   <el-button @click="refreshBooths">
                     <el-icon><RefreshRight /></el-icon>
@@ -362,7 +365,9 @@
                         :alt="'Logo for ' + booth.universityName"
                     />
                     <div class="university-basic">
-                      <h2 class="university-name">{{ booth.universityName }}</h2>
+                      <h2 class="university-name">
+                        <a href="javascript:void(0);" class="university-link">{{ booth.universityName }}</a>
+                      </h2>
                       <div class="university-type">{{ booth.universityType }}</div>
                     </div>
                     <div class="booth-status" :class="booth.status">
@@ -392,33 +397,6 @@
                   <div class="booth-description">
                     <h4>{{ booth.title }}</h4>
                     <p>{{ booth.description }}</p>
-                  </div>
-
-                  <div class="booth-actions">
-                    <template v-if="booth.status === 'pending'">
-                      <el-button type="primary" @click="viewBoothDetail(booth.id)">
-                        查看详情
-                      </el-button>
-                      <el-button type="danger" @click="cancelApplication(booth.id)">
-                        取消申请
-                      </el-button>
-                    </template>
-                    <template v-else-if="booth.status === 'approved'">
-                      <el-button type="success" @click="enterLive(booth.id)">
-                        进入直播
-                      </el-button>
-                      <el-button @click="contactUniversity(booth.id)">
-                        联系高校
-                      </el-button>
-                    </template>
-                    <template v-else-if="booth.status === 'rejected'">
-                      <el-button @click="viewBoothDetail(booth.id)">
-                        查看详情
-                      </el-button>
-                      <el-button type="primary" @click="reapplyBooth(booth.id)">
-                        重新申请
-                      </el-button>
-                    </template>
                   </div>
                 </div>
               </div>
@@ -497,88 +475,6 @@
                 </ul>
               </nav>
             </div>
-
-            <!-- 高校合作 -->
-            <div v-if="activeMenu === 'cooperation'" class="reservations-section">
-              <div class="reservations-header">
-                <h2 class="section-title">高校合作</h2>
-                <el-button type="primary" @click="applyCooperation">
-                  <el-icon><Plus /></el-icon>
-                  申请合作
-                </el-button>
-              </div>
-
-              <div class="reservations-stats">
-                <div class="stat-item">
-                  <span class="stat-label">合作高校</span>
-                  <span class="stat-value total">{{ cooperationList.length }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">待处理</span>
-                  <span class="stat-value pending">{{ pendingApplications }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">已建立</span>
-                  <span class="stat-value established">{{ establishedCooperatives }}</span>
-                </div>
-              </div>
-
-              <div class="reservations-list">
-                <div v-if="cooperationList.length === 0" class="empty-state">
-                  <el-icon><Connection /></el-icon>
-                  <p>暂无合作高校</p>
-                  <el-button type="primary" @click="applyCooperation">立即申请</el-button>
-                </div>
-                <div
-                    v-else
-                    v-for="coop in cooperationList"
-                    :key="coop.id"
-                    class="reservation-card"
-                >
-                  <div class="reservation-info">
-                    <div class="reservation-header">
-                      <h3 class="reservation-title">{{ coop.universityName }}</h3>
-                      <span class="reservation-status" :class="coop.status">
-                        {{ getCoopStatusText(coop.status) }}
-                      </span>
-                    </div>
-                    <p class="reservation-time">
-                      <el-icon><Calendar /></el-icon>
-                      申请时间：{{ coop.applyTime }}
-                    </p>
-                    <p class="reservation-desc">{{ coop.description }}</p>
-                    <div class="reservation-meta">
-                      <span v-if="coop.contactPerson" class="meta-item">
-                        <el-icon><User /></el-icon>
-                        联系人：{{ coop.contactPerson }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="reservation-actions">
-                    <el-button
-                        v-if="coop.status === 'pending'"
-                        type="primary"
-                        @click="viewApplication(coop.id)"
-                    >
-                      查看详情
-                    </el-button>
-                    <el-button
-                        v-if="coop.status === 'established'"
-                        @click="contactUniversityCoop(coop.id)"
-                    >
-                      联系高校
-                    </el-button>
-                    <el-button
-                        v-if="coop.status === 'pending'"
-                        type="danger"
-                        @click="cancelCoopApplication(coop.id)"
-                    >
-                      取消申请
-                    </el-button>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -593,9 +489,7 @@ import {
   User,
   ChatDotRound,
   VideoCamera,
-  Connection,
   Clock,
-  School,
   InfoFilled,
   Bell,
   Plus,
@@ -611,7 +505,6 @@ import {
 // 导入JSON数据
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
 import boothManagementData from '@/data/middleschool-data/boothManagementData.json'
-import cooperationData from '@/data/middleschool-data/cooperationData.json'
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -637,10 +530,7 @@ const universityTypes = ref([...boothManagementData.universityTypes])
 // 摊位数据 - 从JSON文件导入
 const booths = ref([...boothManagementData.booths])
 
-// 合作数据 - 从JSON文件导入
-const cooperationList = ref([...cooperationData.cooperationList])
-
-// 计算属性（保持不变）
+// 计算属性
 const unreadCount = computed(() => {
   return messages.value.filter(msg => !msg.read).length
 })
@@ -746,15 +636,6 @@ const visiblePages = computed(() => {
   return pages
 })
 
-const pendingApplications = computed(() => {
-  return cooperationList.value.filter(coop => coop.status === 'pending').length
-})
-
-const establishedCooperatives = computed(() => {
-  return cooperationList.value.filter(coop => coop.status === 'established').length
-})
-
-// 所有方法保持不变...
 // 摊位管理方法
 const getBoothStatusText = (status) => {
   const statusMap = {
@@ -790,34 +671,7 @@ const clearAllFilters = () => {
 }
 
 const applyForBooth = () => {
-  ElMessage.info('申请新摊位功能开发中...')
-}
-
-const viewBoothDetail = (id) => {
-  ElMessage.info(`查看摊位详情 ${id}`)
-}
-
-const contactUniversity = (id) => {
-  ElMessage.info(`联系高校 ${id}`)
-}
-
-const enterLive = (id) => {
-  ElMessage.info(`进入直播 ${id}`)
-}
-
-const cancelApplication = (id) => {
-  ElMessageBox.confirm('确定要取消这个摊位申请吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    booths.value = booths.value.filter(booth => booth.id !== id)
-    ElMessage.success('摊位申请已取消')
-  })
-}
-
-const reapplyBooth = (id) => {
-  ElMessage.info(`重新申请摊位 ${id}`)
+  ElMessage.info('新建宣讲会功能开发中...')
 }
 
 const refreshBooths = () => {
@@ -831,46 +685,20 @@ const goToPage = (page) => {
   currentPage.value = page
 }
 
-// 合作状态文本
-const getCoopStatusText = (status) => {
-  const statusMap = {
-    'pending': '审核中',
-    'established': '已建立',
-    'rejected': '已拒绝'
-  }
-  return statusMap[status] || '未知状态'
-}
-
-// 合作管理方法
-const applyCooperation = () => {
-  ElMessage.info('申请合作功能开发中...')
-}
-
-const viewApplication = (id) => {
-  ElMessage.info(`查看申请详情 ${id}`)
-}
-
-const contactUniversityCoop = (id) => {
-  ElMessage.info(`联系高校 ${id}`)
-}
-
-const cancelCoopApplication = (id) => {
-  ElMessageBox.confirm('确定要取消这个合作申请吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    cooperationList.value = cooperationList.value.filter(coop => coop.id !== id)
-    ElMessage.success('申请已取消')
-  })
-}
-
-// 其他方法
-const markAsRead = (messageId) => {
+// 消息处理方法
+const approveMessage = (messageId) => {
   const message = messages.value.find(msg => msg.id === messageId)
   if (message) {
     message.read = true
-    ElMessage.success('消息已标记为已读')
+    ElMessage.success('申请已通过')
+  }
+}
+
+const rejectMessage = (messageId) => {
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    message.read = true
+    ElMessage.success('申请已拒绝')
   }
 }
 
@@ -1082,19 +910,6 @@ onMounted(() => {
   color: #C0C4CC !important;
 }
 
-/* 修改标记已读按钮的字体颜色为黑色 */
-.message-actions :deep(.el-button--primary) {
-  color: #333333 !important;
-}
-
-.message-actions :deep(.el-button--primary:hover) {
-  color: #000000 !important;
-}
-
-.message-actions :deep(.el-button--primary.is-disabled) {
-  color: #C0C4CC !important;
-}
-
 /* 消息统计 */
 .messages-stats {
   display: flex;
@@ -1260,6 +1075,38 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  align-items: flex-end;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.approve-btn {
+  background-color: #67C23A;
+  border-color: #67C23A;
+  color: white;
+}
+
+.approve-btn:hover {
+  background-color: #5daf34;
+  border-color: #5daf34;
+}
+
+.reject-btn {
+  background-color: #F56C6C;
+  border-color: #F56C6C;
+  color: white;
+}
+
+.reject-btn:hover {
+  background-color: #e05c5c;
+  border-color: #e05c5c;
+}
+
+.delete-btn {
+  margin-top: 4px;
 }
 
 /* 空状态 */
@@ -1277,134 +1124,6 @@ onMounted(() => {
 .empty-state p {
   margin: 0;
   font-size: 16px;
-}
-
-/* 预约卡片 */
-.reservations-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.reservations-stats {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
-}
-
-.reservations-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.reservation-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  border: 1px solid #E5E5E5;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  transition: box-shadow 0.3s;
-}
-
-.reservation-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.reservation-info {
-  flex: 1;
-}
-
-.reservation-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.reservation-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 8px 0;
-}
-
-.reservation-status {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.reservation-status.pending {
-  background-color: rgba(255, 120, 0, 0.1);
-  color: #FF7800;
-}
-
-.reservation-status.approved {
-  background-color: rgba(103, 194, 58, 0.1);
-  color: #67C23A;
-}
-
-.reservation-status.rejected {
-  background-color: rgba(144, 147, 153, 0.1);
-  color: #909399;
-}
-
-.reservation-time,
-.reservation-desc {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #666666;
-  margin: 4px 0;
-}
-
-.reservation-time .el-icon,
-.reservation-desc .el-icon {
-  font-size: 14px;
-}
-
-.reservation-desc {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.reservation-meta {
-  display: flex;
-  gap: 16px;
-  margin-top: 12px;
-}
-
-.meta-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #999;
-}
-
-.reservation-actions {
-  display: flex;
-  gap: 12px;
-}
-
-/* Element Plus 主题色覆盖 */
-:deep(.el-button--primary) {
-  background-color: #FF7800;
-  border-color: #FF7800;
-}
-
-:deep(.el-button--primary:hover) {
-  background-color: #FF6600;
-  border-color: #FF6600;
 }
 
 /* 摊位管理特有样式 */
@@ -1510,7 +1229,7 @@ onMounted(() => {
 /* 统计卡片 */
 .booth-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -1613,6 +1332,17 @@ onMounted(() => {
   line-height: 1.4;
 }
 
+.university-link {
+  color: #1890ff;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.university-link:hover {
+  color: #40a9ff;
+  text-decoration: underline;
+}
+
 .university-type {
   font-size: 14px;
   color: #6b7280;
@@ -1685,14 +1415,15 @@ onMounted(() => {
   line-height: 1.5;
 }
 
-/* 操作按钮 */
-.booth-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+/* Element Plus 主题色覆盖 */
+:deep(.el-button--primary) {
+  background-color: #FF7800;
+  border-color: #FF7800;
+}
+
+:deep(.el-button--primary:hover) {
+  background-color: #FF6600;
+  border-color: #FF6600;
 }
 
 /* 分页样式 */
@@ -1800,20 +1531,7 @@ onMounted(() => {
     gap: 16px;
   }
 
-  .reservations-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .booth-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .messages-stats,
-  .reservations-stats {
+  .messages-stats {
     flex-direction: column;
     gap: 16px;
   }
@@ -1829,21 +1547,15 @@ onMounted(() => {
     justify-content: flex-end;
   }
 
-  .reservation-card {
+  .action-buttons {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .reservation-header {
-    flex-direction: column;
-    align-items: flex-start;
     gap: 8px;
   }
 
-  .reservation-actions {
-    width: 100%;
-    justify-content: flex-end;
+  .booth-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
 
   .booths-grid {
@@ -1861,10 +1573,6 @@ onMounted(() => {
 
   .filter-label {
     width: 100%;
-  }
-
-  .booth-actions {
-    flex-direction: column;
   }
 
   .pagination-list {
@@ -1894,33 +1602,4 @@ onMounted(() => {
     grid-template-columns: 1fr;
   }
 }
-</style>// 中学资料数据
-export const schoolInfoData = {
-name: '',
-code: '',
-contactPerson: '',
-phone: '',
-email: '',
-region: '',
-description: '',
-graduates: ''
-}
-
-export const messagesData = [
-{
-id: 1,
-title: '系统通知',
-content: '您预约的"清华大学招生直播"即将开始。',
-time: '2024-01-15 10:30',
-type: 'system',
-read: false
-},
-{
-id: 2,
-title: '合作申请',
-content: '北京大学已接受您的合作申请。',
-time: '2024-01-14 16:45',
-type: 'cooperation',
-read: true
-}
-]
+</style>

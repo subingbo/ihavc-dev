@@ -1,6 +1,6 @@
 {
     "schoolInfo": {
-    "name": "",
+        "name": "",
         "code": "",
         "contactPerson": "",
         "phone": "",
@@ -8,23 +8,31 @@
         "region": "",
         "description": "",
         "graduates": ""
-},
-    "messages": [
-    {
-        "id": 1,
-        "title": "系统通知",
-        "content": "您预约的\"清华大学招生直播\"即将开始。",
-        "time": "2024-01-15 10:30",
-        "type": "system",
-        "read": false
     },
-    {
-        "id": 2,
-        "title": "合作申请",
-        "content": "北京大学已接受您的合作申请。",
-        "time": "2024-01-14 16:45",
-        "type": "cooperation",
-        "read": true
-    }
-]
+    "messages": [
+        {
+            "id": 1,
+            "title": "清华大学申请",
+            "content": "清华大学申请在线宣讲会摊位，请审核。",
+            "time": "2024-01-15 10:30",
+            "type": "system",
+            "read": false
+        },
+        {
+            "id": 2,
+            "title": "北京大学申请", 
+            "content": "北京大学申请在线宣讲会摊位，请审核。",
+            "time": "2024-01-14 16:45",
+            "type": "system",
+            "read": false
+        },
+        {
+            "id": 3,
+            "title": "复旦大学申请",
+            "content": "复旦大学申请在线宣讲会摊位，请审核。",
+            "time": "2024-01-13 09:20", 
+            "type": "system",
+            "read": false
+        }
+    ]
 }
