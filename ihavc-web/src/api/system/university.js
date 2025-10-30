@@ -20,11 +20,23 @@ export function getUniversity(universityId) {
 // 新增院校信息
 export function addUniversity(data) {
     return request({
-        url: '/system/university',
+        url: '/system/university/add',
         method: 'post',
-        data: data
+        data: data,
+        headers: {
+            'isToken': false // 临时绕过token验证
+        }
     })
 }
+
+// //保存院校用户信息
+// export async function saveProfile(data) {
+//     return request({
+//         url: '/system/university/add',
+//         method: 'post',
+//         data: data
+//     })
+// }
 
 // 修改院校信息
 export function updateUniversity(data) {

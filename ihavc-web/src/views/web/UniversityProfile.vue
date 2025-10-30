@@ -459,6 +459,8 @@ import {
   View
 } from '@element-plus/icons-vue'
 
+import {addUniversity} from '@/api/system/university.js'
+
 // 导入JSON数据
 import universityProfileData from '@/data/university-data/universityProfileData.json'
 import universityBoothData from '@/data/university-data/universityBoothData.json'
@@ -578,8 +580,9 @@ const clearAllMessages = () => {
   })
 }
 
-const saveProfile = () => {
+const saveProfile = (universityInfo) => {
   localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+  addUniversity(universityInfo);
   ElMessage.success('高校资料保存成功')
 }
 

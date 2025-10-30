@@ -98,7 +98,7 @@ public class SysUniversityController extends BaseController
     @ApiOperation("新增大学信息")
     @PreAuthorize("@ss.hasPermi('system:university:add')")
     @Log(title = "大学信息", businessType = BusinessType.INSERT)
-    @PostMapping
+    @PostMapping("/add")
     public AjaxResult add(@RequestBody SysUniversity sysUniversity)
     {
         return toAjax(sysUniversityService.insertSysUniversity(sysUniversity));
