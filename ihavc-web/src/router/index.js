@@ -130,7 +130,7 @@ export const constantRoutes = [
         props: true,
         meta: { title: '在线聊天宣讲' }
       },
-      // 直播的详情页（保留原有的）
+      // 直播的详情页
       {
         path: '/live-stream/:id',
         name: 'LiveStreamDetail',

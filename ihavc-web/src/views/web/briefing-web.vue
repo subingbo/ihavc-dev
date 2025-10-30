@@ -62,6 +62,34 @@
               </div>
             </div>
           </div>
+
+          <!-- 举办时间 -->
+          <div class="filter-group">
+            <div class="time-select">
+                <span class="filter-label">举办时间</span>
+            <div class="date-range-picker">
+              <el-date-picker
+                v-model="startTime"
+                type="datetime"
+                placeholder="开始时间"
+                format="YYYY-MM-DD HH:mm"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                class="date-picker"
+                size="default"
+              />
+              <span class="date-separator">至</span>
+              <el-date-picker
+                v-model="endTime"
+                type="datetime"
+                placeholder="结束时间"
+                format="YYYY-MM-DD HH:mm"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                class="date-picker"
+                size="default"
+              />
+            </div>
+            </div>
+          </div>
         </div>
         
 <!--        <div class="nav-right">-->
@@ -96,22 +124,37 @@
                 @click="goToLiveDetail(stream.id)"
             >
                 <div class="stream-thumbnail">
-                    <img :src="stream.image" :alt="stream.title">
-                    <div class="status-badge" :class="getStatusClass(stream.status)">
-                        {{ stream.status }}
+                    <img :src="stream.image" :alt="stream.institution">
+                    <div class="status-badge" :class="getPrimarySessionStatusClass(stream.liveSessions)">
+                        {{ getPrimarySessionStatus(stream.liveSessions) }}
                     </div>
-                    <div class="viewer-count" v-if="stream.viewers">
-                        {{ stream.viewers }}人观看
+                    <div class="viewer-count" v-if="getPrimarySessionViewers(stream.liveSessions)">
+                        {{ getPrimarySessionViewers(stream.liveSessions) }}人观看
                     </div>
-<!--                    <div class="stream-time" v-if="stream.time">-->
-<!--                        {{ stream.time }}-->
-<!--                    </div>-->
                 </div>
                 <div class="stream-info">
-                    <h3 class="stream-title">{{ stream.title }}</h3>
-                    <p class="stream-institution">{{ stream.institution }}</p>
-                    <div class="stream-meta" v-if="stream.description">
-                        <p class="stream-description">{{ stream.description }}</p>
+                    <h3 class="stream-institution">{{ stream.institution }}</h3>
+                    <div class="stream-sessions">
+                        <div class="sessions-count">
+                            {{ stream.liveSessions.length }}场直播
+                        </div>
+                        <div class="sessions-status">
+                            <div class="status-item">
+                                <span class="status-dot status-live"></span>
+                                <span class="status-text">{{ getSessionCountByStatus(stream.liveSessions, '直播中') }}场直播中</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-dot status-upcoming"></span>
+                                <span class="status-text">{{ getSessionCountByStatus(stream.liveSessions, '即将开始') }}场即将开始</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-dot status-replay"></span>
+                                <span class="status-text">{{ getSessionCountByStatus(stream.liveSessions, '回放') }}场回放</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stream-detail-link">
+                        详情 >
                     </div>
                 </div>
             </div>
@@ -144,6 +187,10 @@ const selectedNature = ref('all')
 const selectedCategory = ref('all')
 const searchQuery = ref('')
 
+// 时间筛选
+const startTime = ref('')
+const endTime = ref('')
+
 // 从JSON文件加载直播数据
 const allStreamsData = ref(streamsData.streams)
 
@@ -166,6 +213,40 @@ const filteredStreams = computed(() => {
         filtered = filtered.filter(stream => stream.category === selectedCategory.value)
     }
 
+    // 时间范围筛选
+    if (startTime.value || endTime.value) {
+        filtered = filtered.filter(stream => {
+            if (!stream.liveSessions || stream.liveSessions.length === 0) return false
+
+            // 检查是否有直播场次在时间范围内
+            return stream.liveSessions.some(session => {
+                if (!session.time) return false
+
+                // 解析时间字符串，格式为 "2025-06-25 20:15-21:15"
+                const timeStr = session.time
+                const datePart = timeStr.split(' ')[0] // "2025-06-25"
+                const timeRange = timeStr.split(' ')[1] // "20:15-21:15"
+                const startTimeStr = timeRange.split('-')[0] // "20:15"
+
+                // 构建完整的开始时间
+                const sessionStartDateTime = new Date(`${datePart} ${startTimeStr}:00`)
+
+                if (startTime.value && endTime.value) {
+                    const start = new Date(startTime.value)
+                    const end = new Date(endTime.value)
+                    return sessionStartDateTime >= start && sessionStartDateTime <= end
+                } else if (startTime.value) {
+                    const start = new Date(startTime.value)
+                    return sessionStartDateTime >= start
+                } else if (endTime.value) {
+                    const end = new Date(endTime.value)
+                    return sessionStartDateTime <= end
+                }
+                return true
+            })
+        })
+    }
+
     // 根据搜索关键词筛选
     if (searchQuery.value.trim()) {
         const query = searchQuery.value.toLowerCase().trim()
@@ -184,14 +265,23 @@ const allStreams = computed(() => {
     const filtered = filteredStreams.value
 
     if (activeTopTab.value === 'schools') {
-        // 直播院校：显示正在直播的内容
-        return filtered.filter(stream => stream.status === '直播中')
+        // 直播院校：显示有正在直播场次的高校
+        return filtered.filter(stream =>
+            stream.liveSessions &&
+            stream.liveSessions.some(session => session.status === '直播中')
+        )
     } else if (activeTopTab.value === 'preview') {
-        // 直播预告：显示即将开始和预约中的内容
-        return filtered.filter(stream => stream.status === '即将开始' || stream.status === '预约中')
+        // 直播预告：显示有即将开始场次的高校
+        return filtered.filter(stream =>
+            stream.liveSessions &&
+            stream.liveSessions.some(session => session.status === '即将开始')
+        )
     } else if (activeTopTab.value === 'replay') {
-        // 直播回放：显示回放内容
-        return filtered.filter(stream => stream.status === '回放')
+        // 直播回放：显示有回放场次的高校
+        return filtered.filter(stream =>
+            stream.liveSessions &&
+            stream.liveSessions.some(session => session.status === '回放')
+        )
     }
 
     return filtered
@@ -209,6 +299,53 @@ const getStatusClass = (status) => {
     return 'status-live'
 }
 
+// 获取主要场次状态
+const getPrimarySessionStatus = (liveSessions) => {
+    if (!liveSessions || liveSessions.length === 0) return '暂无场次'
+
+    // 优先显示正在直播的场次
+    const liveSession = liveSessions.find(session => session.status === '直播中')
+    if (liveSession) return liveSession.status
+
+    // 其次显示即将开始的场次
+    const upcomingSession = liveSessions.find(session => session.status === '即将开始')
+    if (upcomingSession) return upcomingSession.status
+
+    // 最后显示回放
+    const replaySession = liveSessions.find(session => session.status === '回放')
+    if (replaySession) return replaySession.status
+
+    return liveSessions[0].status
+}
+
+// 获取主要场次状态样式
+const getPrimarySessionStatusClass = (liveSessions) => {
+    const status = getPrimarySessionStatus(liveSessions)
+    return getStatusClass(status)
+}
+
+// 获取主要场次观看人数
+const getPrimarySessionViewers = (liveSessions) => {
+    if (!liveSessions || liveSessions.length === 0) return 0
+
+    // 优先显示正在直播的场次观看人数
+    const liveSession = liveSessions.find(session => session.status === '直播中')
+    if (liveSession) return liveSession.viewers
+
+    // 其次显示回放的观看人数
+    const replaySession = liveSessions.find(session => session.status === '回放')
+    if (replaySession) return replaySession.viewers
+
+    // 如果没有观看人数，返回0
+    return 0
+}
+
+// 根据状态统计场次数量
+const getSessionCountByStatus = (liveSessions, status) => {
+    if (!liveSessions || liveSessions.length === 0) return 0
+    return liveSessions.filter(session => session.status === status).length
+}
+
 const handleSearch = () => {
     console.log('搜索关键词:', searchQuery.value)
     // 执行搜索逻辑
@@ -216,12 +353,26 @@ const handleSearch = () => {
 
 // 点击直播卡片跳转
 const goToLiveDetail = (liveID) => {
-    router.push({
-        name:'LiveStreamDetail',
-        params:{
-            id:liveID
-        }
-    })
+    // 找到该高校的第一个直播场次
+    const institution = allStreamsData.value.find(stream => stream.id === liveID)
+    if (institution && institution.liveSessions && institution.liveSessions.length > 0) {
+        // 跳转到第一个场次的详情页，使用 institutionId_sessionId 格式
+        const firstSession = institution.liveSessions[0]
+        router.push({
+            name:'LiveStreamDetail',
+            params:{
+                id: `${liveID}_${firstSession.sessionId}`
+            }
+        })
+    } else {
+        // 如果没有场次，跳转到高校详情页
+        router.push({
+            name:'LiveStreamDetail',
+            params:{
+                id:liveID
+            }
+        })
+    }
 }
 
 onMounted(() => {
@@ -230,6 +381,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
+filter
 .briefing-container {
     min-height: 100vh;
     background: #f5f5f5;
@@ -309,6 +461,11 @@ onMounted(() => {
     width: 100%;
 }
 
+.time-select {
+    width: 50%;
+
+}
+
 .filter-label {
     font-size: 14px;
     color: #666;
@@ -349,6 +506,26 @@ onMounted(() => {
     background: #ff6600;
     border-color: #ff6600;
     color: white;
+}
+
+/* 日期选择器样式 */
+.date-range-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.date-picker {
+    flex: 1;
+    max-width: 200px;
+}
+
+.date-separator {
+    color: #666666;
+    font-weight: 500;
+    white-space: nowrap;
+    font-size: 14px;
 }
 
 .nav-right {
@@ -494,35 +671,80 @@ onMounted(() => {
     padding: 16px;
 }
 
-.stream-title {
+.stream-institution {
     font-size: 16px;
     font-weight: 600;
     color: #262626;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
     line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-.stream-institution {
-    font-size: 14px;
+.stream-sessions {
+    margin-bottom: 12px;
+}
+
+.sessions-count {
+    font-size: 16px;
     color: #ff6600;
-    margin-bottom: 8px;
-    font-weight: 500;
+    font-weight: 600;
+    margin-bottom: 12px;
 }
 
-.stream-description {
+.sessions-status {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-dot.status-live {
+    background: #ff4d4f;
+    box-shadow: 0 0 4px rgba(255, 77, 79, 0.3);
+}
+
+.status-dot.status-upcoming {
+    background: #fa8c16;
+    box-shadow: 0 0 4px rgba(250, 140, 22, 0.3);
+}
+
+.status-dot.status-replay {
+    background: #52c41a;
+    box-shadow: 0 0 4px rgba(82, 196, 26, 0.3);
+}
+
+.status-text {
+    color: #666;
     font-size: 13px;
-    color: #8c8c8c;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.3;
+}
+
+.stream-detail-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    color: #ff6600;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: auto;
+}
+
+.stream-detail-link:hover {
+    color: #e65a00;
+    transform: translateX(2px);
 }
 
 /* 空状态样式 */
@@ -620,9 +842,21 @@ onMounted(() => {
     .stream-info {
         padding: 12px;
     }
-    
-    .stream-title {
+
+    .stream-institution {
         font-size: 15px;
+    }
+
+    .sessions-count {
+        font-size: 15px;
+    }
+
+    .status-text {
+        font-size: 12px;
+    }
+
+    .stream-detail-link {
+        font-size: 13px;
     }
 }
 
@@ -649,6 +883,52 @@ onMounted(() => {
         padding: 6px 12px;
         font-size: 13px;
     }
+
+    .date-range-picker {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .date-picker {
+        max-width: none;
+    }
+
+    .date-separator {
+        display: none;
+    }
+}
+
+/* Element Plus 组件样式优化 */
+:deep(.el-input__wrapper) {
+    border-radius: 6px;
+    border: 1px solid #d9d9d9;
+    transition: all 0.2s ease;
+    background: #fafafa;
+}
+
+:deep(.el-input__wrapper:hover) {
+    border-color: #ff6600;
+    background: white;
+}
+
+:deep(.el-input__wrapper.is-focus) {
+    border-color: #ff6600;
+    box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.2);
+    background: white;
+}
+
+:deep(.el-input__inner) {
+    font-size: 14px;
+    color: #333;
+}
+
+:deep(.el-input__inner::placeholder) {
+    color: #bfbfbf;
+}
+
+:deep(.el-date-editor) {
+    width: 100%;
 }
 </style>
 

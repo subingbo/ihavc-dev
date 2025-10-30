@@ -33,16 +33,8 @@
           </div>
           <div class="stream-stats">
             <div class="stat-item">
-              <span class="stat-number">{{ streamData.viewers }}</span>
-              <span class="stat-label">观看人数</span>
-            </div>
-            <div class="stat-item">
               <span class="stat-number">{{ streamData.likes || '12.3万' }}</span>
               <span class="stat-label">点赞数</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">{{ streamData.duration || '01:23:45' }}</span>
-              <span class="stat-label">直播时长</span>
             </div>
           </div>
 
@@ -85,7 +77,34 @@
         <div class="description-section">
           <h3>直播介绍</h3>
           <div class="description-content">
-            <p>{{ streamData.description }}</p>
+            <p>{{ streamData.description || streamData.institution + '为您提供精彩的招生宣讲直播内容，包括专业介绍、招生政策解读、答疑解惑等环节。' }}</p>
+          </div>
+        </div>
+
+        <!-- 相关直播 -->
+        <div v-if="relatedStreams.length > 0" class="related-section">
+          <h3>相关直播</h3>
+          <div class="related-grid">
+            <div
+              v-for="related in relatedStreams"
+              :key="related.id"
+              class="related-card"
+              @click="goToRelatedStream(related)"
+            >
+              <div class="related-thumbnail">
+                <img :src="related.image" :alt="related.title">
+                <div class="related-status" :class="getStatusClass(related.status)">
+                  {{ related.status }}
+                </div>
+              </div>
+              <div class="related-info">
+                <h4 class="related-title">{{ related.title }}</h4>
+                <div class="related-meta">
+                  <span class="related-time">{{ related.time }}</span>
+                  <span class="related-viewers" v-if="related.viewers">{{ related.viewers }}人观看</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -135,8 +154,30 @@ import streamsData from '../../data/streams.json'
 const route = useRoute()
 const router = useRouter()
 
-// 从路由参数获取直播ID
-const streamId = computed(() => parseInt(route.params.id))
+// 从路由参数获取直播信息
+const routeParam = computed(() => route.params.id.toString())
+
+// 解析参数：如果是 "institutionId_sessionId" 格式，则为场次详情页；否则为高校详情页
+const parseRouteParam = (param) => {
+  const parts = param.split('_')
+  if (parts.length === 2 && !isNaN(parseInt(parts[0])) && !isNaN(parseInt(parts[1]))) {
+    return {
+      institutionId: parseInt(parts[0]),
+      sessionId: parseInt(parts[1]),
+      isSessionDetail: true
+    }
+  }
+  return {
+    institutionId: parseInt(param),
+    sessionId: null,
+    isSessionDetail: false
+  }
+}
+
+const parsedParams = computed(() => parseRouteParam(routeParam.value))
+const institutionId = computed(() => parsedParams.value.institutionId)
+const sessionId = computed(() => parsedParams.value.sessionId)
+const isSessionDetail = computed(() => parsedParams.value.isSessionDetail)
 
 // 状态管理
 const isFollowing = ref(false)
@@ -147,20 +188,31 @@ const allStreamsData = ref(streamsData.streams)
 // 直播数据（将通过loadStreamData函数动态加载）
 const streamData = ref(null)
 
-// 相关推荐数据（动态计算）
-const relatedStreams = computed(() => {
-  if (!streamData.value) return []
+// 当前直播的场次信息
+const currentSession = ref(null)
 
-  return allStreamsData.value
-    .filter(stream => stream.id !== streamData.value.id)
-    .slice(0, 4)
-    .map(stream => ({
-      id: stream.id,
-      title: stream.title,
-      institution: stream.institution,
-      image: stream.image,
-      status: stream.status,
-      statusText: stream.status
+// 相关推荐数据（动态计算）- 同一高校的其他直播场次
+const relatedStreams = computed(() => {
+  if (!streamData.value || !currentSession.value) return []
+
+  // 找到同一高校的其他场次
+  const sameInstitution = allStreamsData.value.find(stream => stream.id === institutionId.value)
+  if (!sameInstitution || !sameInstitution.liveSessions) return []
+
+  return sameInstitution.liveSessions
+    .filter(session => session.sessionId !== currentSession.value.sessionId)
+    .slice(0, 6) // 最多显示6个相关直播
+    .map(session => ({
+      id: `${institutionId.value}_${session.sessionId}`, // 格式：institutionId_sessionId
+      institutionId: institutionId.value,
+      sessionId: session.sessionId,
+      title: session.title,
+      institution: streamData.value.institution,
+      image: streamData.value.image,
+      status: session.status,
+      statusText: session.status,
+      viewers: session.viewers,
+      time: session.time
     }))
 })
 
@@ -188,6 +240,14 @@ const toggleFollow = () => {
   console.log(isFollowing.value ? '已关注' : '取消关注')
 }
 
+// 状态样式方法
+const getStatusClass = (status) => {
+  if (status === '直播中') return 'status-live'
+  if (status === '即将开始' || status === '预约中') return 'status-upcoming'
+  if (status === '回放') return 'status-replay'
+  return 'status-live'
+}
+
 const switchStream = (stream) => {
   console.log('切换到直播:', stream.title)
   // 可以添加路由跳转或更新数据的逻辑
@@ -196,6 +256,18 @@ const switchStream = (stream) => {
 const searchByTag = (tag) => {
   console.log('按标签搜索:', tag)
   // 可以添加搜索逻辑
+}
+
+// 处理相关直播卡片点击事件
+const goToRelatedStream = (relatedStream) => {
+  console.log('点击相关直播:', relatedStream.title)
+  // 跳转到具体的场次详情页
+  router.push({
+    name: 'LiveStreamDetail',
+    params: {
+      id: relatedStream.id // 使用 institutionId_sessionId 格式
+    }
+  })
 }
 
 // 处理相关推荐直播卡片点击事件
@@ -212,31 +284,55 @@ const handleRelatedStreamClick = (stream) => {
 
 // 加载数据的函数
 const loadStreamData = () => {
-  const data = allStreamsData.value.find(stream => stream.id === streamId.value)
-  if (data) {
+  const institutionData = allStreamsData.value.find(stream => stream.id === institutionId.value)
+  if (institutionData) {
+    let targetSession = null
+
+    if (isSessionDetail.value && sessionId.value) {
+      // 场次详情页：找到指定的场次
+      targetSession = institutionData.liveSessions && institutionData.liveSessions.length > 0
+        ? institutionData.liveSessions.find(session => session.sessionId === sessionId.value)
+        : null
+    } else {
+      // 高校详情页：找到第一个场次
+      targetSession = institutionData.liveSessions && institutionData.liveSessions.length > 0
+        ? institutionData.liveSessions[0]
+        : null
+    }
+
+    if (targetSession) {
+      currentSession.value = targetSession
+    }
+
     // 扩展数据以包含详情页需要的额外字段
     streamData.value = {
-      ...data,
-      startTime: data.time || '2025-06-25 20:15',
-      duration: '01:23:45',
-      likes: data.viewers || '10万',
-      tags: ['招生政策', '专业介绍', '答疑解惑', data.institution, '高考'],
-      hostName: data.institution + '招生办',
+      ...institutionData,
+      title: targetSession ? targetSession.title : institutionData.institution + '直播间',
+      startTime: targetSession ? targetSession.time : '2025-06-25 20:15',
+      likes: targetSession ? targetSession.viewers : '10万',
+      tags: ['招生政策', '专业介绍', '答疑解惑', institutionData.institution, '高考'],
+      hostName: institutionData.institution + '招生办',
       hostDescription: '官方直播间',
       hostAvatar: '/default-avatar.png',
       followers: '8.6万'
     }
-    console.log('已加载直播数据:', data.title)
+
+    const pageTitle = isSessionDetail.value
+      ? `${institutionData.institution} - ${targetSession?.title || '直播间'}`
+      : institutionData.institution + '直播间'
+
+    console.log('已加载直播数据:', pageTitle)
+    console.log('当前场次:', targetSession ? targetSession.title : '无场次')
   } else {
-    console.error('未找到对应的直播数据，ID:', streamId.value)
+    console.error('未找到对应的直播数据，ID:', institutionId.value)
     // 可以跳转到404页面或返回列表页
     router.push('/briefing-web')
   }
 }
 
 // 监听路由参数变化
-watch(streamId, (newId) => {
-  if (newId) {
+watch([institutionId, sessionId], ([newInstitutionId, newSessionId]) => {
+  if (newInstitutionId) {
     loadStreamData()
   }
 }, { immediate: true })
@@ -560,6 +656,127 @@ onMounted(() => {
   font-size: 14px;
 }
 
+/* 相关直播板块 */
+.related-section {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 15px;
+  padding: 25px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.related-section h3 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #212529;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #ff6d00;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.related-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.related-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  border-color: #ff6d00;
+}
+
+.related-thumbnail {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+}
+
+.related-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.related-card:hover .related-thumbnail img {
+  transform: scale(1.05);
+}
+
+.related-status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: white;
+}
+
+.related-info {
+  padding: 15px;
+}
+
+.related-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #212529;
+  margin-bottom: 8px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.related-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #666;
+}
+
+.related-time {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.related-viewers {
+  flex-shrink: 0;
+  color: #ff6d00;
+  font-weight: 500;
+}
+
+/* 状态样式 */
+.status-live {
+  background: linear-gradient(45deg, #ff4d4f, #ff6666) !important;
+}
+
+.status-upcoming {
+  background: linear-gradient(45deg, #fa8c16, #ffa940) !important;
+}
+
+.status-replay {
+  background: linear-gradient(45deg, #52c41a, #73d13d) !important;
+}
+
 /* 右侧边栏 */
 .host-info-card {
   background: rgba(255, 255, 255, 0.9);
@@ -781,6 +998,19 @@ onMounted(() => {
     justify-content: center;
     min-width: 120px;
   }
+
+  .related-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+  }
+
+  .related-section {
+    padding: 20px;
+  }
+
+  .related-thumbnail {
+    height: 140px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -795,6 +1025,35 @@ onMounted(() => {
   .play-btn {
     padding: 12px 24px;
     font-size: 16px;
+  }
+
+  .related-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .related-section {
+    padding: 15px;
+  }
+
+  .related-section h3 {
+    font-size: 16px;
+  }
+
+  .related-thumbnail {
+    height: 180px;
+  }
+
+  .related-info {
+    padding: 12px;
+  }
+
+  .related-title {
+    font-size: 13px;
+  }
+
+  .related-meta {
+    font-size: 11px;
   }
 }
 </style>

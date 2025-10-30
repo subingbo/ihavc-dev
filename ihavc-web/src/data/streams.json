@@ -2,84 +2,141 @@
   "streams": [
     {
       "id": 1,
-      "title": "广东外语外贸大学2025年招生宣讲会",
       "institution": "广东外语外贸大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "viewers": "2.3万",
-      "time": "2025-06-25 20:15-21:15",
-      "status": "直播中",
-      "description": "广东外语外贸大学招生办公室为广大考生和家长详细介绍2025年招生政策、专业设置、培养方案等重要信息。本次直播将包含：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。",
       "category": "本科",
       "location": "广东",
-      "nature": "公办"
+      "nature": "公办",
+      "liveSessions": [
+        {
+          "sessionId": 1,
+          "title": "2025年招生政策解读",
+          "time": "2025-06-25 20:15-21:15",
+          "status": "直播中",
+          "viewers": "2.3万"
+        },
+        {
+          "sessionId": 2,
+          "title": "专业特色介绍",
+          "time": "2025-06-26 19:00-20:00",
+          "status": "即将开始",
+          "viewers": "0"
+        },
+        {
+          "sessionId": 3,
+          "title": "就业前景分析",
+          "time": "2025-06-24 15:00-16:00",
+          "status": "回放",
+          "viewers": "1.8万"
+        }
+      ]
     },
-   {
+    {
       "id": 2,
-      "title": "广东外语外贸大学2025年招生宣讲会",
-      "institution": "广东外语外贸大学",
+      "institution": "中山大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "viewers": "2.3万",
-      "time": "2025-06-25 20:15-21:15",
-      "status": "直播中",
-      "description": "广东外语外贸大学招生办公室为广大考生和家长详细介绍2025年招生政策、专业设置、培养方案等重要信息。本次直播将包含：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。",
       "category": "本科",
       "location": "广东",
-      "nature": "公办"
+      "nature": "公办",
+      "liveSessions": [
+        {
+          "sessionId": 4,
+          "title": "理工科专业介绍",
+          "time": "2025-06-25 18:00-19:30",
+          "status": "直播中",
+          "viewers": "3.5万"
+        },
+        {
+          "sessionId": 5,
+          "title": "医学部招生说明",
+          "time": "2025-06-26 14:00-15:30",
+          "status": "即将开始",
+          "viewers": "0"
+        }
+      ]
     },
-   {
+    {
       "id": 3,
-      "title": "广东外语外贸大学2025年招生宣讲会",
-      "institution": "广东外语外贸大学",
+      "institution": "华南理工大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "viewers": "2.3万",
-      "time": "2025-06-25 20:15-21:15",
-      "status": "直播中",
-      "description": "广东外语外贸大学招生办公室为广大考生和家长详细介绍2025年招生政策、专业设置、培养方案等重要信息。本次直播将包含：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。",
       "category": "本科",
       "location": "广东",
-      "nature": "公办"
+      "nature": "公办",
+      "liveSessions": [
+        {
+          "sessionId": 6,
+          "title": "工科优势专业解读",
+          "time": "2025-06-25 16:00-17:30",
+          "status": "直播中",
+          "viewers": "2.8万"
+        }
+      ]
     },
-  {
+    {
       "id": 4,
-      "title": "广东外语外贸大学2025年招生宣讲会",
-      "institution": "广东外语外贸大学",
+      "institution": "暨南大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "viewers": "2.3万",
-      "time": "2025-06-25 20:15-21:15",
-      "status": "直播中",
-      "description": "广东外语外贸大学招生办公室为广大考生和家长详细介绍2025年招生政策、专业设置、培养方案等重要信息。本次直播将包含：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。",
       "category": "本科",
       "location": "广东",
-      "nature": "公办"
+      "nature": "公办",
+      "liveSessions": [
+        {
+          "sessionId": 7,
+          "title": "国际化办学特色",
+          "time": "2025-06-24 19:00-20:30",
+          "status": "回放",
+          "viewers": "1.2万"
+        },
+        {
+          "sessionId": 8,
+          "title": "华侨华人研究",
+          "time": "2025-06-26 10:00-11:30",
+          "status": "即将开始",
+          "viewers": "0"
+        }
+      ]
     },
-  {
+    {
       "id": 5,
-      "title": "广东外语外贸大学2025年招生宣讲会",
-      "institution": "广东外语外贸大学",
+      "institution": "华南师范大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "viewers": "2.3万",
-      "time": "2025-06-25 20:15-21:15",
-      "status": "直播中",
-      "description": "广东外语外贸大学招生办公室为广大考生和家长详细介绍2025年招生政策、专业设置、培养方案等重要信息。本次直播将包含：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。",
       "category": "本科",
       "location": "广东",
-      "nature": "公办"
+      "nature": "公办",
+      "liveSessions": [
+        {
+          "sessionId": 9,
+          "title": "师范类专业介绍",
+          "time": "2025-06-25 14:00-15:30",
+          "status": "直播中",
+          "viewers": "1.9万"
+        }
+      ]
     },
-  {
+    {
       "id": 6,
-      "title": "广东外语外贸大学2025年招生宣讲会",
-      "institution": "广东外语外贸大学",
+      "institution": "深圳大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "viewers": "2.3万",
-      "time": "2025-06-25 20:15-21:15",
-      "status": "直播中",
-      "description": "广东外语外贸大学招生办公室为广大考生和家长详细介绍2025年招生政策、专业设置、培养方案等重要信息。本次直播将包含：1. 招生政策解读；2. 各专业详细介绍；3. 培养方案说明；4. 就业前景分析；5. 问答互动环节。",
       "category": "本科",
       "location": "广东",
-      "nature": "公办"
+      "nature": "公办",
+      "liveSessions": [
+        {
+          "sessionId": 10,
+          "title": "创新人才培养",
+          "time": "2025-06-26 15:00-16:30",
+          "status": "即将开始",
+          "viewers": "0"
+        },
+        {
+          "sessionId": 11,
+          "title": "深圳就业优势",
+          "time": "2025-06-24 20:00-21:00",
+          "status": "回放",
+          "viewers": "2.1万"
+        }
+      ]
     }
-
-
   ],
   "locations": [
     { "id": "all", "name": "全部" },
