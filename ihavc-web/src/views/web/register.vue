@@ -1,10 +1,5 @@
 <template>
   <div class="register-page">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h1 class="page-title">用户注册</h1>
-    </div>
-
     <!-- 注册内容 -->
     <div class="register-section">
       <div class="register-card">
@@ -13,154 +8,147 @@
           <p>选择您的身份并填写信息完成注册</p>
         </div>
 
-        <!-- 身份选择按钮 -->
-        <div class="identity-buttons">
-          <div
-              class="identity-button"
-              :class="{ active: registerForm.identity === 'university' }"
-              @click="selectIdentity('university')"
-          >
-            <div class="button-icon">
-              <el-icon><School /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>大学注册</h3>
-              <p>高校招生团队</p>
-            </div>
-          </div>
-
-          <div
-              class="identity-button"
-              :class="{ active: registerForm.identity === 'college' }"
-              @click="selectIdentity('college')"
-          >
-            <div class="button-icon">
-              <el-icon><OfficeBuilding /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>学院注册</h3>
-              <p>学院招生团队</p>
-            </div>
-          </div>
-
-          <div
-              class="identity-button"
-              :class="{ active: registerForm.identity === 'school' }"
-              @click="selectIdentity('school')"
-          >
-            <div class="button-icon">
-              <el-icon><Reading /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>中学注册</h3>
-              <p>中学教师团队</p>
-            </div>
-          </div>
-
-          <div
-              class="identity-button"
-              :class="{ active: registerForm.identity === 'individual' }"
-              @click="selectIdentity('individual')"
-          >
-            <div class="button-icon">
-              <el-icon><User /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>个人注册</h3>
-              <p>学生/家长</p>
-            </div>
-          </div>
-        </div>
-
         <el-form
             ref="registerFormRef"
             :model="registerForm"
             :rules="rules"
-            label-width="100px"
             class="register-form"
             @submit.prevent="handleSubmit"
         >
           <!-- 用户名 -->
-          <el-form-item label="用户名" prop="username">
+          <div class="form-item">
             <el-input
                 v-model="registerForm.username"
                 placeholder="请输入用户名"
                 prefix-icon="User"
                 clearable
+                @keyup.enter="handleSubmit"
             />
-          </el-form-item>
+          </div>
 
           <!-- 邮箱 -->
-          <el-form-item label="邮箱" prop="email">
+          <div class="form-item">
             <el-input
                 v-model="registerForm.email"
                 type="email"
                 placeholder="请输入邮箱地址"
                 prefix-icon="Message"
                 clearable
+                @keyup.enter="handleSubmit"
             />
-          </el-form-item>
+          </div>
+
+          <!-- 身份选择 - 下拉选择框 -->
+          <div class="form-item">
+            <el-select
+                v-model="registerForm.identity"
+                placeholder="请选择注册身份"
+                class="identity-select"
+                clearable
+            >
+              <el-option
+                  label="高校用户"
+                  value="university"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><School /></el-icon>
+                  <span>高校用户</span>
+                </div>
+              </el-option>
+              <el-option
+                  label="学院用户"
+                  value="college"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><OfficeBuilding /></el-icon>
+                  <span>学院用户</span>
+                </div>
+              </el-option>
+              <el-option
+                  label="中学用户"
+                  value="school"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><Reading /></el-icon>
+                  <span>中学用户</span>
+                </div>
+              </el-option>
+              <el-option
+                  label="个人用户"
+                  value="individual"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><User /></el-icon>
+                  <span>个人用户</span>
+                </div>
+              </el-option>
+            </el-select>
+          </div>
 
           <!-- 根据身份显示额外字段 -->
           <template v-if="registerForm.identity === 'university'">
-            <el-form-item label="高校名称" prop="organizationName">
+            <div class="form-item">
               <el-input
                   v-model="registerForm.organizationName"
                   placeholder="请输入高校名称"
                   prefix-icon="School"
                   clearable
               />
-            </el-form-item>
-            <el-form-item label="高校代码" prop="organizationCode">
+            </div>
+            <div class="form-item">
               <el-input
                   v-model="registerForm.organizationCode"
                   placeholder="请输入高校代码"
                   prefix-icon="Document"
                   clearable
               />
-            </el-form-item>
+            </div>
           </template>
 
           <template v-else-if="registerForm.identity === 'college'">
-            <el-form-item label="学院名称" prop="organizationName">
+            <div class="form-item">
               <el-input
                   v-model="registerForm.organizationName"
                   placeholder="请输入学院名称"
                   prefix-icon="OfficeBuilding"
                   clearable
               />
-            </el-form-item>
-            <el-form-item label="学院代码" prop="organizationCode">
+            </div>
+            <div class="form-item">
               <el-input
                   v-model="registerForm.organizationCode"
                   placeholder="请输入学院代码"
                   prefix-icon="Document"
                   clearable
               />
-            </el-form-item>
+            </div>
           </template>
 
           <template v-else-if="registerForm.identity === 'school'">
-            <el-form-item label="中学名称" prop="organizationName">
+            <div class="form-item">
               <el-input
                   v-model="registerForm.organizationName"
                   placeholder="请输入中学名称"
                   prefix-icon="Reading"
                   clearable
               />
-            </el-form-item>
-            <el-form-item label="学校代码" prop="organizationCode">
+            </div>
+            <div class="form-item">
               <el-input
                   v-model="registerForm.organizationCode"
                   placeholder="请输入学校代码"
                   prefix-icon="Document"
                   clearable
               />
-            </el-form-item>
+            </div>
           </template>
 
           <!-- 密码 -->
-          <el-form-item label="密码" prop="password">
+          <div class="form-item">
             <el-input
                 v-model="registerForm.password"
                 type="password"
@@ -168,11 +156,12 @@
                 prefix-icon="Lock"
                 show-password
                 clearable
+                @keyup.enter="handleSubmit"
             />
-          </el-form-item>
+          </div>
 
           <!-- 确认密码 -->
-          <el-form-item label="确认密码" prop="confirmPassword">
+          <div class="form-item">
             <el-input
                 v-model="registerForm.confirmPassword"
                 type="password"
@@ -180,11 +169,12 @@
                 prefix-icon="Lock"
                 show-password
                 clearable
+                @keyup.enter="handleSubmit"
             />
-          </el-form-item>
+          </div>
 
-          <!-- 提交按钮 -->
-          <el-form-item>
+          <!-- 注册按钮 -->
+          <div class="form-item">
             <el-button
                 type="primary"
                 class="register-btn"
@@ -194,7 +184,7 @@
             >
               立即注册
             </el-button>
-          </el-form-item>
+          </div>
         </el-form>
 
         <!-- 登录链接 -->
@@ -213,7 +203,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import {
@@ -245,14 +235,6 @@ const registerForm = reactive({
   password: '',
   confirmPassword: ''
 })
-
-// 选择身份
-const selectIdentity = (identity) => {
-  registerForm.identity = identity
-  // 清空组织相关字段
-  registerForm.organizationName = ''
-  registerForm.organizationCode = ''
-}
 
 // 计算身份对应的重定向路径
 const getRedirectPath = () => {
@@ -390,22 +372,6 @@ const handleSubmit = async () => {
   min-height: 80vh;
 }
 
-/* 页面标题 */
-.page-header {
-  background-color: white;
-  padding: 24px 0;
-  margin-bottom: 32px;
-  border-bottom: 1px solid #E5E5E5;
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-  text-align: center;
-}
-
 /* 注册区域 */
 .register-section {
   display: flex;
@@ -420,6 +386,10 @@ const handleSubmit = async () => {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   max-width: 500px;
   width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
 }
 
 /* 注册头部 */
@@ -441,83 +411,14 @@ const handleSubmit = async () => {
   margin: 0;
 }
 
-/* 身份选择按钮 */
-.identity-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.identity-button {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  border: 2px solid #E5E5E5;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  background-color: #fafafa;
-}
-
-.identity-button:hover {
-  border-color: #FF7800;
-  background-color: rgba(255, 120, 0, 0.05);
-  transform: translateY(-2px);
-}
-
-.identity-button.active {
-  border-color: #FF7800;
-  background-color: rgba(255, 120, 0, 0.1);
-  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.2);
-}
-
-.button-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background-color: white;
-  border-radius: 8px;
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-
-.identity-button.active .button-icon {
-  background-color: #FF7800;
-  color: white;
-}
-
-.button-icon .el-icon {
-  font-size: 20px;
-}
-
-.button-content h3 {
-  font-size: 14px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 4px 0;
-}
-
-.button-content p {
-  font-size: 12px;
-  color: #666666;
-  margin: 0;
-}
-
-.identity-button.active .button-content h3 {
-  color: #FF7800;
-}
-
 /* 表单样式 */
 .register-form {
   margin-bottom: 24px;
+  width: 100%;
 }
 
-:deep(.el-form-item__label) {
-  font-weight: 600;
-  color: #333333;
+.form-item {
+  margin-bottom: 20px;
 }
 
 :deep(.el-input__wrapper) {
@@ -529,8 +430,48 @@ const handleSubmit = async () => {
   font-size: 16px;
 }
 
-:deep(.el-select .el-input__wrapper) {
-  cursor: pointer;
+/* 身份选择下拉框 */
+.identity-select {
+  width: 100%;
+}
+
+:deep(.identity-select .el-input__wrapper) {
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+:deep(.identity-select .el-input__inner) {
+  font-size: 16px;
+}
+
+.identity-option {
+  padding: 8px 12px;
+}
+
+.option-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #333333;
+}
+
+.option-content .el-icon {
+  font-size: 16px;
+  color: #666666;
+}
+
+:deep(.el-select-dropdown__item.selected) {
+  background-color: rgba(255, 120, 0, 0.1);
+  color: #FF7800;
+}
+
+:deep(.el-select-dropdown__item.selected .option-content .el-icon) {
+  color: #FF7800;
+}
+
+:deep(.el-select-dropdown__item.hover) {
+  background-color: rgba(255, 120, 0, 0.05);
 }
 
 /* 注册按钮 */
@@ -543,6 +484,7 @@ const handleSubmit = async () => {
   background-color: #FF7800;
   border-color: #FF7800;
   transition: all 0.3s ease;
+  margin: auto;
 }
 
 .register-btn:hover:not(:disabled) {
@@ -602,33 +544,6 @@ const handleSubmit = async () => {
     font-size: 14px;
   }
 
-  .page-title {
-    font-size: 28px;
-  }
-
-  .identity-buttons {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .identity-button {
-    padding: 12px;
-  }
-
-  .button-icon {
-    width: 36px;
-    height: 36px;
-    margin-right: 10px;
-  }
-
-  .button-icon .el-icon {
-    font-size: 18px;
-  }
-
-  :deep(.el-form-item__label) {
-    font-size: 14px;
-  }
-
   :deep(.el-input__inner) {
     font-size: 14px;
   }
@@ -640,28 +555,13 @@ const handleSubmit = async () => {
     margin: 0 8px;
   }
 
-  .page-title {
-    font-size: 24px;
-  }
-
-  :deep(.el-form-item) {
-    margin-bottom: 20px;
+  .form-item {
+    margin-bottom: 16px;
   }
 
   .register-btn {
     height: 44px;
     font-size: 15px;
-  }
-
-  .identity-button {
-    flex-direction: column;
-    text-align: center;
-    padding: 16px 12px;
-  }
-
-  .button-icon {
-    margin-right: 0;
-    margin-bottom: 8px;
   }
 }
 
@@ -684,5 +584,10 @@ const handleSubmit = async () => {
 :deep(.el-form-item.is-success .el-input__wrapper) {
   border-color: #67C23A;
   box-shadow: 0 0 0 1px rgba(103, 194, 58, 0.2) inset;
+}
+
+:deep(.el-select .el-input.is-focus .el-input__wrapper) {
+  box-shadow: 0 0 0 1px #FF7800 inset;
+  border-color: #FF7800;
 }
 </style>

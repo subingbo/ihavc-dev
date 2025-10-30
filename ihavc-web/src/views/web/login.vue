@@ -1,75 +1,12 @@
 <template>
   <div class="login-page">
     <!-- 页面标题 -->
-    <div class="page-header">
-      <h1 class="page-title">用户登录</h1>
-    </div>
-
     <!-- 登录内容 -->
     <div class="login-section">
       <div class="login-card">
         <div class="login-header">
           <h2>欢迎回来</h2>
-          <p>选择您的身份登录系统</p>
-        </div>
-
-        <!-- 身份选择按钮 -->
-        <div class="identity-buttons">
-          <div
-              class="identity-button"
-              :class="{ active: selectedIdentity === 'university' }"
-              @click="selectIdentity('university')"
-          >
-            <div class="button-icon">
-              <el-icon><School /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>大学登录</h3>
-              <p>高校招生团队入口</p>
-            </div>
-          </div>
-
-          <div
-              class="identity-button"
-              :class="{ active: selectedIdentity === 'college' }"
-              @click="selectIdentity('college')"
-          >
-            <div class="button-icon">
-              <el-icon><OfficeBuilding /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>学院登录</h3>
-              <p>学院招生团队入口</p>
-            </div>
-          </div>
-
-          <div
-              class="identity-button"
-              :class="{ active: selectedIdentity === 'school' }"
-              @click="selectIdentity('school')"
-          >
-            <div class="button-icon">
-              <el-icon><Reading /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>中学登录</h3>
-              <p>中学教师团队入口</p>
-            </div>
-          </div>
-
-          <div
-              class="identity-button"
-              :class="{ active: selectedIdentity === 'individual' }"
-              @click="selectIdentity('individual')"
-          >
-            <div class="button-icon">
-              <el-icon><User /></el-icon>
-            </div>
-            <div class="button-content">
-              <h3>个人登录</h3>
-              <p>学生/家长入口</p>
-            </div>
-          </div>
+          <p>登录您的账户继续使用</p>
         </div>
 
         <el-form
@@ -104,6 +41,57 @@
             />
           </div>
 
+          <!-- 身份选择 - 下拉选择框 -->
+          <div class="form-item">
+            <el-select
+                v-model="loginForm.identity"
+                placeholder="请选择登录身份"
+                class="identity-select"
+                clearable
+            >
+              <el-option
+                  label="高校用户"
+                  value="university"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><School /></el-icon>
+                  <span>高校用户</span>
+                </div>
+              </el-option>
+              <el-option
+                  label="学院用户"
+                  value="college"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><OfficeBuilding /></el-icon>
+                  <span>学院用户</span>
+                </div>
+              </el-option>
+              <el-option
+                  label="中学用户"
+                  value="school"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><Reading /></el-icon>
+                  <span>中学用户</span>
+                </div>
+              </el-option>
+              <el-option
+                  label="个人用户"
+                  value="individual"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><User /></el-icon>
+                  <span>个人用户</span>
+                </div>
+              </el-option>
+            </el-select>
+          </div>
+
           <!-- 记住密码和自动登录 -->
           <div class="login-options">
             <el-checkbox v-model="loginForm.rememberMe">记住密码</el-checkbox>
@@ -124,7 +112,6 @@
                 class="login-btn"
                 :loading="loading"
                 @click="handleLogin"
-                :disabled="!selectedIdentity"
             >
               立即登录
             </el-button>
@@ -187,13 +174,11 @@ const loginFormRef = ref()
 // 加载状态
 const loading = ref(false)
 
-// 选中的身份
-const selectedIdentity = ref('')
-
 // 表单数据
 const loginForm = reactive({
   username: '',
   password: '',
+  identity: '',
   rememberMe: false,
   autoLogin: false
 })
@@ -207,17 +192,15 @@ const rules = reactive({
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
     { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+  ],
+  identity: [
+    { required: true, message: '请选择登录身份', trigger: 'change' }
   ]
 })
 
-// 选择身份
-const selectIdentity = (identity) => {
-  selectedIdentity.value = identity
-}
-
 // 计算身份对应的重定向路径
 const getRedirectPath = () => {
-  switch (selectedIdentity.value) {
+  switch (loginForm.identity) {
     case 'university':
       return '/university-profile'
     case 'college':
@@ -233,11 +216,6 @@ const getRedirectPath = () => {
 
 // 登录处理
 const handleLogin = async () => {
-  if (!selectedIdentity.value) {
-    ElMessage.warning('请选择登录身份')
-    return
-  }
-
   if (!loginFormRef.value) return
 
   try {
@@ -251,7 +229,7 @@ const handleLogin = async () => {
       password: loginForm.password,
       rememberMe: loginForm.rememberMe,
       autoLogin: loginForm.autoLogin,
-      identity: selectedIdentity.value
+      identity: loginForm.identity
     }
 
     console.log('登录信息：', loginData)
@@ -261,27 +239,29 @@ const handleLogin = async () => {
       loading.value = false
 
       // 模拟登录成功
-      if (loginForm.username && loginForm.password) {
+      if (loginForm.username && loginForm.password && loginForm.identity) {
         ElMessage.success('登录成功！')
 
         // 保存登录状态
         if (loginForm.rememberMe) {
           localStorage.setItem('rememberMe', 'true')
           localStorage.setItem('username', loginForm.username)
+          localStorage.setItem('identity', loginForm.identity)
         } else {
           localStorage.removeItem('rememberMe')
           localStorage.removeItem('username')
+          localStorage.removeItem('identity')
         }
 
         // 保存身份信息
-        localStorage.setItem('userIdentity', selectedIdentity.value)
+        localStorage.setItem('userIdentity', loginForm.identity)
 
         // 根据身份跳转到对应的资料页面
         const redirectPath = getRedirectPath()
         console.log('跳转路径:', redirectPath)
         router.push(redirectPath)
       } else {
-        ElMessage.error('用户名或密码错误')
+        ElMessage.error('请填写完整的登录信息')
       }
     }, 1500)
 
@@ -309,10 +289,14 @@ const handleQQLogin = () => {
 onMounted(() => {
   const rememberMe = localStorage.getItem('rememberMe')
   const savedUsername = localStorage.getItem('username')
+  const savedIdentity = localStorage.getItem('identity')
 
   if (rememberMe === 'true' && savedUsername) {
     loginForm.rememberMe = true
     loginForm.username = savedUsername
+    if (savedIdentity) {
+      loginForm.identity = savedIdentity
+    }
   }
 })
 </script>
@@ -380,76 +364,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* 身份选择按钮 */
-.identity-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 32px;
-  width: 100%;
-}
-
-.identity-button {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  border: 2px solid #E5E5E5;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  background-color: #fafafa;
-}
-
-.identity-button:hover {
-  border-color: #FF7800;
-  background-color: rgba(255, 120, 0, 0.05);
-  transform: translateY(-2px);
-}
-
-.identity-button.active {
-  border-color: #FF7800;
-  background-color: rgba(255, 120, 0, 0.1);
-  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.2);
-}
-
-.button-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background-color: white;
-  border-radius: 8px;
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-
-.identity-button.active .button-icon {
-  background-color: #FF7800;
-  color: white;
-}
-
-.button-icon .el-icon {
-  font-size: 20px;
-}
-
-.button-content h3 {
-  font-size: 14px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 4px 0;
-}
-
-.button-content p {
-  font-size: 12px;
-  color: #666666;
-  margin: 0;
-}
-
-.identity-button.active .button-content h3 {
-  color: #FF7800;
-}
-
 /* 表单样式 */
 .login-form {
   margin-bottom: 24px;
@@ -476,6 +390,50 @@ onMounted(() => {
 
 :deep(.el-input__inner) {
   font-size: 16px;
+}
+
+/* 身份选择下拉框 */
+.identity-select {
+  width: 100%;
+}
+
+:deep(.identity-select .el-input__wrapper) {
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+:deep(.identity-select .el-input__inner) {
+  font-size: 16px;
+}
+
+.identity-option {
+  padding: 8px 12px;
+}
+
+.option-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #333333;
+}
+
+.option-content .el-icon {
+  font-size: 16px;
+  color: #666666;
+}
+
+:deep(.el-select-dropdown__item.selected) {
+  background-color: rgba(255, 120, 0, 0.1);
+  color: #FF7800;
+}
+
+:deep(.el-select-dropdown__item.selected .option-content .el-icon) {
+  color: #FF7800;
+}
+
+:deep(.el-select-dropdown__item.hover) {
+  background-color: rgba(255, 120, 0, 0.05);
 }
 
 /* 登录选项 */
@@ -525,19 +483,11 @@ onMounted(() => {
   margin: auto;
 }
 
-.login-btn:hover:not(:disabled) {
+.login-btn:hover {
   background-color: #FF6600;
   border-color: #FF6600;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(255, 120, 0, 0.3);
-}
-
-.login-btn:disabled {
-  background-color: #cccccc;
-  border-color: #cccccc;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
 /* 注册链接 */
@@ -662,25 +612,6 @@ onMounted(() => {
     font-size: 28px;
   }
 
-  .identity-buttons {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .identity-button {
-    padding: 12px;
-  }
-
-  .button-icon {
-    width: 36px;
-    height: 36px;
-    margin-right: 10px;
-  }
-
-  .button-icon .el-icon {
-    font-size: 18px;
-  }
-
   :deep(.el-form-item__label) {
     font-size: 14px;
   }
@@ -721,17 +652,6 @@ onMounted(() => {
     height: 44px;
     font-size: 15px;
   }
-
-  .identity-button {
-    flex-direction: column;
-    text-align: center;
-    padding: 16px 12px;
-  }
-
-  .button-icon {
-    margin-right: 0;
-    margin-bottom: 8px;
-  }
 }
 
 /* Element Plus 主题色覆盖 */
@@ -762,5 +682,10 @@ onMounted(() => {
 
 :deep(.el-checkbox__input.is-checked+.el-checkbox__label) {
   color: #FF7800;
+}
+
+:deep(.el-select .el-input.is-focus .el-input__wrapper) {
+  box-shadow: 0 0 0 1px #FF7800 inset;
+  border-color: #FF7800;
 }
 </style>

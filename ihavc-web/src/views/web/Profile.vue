@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>个人资料</span>
+              <span>高校用户资料</span>
             </div>
             <div
                 class="menu-item"

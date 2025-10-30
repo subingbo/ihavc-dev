@@ -29,7 +29,7 @@
                 @click="activeMenu = 'booth'"
             >
               <el-icon><VideoCamera /></el-icon>
-              <span>直播摊位管理</span>
+              <span>院校直播管理</span>
             </div>
             <div
                 class="menu-item"
@@ -37,7 +37,7 @@
                 @click="activeMenu = 'lectures'"
             >
               <el-icon><Microphone /></el-icon>
-              <span>我的宣讲</span>
+              <span>高校开放日管理</span>
             </div>
           </div>
         </div>
@@ -265,7 +265,7 @@
                   </div>
                   <div class="message-content">
                     <div class="message-header">
-                      <span class="message-title">{{ message.title }}</span>
+                      <span class="message-title" v-html="message.title"></span>
                       <span class="message-time">{{ message.time }}</span>
                     </div>
                     <div class="message-body">
@@ -273,20 +273,32 @@
                     </div>
                   </div>
                   <div class="message-actions">
-                    <el-button
-                        v-if="!message.read"
-                        type="primary"
-                        text
-                        size="small"
-                        @click="markAsRead(message.id)"
-                    >
-                      标记已读
-                    </el-button>
+                    <div class="action-buttons" v-if="!message.read">
+                      <el-button
+                          type="success"
+                          size="small"
+                          @click="approveMessage(message.id)"
+                          class="approve-btn"
+                      >
+                        <el-icon><CircleCheck /></el-icon>
+                        通过
+                      </el-button>
+                      <el-button
+                          type="danger"
+                          size="small"
+                          @click="rejectMessage(message.id)"
+                          class="reject-btn"
+                      >
+                        <el-icon><CircleClose /></el-icon>
+                        拒绝
+                      </el-button>
+                    </div>
                     <el-button
                         type="danger"
                         text
                         size="small"
                         @click="deleteMessage(message.id)"
+                        class="delete-btn"
                     >
                       删除
                     </el-button>
@@ -295,49 +307,41 @@
               </div>
             </div>
 
-            <!-- 直播摊位管理 -->
+            <!-- 直播管理 -->
             <div v-if="activeMenu === 'booth'" class="reservations-section">
-              <div class="reservations-header">
-                <h2 class="section-title">直播摊位管理</h2>
-                <el-button type="primary" @click="createBooth">
-                  <el-icon><Plus /></el-icon>
-                  创建新摊位
-                </el-button>
-              </div>
-
               <div class="reservations-stats">
                 <div class="stat-item">
-                  <span class="stat-label">总摊位数</span>
+                  <span class="stat-label">总直播场数</span>
                   <span class="stat-value total">{{ booths.length }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">进行中</span>
-                  <span class="stat-value ongoing">{{ activeBoothsCount }}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">预约人数</span>
                   <span class="stat-value reservations">{{ totalReservations }}</span>
                 </div>
+                <div style="margin-left: 478px">
+                  <el-button type="primary" @click="createBooth">
+                    <el-icon><Plus /></el-icon>
+                    新建直播
+                  </el-button>
+                </div>
+
               </div>
 
               <div class="reservations-list">
                 <div v-if="booths.length === 0" class="empty-state">
                   <el-icon><VideoCamera /></el-icon>
-                  <p>暂无直播摊位</p>
+                  <p>暂无直播</p>
                   <el-button type="primary" @click="createBooth">立即创建</el-button>
                 </div>
                 <div
                     v-else
-                    v-for="booth in booths"
+                    v-for="booth in college"
                     :key="booth.id"
                     class="reservation-card"
                 >
                   <div class="reservation-info">
                     <div class="reservation-header">
                       <h3 class="reservation-title">{{ booth.title }}</h3>
-                      <span class="reservation-status" :class="booth.status">
-                        {{ getBoothStatusText(booth.status) }}
-                      </span>
                     </div>
                     <p class="reservation-time">
                       <el-icon><Clock /></el-icon>
@@ -388,50 +392,88 @@
               </div>
             </div>
 
-            <!-- 我的宣讲 -->
+            <!-- 高校开放日管理 -->
             <div v-if="activeMenu === 'lectures'" class="lectures-section">
-              <h2 class="section-title">我的宣讲</h2>
               <div class="lectures-list">
-                <div v-if="lectures.length === 0" class="empty-state">
-                  <el-icon><Microphone /></el-icon>
-                  <p>暂无宣讲记录</p>
-                </div>
-                <div
-                    v-else
-                    v-for="lecture in lectures"
-                    :key="lecture.id"
-                    class="lecture-card"
-                >
-                  <div class="lecture-info">
-                    <h3 class="lecture-title">{{ lecture.title }}</h3>
-                    <p class="lecture-time">
-                      <el-icon><Clock /></el-icon>
-                      {{ lecture.time }}
-                    </p>
-                    <p class="lecture-status" :class="lecture.status">
-                      {{ getStatusText(lecture.status) }}
-                    </p>
+                <div class="reservations-section">
+                  <div class="reservations-stats">
+                    <div class="stat-item">
+                      <span class="stat-label">开放学院</span>
+                      <span class="stat-value total">{{ booths.length }}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">预约人数</span>
+                      <span class="stat-value reservations">{{ totalReservations }}</span>
+                    </div>
+                    <div style="margin-left: 478px">
+                      <el-button type="primary" @click="createBooth">
+                        <el-icon><Plus /></el-icon>
+                        新建学院咨询会
+                      </el-button>
+                    </div>
                   </div>
-                  <div class="lecture-actions">
-                    <el-button
-                        v-if="lecture.status === 'upcoming'"
-                        type="primary"
-                        @click="editLecture(lecture.id)"
+                  <div class="reservations-list">
+                    <div v-if="booths.length === 0" class="empty-state">
+                      <el-icon><VideoCamera /></el-icon>
+                      <p>暂无直播</p>
+                      <el-button type="primary" @click="createBooth">立即创建</el-button>
+                    </div>
+                    <div
+                        v-else
+                        v-for="booth in college"
+                        :key="booth.id"
+                        class="reservation-card"
                     >
-                      编辑
-                    </el-button>
-                    <el-button
-                        v-if="lecture.status === 'upcoming'"
-                        @click="cancelLecture(lecture.id)"
-                    >
-                      取消
-                    </el-button>
-                    <el-button
-                        v-if="lecture.status === 'completed'"
-                        @click="viewRecord(lecture.id)"
-                    >
-                      查看回放
-                    </el-button>
+                      <div class="reservation-info">
+                        <div class="reservation-header">
+                          <h3 class="reservation-title">{{ booth.title }}</h3>
+                        </div>
+                        <p class="reservation-time">
+                          <el-icon><Clock /></el-icon>
+                          直播时间：{{ booth.schedule }}
+                        </p>
+                        <p class="reservation-desc">{{ booth.description }}</p>
+                        <div class="reservation-meta">
+                      <span class="meta-item">
+                        <el-icon><User /></el-icon>
+                        预约人数：{{ booth.reservations }}
+                      </span>
+                          <span class="meta-item">
+                        <el-icon><View /></el-icon>
+                        观看次数：{{ booth.views }}
+                      </span>
+                        </div>
+                      </div>
+                      <div class="reservation-actions">
+                        <el-button
+                            type="primary"
+                            @click="editBooth(booth.id)"
+                            :disabled="booth.status === 'live'"
+                        >
+                          编辑
+                        </el-button>
+                        <el-button
+                            v-if="booth.status === 'upcoming'"
+                            @click="startLive(booth.id)"
+                        >
+                          开始直播
+                        </el-button>
+                        <el-button
+                            v-if="booth.status === 'live'"
+                            type="success"
+                            @click="enterLive(booth.id)"
+                        >
+                          进入直播
+                        </el-button>
+                        <el-button
+                            v-if="booth.status !== 'live'"
+                            type="danger"
+                            @click="deleteBooth(booth.id)"
+                        >
+                          删除
+                        </el-button>
+                      </div>
+                    </div>
                   </div>
 
                 </div>
@@ -456,7 +498,9 @@ import {
   InfoFilled,
   Bell,
   Plus,
-  View
+  View,
+  CircleCheck,
+  CircleClose
 } from '@element-plus/icons-vue'
 
 import {addUniversity} from '@/api/system/university.js'
@@ -475,8 +519,9 @@ const universityInfo = reactive({ ...universityProfileData.universityInfo })
 // 消息数据 - 从JSON文件导入
 const messages = ref([...universityProfileData.messages])
 
-// 摊位数据 - 从JSON文件导入
+// 直播数据 - 从JSON文件导入
 const booths = ref([...universityBoothData.booths])
+const college = ref([...universityBoothData.college])
 
 // 宣讲数据 - 从JSON文件导入
 const lectures = ref([...universityLectureData.lectures])
@@ -494,7 +539,7 @@ const totalReservations = computed(() => {
   return booths.value.reduce((total, booth) => total + booth.reservations, 0)
 })
 
-// 摊位状态文本
+// 直播状态文本
 const getBoothStatusText = (status) => {
   const statusMap = {
     'upcoming': '未开始',
@@ -504,13 +549,13 @@ const getBoothStatusText = (status) => {
   return statusMap[status] || '未知状态'
 }
 
-// 摊位管理方法
+// 直播管理方法
 const createBooth = () => {
-  ElMessage.info('创建新摊位功能开发中...')
+  ElMessage.info('创建新直播功能开发中...')
 }
 
 const editBooth = (id) => {
-  ElMessage.info(`编辑摊位 ${id}`)
+  ElMessage.info(`编辑直播 ${id}`)
 }
 
 const startLive = (id) => {
@@ -532,17 +577,33 @@ const enterLive = (id) => {
 }
 
 const deleteBooth = (id) => {
-  ElMessageBox.confirm('确定要删除这个摊位吗？', '提示', {
+  ElMessageBox.confirm('确定要删除这个直播吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
     booths.value = booths.value.filter(booth => booth.id !== id)
-    ElMessage.success('摊位删除成功')
+    ElMessage.success('直播删除成功')
   })
 }
 
-// 其他方法
+// 消息处理方法
+const approveMessage = (messageId) => {
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    message.read = true
+    ElMessage.success('申请已通过')
+  }
+}
+
+const rejectMessage = (messageId) => {
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    message.read = true
+    ElMessage.success('申请已拒绝')
+  }
+}
+
 const markAsRead = (messageId) => {
   const message = messages.value.find(msg => msg.id === messageId)
   if (message) {
@@ -1008,6 +1069,38 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  align-items: flex-end;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.approve-btn {
+  background-color: #67C23A;
+  border-color: #67C23A;
+  color: white;
+}
+
+.approve-btn:hover {
+  background-color: #5daf34;
+  border-color: #5daf34;
+}
+
+.reject-btn {
+  background-color: #F56C6C;
+  border-color: #F56C6C;
+  color: white;
+}
+
+.reject-btn:hover {
+  background-color: #e05c5c;
+  border-color: #e05c5c;
+}
+
+.delete-btn {
+  margin-top: 4px;
 }
 
 /* 空状态 */
@@ -1243,6 +1336,11 @@ onMounted(() => {
     flex-direction: row;
     width: 100%;
     justify-content: flex-end;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    gap: 8px;
   }
 
   .reservation-card,

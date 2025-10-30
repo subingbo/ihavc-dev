@@ -64,18 +64,18 @@
           </div>
         </div>
         
-        <div class="nav-right">
-          <!-- 搜索框 -->
-          <div class="search-box">
-            <input 
-              type="text" 
-              class="search-input" 
-              placeholder="搜索直播内容..."
-              v-model="searchQuery"
-            />
-            <button class="search-btn">搜索</button>
-          </div>
-        </div>
+<!--        <div class="nav-right">-->
+<!--          &lt;!&ndash; 搜索框 &ndash;&gt;-->
+<!--          <div class="search-box">-->
+<!--            <input -->
+<!--              type="text" -->
+<!--              class="search-input" -->
+<!--              placeholder="搜索直播内容..."-->
+<!--              v-model="searchQuery"-->
+<!--            />-->
+<!--            <button class="search-btn">搜索</button>-->
+<!--          </div>-->
+<!--        </div>-->
       </div>
     </div>
 
@@ -87,10 +87,10 @@
                 <p class="empty-text">暂无相关直播内容</p>
                 <p class="empty-desc">请尝试切换其他标签或调整筛选条件</p>
             </div>
-            
+
             <!-- 直播卡片 -->
-            <div 
-                v-for="stream in allStreams" 
+            <div
+                v-for="stream in allStreams"
                 :key="stream.id"
                 class="stream-card"
                 @click="goToLiveDetail(stream.id)"
@@ -103,9 +103,9 @@
                     <div class="viewer-count" v-if="stream.viewers">
                         {{ stream.viewers }}人观看
                     </div>
-                    <div class="stream-time" v-if="stream.time">
-                        {{ stream.time }}
-                    </div>
+<!--                    <div class="stream-time" v-if="stream.time">-->
+<!--                        {{ stream.time }}-->
+<!--                    </div>-->
                 </div>
                 <div class="stream-info">
                     <h3 class="stream-title">{{ stream.title }}</h3>
@@ -126,8 +126,8 @@ import streamsData from '../../data/streams.json'
 
 // 顶部Tab数据
 const topTabs = ref([
-  { id: 'schools', name: '直播院校' },
-  { id: 'preview', name: '直播预告' },
+  { id: 'schools', name: '院校直播' },
+  // { id: 'preview', name: '直播预告' },
   { id: 'replay', name: '直播回放' }
 ])
 

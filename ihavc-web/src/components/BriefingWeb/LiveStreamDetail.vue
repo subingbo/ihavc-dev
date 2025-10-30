@@ -46,40 +46,40 @@
             </div>
           </div>
 
-          <div class="stream-actions">
-            <button class="action-btn primary-btn" @click="joinStream">
-              <span class="btn-icon">🔴</span>
-              立即观看
-            </button>
-            <button class="action-btn" @click="likeStream">
-              <span class="btn-icon">👍</span>
-              点赞
-            </button>
-            <button class="action-btn" @click="shareStream">
-              <span class="btn-icon">📤</span>
-              分享
-            </button>
-            <button class="action-btn" @click="bookmarkStream">
-              <span class="btn-icon">⭐</span>
-              收藏
-            </button>
-          </div>
+<!--          <div class="stream-actions">-->
+<!--            <button class="action-btn primary-btn" @click="joinStream">-->
+<!--              <span class="btn-icon">🔴</span>-->
+<!--              立即观看-->
+<!--            </button>-->
+<!--            <button class="action-btn" @click="likeStream">-->
+<!--              <span class="btn-icon">👍</span>-->
+<!--              点赞-->
+<!--            </button>-->
+<!--            <button class="action-btn" @click="shareStream">-->
+<!--              <span class="btn-icon">📤</span>-->
+<!--              分享-->
+<!--            </button>-->
+<!--            <button class="action-btn" @click="bookmarkStream">-->
+<!--              <span class="btn-icon">⭐</span>-->
+<!--              收藏-->
+<!--            </button>-->
+<!--          </div>-->
         </div>
 
         <!-- 标签区域 -->
-        <div class="tags-section">
-          <h3>相关标签</h3>
-          <div class="tags-container">
-            <span
-              v-for="tag in streamData.tags"
-              :key="tag"
-              class="tag"
-              @click="searchByTag(tag)"
-            >
-              {{ tag }}
-            </span>
-          </div>
-        </div>
+<!--        <div class="tags-section">-->
+<!--          <h3>相关标签</h3>-->
+<!--          <div class="tags-container">-->
+<!--            <span-->
+<!--              v-for="tag in streamData.tags"-->
+<!--              :key="tag"-->
+<!--              class="tag"-->
+<!--              @click="searchByTag(tag)"-->
+<!--            >-->
+<!--              {{ tag }}-->
+<!--            </span>-->
+<!--          </div>-->
+<!--        </div>-->
 
         <!-- 直播介绍 -->
         <div class="description-section">
@@ -91,37 +91,37 @@
       </div>
 
       <!-- 右侧边栏 -->
-      <div class="right-section">
-        <!-- 主播信息 -->
-        <div class="host-info-card">
-          <div class="host-avatar">
-            <img :src="streamData.hostAvatar || '/default-avatar.png'" :alt="streamData.hostName">
-          </div>
-          <div class="host-details">
-            <h4 class="host-name">{{ streamData.hostName || streamData.institution }}</h4>
-            <p class="host-description">{{ streamData.hostDescription || '官方直播间' }}</p>
-            <div class="host-stats">
-              <span>粉丝: {{ streamData.followers || '8.6万' }}</span>
-            </div>
-          </div>
-          <button class="follow-btn" :class="{ following: isFollowing }" @click="toggleFollow">
-            {{ isFollowing ? '已关注' : '关注' }}
-          </button>
-        </div>
+<!--      <div class="right-section">-->
+<!--        &lt;!&ndash; 主播信息 &ndash;&gt;-->
+<!--        <div class="host-info-card">-->
+<!--          <div class="host-avatar">-->
+<!--            <img :src="streamData.hostAvatar || '/default-avatar.png'" :alt="streamData.hostName">-->
+<!--          </div>-->
+<!--          <div class="host-details">-->
+<!--            <h4 class="host-name">{{ streamData.hostName || streamData.institution }}</h4>-->
+<!--            <p class="host-description">{{ streamData.hostDescription || '官方直播间' }}</p>-->
+<!--            <div class="host-stats">-->
+<!--              <span>粉丝: {{ streamData.followers || '8.6万' }}</span>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--          <button class="follow-btn" :class="{ following: isFollowing }" @click="toggleFollow">-->
+<!--            {{ isFollowing ? '已关注' : '关注' }}-->
+<!--          </button>-->
+<!--        </div>-->
 
-        <!-- 相关推荐 -->
-        <div class="related-streams">
-          <h3>相关推荐</h3>
-          <div class="related-list">
-            <RecommendedStreamCard
-              v-for="stream in relatedStreams"
-              :key="stream.id"
-              :stream="stream"
-              @click="handleRelatedStreamClick"
-            />
-          </div>
-        </div>
-      </div>
+<!--        &lt;!&ndash; 相关推荐 &ndash;&gt;-->
+<!--        <div class="related-streams">-->
+<!--          <h3>相关推荐</h3>-->
+<!--          <div class="related-list">-->
+<!--            <RecommendedStreamCard-->
+<!--              v-for="stream in relatedStreams"-->
+<!--              :key="stream.id"-->
+<!--              :stream="stream"-->
+<!--              @click="handleRelatedStreamClick"-->
+<!--            />-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
   </div>
 </template>

@@ -23,14 +23,6 @@
                 高校
               </router-link>
               <router-link
-                  to="/contact"
-                  class="nav-link"
-                  :class="{ active: currentNav === 'contact' }"
-                  @click="setCurrentNav('contact')"
-              >
-                高校沟通
-              </router-link>
-              <router-link
                   to="/school"
                   class="nav-link"
                   :class="{ active: currentNav === 'schools' }"
@@ -44,7 +36,7 @@
                   :class="{ active: currentNav === 'seminars' }"
                   @click="setCurrentNav('seminars')"
               >
-                直播院校
+                院校直播
               </router-link>
               <router-link
                   to="/lecture"
@@ -52,7 +44,7 @@
                   :class="{ active: currentNav === 'lecture' }"
                   @click="setCurrentNav('lecture')"
               >
-                在线宣讲会
+                中学在线宣讲会
               </router-link>
               <router-link
                   to="/open-day"
@@ -130,9 +122,17 @@ const userInfo = ref({
   avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
 })
 
+// 资料页面路径列表
+const profilePaths = [
+  '/profile',
+  '/university-profile',
+  '/school-profile',
+  '/college-profile'
+]
+
 // 计算属性：判断是否在个人资料页面
 const isProfilePage = computed(() => {
-  return route.path === '/profile'
+  return profilePaths.includes(route.path)
 })
 
 // 根据当前路由路径设置导航状态
@@ -142,8 +142,6 @@ const updateNavFromRoute = () => {
     currentNav.value = 'home'
   } else if (path === '/university' || path.startsWith('/university_info')) {
     currentNav.value = 'universities'
-  } else if (path === '/contact') {
-    currentNav.value = 'contact'
   } else if (path === '/school' || path.startsWith('/school_info')) {
     currentNav.value = 'schools'
   } else if (path === '/briefing') {
@@ -152,7 +150,7 @@ const updateNavFromRoute = () => {
     currentNav.value = 'lecture'
   } else if (path === '/open-day') {
     currentNav.value = 'open-day'
-  } else if (path === '/profile') {
+  } else if (profilePaths.includes(path)) {
     currentNav.value = 'profile'
   }
 }
