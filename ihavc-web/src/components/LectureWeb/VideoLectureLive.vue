@@ -14,18 +14,18 @@
     <div v-else>
       <!-- 直播页面标题 -->
       <div class="live-page-title">
-      <div class="title-content">
-        <div class="back-button" @click="goBack">
-          <el-icon><ArrowLeft /></el-icon>
-          <span>返回宣讲详情</span>
-        </div>
-        <div class="title-info">
-          <h1 class="page-title">{{ lectureData.title }}</h1>
-          <span class="subtitle">{{ lectureData.universityName }}</span>
-          <span class="viewers">{{ viewerCount }}人观看</span>
+        <div class="title-content">
+          <div class="back-button" @click="goBack">
+            <el-icon><ArrowLeft /></el-icon>
+            <span>返回宣讲详情</span>
+          </div>
+          <div class="title-info">
+            <h1 class="page-title">{{ lectureData.title }}</h1>
+            <span class="subtitle">{{ lectureData.universityName }}</span>
+            <span class="viewers">{{ viewerCount }}人观看</span>
+          </div>
         </div>
       </div>
-    </div>
 
       <!-- Tab 栏 -->
       <div class="lecture-tabs">
@@ -58,10 +58,12 @@
       </div>
     </div>
 
-    <!-- 主要内容区域 -->
-    <div class="live-main">
-      <!-- 视频宣讲内容 -->
-      <div v-if="activeTab === 'video'" class="tab-content video-content">
+    <!-- 顶部内容区域：主内容 + FAQ -->
+    <div class="top-content-area">
+      <!-- 主要内容区域 -->
+      <div class="live-main">
+        <!-- 视频宣讲内容 -->
+        <div v-if="activeTab === 'video'" class="tab-content video-content">
         <!-- 视频播放区域 -->
         <div class="video-section">
           <div class="video-container">
@@ -408,6 +410,7 @@
               <p>{{ lectureData.description }}</p>
             </div>
 
+            
             <!-- 在线用户列表 -->
             <div class="users-card">
               <h4>在线用户 ({{ onlineUsers.length }})</h4>
@@ -625,6 +628,7 @@
               </div>
             </div>
 
+            
             <!-- 热门标签 -->
             <div class="sidebar-card tags-card">
               <div class="card-header">
@@ -663,7 +667,33 @@
             </div>
           </div>
         </div>
-            
+
+        </div>
+      </div>
+
+      <!-- 右侧常见问题板块 -->
+      <div class="faq-sidebar">
+        <div class="faq-header">
+          <h4>常见问题</h4>
+          <div class="faq-subtitle">观众可能关心的问题</div>
+        </div>
+        <div class="faq-list">
+          <div
+            v-for="(faq, index) in faqList"
+            :key="index"
+            class="faq-item"
+            @click="toggleFaq(index)"
+          >
+            <div class="faq-question">
+              <div class="question-text">{{ faq.question }}</div>
+              <div class="question-icon" :class="{ expanded: faq.expanded }">
+                <el-icon><ArrowDown /></el-icon>
+              </div>
+            </div>
+            <div class="faq-answer" :class="{ expanded: faq.expanded }">
+              {{ faq.answer }}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -780,6 +810,35 @@ const currentUser = ref({
   name: '当前用户',
   avatar: ''
 })
+
+// 常见问题数据
+const faqList = ref([
+  {
+    question: '如何报名参加这次宣讲？',
+    answer: '本次宣讲为线上形式，无需提前报名。您可以在宣讲开始时直接进入直播间观看。如有特殊问题，可以在聊天区留言咨询。',
+    expanded: false
+  },
+  {
+    question: '宣讲结束后有回放吗？',
+    answer: '是的，宣讲结束后会提供回放视频。您可以在宣讲页面查看往期录播，也可以关注我们的官方账号获取最新宣讲信息。',
+    expanded: false
+  },
+  {
+    question: '如何与主讲人互动提问？',
+    answer: '您可以在聊天区输入问题，我们的工作人员会筛选问题并转达给主讲人。在Q&A环节，主讲人会优先回答热门问题。',
+    expanded: false
+  },
+  {
+    question: '宣讲资料如何获取？',
+    answer: '宣讲过程中展示的PPT和重要资料会在宣讲结束后分享。请关注聊天区的通知，我们会提供下载链接。',
+    expanded: false
+  },
+  {
+    question: '如何了解更多招生信息？',
+    answer: '您可以访问学校官网的招生页面，或关注招生办公室的官方微信公众号。宣讲结束后也会提供详细的招生咨询联系方式。',
+    expanded: false
+  }
+])
 
 // 初始化聊天消息和推荐列表
 const initializeData = () => {
@@ -1014,6 +1073,11 @@ const toggleSettings = () => {
 
 const goToLecture = (lectureId) => {
   router.push(`/lecture/detail/${lectureId}`)
+}
+
+// FAQ切换方法
+const toggleFaq = (index) => {
+  faqList.value[index].expanded = !faqList.value[index].expanded
 }
 
 // 语音宣讲相关方法
@@ -1428,14 +1492,10 @@ onUnmounted(() => {
 
 /* 主要内容 */
 .live-main {
-  margin-top: 0;
-  display: flex;
-  gap: 20px;
-  max-width: 1400px;
-  padding: 20px;
-  margin-left: auto;
-  margin-right: auto;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   transition: margin-top 0.3s ease;
 }
 
@@ -2626,7 +2686,7 @@ onUnmounted(() => {
   gap: 16px;
 }
 
-.host-card, .stats-card, .recommend-card {
+.host-card, .stats-card, .recommend-card, .faq-card {
   background: white;
   border-radius: 8px;
   padding: 16px;
@@ -2809,11 +2869,149 @@ onUnmounted(() => {
   color: #52C41A;
 }
 
+/* 顶部内容区域布局 */
+.top-content-area {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  max-width: 1400px;
+  margin: 24px auto;
+  padding: 0 20px;
+}
+
+/* 右侧常见问题板块 */
+.faq-sidebar {
+  width: 320px;
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  height: fit-content;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.faq-sidebar .faq-header {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E5E5E5;
+}
+
+.faq-sidebar .faq-header h4 {
+  margin: 0 0 6px 0;
+  color: #333333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.faq-sidebar .faq-subtitle {
+  color: #666666;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.faq-sidebar .faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-sidebar .faq-item {
+  background: #FAFAFA;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.faq-sidebar .faq-item:hover {
+  border-color: #FF7800;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.1);
+}
+
+.faq-sidebar .faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: white;
+  transition: background 0.3s ease;
+}
+
+.faq-sidebar .faq-item:hover .faq-question {
+  background: #FFF9F5;
+}
+
+.faq-sidebar .question-text {
+  flex: 1;
+  color: #333333;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-right: 10px;
+}
+
+.faq-sidebar .question-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+  transition: transform 0.3s ease, color 0.3s ease;
+  flex-shrink: 0;
+}
+
+.faq-sidebar .question-icon.expanded {
+  transform: rotate(180deg);
+  color: #FF7800;
+}
+
+.faq-sidebar .faq-answer {
+  padding: 0 16px;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background: white;
+  border-top: 1px solid transparent;
+}
+
+.faq-sidebar .faq-answer.expanded {
+  padding: 12px 16px 16px;
+  max-height: 250px;
+  border-top-color: #F0F0F0;
+  color: #666666;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 
 /* 响应式设计 */
 @media (max-width: 1200px) {
-  .live-main {
+  .top-content-area {
     flex-direction: column;
+    gap: 16px;
+    padding: 0 16px;
+  }
+
+  .faq-sidebar {
+    width: 100%;
+    max-height: 400px;
+    padding: 20px;
+  }
+
+  .faq-sidebar .faq-header h4 {
+    font-size: 16px;
+  }
+
+  .faq-sidebar .question-text {
+    font-size: 13px;
+  }
+
+  .faq-sidebar .faq-answer.expanded {
+    font-size: 12px;
   }
 
   .sidebar {
@@ -2828,12 +3026,36 @@ onUnmounted(() => {
 }
 
 @media (max-width: 768px) {
+  .top-content-area {
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 12px;
+  }
+
+  .faq-sidebar {
+    width: 100%;
+    max-height: 350px;
+    padding: 16px;
+  }
+
+  .faq-sidebar .faq-header h4 {
+    font-size: 16px;
+  }
+
+  .faq-sidebar .question-text {
+    font-size: 13px;
+  }
+
+  .faq-sidebar .faq-answer.expanded {
+    font-size: 12px;
+  }
+
   .header-content {
     padding: 0 12px;
   }
 
   .live-main {
-    padding: 12px;
+    padding: 0;
     gap: 12px;
   }
 
