@@ -86,26 +86,7 @@
           />
         </div>
 
-        <!-- 选项卡 -->
-        <div class="tabs-section">
-          <div class="tabs">
-            <button
-              class="tab-btn"
-              :class="{ active: activeTab === 'live' }"
-              @click="setActiveTab('live')"
-            >
-              直播间
-            </button>
-            <button
-              class="tab-btn"
-              :class="{ active: activeTab === 'chat' }"
-              @click="setActiveTab('chat')"
-            >
-              在线聊天
-            </button>
-          </div>
-        </div>
-
+  
         <!-- 学院列表 -->
         <div class="college-list">
 
@@ -123,8 +104,8 @@
                   <h3 class="college-name">{{ college.name }}</h3>
                   <h4 class="college-major">{{ college.majorDirection }}</h4>
                 </div>
-                <span class="college-status" v-if="getSessionStatus(college)">
-                  {{ getSessionStatus(college) }}
+                <span class="college-status" v-if="getLiveSession(college)">
+                  {{ getLiveSession(college).status === '直播中' ? '在线' : '即将开始' }}
                 </span>
               </div>
               <div class="college-details">
@@ -145,22 +126,13 @@
                 {{ college.description }}
               </div>
               <div class="college-actions">
-                <div class="live-actions" v-if="activeTab === 'live' && getLiveSession(college)">
+                <div class="live-actions" v-if="getLiveSession(college)">
                   <button
                     class="live-btn"
                     @click="goToLive(getLiveSession(college))"
                   >
                     <el-icon><VideoPlay /></el-icon>
-                    <span>进入直播间</span>
-                  </button>
-                </div>
-                <div class="chat-actions" v-if="activeTab === 'chat' && getChatSession(college)">
-                  <button
-                    class="chat-btn"
-                    @click="goToChat(getChatSession(college))"
-                  >
-                    <el-icon><ChatDotRound /></el-icon>
-                    <span>在线咨询</span>
+                    <span>参加开放日</span>
                   </button>
                 </div>
               </div>
@@ -172,7 +144,7 @@
         <div v-if="displayedColleges.length === 0" class="empty-state">
           <el-icon class="empty-icon"><School /></el-icon>
           <p class="empty-text">
-            {{ searchKeyword ? `未找到包含"${searchKeyword}"的学院` : `暂无${activeTab === 'live' ? '直播间' : '在线聊天'}信息` }}
+            {{ searchKeyword ? `未找到包含"${searchKeyword}"的学院` : '暂无直播间信息' }}
           </p>
         </div>
       </div>
@@ -223,7 +195,6 @@ const props = defineProps({
 // 响应式数据
 const loading = ref(true)
 const searchKeyword = ref('')
-const activeTab = ref('live')
 const isFavorite = ref(false)
 
 // 当前高校数据
@@ -251,12 +222,8 @@ const displayedColleges = computed(() => {
     )
   }
 
-  // 根据tab过滤显示的会话
-  if (activeTab.value === 'live') {
-    colleges = colleges.filter(college => college.liveSessions && college.liveSessions.length > 0)
-  } else if (activeTab.value === 'chat') {
-    colleges = colleges.filter(college => college.chatSessions && college.chatSessions.length > 0)
-  }
+  // 只显示有直播间的学院
+  colleges = colleges.filter(college => college.liveSessions && college.liveSessions.length > 0)
 
   return colleges
 })
@@ -276,10 +243,6 @@ const findUniversityById = (id) => {
   return university
 }
 
-const setActiveTab = (tab) => {
-  activeTab.value = tab
-  searchKeyword.value = ''
-}
 
 const toggleFavorite = () => {
   isFavorite.value = !isFavorite.value
@@ -302,26 +265,6 @@ const getLiveSession = (college) => {
   return college.liveSessions && college.liveSessions.length > 0 ? college.liveSessions[0] : null
 }
 
-const getChatSession = (college) => {
-  return college.chatSessions && college.chatSessions.length > 0 ? college.chatSessions[0] : null
-}
-
-const getSessionStatus = (college) => {
-  const session = activeTab.value === 'live' ? getLiveSession(college) : getChatSession(college)
-  if (!session) return ''
-
-  switch (session.status) {
-    case '直播中':
-    case '在线':
-      return '在线'
-    case '即将开始':
-    case '预约中':
-      return '即将开始'
-    default:
-      return session.status
-  }
-}
-
 const goToLive = (session) => {
   if (!session) return
 
@@ -337,20 +280,6 @@ const goToLive = (session) => {
   })
 }
 
-const goToChat = (session) => {
-  if (!session) return
-
-  router.push({
-    name: 'OpenDayChat',
-    params: {
-      collegeId: session.id
-    },
-    query: {
-      university: currentUniversityData.value.name,
-      college: session.title
-    }
-  })
-}
 
 // 生命周期
 onMounted(() => {
@@ -601,41 +530,6 @@ onMounted(() => {
   max-width: 400px;
 }
 
-/* 选项卡 */
-.tabs-section {
-  margin-bottom: 24px;
-}
-
-.tabs {
-  display: flex;
-  background: #F8F8F8;
-  border-radius: 8px;
-  padding: 4px;
-  gap: 4px;
-}
-
-.tab-btn {
-  flex: 1;
-  padding: 12px 24px;
-  border: none;
-  background: transparent;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #666666;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.tab-btn:hover {
-  color: #FF7800;
-}
-
-.tab-btn.active {
-  background: white;
-  color: #FF7800;
-  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.2);
-}
 
 /* 学院列表 */
 .college-list {
@@ -751,8 +645,7 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
-.live-btn,
-.chat-btn {
+.live-btn {
   padding: 8px 16px;
   border-radius: 6px;
   border: none;
@@ -763,24 +656,12 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-.live-btn {
   background: linear-gradient(135deg, #52C41A, #73D13D);
   color: white;
 }
 
 .live-btn:hover {
   background: linear-gradient(135deg, #389E0D, #52C41A);
-}
-
-.chat-btn {
-  background: linear-gradient(135deg, #722ED1, #9254DE);
-  color: white;
-}
-
-.chat-btn:hover {
-  background: linear-gradient(135deg, #531DAB, #722ED1);
 }
 
 /* 空状态 */

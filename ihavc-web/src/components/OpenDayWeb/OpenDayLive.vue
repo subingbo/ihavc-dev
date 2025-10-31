@@ -28,100 +28,250 @@
       </div>
     </div>
 
-    <!-- 主要内容区域 -->
+    <!-- 功能选项卡 -->
     <div class="live-main">
-      <!-- 视频播放区域 -->
-      <div class="video-section">
-        <div class="video-container">
-          <!-- 模拟视频播放器 -->
-          <div class="video-player" :class="{ 'live-active': isLive }">
-            <!-- 视频背景或封面 -->
-            <div class="video-background" v-if="data">
-              <img v-if="!isLive" :src="defaultCover" :alt="data.sessionInfo.title" />
-            </div>
+      <!-- 选项卡导航 -->
+      <div class="mode-selection">
+        <div class="mode-tabs">
+          <button
+            class="tab-btn"
+            :class="{ active: activeMode === 'video' }"
+            @click="setActiveMode('video')"
+          >
+            <el-icon><VideoPlay /></el-icon>
+            <span>视频直播</span>
+          </button>
+          <button
+            class="tab-btn"
+            :class="{ active: activeMode === 'chat' }"
+            @click="setActiveMode('chat')"
+          >
+            <el-icon><ChatDotRound /></el-icon>
+            <span>在线聊天</span>
+          </button>
+          <button
+            class="tab-btn"
+            :class="{ active: activeMode === 'voice' }"
+            @click="setActiveMode('voice')"
+          >
+            <el-icon><Microphone /></el-icon>
+            <span>语音讲座</span>
+          </button>
+        </div>
+      </div>
 
-            <!-- 播放控制按钮 -->
-            <div class="video-controls">
-              <button v-if="!isLive" class="play-button" @click="startLive">
-                <el-icon><VideoPlay /></el-icon>
-                <span>立即观看</span>
-              </button>
-              <div v-else class="live-indicator">
-                <div class="live-dot"></div>
-                <span>正在直播</span>
+      <!-- 内容展示区域 -->
+      <div class="content-area">
+        <!-- 视频直播模式 -->
+        <div v-if="activeMode === 'video'" class="video-mode">
+          <div class="video-section">
+            <div class="video-container">
+              <!-- 模拟视频播放器 -->
+              <div class="video-player" :class="{ 'live-active': isLive }">
+                <!-- 视频背景或封面 -->
+                <div class="video-background" v-if="data">
+                  <img v-if="!isLive" :src="defaultCover" :alt="data.sessionInfo.title" />
+                </div>
+
+                <!-- 播放控制按钮 -->
+                <div class="video-controls">
+                  <button v-if="!isLive" class="play-button" @click="startLive">
+                    <el-icon><VideoPlay /></el-icon>
+                    <span>立即观看</span>
+                  </button>
+                  <div v-else class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span>正在直播</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 视频信息栏 -->
+              <div class="video-info-bar">
+                <div class="video-info" v-if="data">
+                  <h3>{{ data.sessionInfo.title }}</h3>
+                  <p class="video-description">{{ data.sessionInfo.description }}</p>
+                </div>
+                <div class="video-stats" v-if="data">
+                  <div class="stat-item">
+                    <el-icon><View /></el-icon>
+                    <span>{{ data.sessionInfo.viewerCount || viewerCount }}</span>
+                  </div>
+                  <div class="stat-item">
+                    <el-icon><Star /></el-icon>
+                    <span>{{ data.sessionInfo.likeCount || likeCount }}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 视频信息栏 -->
-          <div class="video-info-bar">
-            <div class="video-info" v-if="data">
-              <h3>{{ data.sessionInfo.title }}</h3>
-              <p class="video-description">{{ data.sessionInfo.description }}</p>
-            </div>
-            <div class="video-stats" v-if="data">
-              <div class="stat-item">
-                <el-icon><View /></el-icon>
-                <span>{{ data.sessionInfo.viewerCount || viewerCount }}</span>
+          <!-- 实时聊天 -->
+          <div class="chat-panel">
+            <div class="chat-header">
+              <h4>实时互动</h4>
+              <div class="online-users">
+                <div class="online-indicator"></div>
+                <span>{{ onlineUserCount }}人在线</span>
               </div>
-              <div class="stat-item">
-                <el-icon><Star /></el-icon>
-                <span>{{ data.sessionInfo.likeCount || likeCount }}</span>
+            </div>
+            <div class="chat-messages" ref="chatMessagesRef">
+              <div
+                v-for="(message, index) in chatMessages"
+                :key="index"
+                class="chat-message"
+                :class="{ 'system-message': message.type === 'system' }"
+              >
+                <div v-if="message.type !== 'system'" class="user-avatar">
+                  <el-avatar :size="32" :src="message.avatar" />
+                </div>
+                <div class="message-content">
+                  <div v-if="message.type !== 'system'" class="message-header">
+                    <span class="username">{{ message.username }}</span>
+                    <span class="timestamp">{{ formatTime(message.timestamp) }}</span>
+                  </div>
+                  <div class="message-text">{{ message.content }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <div class="input-container">
+                <el-input
+                  v-model="messageInput"
+                  type="textarea"
+                  :rows="2"
+                  placeholder="说点什么..."
+                  class="message-input"
+                  @keyup.ctrl.enter="sendMessage"
+                />
+                <div class="input-actions">
+                  <button class="send-button" @click="sendMessage" :disabled="!messageInput.trim()">
+                    发送
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- 互动聊天区域 -->
-      <div class="chat-section">
-        <div class="chat-container">
-          <!-- 聊天室标题 -->
-          <div class="chat-header">
-            <h3>互动聊天室</h3>
+        <!-- 在线聊天模式 -->
+        <div v-else-if="activeMode === 'chat'" class="chat-mode">
+          <div class="chat-interface">
             <div class="online-users">
-              <div class="online-indicator"></div>
-              <span>{{ onlineUserCount }}人在线</span>
-            </div>
-          </div>
-
-          <!-- 聊天消息区域 -->
-          <div class="chat-messages" ref="chatMessagesRef">
-            <div
-              v-for="(message, index) in chatMessages"
-              :key="index"
-              class="chat-message"
-              :class="{ 'system-message': message.type === 'system' }"
-            >
-              <div v-if="message.type !== 'system'" class="user-avatar">
-                <el-avatar :size="32" :src="message.avatar" />
-              </div>
-              <div class="message-content">
-                <div v-if="message.type !== 'system'" class="message-header">
-                  <span class="username">{{ message.username }}</span>
-                  <span class="timestamp">{{ formatTime(message.timestamp) }}</span>
+              <h4>在线用户 ({{ onlineUserCount }})</h4>
+              <div class="user-list">
+                <div
+                  v-for="user in onlineUserList"
+                  :key="user.id"
+                  class="user-item"
+                  :class="{ active: user.isOnline }"
+                >
+                  <div class="user-avatar">
+                    <el-icon><User /></el-icon>
+                  </div>
+                  <div class="user-info">
+                    <span class="user-name">{{ user.name }}</span>
+                    <span class="user-role">{{ user.role }}</span>
+                  </div>
+                  <div class="user-status" :class="{ online: user.isOnline }"></div>
                 </div>
-                <div class="message-text">{{ message.content }}</div>
+              </div>
+            </div>
+
+            <div class="chat-main">
+              <div class="chat-messages" ref="chatMessagesRef">
+                <div
+                  v-for="(message, index) in chatMessages"
+                  :key="index"
+                  class="chat-message"
+                  :class="{ 'system-message': message.type === 'system' }"
+                >
+                  <div v-if="message.type !== 'system'" class="user-avatar">
+                    <el-avatar :size="32" :src="message.avatar" />
+                  </div>
+                  <div class="message-content">
+                    <div v-if="message.type !== 'system'" class="message-header">
+                      <span class="username">{{ message.username }}</span>
+                      <span class="timestamp">{{ formatTime(message.timestamp) }}</span>
+                    </div>
+                    <div class="message-text">{{ message.content }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <div class="input-container">
+                  <el-input
+                    v-model="messageInput"
+                    type="textarea"
+                    :rows="2"
+                    placeholder="说点什么..."
+                    class="message-input"
+                    @keyup.ctrl.enter="sendMessage"
+                  />
+                  <div class="input-actions">
+                    <button class="send-button" @click="sendMessage" :disabled="!messageInput.trim()">
+                      发送
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 语音讲座模式 -->
+        <div v-else-if="activeMode === 'voice'" class="voice-mode">
+          <div class="voice-container">
+            <div class="audio-player">
+              <audio
+                ref="audioRef"
+                :src="audioUrl"
+                controls
+                autoplay
+                @play="handleAudioPlay"
+                @pause="handleAudioPause"
+              />
+            </div>
+            <div class="voice-info">
+              <h3>正在播放：{{ data ? data.sessionInfo.title : '开放日语音讲座' }}</h3>
+              <div class="voice-stats">
+                <span class="listeners">{{ onlineUserCount }} 人收听</span>
+                <span class="duration">{{ formatDuration(currentTime) }} / {{ formatDuration(duration) }}</span>
               </div>
             </div>
           </div>
 
-          <!-- 消息输入区域 -->
-          <div class="chat-input-area">
-            <div class="input-container">
-              <el-input
-                v-model="messageInput"
-                type="textarea"
-                :rows="2"
-                placeholder="说点什么..."
-                class="message-input"
-                @keyup.ctrl.enter="sendMessage"
-              />
-              <div class="input-actions">
-                <button class="send-button" @click="sendMessage" :disabled="!messageInput.trim()">
-                  发送
-                </button>
+          <!-- 语音聊天 -->
+          <div class="voice-chat">
+            <div class="voice-messages">
+              <div
+                v-for="message in voiceMessages"
+                :key="message.id"
+                class="voice-message"
+              >
+                <div class="message-header">
+                  <span class="user">{{ message.user }}</span>
+                  <span class="time">{{ message.time }}</span>
+                </div>
+                <div class="message-content">{{ message.content }}</div>
               </div>
+            </div>
+            <div class="voice-input">
+              <el-input
+                v-model="voiceMessageInput"
+                placeholder="输入文字消息或点击录音..."
+                @keyup.enter="sendVoiceMessage"
+              >
+                <template #append>
+                  <el-button
+                    :type="isRecording ? 'danger' : 'primary'"
+                    @click="toggleRecording"
+                  >
+                    <el-icon><Microphone /></el-icon>
+                    {{ isRecording ? '停止录音' : '录音' }}
+                  </el-button>
+                </template>
+              </el-input>
             </div>
           </div>
         </div>
@@ -190,6 +340,8 @@ import {
   ArrowLeft,
   Warning,
   VideoPlay,
+  ChatDotRound,
+  Microphone,
   View,
   Star,
   School,
@@ -205,12 +357,18 @@ const route = useRoute()
 const collegeId = computed(() => route.params.collegeId)
 
 // 响应式数据
+const activeMode = ref('video')
 const isLive = ref(false)
 const viewerCount = ref(1234)
 const likeCount = ref(567)
 const onlineUserCount = ref(89)
 const messageInput = ref('')
+const voiceMessageInput = ref('')
+const isRecording = ref(false)
+const currentTime = ref(0)
+const duration = ref(0)
 const chatMessagesRef = ref(null)
+const audioRef = ref(null)
 
 // 学院数据
 const collegeInfo = ref(null)
@@ -236,11 +394,38 @@ const findCollegeAndSession = () => {
 const data = ref(findCollegeAndSession())
 
 const defaultCover = 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg'
+const audioUrl = ref('https://example.com/college-intro.mp3')
 
 // 聊天消息
 const chatMessages = ref([])
 
+const voiceMessages = ref([
+  {
+    id: 1,
+    user: '主持人',
+    content: '欢迎来到我们的线上开放日活动，今天为大家介绍学院的各个专业情况。',
+    time: '14:00'
+  },
+  {
+    id: 2,
+    user: '招生老师',
+    content: '如果大家有任何问题，可以在聊天区留言，我们会及时回复。',
+    time: '14:02'
+  }
+])
+
+const onlineUserList = ref([
+  { id: 1, name: '张同学', role: '高中生', isOnline: true },
+  { id: 2, name: '李教授', role: '教师', isOnline: true },
+  { id: 3, name: '王家长', role: '家长', isOnline: false },
+  { id: 4, name: '招生办', role: '官方', isOnline: true }
+])
+
 // 方法
+const setActiveMode = (mode) => {
+  activeMode.value = mode
+}
+
 const goBack = () => {
   router.back()
 }
@@ -290,6 +475,46 @@ const scrollToBottom = () => {
       chatMessagesRef.value.scrollTop = chatMessagesRef.value.scrollHeight
     }
   })
+}
+
+const handleAudioPlay = () => {
+  console.log('音频开始播放')
+}
+
+const handleAudioPause = () => {
+  console.log('音频暂停')
+}
+
+const sendVoiceMessage = () => {
+  if (!voiceMessageInput.value.trim()) return
+
+  const newMessage = {
+    id: voiceMessages.value.length + 1,
+    user: '我',
+    content: voiceMessageInput.value,
+    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  }
+
+  voiceMessages.value.push(newMessage)
+  voiceMessageInput.value = ''
+
+  ElMessage.success('消息发送成功')
+}
+
+const toggleRecording = () => {
+  isRecording.value = !isRecording.value
+
+  if (isRecording.value) {
+    ElMessage.info('开始录音...')
+  } else {
+    ElMessage.success('录音结束，处理中...')
+  }
+}
+
+const formatDuration = (seconds) => {
+  const mins = Math.floor(seconds / 60)
+  const secs = Math.floor(seconds % 60)
+  return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
 
@@ -405,22 +630,76 @@ onMounted(() => {
 
 /* 主要内容区域 */
 .live-main {
-  display: flex;
-  gap: 20px;
   max-width: 1200px;
   margin: 20px auto;
   padding: 0 20px;
 }
 
-.video-section {
-  flex: 2;
+/* 模式选择 */
+.mode-selection {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
-.chat-section {
+.mode-tabs {
+  display: flex;
+  background: #F8F8F8;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-btn {
   flex: 1;
+  padding: 16px 24px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #666666;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-/* 视频播放器 */
+.tab-btn:hover {
+  color: #FF7800;
+}
+
+.tab-btn.active {
+  background: white;
+  color: #FF7800;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.2);
+}
+
+.tab-btn .el-icon {
+  font-size: 20px;
+}
+
+/* 内容区域 */
+.content-area {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  min-height: 500px;
+}
+
+/* 视频模式 */
+.video-mode {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
 .video-container {
   background: white;
   border-radius: 8px;
@@ -535,12 +814,10 @@ onMounted(() => {
   color: #666;
 }
 
-/* 聊天区域 */
-.chat-container {
-  background: white;
+.chat-panel {
+  background: #FAFAFA;
   border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  padding: 16px;
   display: flex;
   flex-direction: column;
   height: 400px;
@@ -743,17 +1020,281 @@ onMounted(() => {
   line-height: 1.8;
 }
 
+/* 聊天模式 */
+.chat-mode {
+  display: flex;
+  gap: 24px;
+  height: 500px;
+}
+
+.chat-interface {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.online-users {
+  background: #FAFAFA;
+  border-radius: 8px;
+  padding: 16px;
+  width: 300px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.online-users h4 {
+  margin: 0 0 16px 0;
+  color: #333333;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: white;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.user-item:hover {
+  background: #F0F8FF;
+}
+
+.user-item.active {
+  border-left: 3px solid #52C41A;
+  background: #F6FFED;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  background: #FF7800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333333;
+  margin-bottom: 2px;
+}
+
+.user-role {
+  display: block;
+  font-size: 12px;
+  color: #999999;
+}
+
+.user-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #D9D9D9;
+  flex-shrink: 0;
+}
+
+.user-status.online {
+  background: #52C41A;
+}
+
+.chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-main .chat-messages {
+  flex: 1;
+  background: #FAFAFA;
+  border-radius: 8px;
+  padding: 16px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+
+.chat-main .chat-message {
+  margin-bottom: 16px;
+}
+
+.chat-main .chat-message:last-child {
+  margin-bottom: 0;
+}
+
+.chat-main .message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chat-main .message-header .user {
+  font-weight: 600;
+  color: #333333;
+  font-size: 14px;
+}
+
+.chat-main .message-header .role {
+  font-size: 12px;
+  color: #999999;
+  background: #F0F0F0;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.chat-main .message-content {
+  color: #666666;
+  line-height: 1.6;
+  font-size: 14px;
+  word-wrap: break-word;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.message-header .user {
+  font-weight: 600;
+  color: #333333;
+}
+
+.message-header .role {
+  font-size: 12px;
+  color: #999999;
+  background: #F0F0F0;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.message-content {
+  color: #666666;
+  line-height: 1.6;
+}
+
+/* 语音模式 */
+.voice-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.voice-container {
+  background: #FAFAFA;
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+.audio-player {
+  margin-bottom: 16px;
+}
+
+.audio-player audio {
+  width: 100%;
+  max-width: 600px;
+}
+
+.voice-info h3 {
+  margin-bottom: 12px;
+  color: #333333;
+}
+
+.voice-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  font-size: 14px;
+  color: #666666;
+}
+
+.voice-chat {
+  background: #FAFAFA;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.voice-messages {
+  height: 200px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+
+.voice-message {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+}
+
+.voice-message .message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.voice-message .user {
+  font-weight: 600;
+  color: #333333;
+}
+
+.voice-message .time {
+  font-size: 12px;
+  color: #999999;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .live-main {
-    flex-direction: column;
-    gap: 16px;
     padding: 0 16px;
   }
 
-  .video-section,
-  .chat-section {
+  .mode-tabs {
+    flex-direction: column;
+  }
+
+  .video-mode {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-mode {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .chat-interface {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .online-users {
     width: 100%;
+    max-height: 200px;
   }
 
   .chat-container {

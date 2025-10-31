@@ -87,26 +87,7 @@
           />
         </div>
 
-        <!-- 选项卡 -->
-        <div class="tabs-section">
-          <div class="tabs">
-            <button
-              class="tab-btn"
-              :class="{ active: activeTab === 'live' }"
-              @click="setActiveTab('live')"
-            >
-              直播间
-            </button>
-            <button
-              class="tab-btn"
-              :class="{ active: activeTab === 'chat' }"
-              @click="setActiveTab('chat')"
-            >
-              在线聊天
-            </button>
-          </div>
-        </div>
-
+  
         <!-- 学院列表 -->
         <div class="college-list">
           <div
@@ -148,21 +129,13 @@
                 {{ college.description }}
               </div>
               <div class="college-actions">
+                <!-- 线上开放日入口 -->
                 <button
-                  v-if="activeTab === 'live'"
-                  class="live-btn"
-                  @click="goToLive(college)"
+                  class="online-open-day-btn"
+                  @click="goToOnlineOpenDay(college)"
                 >
-                  <el-icon><VideoPlay /></el-icon>
-                  <span>进入直播间</span>
-                </button>
-                <button
-                  v-if="activeTab === 'chat'"
-                  class="chat-btn"
-                  @click="goToChat(college)"
-                >
-                  <el-icon><ChatDotRound /></el-icon>
-                  <span>在线咨询</span>
+                  <el-icon><Monitor /></el-icon>
+                  <span>线上开放日</span>
                 </button>
                 <button
                   class="register-btn"
@@ -180,7 +153,7 @@
         <div v-if="displayedColleges.length === 0" class="empty-state">
           <el-icon class="empty-icon"><School /></el-icon>
           <p class="empty-text">
-            {{ searchKeyword ? `未找到包含"${searchKeyword}"的学院` : `暂无${activeTab === 'live' ? '直播间' : '在线聊天'}信息` }}
+            {{ searchKeyword ? `未找到包含"${searchKeyword}"的学院` : '暂无学院信息' }}
           </p>
         </div>
       </div>
@@ -213,7 +186,8 @@ import {
   VideoPlay,
   ChatDotRound,
   Calendar,
-  Warning
+  Warning,
+  Monitor
 } from '@element-plus/icons-vue'
 import lectureDataJson from '@/data/lectureData.json'
 
@@ -231,7 +205,6 @@ const props = defineProps({
 // 响应式数据
 const loading = ref(true)
 const searchKeyword = ref('')
-const activeTab = ref('live')
 const isFavorite = ref(false)
 
 // 当前高校数据
@@ -244,14 +217,8 @@ const universities = computed(() => lectureDataJson.universities || [])
 const universityTags = computed(() => currentUniversityData.value.tags || [])
 
 const displayedColleges = computed(() => {
-  let colleges = []
-
-  // 获取当前tab的数据
-  if (activeTab.value === 'live') {
-    colleges = currentUniversityData.value.colleges?.live || []
-  } else if (activeTab.value === 'chat') {
-    colleges = currentUniversityData.value.colleges?.chat || []
-  }
+  // 获取所有学院数据
+  let colleges = currentUniversityData.value.colleges?.all || currentUniversityData.value.colleges || []
 
   // 搜索过滤
   if (searchKeyword.value) {
@@ -271,10 +238,6 @@ const findUniversityById = (id) => {
   return universities.value.find(university => university.id == id)
 }
 
-const setActiveTab = (tab) => {
-  activeTab.value = tab
-  searchKeyword.value = ''
-}
 
 const toggleFavorite = () => {
   isFavorite.value = !isFavorite.value
@@ -311,9 +274,9 @@ const goToLive = (college) => {
   })
 }
 
-const goToChat = (college) => {
+const goToOnlineOpenDay = (college) => {
   router.push({
-    name: 'OpenDayChat',
+    name: 'OnlineOpenDay',
     params: {
       collegeId: college.id
     },
@@ -744,8 +707,7 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
-.live-btn,
-.chat-btn,
+.online-open-day-btn,
 .register-btn {
   padding: 8px 16px;
   border-radius: 6px;
@@ -759,22 +721,13 @@ onMounted(() => {
   gap: 4px;
 }
 
-.live-btn {
-  background: linear-gradient(135deg, #52C41A, #73D13D);
+.online-open-day-btn {
+  background: linear-gradient(135deg, #1890FF, #40A9FF);
   color: white;
 }
 
-.live-btn:hover {
-  background: linear-gradient(135deg, #389E0D, #52C41A);
-}
-
-.chat-btn {
-  background: linear-gradient(135deg, #722ED1, #9254DE);
-  color: white;
-}
-
-.chat-btn:hover {
-  background: linear-gradient(135deg, #531DAB, #722ED1);
+.online-open-day-btn:hover {
+  background: linear-gradient(135deg, #096DD9, #1890FF);
 }
 
 .register-btn {

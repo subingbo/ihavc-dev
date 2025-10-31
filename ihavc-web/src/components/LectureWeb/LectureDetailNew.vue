@@ -85,26 +85,7 @@
 <!--          />-->
 <!--        </div>-->
 
-        <!-- 选项卡 -->
-        <div class="tabs-section">
-          <div class="tabs">
-            <button
-              class="tab-btn"
-              :class="{ active: activeTab === 'video' }"
-              @click="setActiveTab('video')"
-            >
-              在线视频宣讲
-            </button>
-            <button
-              class="tab-btn"
-              :class="{ active: activeTab === 'chat' }"
-              @click="setActiveTab('chat')"
-            >
-              在线聊天宣讲
-            </button>
-          </div>
-        </div>
-
+  
         <!-- 宣讲列表 -->
         <div class="lecture-list">
           <div
@@ -112,10 +93,6 @@
             :key="lecture.id"
             class="lecture-item"
           >
-            <div class="lecture-date">
-              <div class="date-day">{{ lecture.day }}</div>
-              <div class="date-month">{{ lecture.month }}</div>
-            </div>
             <div class="lecture-content">
               <div class="lecture-header">
                 <div class="university-info">
@@ -138,16 +115,16 @@
               </div>
               <div class="lecture-details">
                 <div class="detail-item">
-                  <el-icon><Clock /></el-icon>
-                  <span>{{ lecture.time }}</span>
-                </div>
-                <div class="detail-item">
                   <el-icon><Position /></el-icon>
-                  <span>{{ activeTab === 'video' ? '在线视频宣讲' : '在线聊天宣讲' }}</span>
+                  <span>在线视频宣讲</span>
                 </div>
                 <div class="detail-item">
                   <el-icon><User /></el-icon>
                   <span>主讲人：{{ lecture.speaker }}</span>
+                </div>
+                <div class="detail-item queue-item" v-if="lecture.queueCount > 0">
+                  <el-icon><User /></el-icon>
+                  <span class="queue-info">{{ lecture.queueCount }} 人排队</span>
                 </div>
               </div>
               <div class="lecture-description">
@@ -155,20 +132,11 @@
               </div>
               <div class="lecture-actions">
                 <button
-                  v-if="activeTab === 'video'"
                   class="live-btn"
                   @click="goToLive(lecture)"
                 >
                   <el-icon><VideoPlay /></el-icon>
-                  <span>进入直播</span>
-                </button>
-                <button
-                  v-if="activeTab === 'chat'"
-                  class="chat-btn"
-                  @click="goToChat(lecture)"
-                >
-                  <el-icon><ChatDotRound /></el-icon>
-                  <span>进入聊天</span>
+                  <span>进入宣讲</span>
                 </button>
 <!--                <button-->
 <!--                  class="register-btn"-->
@@ -186,7 +154,7 @@
         <div v-if="displayedLectures.length === 0" class="empty-state">
           <el-icon class="empty-icon"><Calendar /></el-icon>
           <p class="empty-text">
-            {{ searchKeyword ? `未找到包含"${searchKeyword}"的宣讲` : `暂无${activeTab === 'video' ? '在线视频宣讲' : '在线聊天宣讲'}` }}
+            {{ searchKeyword ? `未找到包含"${searchKeyword}"的宣讲` : '暂无在线视频宣讲' }}
           </p>
         </div>
       </div>
@@ -227,7 +195,6 @@ const router = useRouter()
 // 响应式数据
 const isFavorite = ref(false)
 const currentSlide = ref(0)
-const activeTab = ref('video')
 const autoPlayInterval = ref(null)
 const loading = ref(true)
 const searchKeyword = ref('')
@@ -275,6 +242,7 @@ const schoolsDatabase = ref([
         statusClass: 'upcoming',
         day: '15',
         month: '3月',
+        queueCount: 28,
         isRegistered: false
       },
       {
@@ -289,6 +257,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '18',
         month: '3月',
+        queueCount: 15,
         isRegistered: true
       },
       {
@@ -303,6 +272,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '22',
         month: '3月',
+        queueCount: 8,
         isRegistered: false
       }
     ],
@@ -319,6 +289,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '16',
         month: '3月',
+        queueCount: 12,
         isRegistered: false
       },
       {
@@ -333,6 +304,7 @@ const schoolsDatabase = ref([
         statusClass: 'upcoming',
         day: '19',
         month: '3月',
+        queueCount: 21,
         isRegistered: false
       },
       {
@@ -347,6 +319,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '23',
         month: '3月',
+        queueCount: 6,
         isRegistered: true
       }
     ]
@@ -392,6 +365,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '17',
         month: '3月',
+        queueCount: 18,
         isRegistered: false
       },
       {
@@ -406,6 +380,7 @@ const schoolsDatabase = ref([
         statusClass: 'upcoming',
         day: '20',
         month: '3月',
+        queueCount: 33,
         isRegistered: false
       }
     ],
@@ -422,6 +397,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '24',
         month: '3月',
+        queueCount: 9,
         isRegistered: false
       }
     ]
@@ -467,6 +443,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '25',
         month: '3月',
+        queueCount: 24,
         isRegistered: false
       }
     ],
@@ -574,6 +551,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '19',
         month: '3月',
+        queueCount: 37,
         isRegistered: false
       },
       {
@@ -588,6 +566,7 @@ const schoolsDatabase = ref([
         statusClass: 'upcoming',
         day: '27',
         month: '3月',
+        queueCount: 45,
         isRegistered: true
       }
     ],
@@ -604,6 +583,7 @@ const schoolsDatabase = ref([
         statusClass: 'registering',
         day: '28',
         month: '3月',
+        queueCount: 11,
         isRegistered: false
       }
     ]
@@ -675,7 +655,7 @@ const carouselStyle = computed(() => {
 })
 
 const displayedLectures = computed(() => {
-  const lectures = activeTab.value === 'video' ? currentSchoolData.value.videoLectures : currentSchoolData.value.chatLectures
+  const lectures = currentSchoolData.value.videoLectures || []
 
   // 搜索筛选
   if (searchKeyword.value) {
@@ -690,11 +670,11 @@ const displayedLectures = computed(() => {
 })
 
 const totalLectures = computed(() => {
-  return (currentSchoolData.value.videoLectures?.length || 0) + (currentSchoolData.value.chatLectures?.length || 0)
+  return currentSchoolData.value.videoLectures?.length || 0
 })
 
 const nextLectureTime = computed(() => {
-  const allLectures = [...(currentSchoolData.value.videoLectures || []), ...(currentSchoolData.value.chatLectures || [])]
+  const allLectures = currentSchoolData.value.videoLectures || []
   if (allLectures.length > 0) {
     const next = allLectures[0]
     return next.time.split(' ')[1]
@@ -716,9 +696,6 @@ const handleWebsite = () => {
   window.open(currentSchoolData.value.website, '_blank')
 }
 
-const setActiveTab = (tab) => {
-  activeTab.value = tab
-}
 
 const handleRegister = (lecture) => {
   if (lecture.isRegistered) {
@@ -766,19 +743,6 @@ const goToLive = (lecture) => {
   })
 }
 
-// 跳转到聊天宣讲详情页
-const goToChat = (lecture) => {
-  router.push({
-    name: 'ChatLectureDetail',
-    params: {
-      lectureId: lecture.id
-    },
-    query: {
-      school: currentSchoolData.value.name,
-      university: lecture.universityName
-    }
-  })
-}
 
 const startAutoPlay = () => {
   autoPlayInterval.value = setInterval(() => {
@@ -1318,35 +1282,6 @@ onUnmounted(() => {
   border-top-color: #FF7800;
 }
 
-/* 日期显示 */
-.lecture-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 12px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  border-radius: 6px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  width: fit-content;
-  min-width: 50px;
-}
-
-.date-day {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.date-month {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  margin-top: 2px;
-}
 
 
 /* 宣讲内容 */
@@ -1443,6 +1378,18 @@ onUnmounted(() => {
   gap: 6px;
   font-size: 12px;
   color: #4A5568;
+}
+
+.detail-item.queue-item {
+  color: #FF7800;
+  font-weight: 600;
+}
+
+.queue-info {
+  background: rgba(255, 120, 0, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
 }
 
 .lecture-description {
@@ -1673,26 +1620,22 @@ onUnmounted(() => {
     font-size: 11px;
   }
 
-  .lecture-date {
-    padding: 6px 10px;
-    min-width: 45px;
+  .detail-item {
+    font-size: 10px;
+    gap: 3px;
   }
 
-  .date-day {
-    font-size: 14px;
-  }
-
-  .date-month {
+  .detail-item.queue-item {
     font-size: 10px;
   }
 
-  .detail-item {
-    font-size: 11px;
-    gap: 4px;
+  .queue-info {
+    font-size: 10px;
+    padding: 1px 4px;
   }
 
   .lecture-description {
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .register-btn {

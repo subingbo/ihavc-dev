@@ -338,7 +338,7 @@ watch([institutionId, sessionId], ([newInstitutionId, newSessionId]) => {
 }, { immediate: true })
 
 onMounted(() => {
-  console.log('直播详情页已加载，路由参数ID:', streamId.value)
+  console.log('直播详情页已加载，路由参数ID:', routeParam.value)
   loadStreamData()
 })
 </script>
@@ -700,7 +700,7 @@ onMounted(() => {
 .related-thumbnail {
   position: relative;
   width: 100%;
-  height: 160px;
+  height: 200px;
   overflow: hidden;
 }
 
@@ -715,16 +715,6 @@ onMounted(() => {
   transform: scale(1.05);
 }
 
-.related-status {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  color: white;
-}
 
 .related-info {
   padding: 15px;
@@ -888,14 +878,14 @@ onMounted(() => {
   background: rgba(255, 109, 0, 0.1);
 }
 
-.related-thumbnail {
+/* .related-thumbnail {
   width: 80px;
   height: 60px;
   border-radius: 8px;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
-}
+} */
 
 .related-thumbnail img {
   width: 100%;

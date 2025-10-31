@@ -9,68 +9,38 @@
 
     <!-- 主要内容 -->
     <div class="container">
-      <!-- 顶部筛选栏 -->
-      <div class="filter-header">
-<!--        <div class="search-section">-->
-<!--          <el-input-->
-<!--            v-model="searchKeyword"-->
-<!--            placeholder="搜索高校名称或宣讲主题"-->
-<!--            prefix-icon="Search"-->
-<!--            class="search-input"-->
-<!--            @keyup.enter="handleSearch"-->
-<!--          />-->
-<!--        </div>-->
-
+      <!-- 宣讲会筛选 -->
+      <div class="card school-library">
+        <!-- 筛选条件 -->
         <div class="filter-section">
-          <div class="filter-row">
-            <div class="filter-item">
-<!--              <span class="filter-label">高校地区</span>-->
-              <div class="filter-options">
-                <a
+          <div class="filter-item">
+            <span class="filter-label">所在地区:</span>
+            <div class="filter-options">
+              <a
                   class="filter-option"
                   :class="{ active: selectedCity === '' }"
-                  @click="selectCity('')"
-                >
-                  全部
-                </a>
-                <a
+                  href="#"
+                  @click.prevent="selectCity('')"
+              >
+                全部
+              </a>
+              <a
                   v-for="city in cities"
                   :key="city"
                   class="filter-option"
                   :class="{ active: selectedCity === city }"
-                  @click="selectCity(city)"
-                >
-                  {{ city }}
-                </a>
-              </div>
+                  href="#"
+                  @click.prevent="selectCity(city)"
+              >
+                {{ city }}
+              </a>
             </div>
-
-<!--            <div class="filter-item">-->
-<!--              <span class="filter-label">招聘对象</span>-->
-<!--              <div class="filter-options">-->
-<!--                <a-->
-<!--                  class="filter-option"-->
-<!--                  :class="{ active: selectedTarget === '' }"-->
-<!--                  @click="selectTarget('')"-->
-<!--                >-->
-<!--                  全部-->
-<!--                </a>-->
-<!--                <a-->
-<!--                  v-for="target in targets"-->
-<!--                  :key="target"-->
-<!--                  class="filter-option"-->
-<!--                  :class="{ active: selectedTarget === target }"-->
-<!--                  @click="selectTarget(target)"-->
-<!--                >-->
-<!--                  {{ target }}-->
-<!--                </a>-->
-<!--              </div>-->
-<!--            </div>-->
           </div>
 
-          <div class="filter-row">
-            <div class="filter-item">
-              <span class="filter-label">举办时间</span>
+          <!-- 举办时间筛选 - 保留原有的时间筛选功能 -->
+          <div class="filter-item">
+            <span class="filter-label">举办时间:</span>
+            <div class="filter-options">
               <div class="date-range-picker">
                 <el-date-picker
                   v-model="startTime"
@@ -90,6 +60,22 @@
                   class="date-picker"
                 />
               </div>
+            </div>
+          </div>
+
+          <!-- 已选筛选条件 -->
+          <div v-if="hasActiveFilters" class="active-filters">
+            <span class="filter-label">已选条件:</span>
+            <div class="active-filter-tags">
+              <span
+                  v-for="filter in activeFilters"
+                  :key="filter.type + filter.value"
+                  class="active-filter-tag"
+              >
+                {{ filter.text }}
+                <el-icon @click="removeFilter(filter.type, filter.value)"><Close /></el-icon>
+              </span>
+              <a href="#" @click.prevent="clearAllFilters" class="clear-all">清空所有</a>
             </div>
           </div>
         </div>
@@ -159,6 +145,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Close } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -291,6 +278,42 @@ const lectureList = ref([
 
 ])
 
+// 已激活的筛选条件
+const activeFilters = computed(() => {
+  const filters = []
+
+  if (selectedCity.value !== '') {
+    filters.push({
+      type: 'city',
+      value: selectedCity.value,
+      text: `地区: ${selectedCity.value}`
+    })
+  }
+
+  if (startTime.value) {
+    filters.push({
+      type: 'startTime',
+      value: startTime.value,
+      text: `开始时间: ${startTime.value}`
+    })
+  }
+
+  if (endTime.value) {
+    filters.push({
+      type: 'endTime',
+      value: endTime.value,
+      text: `结束时间: ${endTime.value}`
+    })
+  }
+
+  return filters
+})
+
+// 是否有激活的筛选条件
+const hasActiveFilters = computed(() => {
+  return activeFilters.value.length > 0
+})
+
 // 计算属性 - 筛选后的列表
 const filteredLectureList = computed(() => {
   let result = lectureList.value
@@ -348,6 +371,27 @@ const selectCity = (city) => {
 const selectTarget = (target) => {
   selectedTarget.value = target
   currentPage.value = 1
+}
+
+const removeFilter = (type, value) => {
+  switch(type) {
+    case 'city':
+      selectedCity.value = ''
+      break
+    case 'startTime':
+      startTime.value = ''
+      break
+    case 'endTime':
+      endTime.value = ''
+      break
+  }
+}
+
+const clearAllFilters = () => {
+  selectedCity.value = ''
+  selectedTarget.value = ''
+  startTime.value = ''
+  endTime.value = ''
 }
 
 // 状态样式方法
@@ -425,53 +469,56 @@ onMounted(() => {
   padding: 0 16px;
 }
 
-/* 顶部筛选栏 */
-.filter-header {
-  background: white;
+/* 卡片通用样式 */
+.card {
+  background-color: white;
   border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   padding: 24px;
   margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.search-section {
-  margin-bottom: 20px;
-}
-
-.search-input {
-  max-width: 400px;
-}
-
-/* 筛选区域 */
+/* 筛选区域样式 */
 .filter-section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.filter-row {
-  display: flex;
-  gap: 40px;
-  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 14px;
 }
 
 .filter-item {
-  min-width: 200px;
-  flex: 1;
+  display: flex;
+  align-items: flex-start;
 }
 
 .filter-label {
+  width: 80px;
+  color: #666666;
+  flex-shrink: 0;
   font-weight: 600;
-  color: #FF7800;
-  font-size: 14px;
-  margin-bottom: 12px;
-  display: block;
 }
 
 .filter-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
+  align-items: center;
+  flex: 1;
+}
+
+.filter-option {
+  color: #333333;
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.filter-option:hover,
+.filter-option.active {
+  color: #FF7800;
+  background-color: rgba(255, 120, 0, 0.1);
 }
 
 /* 日期选择器样式 */
@@ -479,6 +526,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
 }
 
 .date-picker {
@@ -491,30 +539,47 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.filter-option {
-  color: #666666;
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid #E5E5E5;
-  background-color: #FFFFFF;
+/* 已激活筛选条件样式 */
+.active-filters {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
 }
 
-.filter-option:hover {
+.active-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.active-filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background-color: rgba(255, 120, 0, 0.1);
   color: #FF7800;
-  background-color: #FFF4E6;
-  border-color: #FF7800;
-  transform: translateY(-1px);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.filter-option.active {
-  color: #FFFFFF;
-  background-color: #FF7800;
-  border-color: #FF7800;
-  font-weight: 500;
+.active-filter-tag .el-icon {
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.clear-all {
+  color: #666;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.clear-all:hover {
+  color: #FF7800;
 }
 
 /* 宣讲会列表区域 */
@@ -677,15 +742,6 @@ onMounted(() => {
 }
 
 @media (max-width: 1024px) {
-  .filter-row {
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .filter-item {
-    min-width: auto;
-  }
-
   .lecture-list {
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
@@ -697,14 +753,13 @@ onMounted(() => {
     padding: 0 12px;
   }
 
-  .filter-header {
-    padding: 20px;
-    margin-bottom: 20px;
+  .filter-item {
+    flex-direction: column;
+    gap: 8px;
   }
 
-  .filter-row {
-    gap: 20px;
-    flex-direction: column;
+  .filter-label {
+    width: 100%;
   }
 
   .lecture-header {
@@ -719,7 +774,7 @@ onMounted(() => {
   }
 
   .filter-option {
-    padding: 4px 8px;
+    padding: 3px 6px;
     font-size: 13px;
   }
 
@@ -746,10 +801,6 @@ onMounted(() => {
 @media (max-width: 480px) {
   .page-title {
     font-size: 24px;
-  }
-
-  .filter-header {
-    padding: 16px;
   }
 
   .lecture-card {
@@ -782,12 +833,13 @@ onMounted(() => {
     padding: 3px 6px;
   }
 
-  .filter-row {
-    gap: 16px;
+  .filter-options {
+    gap: 8px;
   }
 
-  .filter-item {
-    margin-bottom: 8px;
+  .filter-option {
+    padding: 3px 6px;
+    font-size: 13px;
   }
 }
 

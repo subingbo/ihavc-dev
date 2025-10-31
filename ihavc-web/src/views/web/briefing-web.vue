@@ -16,81 +16,127 @@
 
     <!-- 分类导航 -->
     <div class="category-nav">
-      <div class="nav-content">
-        <div class="nav-left">
-          <!-- 院校所属 -->
-          <div class="filter-group">
-            <span class="filter-label">院校所属</span>
-            <div class="filter-tags">
-              <div 
-                v-for="location in locations" 
-                :key="location.id"
-                :class="['filter-tag', { active: selectedLocation === location.id }]"
-                @click="selectedLocation = location.id"
+      <div class="card">
+        <!-- 筛选条件 -->
+        <div class="filter-section">
+          <div class="filter-item">
+            <span class="filter-label">院校所属:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedLocation === 'all' }"
+                  href="#"
+                  @click.prevent="selectedLocation = 'all'"
+              >
+                全部
+              </a>
+              <a
+                  v-for="location in locations"
+                  :key="location.id"
+                  class="filter-option"
+                  :class="{ active: selectedLocation === location.id }"
+                  href="#"
+                  @click.prevent="selectedLocation = location.id"
               >
                 {{ location.name }}
-              </div>
-            </div>
-          </div>
-          
-          <!-- 办学性质 -->
-          <div class="filter-group">
-            <span class="filter-label">办学性质</span>
-            <div class="filter-tags">
-              <div 
-                v-for="nature in schoolNatures" 
-                :key="nature.id"
-                :class="['filter-tag', { active: selectedNature === nature.id }]"
-                @click="selectedNature = nature.id"
-              >
-                {{ nature.name }}
-              </div>
+              </a>
             </div>
           </div>
 
-          <!-- 学校类别 -->
-          <div class="filter-group">
-            <span class="filter-label">学校类别</span>
-            <div class="filter-tags">
-              <div
-                v-for="category in schoolCategories"
-                :key="category.id"
-                :class="['filter-tag', { active: selectedCategory === category.id }]"
-                @click="selectedCategory = category.id"
+          <div class="filter-item">
+            <span class="filter-label">办学性质:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedNature === 'all' }"
+                  href="#"
+                  @click.prevent="selectedNature = 'all'"
+              >
+                全部
+              </a>
+              <a
+                  v-for="nature in schoolNatures"
+                  :key="nature.id"
+                  class="filter-option"
+                  :class="{ active: selectedNature === nature.id }"
+                  href="#"
+                  @click.prevent="selectedNature = nature.id"
+              >
+                {{ nature.name }}
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-item">
+            <span class="filter-label">学校类别:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedCategory === 'all' }"
+                  href="#"
+                  @click.prevent="selectedCategory = 'all'"
+              >
+                全部
+              </a>
+              <a
+                  v-for="category in schoolCategories"
+                  :key="category.id"
+                  class="filter-option"
+                  :class="{ active: selectedCategory === category.id }"
+                  href="#"
+                  @click.prevent="selectedCategory = category.id"
               >
                 {{ category.name }}
-              </div>
+              </a>
             </div>
           </div>
 
           <!-- 举办时间 -->
-          <div class="filter-group">
-            <div class="time-select">
-                <span class="filter-label">举办时间</span>
-            <div class="date-range-picker">
-              <el-date-picker
-                v-model="startTime"
-                type="datetime"
-                placeholder="开始时间"
-                format="YYYY-MM-DD HH:mm"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                class="date-picker"
-                size="default"
-              />
-              <span class="date-separator">至</span>
-              <el-date-picker
-                v-model="endTime"
-                type="datetime"
-                placeholder="结束时间"
-                format="YYYY-MM-DD HH:mm"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                class="date-picker"
-                size="default"
-              />
+          <div class="filter-item">
+            <span class="filter-label">举办时间:</span>
+            <div class="filter-options">
+              <div class="date-range-picker">
+                <el-date-picker
+                  v-model="startTime"
+                  type="datetime"
+                  placeholder="开始时间"
+                  format="YYYY-MM-DD HH:mm"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  class="date-picker"
+                  size="default"
+                />
+                <span class="date-separator">至</span>
+                <el-date-picker
+                  v-model="endTime"
+                  type="datetime"
+                  placeholder="结束时间"
+                  format="YYYY-MM-DD HH:mm"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  class="date-picker"
+                  size="default"
+                />
+              </div>
             </div>
+          </div>
+
+          <!-- 已选筛选条件 -->
+          <div v-if="hasActiveFilters" class="active-filters">
+            <span class="filter-label">已选条件:</span>
+            <div class="active-filter-tags">
+              <span
+                  v-for="filter in activeFilters"
+                  :key="filter.type + filter.value"
+                  class="active-filter-tag"
+              >
+                {{ filter.text }}
+                <el-icon @click="removeFilter(filter.type, filter.value)"><Close /></el-icon>
+              </span>
+              <a href="#" @click.prevent="clearAllFilters" class="clear-all">清空所有</a>
             </div>
           </div>
         </div>
+      </div>
+    </div>
         
 <!--        <div class="nav-right">-->
 <!--          &lt;!&ndash; 搜索框 &ndash;&gt;-->
@@ -105,7 +151,7 @@
 <!--          </div>-->
 <!--        </div>-->
       </div>
-    </div>
+
 
         <!-- 直播卡片网格 -->
         <div class="streams-grid">
@@ -159,12 +205,12 @@
                 </div>
             </div>
         </div>
-    </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import router from '../../router'
+import { Close } from '@element-plus/icons-vue'
 import streamsData from '../../data/streams.json'
 
 // 顶部Tab数据
@@ -287,6 +333,61 @@ const allStreams = computed(() => {
     return filtered
 })
 
+// 已激活的筛选条件
+const activeFilters = computed(() => {
+  const filters = []
+
+  if (selectedLocation.value !== 'all') {
+    const location = locations.value.find(loc => loc.id === selectedLocation.value)
+    filters.push({
+      type: 'location',
+      value: selectedLocation.value,
+      text: `地区: ${location ? location.name : selectedLocation.value}`
+    })
+  }
+
+  if (selectedNature.value !== 'all') {
+    const nature = schoolNatures.value.find(n => n.id === selectedNature.value)
+    filters.push({
+      type: 'nature',
+      value: selectedNature.value,
+      text: `性质: ${nature ? nature.name : selectedNature.value}`
+    })
+  }
+
+  if (selectedCategory.value !== 'all') {
+    const category = schoolCategories.value.find(c => c.id === selectedCategory.value)
+    filters.push({
+      type: 'category',
+      value: selectedCategory.value,
+      text: `类别: ${category ? category.name : selectedCategory.value}`
+    })
+  }
+
+  if (startTime.value) {
+    filters.push({
+      type: 'startTime',
+      value: startTime.value,
+      text: `开始时间: ${startTime.value}`
+    })
+  }
+
+  if (endTime.value) {
+    filters.push({
+      type: 'endTime',
+      value: endTime.value,
+      text: `结束时间: ${endTime.value}`
+    })
+  }
+
+  return filters
+})
+
+// 是否有激活的筛选条件
+const hasActiveFilters = computed(() => {
+  return activeFilters.value.length > 0
+})
+
 // 方法
 const setActiveTopTab = (tabId) => {
     activeTopTab.value = tabId
@@ -351,6 +452,34 @@ const handleSearch = () => {
     // 执行搜索逻辑
 }
 
+const removeFilter = (type, value) => {
+  switch(type) {
+    case 'location':
+      selectedLocation.value = 'all'
+      break
+    case 'nature':
+      selectedNature.value = 'all'
+      break
+    case 'category':
+      selectedCategory.value = 'all'
+      break
+    case 'startTime':
+      startTime.value = ''
+      break
+    case 'endTime':
+      endTime.value = ''
+      break
+  }
+}
+
+const clearAllFilters = () => {
+  selectedLocation.value = 'all'
+  selectedNature.value = 'all'
+  selectedCategory.value = 'all'
+  startTime.value = ''
+  endTime.value = ''
+}
+
 // 点击直播卡片跳转
 const goToLiveDetail = (liveID) => {
     // 找到该高校的第一个直播场次
@@ -383,9 +512,9 @@ onMounted(() => {
 <style scoped>
 filter
 .briefing-container {
+    background-color: #F8F8F8;
+    color: #333333;
     min-height: 100vh;
-    background: #f5f5f5;
-    padding: 0;
 }
 
 /* 顶部tab栏样式 */
@@ -398,7 +527,7 @@ filter
 .tabs-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 16px;
     display: flex;
     align-items: center;
     height: 60px;
@@ -419,93 +548,121 @@ filter
 }
 
 .tab-item:hover {
-    color: #ff6600;
+    color: #FF7800;
 }
 
 .tab-item.active {
-    color: #ff6600;
-    border-bottom-color: #ff6600;
-    background: rgba(255, 102, 0, 0.05);
+    color: #FF7800;
+    border-bottom-color: #FF7800;
+    background: rgba(255, 120, 0, 0.05);
+}
+
+/* 页面容器 */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* 卡片通用样式 */
+.card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 24px;
+    margin-bottom: 24px;
 }
 
 /* 分类导航样式 */
 .category-nav {
-    background: white;
-    border-bottom: 1px solid #e0e0e0;
-    padding: 20px 0;
     margin-bottom: 20px;
 }
 
-.nav-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 40px;
-}
-
-.nav-left {
+/* 筛选区域样式 */
+.filter-section {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    flex: 1;
-    min-width: 0;
+    font-size: 14px;
 }
 
-.filter-group {
+.filter-item {
     display: flex;
     align-items: flex-start;
-    gap: 15px;
-    width: 100%;
-}
-
-.time-select {
-    width: 50%;
-
 }
 
 .filter-label {
-    font-size: 14px;
-    color: #666;
-    white-space: nowrap;
-    font-weight: 500;
-    min-width: 70px;
-    padding-top: 8px;
-}
-
-.filter-tags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    flex: 1;
-    min-width: 0;
-}
-
-.filter-tag {
-    padding: 8px 16px;
-    background: #f8f8f8;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    color: #666;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-size: 14px;
-    white-space: nowrap;
+    width: 80px;
+    color: #666666;
     flex-shrink: 0;
+    font-weight: 600;
 }
 
-.filter-tag:hover {
-    background: #fff3e6;
-    border-color: #ff6600;
-    color: #ff6600;
+.filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    flex: 1;
 }
 
-.filter-tag.active {
-    background: #ff6600;
-    border-color: #ff6600;
-    color: white;
+.filter-option {
+    color: #333333;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.filter-option:hover,
+.filter-option.active {
+    color: #FF7800;
+    background-color: rgba(255, 120, 0, 0.1);
+}
+
+/* 已激活筛选条件样式 */
+.active-filters {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.active-filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.active-filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background-color: rgba(255, 120, 0, 0.1);
+    color: #FF7800;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.active-filter-tag .el-icon {
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.clear-all {
+    color: #666;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.clear-all:hover {
+    color: #FF7800;
 }
 
 /* 日期选择器样式 */
@@ -582,7 +739,7 @@ filter
 .streams-grid {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 16px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 20px;
@@ -743,7 +900,7 @@ filter
 }
 
 .stream-detail-link:hover {
-    color: #e65a00;
+    color: #e55a00;
     transform: translateX(2px);
 }
 
@@ -779,37 +936,25 @@ filter
 
 /* 响应式设计 */
 @media (max-width: 1024px) {
-    .tab-container {
+    .tabs-container {
         padding: 0 15px;
     }
-    
-    .top-tab {
+
+    .tab-item {
         padding: 14px 20px;
         font-size: 15px;
     }
-    
-    .nav-content {
-        flex-direction: column;
-        gap: 20px;
-        align-items: stretch;
-    }
-    
-    .nav-left {
-        flex-direction: column;
-        gap: 20px;
-        align-items: stretch;
-    }
-    
-    .filter-group {
+
+    .filter-item {
         flex-direction: column;
         gap: 10px;
         align-items: flex-start;
     }
-    
-    .filter-tags {
-        flex-wrap: wrap;
+
+    .filter-label {
+        width: 100%;
     }
-    
+
     .streams-grid {
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
         gap: 16px;
@@ -817,28 +962,16 @@ filter
 }
 
 @media (max-width: 768px) {
-    .category-nav {
-        padding: 15px 0;
-    }
-    
-    .nav-content {
-        padding: 0 15px;
-    }
-    
-    .search-input {
-        width: 150px;
-    }
-    
     .streams-grid {
         padding: 0 15px;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
         gap: 12px;
     }
-    
+
     .stream-thumbnail {
         height: 140px;
     }
-    
+
     .stream-info {
         padding: 12px;
     }
@@ -861,26 +994,31 @@ filter
 }
 
 @media (max-width: 480px) {
-    .top-tab {
+    .tabs-container {
+        padding: 0 8px;
+    }
+
+    .tab-item {
         padding: 12px 16px;
         font-size: 14px;
     }
-    
+
     .streams-grid {
+        padding: 0 8px;
         grid-template-columns: 1fr;
         gap: 12px;
     }
-    
+
     .stream-thumbnail {
         height: 180px;
     }
-    
-    .filter-tags {
-        gap: 6px;
+
+    .filter-options {
+        gap: 8px;
     }
-    
-    .filter-tag {
-        padding: 6px 12px;
+
+    .filter-option {
+        padding: 3px 6px;
         font-size: 13px;
     }
 
@@ -908,13 +1046,13 @@ filter
 }
 
 :deep(.el-input__wrapper:hover) {
-    border-color: #ff6600;
+    border-color: #FF7800;
     background: white;
 }
 
 :deep(.el-input__wrapper.is-focus) {
-    border-color: #ff6600;
-    box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.2);
+    border-color: #FF7800;
+    box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.2);
     background: white;
 }
 
