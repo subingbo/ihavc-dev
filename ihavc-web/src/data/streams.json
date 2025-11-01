@@ -4,7 +4,9 @@
       "id": 1,
       "institution": "广东外语外贸大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "category": "本科",
+      "logo": "https://static-data.gaokao.cn/upload/logo/11845.jpg",
+      "category": "语言类",
+      "level": "普通本科",
       "location": "广东",
       "nature": "公办",
       "liveSessions": [
@@ -35,7 +37,9 @@
       "id": 2,
       "institution": "中山大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "category": "本科",
+      "logo": "https://static-data.gaokao.cn/upload/logo/10558.jpg",
+      "category": "综合类",
+      "level": "985",
       "location": "广东",
       "nature": "公办",
       "liveSessions": [
@@ -59,7 +63,9 @@
       "id": 3,
       "institution": "华南理工大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "category": "本科",
+      "logo": "https://static-data.gaokao.cn/upload/logo/10561.jpg",
+      "category": "理工类",
+      "level": "985",
       "location": "广东",
       "nature": "公办",
       "liveSessions": [

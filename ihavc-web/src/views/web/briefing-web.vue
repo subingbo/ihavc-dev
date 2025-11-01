@@ -169,17 +169,20 @@
                 class="stream-card"
                 @click="goToLiveDetail(stream.id)"
             >
-                <div class="stream-thumbnail">
-                    <img :src="stream.image" :alt="stream.institution">
-                    <div class="status-badge" :class="getPrimarySessionStatusClass(stream.liveSessions)">
-                        {{ getPrimarySessionStatus(stream.liveSessions) }}
+                <div class="school-header">
+                    <div class="school-logo">
+                        <img :src="stream.logo" :alt="stream.institution">
                     </div>
-                    <div class="viewer-count" v-if="getPrimarySessionViewers(stream.liveSessions)">
-                        {{ getPrimarySessionViewers(stream.liveSessions) }}人观看
+                    <div class="school-info">
+                        <h3 class="school-name">{{ stream.institution }}</h3>
+                        <div class="school-attributes">
+                            <span class="attribute-tag nature">{{ stream.nature }}</span>
+                            <span class="attribute-tag category">{{ stream.category }}</span>
+                            <span class="attribute-tag level">{{ stream.level }}</span>
+                        </div>
                     </div>
                 </div>
                 <div class="stream-info">
-                    <h3 class="stream-institution">{{ stream.institution }}</h3>
                     <div class="stream-sessions">
                         <div class="sessions-count">
                             {{ stream.liveSessions.length }}场直播
@@ -200,7 +203,7 @@
                         </div>
                     </div>
                     <div class="stream-detail-link">
-                        详情 >
+                        查看详情 >
                     </div>
                 </div>
             </div>
@@ -761,33 +764,75 @@ filter
     border-color: #ff6600;
 }
 
-.stream-thumbnail {
-    width: 100%;
-    height: 160px;
-    position: relative;
-    overflow: hidden;
+
+/* 学校头部区域 */
+.school-header {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
 }
 
-.stream-thumbnail img {
+.school-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 16px;
+    flex-shrink: 0;
+    border: 2px solid #f0f0f0;
+}
+
+.school-logo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
 }
 
-.stream-card:hover .stream-thumbnail img {
-    transform: scale(1.05);
+.school-info {
+    flex: 1;
+    min-width: 0;
 }
 
-.status-badge {
-    position: absolute;
-    top: 8px;
-    left: 8px;
+.school-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #262626;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+.school-attributes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.attribute-tag {
+    display: inline-block;
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 12px;
     font-weight: 500;
-    color: white;
+    line-height: 1.2;
+}
+
+.attribute-tag.nature {
+    background-color: #e6f7ff;
+    color: #1890ff;
+    border: 1px solid #91d5ff;
+}
+
+.attribute-tag.category {
+    background-color: #f6ffed;
+    color: #52c41a;
+    border: 1px solid #b7eb8f;
+}
+
+.attribute-tag.level {
+    background-color: #fff2e8;
+    color: #fa8c16;
+    border: 1px solid #ffd591;
 }
 
 .status-live {
@@ -802,27 +847,6 @@ filter
     background: #52c41a;
 }
 
-.viewer-count {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-}
-
-.stream-time {
-    position: absolute;
-    bottom: 8px;
-    right: 8px;
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-}
 
 .stream-info {
     padding: 16px;

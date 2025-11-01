@@ -1,11 +1,11 @@
 <template>
   <div class="open-day-page">
     <!-- 页面标题 -->
-    <div class="page-header">
+    <!-- <div class="page-header">
       <div class="container">
         <h1 class="page-title">高校开放日</h1>
       </div>
-    </div>
+    </div> -->
 
     <!-- 主要内容 -->
     <div class="container">
@@ -14,30 +14,78 @@
         <!-- 筛选条件 -->
         <div class="filter-section">
           <div class="filter-item">
-            <span class="filter-label">所在地区:</span>
+            <span class="filter-label">院校所属:</span>
             <div class="filter-options">
               <a
-                class="filter-option"
-                :class="{ active: selectedCity === '' }"
-                href="#"
-                @click.prevent="selectCity('')"
+                  class="filter-option"
+                  :class="{ active: selectedLocation === 'all' }"
+                  href="#"
+                  @click.prevent="selectedLocation = 'all'"
               >
                 全部
               </a>
               <a
-                v-for="city in cities"
-                :key="city"
-                class="filter-option"
-                :class="{ active: selectedCity === city }"
-                href="#"
-                @click.prevent="selectCity(city)"
+                  v-for="location in locations"
+                  :key="location.id"
+                  class="filter-option"
+                  :class="{ active: selectedLocation === location.id }"
+                  href="#"
+                  @click.prevent="selectedLocation = location.id"
               >
-                {{ city }}
+                {{ location.name }}
               </a>
             </div>
           </div>
 
-          <!-- 举办时间筛选 -->
+          <div class="filter-item">
+            <span class="filter-label">办学性质:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedNature === 'all' }"
+                  href="#"
+                  @click.prevent="selectedNature = 'all'"
+              >
+                全部
+              </a>
+              <a
+                  v-for="nature in schoolNatures"
+                  :key="nature.id"
+                  class="filter-option"
+                  :class="{ active: selectedNature === nature.id }"
+                  href="#"
+                  @click.prevent="selectedNature = nature.id"
+              >
+                {{ nature.name }}
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-item">
+            <span class="filter-label">学校类别:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedCategory === 'all' }"
+                  href="#"
+                  @click.prevent="selectedCategory = 'all'"
+              >
+                全部
+              </a>
+              <a
+                  v-for="category in schoolCategories"
+                  :key="category.id"
+                  class="filter-option"
+                  :class="{ active: selectedCategory === category.id }"
+                  href="#"
+                  @click.prevent="selectedCategory = category.id"
+              >
+                {{ category.name }}
+              </a>
+            </div>
+          </div>
+
+          <!-- 举办时间 -->
           <div class="filter-item">
             <span class="filter-label">举办时间:</span>
             <div class="filter-options">
@@ -49,6 +97,7 @@
                   format="YYYY-MM-DD HH:mm"
                   value-format="YYYY-MM-DD HH:mm:ss"
                   class="date-picker"
+                  size="default"
                 />
                 <span class="date-separator">至</span>
                 <el-date-picker
@@ -58,6 +107,7 @@
                   format="YYYY-MM-DD HH:mm"
                   value-format="YYYY-MM-DD HH:mm:ss"
                   class="date-picker"
+                  size="default"
                 />
               </div>
             </div>
@@ -68,9 +118,9 @@
             <span class="filter-label">已选条件:</span>
             <div class="active-filter-tags">
               <span
-                v-for="filter in activeFilters"
-                :key="filter.type + filter.value"
-                class="active-filter-tag"
+                  v-for="filter in activeFilters"
+                  :key="filter.type + filter.value"
+                  class="active-filter-tag"
               >
                 {{ filter.text }}
                 <el-icon @click="removeFilter(filter.type, filter.value)"><Close /></el-icon>
@@ -177,15 +227,39 @@ const currentPage = ref(1)
 const pageSize = ref(12)
 const totalCount = ref(0)
 
-// 筛选条件
-const selectedCity = ref('')
-const selectedType = ref('')
+// 筛选选项数据
+const locations = ref([
+  { id: 'beijing', name: '北京' },
+  { id: 'shanghai', name: '上海' },
+  { id: 'zhejiang', name: '浙江' },
+  { id: 'jiangsu', name: '江苏' },
+  { id: 'guangdong', name: '广东' }
+])
+const schoolNatures = ref([
+  { id: 'public', name: '公办' },
+  { id: 'private', name: '民办' },
+  { id: 'cooperation', name: '中外合作' }
+])
+const schoolCategories = ref([
+  { id: 'comprehensive', name: '综合类' },
+  { id: 'science', name: '理工类' },
+  { id: 'normal', name: '师范类' },
+  { id: 'agriculture', name: '农林类' },
+  { id: 'medicine', name: '医药类' },
+  { id: 'finance', name: '财经类' },
+  { id: 'politics', name: '政法类' },
+  { id: 'art', name: '艺术类' },
+  { id: 'sports', name: '体育类' }
+])
+
+// 选中状态
+const selectedLocation = ref('all')
+const selectedNature = ref('all')
+const selectedCategory = ref('all')
+
+// 时间筛选
 const startTime = ref('')
 const endTime = ref('')
-
-// 筛选选项数据
-const cities = ref(['北京', '上海', '浙江', '江苏', '广东'])
-const types = ref(['综合开放日', '专业专场', '国际教育', '医学院', '工学院', '人文社科'])
 
 // 开放日数据
 const openDayList = ref([])
@@ -200,7 +274,10 @@ const getOpenDayList = () => {
           ...openDay,
           universityName: university.name,
           universityLogo: university.logo,
-          universityLocation: university.location
+          universityLocation: university.location,
+          location: getLocationId(university.location),
+          nature: getNatureId(university.nature || '公办'),
+          category: getCategoryId(university.category || '综合类')
         })
       })
     }
@@ -208,15 +285,72 @@ const getOpenDayList = () => {
   return list
 }
 
+// 辅助方法：将地区名称转换为ID
+const getLocationId = (locationName) => {
+  const locationMap = {
+    '北京': 'beijing',
+    '上海': 'shanghai',
+    '浙江': 'zhejiang',
+    '江苏': 'jiangsu',
+    '广东': 'guangdong'
+  }
+  return locationMap[locationName] || locationName
+}
+
+// 辅助方法：将办学性质转换为ID
+const getNatureId = (natureName) => {
+  const natureMap = {
+    '公办': 'public',
+    '民办': 'private',
+    '中外合作': 'cooperation'
+  }
+  return natureMap[natureName] || natureName
+}
+
+// 辅助方法：将学校类别转换为ID
+const getCategoryId = (categoryName) => {
+  const categoryMap = {
+    '综合类': 'comprehensive',
+    '理工类': 'science',
+    '师范类': 'normal',
+    '农林类': 'agriculture',
+    '医药类': 'medicine',
+    '财经类': 'finance',
+    '政法类': 'politics',
+    '艺术类': 'art',
+    '体育类': 'sports'
+  }
+  return categoryMap[categoryName] || categoryName
+}
+
 // 已激活的筛选条件
 const activeFilters = computed(() => {
   const filters = []
 
-  if (selectedCity.value !== '') {
+  if (selectedLocation.value !== 'all') {
+    const location = locations.value.find(loc => loc.id === selectedLocation.value)
     filters.push({
-      type: 'city',
-      value: selectedCity.value,
-      text: `地区: ${selectedCity.value}`
+      type: 'location',
+      value: selectedLocation.value,
+      text: `地区: ${location ? location.name : selectedLocation.value}`
+    })
+  }
+
+  if (selectedNature.value !== 'all') {
+    const nature = schoolNatures.value.find(n => n.id === selectedNature.value)
+    filters.push({
+      type: 'nature',
+      value: selectedNature.value,
+      text: `性质: ${nature ? nature.name : selectedNature.value}`
+    })
+  }
+
+  if (selectedCategory.value !== 'all') {
+    const category = schoolCategories.value.find(c => c.id === selectedCategory.value)
+    filters.push({
+      type: 'category',
+      value: selectedCategory.value,
+      text: `类别: ${category ? category.name : selectedCategory.value}`
     })
   }
 
@@ -258,9 +392,19 @@ const filteredOpenDayList = computed(() => {
     )
   }
 
-  // 地区筛选
-  if (selectedCity.value) {
-    result = result.filter(item => item.universityLocation === selectedCity.value)
+  // 根据地区筛选
+  if (selectedLocation.value !== 'all') {
+    result = result.filter(item => item.location === selectedLocation.value)
+  }
+
+  // 根据办学性质筛选
+  if (selectedNature.value !== 'all') {
+    result = result.filter(item => item.nature === selectedNature.value)
+  }
+
+  // 根据学校类别筛选
+  if (selectedCategory.value !== 'all') {
+    result = result.filter(item => item.category === selectedCategory.value)
   }
 
   // 时间范围筛选
@@ -288,21 +432,16 @@ const filteredOpenDayList = computed(() => {
   return result
 })
 
-// 筛选方法
-const selectCity = (city) => {
-  selectedCity.value = city
-  currentPage.value = 1
-}
-
-const selectType = (type) => {
-  selectedType.value = type
-  currentPage.value = 1
-}
-
 const removeFilter = (type, value) => {
   switch(type) {
-    case 'city':
-      selectedCity.value = ''
+    case 'location':
+      selectedLocation.value = 'all'
+      break
+    case 'nature':
+      selectedNature.value = 'all'
+      break
+    case 'category':
+      selectedCategory.value = 'all'
       break
     case 'startTime':
       startTime.value = ''
@@ -314,8 +453,9 @@ const removeFilter = (type, value) => {
 }
 
 const clearAllFilters = () => {
-  selectedCity.value = ''
-  selectedType.value = ''
+  selectedLocation.value = 'all'
+  selectedNature.value = 'all'
+  selectedCategory.value = 'all'
   startTime.value = ''
   endTime.value = ''
 }
@@ -517,31 +657,6 @@ onMounted(() => {
   color: #FF7800;
 }
 
-.filter-option {
-  color: #666666;
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid #E5E5E5;
-  background-color: #FFFFFF;
-}
-
-.filter-option:hover {
-  color: #FF7800;
-  background-color: #FFF4E6;
-  border-color: #FF7800;
-  transform: translateY(-1px);
-}
-
-.filter-option.active {
-  color: #FFFFFF;
-  background-color: #FF7800;
-  border-color: #FF7800;
-  font-weight: 500;
-}
 
 /* 开放日列表区域 */
 .open-day-content {

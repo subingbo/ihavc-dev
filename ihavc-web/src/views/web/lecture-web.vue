@@ -18,21 +18,117 @@
             <div class="filter-options">
               <a
                   class="filter-option"
-                  :class="{ active: selectedCity === '' }"
+                  :class="{ active: selectedCity === '全部' }"
                   href="#"
-                  @click.prevent="selectCity('')"
+                  @click.prevent="filterByCity('全部')"
               >
                 全部
               </a>
               <a
-                  v-for="city in cities"
+                  v-for="city in guangdongCities"
                   :key="city"
                   class="filter-option"
                   :class="{ active: selectedCity === city }"
                   href="#"
-                  @click.prevent="selectCity(city)"
+                  @click.prevent="filterByCity(city)"
               >
                 {{ city }}
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-item">
+            <span class="filter-label">学校类型:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedType === '全部' }"
+                  href="#"
+                  @click.prevent="filterByType('全部')"
+              >
+                全部
+              </a>
+              <a
+                  v-for="type in schoolTypes"
+                  :key="type"
+                  class="filter-option"
+                  :class="{ active: selectedType === type }"
+                  href="#"
+                  @click.prevent="filterByType(type)"
+              >
+                {{ type }}
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-item">
+            <span class="filter-label">办学性质:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedNature === '全部' }"
+                  href="#"
+                  @click.prevent="filterByNature('全部')"
+              >
+                全部
+              </a>
+              <a
+                  v-for="nature in schoolNatures"
+                  :key="nature"
+                  class="filter-option"
+                  :class="{ active: selectedNature === nature }"
+                  href="#"
+                  @click.prevent="filterByNature(nature)"
+              >
+                {{ nature }}
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-item">
+            <span class="filter-label">学校特色:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedFeature === '全部' }"
+                  href="#"
+                  @click.prevent="filterByFeature('全部')"
+              >
+                全部
+              </a>
+              <a
+                  v-for="feature in schoolFeatures"
+                  :key="feature"
+                  class="filter-option"
+                  :class="{ active: selectedFeature === feature }"
+                  href="#"
+                  @click.prevent="filterByFeature(feature)"
+              >
+                {{ feature }}
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-item">
+            <span class="filter-label">学校等级:</span>
+            <div class="filter-options">
+              <a
+                  class="filter-option"
+                  :class="{ active: selectedLevel === '全部' }"
+                  href="#"
+                  @click.prevent="filterByLevel('全部')"
+              >
+                全部
+              </a>
+              <a
+                  v-for="level in schoolLevels"
+                  :key="level"
+                  class="filter-option"
+                  :class="{ active: selectedLevel === level }"
+                  href="#"
+                  @click.prevent="filterByLevel(level)"
+              >
+                {{ level }}
               </a>
             </div>
           </div>
@@ -156,13 +252,42 @@ const pageSize = ref(10)
 const totalCount = ref(0)
 
 // 筛选条件
-const selectedCity = ref('')
+const selectedCity = ref('全部')
+const selectedType = ref('全部')
+const selectedNature = ref('全部')
+const selectedFeature = ref('全部')
+const selectedLevel = ref('全部')
 const selectedTarget = ref('')
 const startTime = ref('')
 const endTime = ref('')
 
 // 筛选选项数据
-const cities = ref(['广州', '深圳', '珠海', '汕头', '佛山', '韶关', '湛江', '肇庆', '江门', '茂名', '惠州', '梅州', '汕尾', '河源', '阳江', '清远', '东莞', '中山', '潮州', '揭阳', '云浮'])
+const guangdongCities = ref([
+  '广州', '深圳', '珠海', '汕头', '佛山', '韶关', '湛江', '肇庆',
+  '江门', '茂名', '惠州', '梅州', '汕尾', '河源', '阳江', '清远',
+  '东莞', '中山', '潮州', '揭阳', '云浮'
+])
+
+// 学校类型
+const schoolTypes = ref([
+  '普通高中', '完全中学', '初级中学', '九年一贯制', '十二年一贯制'
+])
+
+// 办学性质
+const schoolNatures = ref([
+  '公办', '民办', '中外合作'
+])
+
+// 学校特色
+const schoolFeatures = ref([
+  '示范性高中', '重点中学', '实验学校', '国际学校', '体育特色', '艺术特色'
+])
+
+// 学校等级
+const schoolLevels = ref([
+  '国家级示范性', '省一级', '市一级', '区一级'
+])
+
 const targets = ref(['高中生', '大学生', '研究生', '社会人士'])
 
 // 宣讲数据
@@ -177,7 +302,11 @@ const lectureList = ref([
     target: '高中生',
     deadline: '2024年3月14日 18:00',
     status: '进入',
-    city: '广州'
+    city: '广州',
+    schoolType: '普通高中',
+    nature: '公办',
+    tags: ['国家级示范性', '省重点', '示范性高中'],
+    level: '国家级示范性'
   },
   {
     id: 2,
@@ -189,7 +318,11 @@ const lectureList = ref([
     target: '高中生',
     deadline: '2024年3月15日 20:00',
     status: '报名中',
-    city: '佛山'
+    city: '佛山',
+    schoolType: '完全中学',
+    nature: '公办',
+    tags: ['国家级示范性', '省重点'],
+    level: '国家级示范性'
   },
   {
     id: 3,
@@ -282,11 +415,43 @@ const lectureList = ref([
 const activeFilters = computed(() => {
   const filters = []
 
-  if (selectedCity.value !== '') {
+  if (selectedCity.value !== '全部') {
     filters.push({
       type: 'city',
       value: selectedCity.value,
       text: `地区: ${selectedCity.value}`
+    })
+  }
+
+  if (selectedType.value !== '全部') {
+    filters.push({
+      type: 'type',
+      value: selectedType.value,
+      text: `类型: ${selectedType.value}`
+    })
+  }
+
+  if (selectedNature.value !== '全部') {
+    filters.push({
+      type: 'nature',
+      value: selectedNature.value,
+      text: `性质: ${selectedNature.value}`
+    })
+  }
+
+  if (selectedFeature.value !== '全部') {
+    filters.push({
+      type: 'feature',
+      value: selectedFeature.value,
+      text: `特色: ${selectedFeature.value}`
+    })
+  }
+
+  if (selectedLevel.value !== '全部') {
+    filters.push({
+      type: 'level',
+      value: selectedLevel.value,
+      text: `等级: ${selectedLevel.value}`
     })
   }
 
@@ -328,8 +493,28 @@ const filteredLectureList = computed(() => {
   }
 
   // 地区筛选
-  if (selectedCity.value) {
+  if (selectedCity.value && selectedCity.value !== '全部') {
     result = result.filter(item => item.city === selectedCity.value)
+  }
+
+  // 学校类型筛选
+  if (selectedType.value && selectedType.value !== '全部') {
+    result = result.filter(item => item.schoolType === selectedType.value)
+  }
+
+  // 办学性质筛选
+  if (selectedNature.value && selectedNature.value !== '全部') {
+    result = result.filter(item => item.nature === selectedNature.value)
+  }
+
+  // 学校特色筛选
+  if (selectedFeature.value && selectedFeature.value !== '全部') {
+    result = result.filter(item => item.tags && item.tags.includes(selectedFeature.value))
+  }
+
+  // 学校等级筛选
+  if (selectedLevel.value && selectedLevel.value !== '全部') {
+    result = result.filter(item => item.tags && item.tags.includes(selectedLevel.value))
   }
 
   // 时间范围筛选
@@ -363,8 +548,28 @@ const filteredLectureList = computed(() => {
 })
 
 // 筛选方法
-const selectCity = (city) => {
+const filterByCity = (city) => {
   selectedCity.value = city
+  currentPage.value = 1
+}
+
+const filterByType = (type) => {
+  selectedType.value = type
+  currentPage.value = 1
+}
+
+const filterByNature = (nature) => {
+  selectedNature.value = nature
+  currentPage.value = 1
+}
+
+const filterByFeature = (feature) => {
+  selectedFeature.value = feature
+  currentPage.value = 1
+}
+
+const filterByLevel = (level) => {
+  selectedLevel.value = level
   currentPage.value = 1
 }
 
@@ -376,7 +581,19 @@ const selectTarget = (target) => {
 const removeFilter = (type, value) => {
   switch(type) {
     case 'city':
-      selectedCity.value = ''
+      selectedCity.value = '全部'
+      break
+    case 'type':
+      selectedType.value = '全部'
+      break
+    case 'nature':
+      selectedNature.value = '全部'
+      break
+    case 'feature':
+      selectedFeature.value = '全部'
+      break
+    case 'level':
+      selectedLevel.value = '全部'
       break
     case 'startTime':
       startTime.value = ''
@@ -388,7 +605,11 @@ const removeFilter = (type, value) => {
 }
 
 const clearAllFilters = () => {
-  selectedCity.value = ''
+  selectedCity.value = '全部'
+  selectedType.value = '全部'
+  selectedNature.value = '全部'
+  selectedFeature.value = '全部'
+  selectedLevel.value = '全部'
   selectedTarget.value = ''
   startTime.value = ''
   endTime.value = ''
