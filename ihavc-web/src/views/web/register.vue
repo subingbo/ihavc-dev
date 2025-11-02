@@ -173,6 +173,18 @@
             />
           </div>
 
+          <!-- 统一认证通道 -->
+          <div v-if="registerForm.identity === 'university' || registerForm.identity === 'college' || registerForm.identity === 'school'" class="form-item">
+            <el-button
+                type="info"
+                class="auth-btn"
+                @click="handleUnifiedAuth"
+                icon="Link"
+            >
+              统一认证通道
+            </el-button>
+          </div>
+
           <!-- 注册按钮 -->
           <div class="form-item">
             <el-button
@@ -203,9 +215,9 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import {
   School,
   OfficeBuilding,
@@ -213,7 +225,8 @@ import {
   User,
   Message,
   Document,
-  Lock
+  Lock,
+  Link
 } from '@element-plus/icons-vue'
 
 // 路由实例
@@ -234,6 +247,21 @@ const registerForm = reactive({
   organizationCode: '',
   password: '',
   confirmPassword: ''
+})
+
+// 从路由参数初始化表单数据
+const route = useRoute()
+onMounted(() => {
+  // 如果从统一认证页面返回，保留之前填写的信息
+  if (route.query.identity) {
+    registerForm.identity = route.query.identity
+  }
+  if (route.query.organizationName) {
+    registerForm.organizationName = route.query.organizationName
+  }
+  if (route.query.organizationCode) {
+    registerForm.organizationCode = route.query.organizationCode
+  }
 })
 
 // 计算身份对应的重定向路径
@@ -318,6 +346,29 @@ const rules = reactive({
     { required: true, validator: validateConfirmPassword, trigger: 'blur' }
   ]
 })
+
+// 统一认证通道处理
+const handleUnifiedAuth = () => {
+  // 这里可以根据不同身份跳转到不同的统一认证页面
+  let authUrl = '/unified-auth'
+  
+  // 根据身份设置不同的认证参数
+  const authParams = {
+    identity: registerForm.identity,
+    organizationName: registerForm.organizationName || '',
+    organizationCode: registerForm.organizationCode || ''
+  }
+  
+  // 构建带参数的URL
+  const queryString = new URLSearchParams(authParams).toString()
+  const fullAuthUrl = `${authUrl}?${queryString}`
+  
+  console.log('跳转到统一认证通道:', fullAuthUrl)
+  ElMessage.info('正在跳转到统一认证通道...')
+  
+  // 跳转到统一认证页面
+  router.push(fullAuthUrl)
+}
 
 // 提交表单
 const handleSubmit = async () => {
@@ -474,6 +525,26 @@ const handleSubmit = async () => {
   background-color: rgba(255, 120, 0, 0.05);
 }
 
+/* 统一认证按钮 */
+.auth-btn {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  background-color: #409EFF;
+  border-color: #409EFF;
+  transition: all 0.3s ease;
+  margin: auto;
+}
+
+.auth-btn:hover {
+  background-color: #66B1FF;
+  border-color: #66B1FF;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
 /* 注册按钮 */
 .register-btn {
   width: 100%;
@@ -566,6 +637,16 @@ const handleSubmit = async () => {
 }
 
 /* Element Plus 主题色覆盖 */
+:deep(.el-button--info) {
+  background-color: #409EFF;
+  border-color: #409EFF;
+}
+
+:deep(.el-button--info:hover) {
+  background-color: #66B1FF;
+  border-color: #66B1FF;
+}
+
 :deep(.el-button--primary) {
   background-color: #FF7800;
   border-color: #FF7800;

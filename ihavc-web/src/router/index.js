@@ -167,11 +167,16 @@ export const constantRoutes = [
         component: () => import('@/views/web/SchoolProfile.vue'),
         name: 'SchoolProfile',
         meta: { title: '中学资料' }
-      }, {
-        path: 'college-profile',
+      }, {        path: 'college-profile',
         component: () => import('@/views/web/CollegeProfile.vue'),
         name: 'CollegeProfile',
         meta: { title: '学院资料' }
+      },
+      // 统一认证页面
+      {        path: 'unified-auth',
+        component: () => import('@/views/web/UnifiedAuth.vue'),
+        name: 'UnifiedAuth',
+        meta: { title: '统一认证' }
       }
     ]
   },
