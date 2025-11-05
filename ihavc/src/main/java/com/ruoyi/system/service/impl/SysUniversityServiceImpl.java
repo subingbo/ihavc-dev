@@ -2,16 +2,12 @@ package com.ruoyi.system.service.impl;
 
 import java.util.List;
 
-import com.ruoyi.system.domain.LabelInfo;
-import com.ruoyi.system.domain.UniversityLabel;
+import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.vo.SysUniversityVo;
-import com.ruoyi.system.mapper.LabelInfoMapper;
-import com.ruoyi.system.mapper.UniversityLabelMapper;
+import com.ruoyi.system.mapper.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.ruoyi.system.mapper.SysUniversityMapper;
-import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.service.ISysUniversityService;
 
 /**
@@ -32,6 +28,14 @@ public class SysUniversityServiceImpl implements ISysUniversityService
 
     @Autowired
     private LabelInfoMapper labelInfoMapper;
+
+    @Autowired
+    private UniversityCharacteristicsMapper universityCharacteristicsMapper;
+
+    @Autowired
+    private CharacteristicsMapper characteristicsMapper;
+
+
 
     /**
      * 查询大学信息
@@ -83,10 +87,16 @@ public class SysUniversityServiceImpl implements ISysUniversityService
             }
         }
 
-//        List<Long> characIds = sysUniversityVo.getCharacIds();
-//        for(Long characId : characIds){
-//
-//        }
+        List<Long> characIds = sysUniversityVo.getCharacIds();
+        for(Long characId : characIds){
+            Characteristics characteristics = characteristicsMapper.selectCharacteristicsById(characId);
+            if (characteristics != null){
+                UniversityCharacteristics universityCharacteristics = new UniversityCharacteristics();
+                universityCharacteristics.setUniversityId(universityId);
+                universityCharacteristics.setCharacteristicsId(characId);
+                universityCharacteristicsMapper.insertUniversityCharacteristics(universityCharacteristics);
+            }
+        }
 
         return sysUniversityMapper.insertSysUniversity(sysUniversity);
     }

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UniversityCharacteristicsMapper">
+    
+    <resultMap type="UniversityCharacteristics" id="UniversityCharacteristicsResult">
+        <result property="characteristicsId"    column="characteristics_id"    />
+        <result property="universityId"    column="university_id"    />
+    </resultMap>
+
+    <sql id="selectUniversityCharacteristicsVo">
+        select characteristics_id, university_id from university_characteristics
+    </sql>
+
+    <select id="selectUniversityCharacteristicsList" parameterType="UniversityCharacteristics" resultMap="UniversityCharacteristicsResult">
+        <include refid="selectUniversityCharacteristicsVo"/>
+        <where>  
+            <if test="characteristicsId != null "> and characteristics_id = #{characteristicsId}</if>
+            <if test="universityId != null "> and university_id = #{universityId}</if>
+        </where>
+    </select>
+    
+    <select id="selectUniversityCharacteristicsByCharacteristicsId" parameterType="Long" resultMap="UniversityCharacteristicsResult">
+        <include refid="selectUniversityCharacteristicsVo"/>
+        where characteristics_id = #{characteristicsId}
+    </select>
+
+    <insert id="insertUniversityCharacteristics" parameterType="UniversityCharacteristics">
+        insert into university_characteristics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="characteristicsId != null">characteristics_id,</if>
+            <if test="universityId != null">university_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="characteristicsId != null">#{characteristicsId},</if>
+            <if test="universityId != null">#{universityId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUniversityCharacteristics" parameterType="UniversityCharacteristics">
+        update university_characteristics
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="universityId != null">university_id = #{universityId},</if>
+        </trim>
+        where characteristics_id = #{characteristicsId}
+    </update>
+
+    <delete id="deleteUniversityCharacteristicsByCharacteristicsId" parameterType="Long">
+        delete from university_characteristics where characteristics_id = #{characteristicsId}
+    </delete>
+
+    <delete id="deleteUniversityCharacteristicsByCharacteristicsIds" parameterType="String">
+        delete from university_characteristics where characteristics_id in 
+        <foreach item="characteristicsId" collection="array" open="(" separator="," close=")">
+            #{characteristicsId}
+        </foreach>
+    </delete>
+</mapper>
