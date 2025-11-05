@@ -30,7 +30,7 @@ public class UniversityLabelServiceImpl implements IUniversityLabelService
      * @return 关联院校和标签
      */
     @Override
-    public UniversityLabel selectUniversityLabelById(Long id)
+    public List<UniversityLabel> selectUniversityLabelById(Long id)
     {
         return universityLabelMapper.selectUniversityLabelById(id);
     }

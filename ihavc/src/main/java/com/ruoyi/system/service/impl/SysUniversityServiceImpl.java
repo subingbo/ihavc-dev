@@ -1,6 +1,13 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.system.domain.LabelInfo;
+import com.ruoyi.system.domain.UniversityLabel;
+import com.ruoyi.system.domain.vo.SysUniversityVo;
+import com.ruoyi.system.mapper.LabelInfoMapper;
+import com.ruoyi.system.mapper.UniversityLabelMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysUniversityMapper;
@@ -18,6 +25,13 @@ public class SysUniversityServiceImpl implements ISysUniversityService
 {
     @Autowired
     private SysUniversityMapper sysUniversityMapper;
+
+    @Autowired
+    private UniversityLabelMapper universityLabelMapper;
+
+
+    @Autowired
+    private LabelInfoMapper labelInfoMapper;
 
     /**
      * 查询大学信息
@@ -43,15 +57,37 @@ public class SysUniversityServiceImpl implements ISysUniversityService
         return sysUniversityMapper.selectSysUniversityList(sysUniversity);
     }
 
+
     /**
      * 新增大学信息
      * 
-     * @param sysUniversity 大学信息
+     * @param sysUniversityVo 大学信息
      * @return 结果
      */
     @Override
-    public int insertSysUniversity(SysUniversity sysUniversity)
+    public int insertSysUniversity(SysUniversityVo sysUniversityVo)
     {
+        Long universityId = sysUniversityVo.getId();
+
+        SysUniversity sysUniversity = new SysUniversity();
+        BeanUtils.copyProperties(sysUniversityVo, sysUniversity);
+
+        List<Long> labelIds = sysUniversityVo.getLabelIds();
+        for(Long labelId : labelIds){
+            LabelInfo labelInfo = labelInfoMapper.selectLabelInfoById(labelId);
+            if(labelInfo != null){
+                UniversityLabel universityLabel = new UniversityLabel();
+                universityLabel.setUniversityId(universityId);
+                universityLabel.setLabelId(labelInfo.getId());
+                universityLabelMapper.insertUniversityLabel(universityLabel);
+            }
+        }
+
+//        List<Long> characIds = sysUniversityVo.getCharacIds();
+//        for(Long characId : characIds){
+//
+//        }
+
         return sysUniversityMapper.insertSysUniversity(sysUniversity);
     }
 

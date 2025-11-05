@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.LabelInfoMapper">
+    
+    <resultMap type="LabelInfo" id="LabelInfoResult">
+        <result property="id"    column="id"    />
+        <result property="label"    column="label"    />
+    </resultMap>
+
+    <sql id="selectLabelInfoVo">
+        select id, label from label_info
+    </sql>
+
+    <select id="selectLabelInfoList" parameterType="LabelInfo" resultMap="LabelInfoResult">
+        <include refid="selectLabelInfoVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="label != null  and label != ''"> and label = #{label}</if>
+        </where>
+    </select>
+    
+    <select id="selectLabelInfoById" parameterType="Long" resultMap="LabelInfoResult">
+        <include refid="selectLabelInfoVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLabelInfo" parameterType="LabelInfo">
+        insert into label_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="label != null">label,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="label != null">#{label},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLabelInfo" parameterType="LabelInfo">
+        update label_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="label != null">label = #{label},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLabelInfoById" parameterType="Long">
+        delete from label_info where id = #{id}
+    </delete>
+
+    <delete id="deleteLabelInfoByIds" parameterType="String">
+        delete from label_info where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -14,10 +14,10 @@ public interface IUniversityLabelService
     /**
      * 查询关联院校和标签
      * 
-     * @param id 关联院校和标签主键
+     * @param universityId 关联院校和标签主键
      * @return 关联院校和标签
      */
-    public UniversityLabel selectUniversityLabelById(Long id);
+    public List<UniversityLabel> selectUniversityLabelById(Long universityId);
 
     /**
      * 查询关联院校和标签列表

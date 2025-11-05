@@ -11,6 +11,7 @@ import com.ruoyi.common.utils.file.FileUploadUtils;
 import com.ruoyi.common.utils.file.FileUtils;
 import com.ruoyi.common.utils.file.MimeTypeUtils;
 import com.ruoyi.framework.web.service.TokenService;
+import com.ruoyi.system.domain.vo.SysUniversityVo;
 import com.ruoyi.system.service.ISysUserService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -99,7 +100,7 @@ public class SysUniversityController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:university:add')")
     @Log(title = "大学信息", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    public AjaxResult add(@RequestBody SysUniversity sysUniversity)
+    public AjaxResult add(@RequestBody SysUniversityVo sysUniversity)
     {
         return toAjax(sysUniversityService.insertSysUniversity(sysUniversity));
     }

@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.system.domain.vo.SysUniversityVo;
 
 /**
  * 大学信息Service接口
@@ -33,7 +34,7 @@ public interface ISysUniversityService
      * @param sysUniversity 大学信息
      * @return 结果
      */
-    public int insertSysUniversity(SysUniversity sysUniversity);
+    public int insertSysUniversity(SysUniversityVo sysUniversity);
 
     /**
      * 修改大学信息
