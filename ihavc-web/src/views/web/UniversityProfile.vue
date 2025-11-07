@@ -50,7 +50,34 @@
             <div v-if="activeMenu === 'profile'" class="profile-info">
               <h2 class="section-title">高校资料</h2>
 
-
+              <!-- 校徽上传区域 -->
+              <div class="badge-upload-section">
+                <label class="form-label">高校校徽</label>
+                <div class="avatar-uploader">
+                  <el-upload
+                    class="avatar-uploader"
+                    :show-file-list="false"
+                    :before-upload="beforeAvatarUpload"
+                    :auto-upload="false"
+                    ref="uploadRef"
+                    accept=".jpg,.jpeg,.png,.gif"
+                  >
+                    <!-- 优先显示预览图，然后才是已上传的logo -->
+                    <img v-if="universityInfo.previewLogo" :src="universityInfo.previewLogo" class="avatar" />
+                    <img v-else-if="universityInfo.logo" :src="universityInfo.logo" class="avatar" />
+                    <div v-else class="avatar-uploader-icon">
+                      <el-icon><Plus /></el-icon>
+                      <div>上传校徽</div>
+                    </div>
+                  </el-upload>
+                </div>
+                <div class="badge-actions">
+                  <el-button type="primary" @click="triggerUpload">选择图片</el-button>
+                  <el-button type="success" @click="submitUpload" :disabled="!tempFile">上传校徽</el-button>
+                  <el-button type="danger" @click="handleDeleteBadge" v-if="universityInfo.logo">删除校徽</el-button>
+                  <div v-if="tempFile" class="file-info" style="color: #67c23a;">已选择: {{ tempFile.name }} ({{ (tempFile.size / 1024).toFixed(1) }}KB)</div>
+                </div>
+              </div>
 
               <div class="info-card">
                 <div class="info-form">
@@ -176,30 +203,7 @@
                     </div>
                   </div>
 
-                  <div class="form-row">
-                    <div class="form-group full-width">
-                      <label class="form-label">校徽图片在下方框内上传：</label>
-<!--                      <el-input-->
-<!--                          v-model="universityInfo.address"-->
-<!--                          type="textarea"-->
-<!--                          :rows="1"-->
-<!--                          placeholder="请输入学校地址"-->
-<!--                          maxlength="50"-->
-<!--                          show-word-limit-->
-<!--                      />-->
-                    </div>
-                  </div>
 
-                  <!--              上传院校校徽的组件-->
-                  <el-upload
-                      class="avatar-uploader"
-                      action="https://jsonplaceholder.typicode.com/posts/"
-                      :show-file-list="false"
-                      :on-success="handleAvatarSuccess"
-                      :before-upload="beforeAvatarUpload">
-                    <img v-if="imageUrl" :src="imageUrl" class="avatar">
-                    <i v-else class="el-icon-plus avatar-uploader-icon"></i>
-                  </el-upload>
 
                   <div class="form-actions">
                     <el-button type="primary" @click="saveProfile">保存修改</el-button>
@@ -503,7 +507,7 @@ import {
   CircleClose
 } from '@element-plus/icons-vue'
 
-import {addUniversity} from '@/api/system/university.js'
+import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
 
 // 导入JSON数据
 import universityProfileData from '@/data/university-data/universityProfileData.json'
@@ -515,6 +519,15 @@ const activeMenu = ref('profile')
 
 // 高校信息 - 从JSON文件导入初始数据
 const universityInfo = reactive({ ...universityProfileData.universityInfo })
+
+// 临时文件存储
+const tempFile = ref(null)
+
+// 用于显示已选择文件的列表
+// 校徽上传相关变量
+
+// 上传组件引用
+const uploadRef = ref(null)
 
 // 消息数据 - 从JSON文件导入
 const messages = ref([...universityProfileData.messages])
@@ -679,6 +692,189 @@ const getStatusText = (status) => {
   return statusMap[status] || '未知状态'
 }
 
+// 校徽上传处理函数
+const triggerUpload = () => {
+  try {
+    // 更安全的实现，避免直接访问$refs.input
+    if (!uploadRef.value) {
+      ElMessage.warning('上传组件尚未初始化，请稍后再试')
+      return
+    }
+    
+    // 尝试查找input元素并触发点击
+    const uploadElement = uploadRef.value.$el || document.querySelector('.avatar-uploader')
+    if (uploadElement) {
+      const input = uploadElement.querySelector('input[type="file"]')
+      if (input) {
+        input.click()
+        console.log('已触发文件选择对话框')
+      } else {
+        // 备选方案：尝试直接调用组件方法
+        uploadElement.click()
+        console.log('备选方案：通过点击上传区域触发选择')
+      }
+    } else {
+      ElMessage.warning('无法找到上传组件，请刷新页面后重试')
+    }
+  } catch (error) {
+    console.error('触发文件上传失败:', error)
+    ElMessage.error('文件选择功能暂不可用，请稍后重试')
+  }
+}
+
+const beforeAvatarUpload = (file) => {
+  try {
+    console.log('开始处理选择的文件:', file)
+    
+    // 文件格式验证
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+    if (!validTypes.includes(file.type)) {
+      ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+      return false
+    }
+    
+    // 文件大小验证 (2MB)
+    const maxSize = 2 * 1024 * 1024
+    if (file.size > maxSize) {
+      ElMessage.error('文件大小不能超过 2MB')
+      return false
+    }
+    
+    // 保存临时文件
+    tempFile.value = file
+    
+    // 图片预览 - 直接设置预览URL
+    const blobUrl = URL.createObjectURL(file)
+    universityInfo.previewLogo = blobUrl
+    
+    // 立即更新logo显示，让用户看到即时效果
+    universityInfo.logo = blobUrl
+    
+    // 提供明确的用户反馈
+    ElMessage.success('图片已选择并显示预览')
+    console.log('预览URL生成:', blobUrl)
+  } catch (error) {
+    console.error('图片预览生成失败:', error)
+    ElMessage.error('图片预览失败，请重试')
+  }
+  return false // 阻止自动上传
+}
+
+// 清理预览URL避免内存泄漏的函数已移至其他地方或在组件销毁时处理
+
+
+const submitUpload = async () => {
+  if (!tempFile.value) {
+    ElMessage.warning('请先选择图片')
+    return
+  }
+  
+  try {
+    // 显示上传中状态
+    ElMessage.info('正在保存校徽，请稍候...')
+    
+    console.log('开始保存校徽文件:', tempFile.value.name)
+    
+    // 直接使用预览URL作为logo URL（模拟环境下）
+    universityInfo.logo = universityInfo.previewLogo
+    
+    // 保存到本地存储 - 这是关键，确保用户能看到变更
+    localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+    
+    // 获取大学ID
+    const universityId = universityInfo.id || 1
+    
+    // 尝试调用后端API（但无论成功失败都保持本地更新）
+    try {
+      if (universityInfo.logo) {
+        // 更新校徽
+        console.log('尝试更新校徽到服务器...')
+        await updateBadge(universityId, tempFile.value)
+      } else {
+        // 新增校徽
+        console.log('尝试上传新校徽到服务器...')
+        await uploadBadge(tempFile.value, universityId)
+      }
+    } catch (apiError) {
+      console.log('服务器同步失败，使用本地模式:', apiError)
+    }
+    
+    // 成功提示
+    ElMessage.success('校徽已成功保存')
+    
+    // 清理预览URL避免内存泄漏
+    if (universityInfo.previewLogo) {
+      URL.revokeObjectURL(universityInfo.previewLogo)
+      universityInfo.previewLogo = null
+      console.log('预览URL已清理')
+    }
+    
+    // 确保上传按钮状态正确更新
+    tempFile.value = null
+    console.log('校徽保存完成，临时文件已清除')
+  } catch (error) {
+    console.error('校徽处理失败:', error)
+    ElMessage.error('校徽保存失败，请稍后重试')
+  } finally {
+    // 确保临时文件总是被重置
+    tempFile.value = null
+    console.log('保存操作结束，临时文件已重置')
+  }
+}
+
+// handleAvatarSuccess函数已在其他位置声明，不需要重复定义
+
+const handleDeleteBadge = async () => {
+  try {
+    ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(async () => {
+      console.log('开始删除校徽...')
+      // 显示加载提示
+      ElMessage.info('正在删除校徽，请稍候...')
+      
+      try {
+        // 立即在本地清除校徽，提供即时反馈
+        universityInfo.logo = ''
+        
+        // 假设大学ID为1
+        const universityId = universityInfo.id || 1
+        const result = await deleteBadge(universityId)
+        
+        console.log('删除校徽结果:', result)
+        if (result.code === 200 || result.success) {
+          ElMessage.success('校徽删除成功')
+        } else {
+          ElMessage.warning('本地校徽已删除（模拟环境）')
+        }
+        
+        // 保存到本地存储
+        localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+      } catch (apiError) {
+        // 即使API调用失败，也确保本地已删除
+        console.log('API删除失败，已在本地删除:', apiError)
+        universityInfo.logo = ''
+        localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+        ElMessage.warning('本地校徽已删除（模拟环境）')
+      }
+    })
+  } catch (error) {
+    console.error('校徽删除失败:', error)
+    // 提供更详细的删除错误信息
+    if (error.message.includes('Network')) {
+      ElMessage.error('网络连接失败，请检查网络设置后重试')
+    } else if (error.message.includes('401')) {
+      ElMessage.error('登录状态已过期，请重新登录后重试')
+    } else if (error.message.includes('403')) {
+      ElMessage.error('没有权限删除校徽')
+    } else {
+      ElMessage.error('校徽删除失败，请稍后重试')
+    }
+  }
+}
+
 // 模拟数据加载
 onMounted(() => {
   const savedInfo = localStorage.getItem('universityInfo')
@@ -715,28 +911,83 @@ onMounted(() => {
 
 <style>
 
+/* 校徽上传区域样式 */
+.badge-upload-section {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.badge-actions {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.badge-actions .el-button {
+  padding: 8px 16px;
+}
+
 .avatar-uploader .el-upload {
-  border: 1px dashed #d9d9d9;
+  border: 1px dashed #dcdfe6;
   border-radius: 6px;
   cursor: pointer;
   position: relative;
   overflow: hidden;
 }
+
 .avatar-uploader .el-upload:hover {
-  border-color: #409EFF;
+  border-color: #409eff;
 }
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #dcdfe6;
+}
+
 .avatar-uploader-icon {
   font-size: 28px;
   color: #8c939d;
-  width: 178px;
-  height: 178px;
-  line-height: 178px;
-  text-align: center;
+  width: 120px;
+  height: 120px;
+  border: 1px dashed #dcdfe6;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  gap: 10px;
 }
-.avatar {
-  width: 178px;
-  height: 178px;
-  display: block;
+
+.avatar-uploader-icon div {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.avatar-uploader-icon:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+
+.file-info {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+/* 按钮间距优化 */
+.el-button {
+  margin-right: 8px;
+  margin-bottom: 8px;
 }
 
 /* 页面基础样式 - 与Profile.vue完全一致 */

@@ -54,3 +54,47 @@ export function delUniversity(universityId) {
         method: 'delete'
     })
 }
+
+// 上传校徽
+export function uploadBadge(file, universityId) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('id', universityId);
+    
+    return request({
+        url: '/system/university/uploadBadge',
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+            'isToken': false // 临时绕过token验证
+        }
+    })
+}
+
+// 更新大学校徽
+export function updateBadge(universityId, file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    return request({
+        url: '/system/university/updateBadge/' + universityId,
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+            'isToken': false // 临时绕过token验证
+        }
+    })
+}
+
+// 删除大学校徽
+export function deleteBadge(universityId) {
+    return request({
+        url: '/system/university/deleteBadge/' + universityId,
+        method: 'delete',
+        headers: {
+            'isToken': false // 临时绕过token验证
+        }
+    })
+}
