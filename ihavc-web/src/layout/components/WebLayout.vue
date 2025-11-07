@@ -71,11 +71,11 @@
             <el-icon><BellFilled /></el-icon>
 
             <!-- 动态显示用户头像或登录按钮 -->
-            <div v-if="isProfilePage" class="user-avatar-nav">
-              <el-avatar :size="32" :src="userInfo.avatar" />
+            <div v-if="isLoggedIn" class="user-avatar-nav">
+              <el-avatar :size="32" :src="userInfo.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'" />
               <el-dropdown @command="handleUserCommand">
                 <span class="el-dropdown-link">
-                  {{ userInfo.name }}
+                  {{ userInfo.name || '用户' }}
                   <el-icon><ArrowDown /></el-icon>
                 </span>
                 <template #dropdown>
@@ -107,19 +107,48 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { BellFilled, ArrowDown } from '@element-plus/icons-vue'
+import useMockUserStore from '@/store/modules/user-mock'
 
 const route = useRoute()
 const router = useRouter()
+const userStore = useMockUserStore()
 
 // 响应式数据
 const isDarkMode = ref(false)
 const currentNav = ref('home')
 const searchKeyword = ref('')
 
-// 用户信息（模拟数据）
-const userInfo = ref({
-  name: '用户昵称',
-  avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+// 从localStorage获取用户信息
+const userInfo = ref({})
+
+// 加载用户信息
+const loadUserInfo = () => {
+  try {
+    // 先尝试从userStore获取
+    if (userStore.userInfo && Object.keys(userStore.userInfo).length > 0) {
+      userInfo.value = userStore.userInfo
+    } else {
+      // 从localStorage获取
+      const storedUserInfo = localStorage.getItem('userInfo')
+      if (storedUserInfo) {
+        userInfo.value = JSON.parse(storedUserInfo)
+      }
+    }
+  } catch (error) {
+    console.error('加载用户信息失败:', error)
+  }
+}
+
+// 在组件挂载时加载用户信息
+onMounted(() => {
+  loadUserInfo()
+  
+  // 监听localStorage变化（简单实现）
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'userInfo' || e.key === 'token') {
+      loadUserInfo()
+    }
+  })
 })
 
 // 资料页面路径列表
@@ -130,9 +159,9 @@ const profilePaths = [
   '/college-profile'
 ]
 
-// 计算属性：判断是否在个人资料页面
-const isProfilePage = computed(() => {
-  return profilePaths.includes(route.path)
+// 计算属性：判断是否已经登录
+const isLoggedIn = computed(() => {
+  return !!localStorage.getItem('token') || !!localStorage.getItem('userInfo') || userStore.isLoggedIn
 })
 
 // 根据当前路由路径设置导航状态
@@ -176,6 +205,14 @@ const handleLogout = () => {
     // 清除登录状态
     localStorage.removeItem('token')
     localStorage.removeItem('userInfo')
+    
+    // 清除store中的状态（使用正确的方法名）
+    if (userStore && typeof userStore.mockLogout === 'function') {
+      userStore.mockLogout()
+    } else {
+      // 手动重置用户信息
+      userInfo.value = {}
+    }
 
     ElMessage.success('退出登录成功')
     router.push('/login')

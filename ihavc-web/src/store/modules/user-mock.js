@@ -8,6 +8,11 @@ import { mockLogin, getMockUserInfo, USER_TYPES } from '@/utils/user-mock'
 const useMockUserStore = defineStore(
   'mockUser',
   {
+    persist: {
+      key: 'mock-user-state',
+      storage: localStorage,
+      paths: ['token', 'id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'userType', 'isLoggedIn']
+    },
     state: () => ({
       token: getToken(),
       id: '',
@@ -45,6 +50,21 @@ const useMockUserStore = defineStore(
       }
     },
     actions: {
+      // 初始化状态 - 在应用启动时调用
+      initState() {
+        // 从localStorage恢复状态
+        const savedToken = getToken();
+        if (savedToken) {
+          this.token = savedToken;
+          this.isLoggedIn = true;
+          // 尝试获取用户信息
+          this.mockGetInfo().catch(() => {
+            // 如果获取失败，清除token
+            this.mockLogout();
+          });
+        }
+      },
+      
       // 模拟登录
       mockLogin(userInfo) {
         const username = userInfo.username.trim()
@@ -212,13 +232,13 @@ const useMockUserStore = defineStore(
       // 获取用户首页路由
       getHomeRoute() {
         const homeRoutes = {
-          [USER_TYPES.ORDINARY]: '/dashboard',
-          [USER_TYPES.UNIVERSITY]: '/university/dashboard',
-          [USER_TYPES.COLLEGE]: '/college/dashboard',
-          [USER_TYPES.MIDDLE_SCHOOL]: '/middle-school/dashboard'
+          [USER_TYPES.ORDINARY]: '/profile',
+          [USER_TYPES.UNIVERSITY]: '/university-profile',
+          [USER_TYPES.COLLEGE]: '/college-profile',
+          [USER_TYPES.MIDDLE_SCHOOL]: '/school-profile'
         }
 
-        return homeRoutes[this.userType] || '/dashboard'
+        return homeRoutes[this.userType] || '/profile'
       }
     }
   }
