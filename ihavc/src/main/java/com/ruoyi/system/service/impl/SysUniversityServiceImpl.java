@@ -77,24 +77,28 @@ public class SysUniversityServiceImpl implements ISysUniversityService
         BeanUtils.copyProperties(sysUniversityVo, sysUniversity);
 
         List<Long> labelIds = sysUniversityVo.getLabelIds();
-        for(Long labelId : labelIds){
-            LabelInfo labelInfo = labelInfoMapper.selectLabelInfoById(labelId);
-            if(labelInfo != null){
-                UniversityLabel universityLabel = new UniversityLabel();
-                universityLabel.setUniversityId(universityId);
-                universityLabel.setLabelId(labelInfo.getId());
-                universityLabelMapper.insertUniversityLabel(universityLabel);
+        if(labelIds != null && labelIds.size() > 0){
+            for(Long labelId : labelIds){
+                LabelInfo labelInfo = labelInfoMapper.selectLabelInfoById(labelId);
+                if(labelInfo != null){
+                    UniversityLabel universityLabel = new UniversityLabel();
+                    universityLabel.setUniversityId(universityId);
+                    universityLabel.setLabelId(labelInfo.getId());
+                    universityLabelMapper.insertUniversityLabel(universityLabel);
+                }
             }
         }
 
         List<Long> characIds = sysUniversityVo.getCharacIds();
-        for(Long characId : characIds){
-            Characteristics characteristics = characteristicsMapper.selectCharacteristicsById(characId);
-            if (characteristics != null){
-                UniversityCharacteristics universityCharacteristics = new UniversityCharacteristics();
-                universityCharacteristics.setUniversityId(universityId);
-                universityCharacteristics.setCharacteristicsId(characId);
-                universityCharacteristicsMapper.insertUniversityCharacteristics(universityCharacteristics);
+        if (characIds != null && characIds.size() > 0){
+            for(Long characId : characIds){
+                Characteristics characteristics = characteristicsMapper.selectCharacteristicsById(characId);
+                if (characteristics != null){
+                    UniversityCharacteristics universityCharacteristics = new UniversityCharacteristics();
+                    universityCharacteristics.setUniversityId(universityId);
+                    universityCharacteristics.setCharacteristicsId(characId);
+                    universityCharacteristicsMapper.insertUniversityCharacteristics(universityCharacteristics);
+                }
             }
         }
 

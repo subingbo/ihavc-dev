@@ -17,6 +17,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -133,6 +134,7 @@ public class SysUniversityController extends BaseController
      * 实现批量上传
      */
     //@Test
+    @Transactional(rollbackFor = Exception.class)
     @PreAuthorize("@ss.hasPermi('system:university:add')")
     @ApiOperation("实现批量上传")
     @Log(title = "实现批量上传", businessType = BusinessType.UPDATE)
@@ -232,6 +234,7 @@ public class SysUniversityController extends BaseController
     /**
      * 校徽上传（专门用于大学校徽）
      */
+    @Transactional(rollbackFor = Exception.class)
     @ApiOperation("校徽上传")
     @PreAuthorize("@ss.hasPermi('system:university:edit')")
     @Log(title = "校徽上传", businessType = BusinessType.UPDATE)

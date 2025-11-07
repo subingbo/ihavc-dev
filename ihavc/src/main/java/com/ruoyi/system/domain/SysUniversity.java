@@ -4,7 +4,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import com.alibaba.excel.annotation.write.style.HeadFontStyle;
 import com.alibaba.excel.annotation.write.style.HeadRowHeight;
-import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.annotation.*;
 import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -140,6 +141,70 @@ public class SysUniversity extends BaseEntity {
     //@ExcelProperty("院校特色985，211，华伍等")
     //@Excel(name = "院校特色985，211，华伍等")
     private List<String> characteristics;
+
+    /**
+     * 创建时间
+     */
+    @CreateTime
+    private Date createTime;
+
+    /**
+     * 更新时间
+     */
+    @UpdateTime
+    private Date updateTime;
+
+    /**
+     * 创建用户
+     */
+    @CreateBy
+    private String createBy;
+
+    /**
+     * 更新用户
+     */
+    @UpdateBy
+    private String updateBy;
+
+    @Override
+    public Date getUpdateTime() {
+        return updateTime;
+    }
+
+    @Override
+    public void setUpdateTime(Date updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    @Override
+    public String getCreateBy() {
+        return createBy;
+    }
+
+    @Override
+    public void setCreateBy(String createBy) {
+        this.createBy = createBy;
+    }
+
+    @Override
+    public String getUpdateBy() {
+        return updateBy;
+    }
+
+    @Override
+    public void setUpdateBy(String updateBy) {
+        this.updateBy = updateBy;
+    }
+
+    @Override
+    public Date getCreateTime() {
+        return createTime;
+    }
+
+    @Override
+    public void setCreateTime(Date createTime) {
+        this.createTime = createTime;
+    }
 
     public List<String> getLabel() {
         return label;
