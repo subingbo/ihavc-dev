@@ -1,0 +1,47 @@
+{
+  "code": 200,
+  "msg": "操作成功",
+  "token": "mock-token-university-user-67890",
+  "user": {
+    "userId": 2001,
+    "userName": "university_admin",
+    "nickName": "北京大学管理员",
+    "email": "admin@peking.edu.cn",
+    "phone": "13923456789",
+    "avatar": "/uploads/avatar/2024/01/20/university_avatar.jpg",
+    "gender": "1",
+    "status": "0",
+    "createTime": "2024-01-20 14:30:00",
+    "lastLoginTime": "2024-12-07 10:15:00"
+  },
+  "roles": ["ROLE_UNIVERSITY"],
+  "permissions": [
+    "system:user:view",
+    "system:user:profile",
+    "university:manage",
+    "university:profile:edit",
+    "university:lecture:create",
+    "university:lecture:edit",
+    "university:lecture:delete",
+    "university:booth:manage",
+    "university:openday:create",
+    "university:openday:edit",
+    "university:openday:delete",
+    "content:view",
+    "content:comment",
+    "content:manage"
+  ],
+  "userType": "university",
+  "universityInfo": {
+    "universityId": 1001,
+    "universityName": "北京大学",
+    "universityCode": "10001",
+    "province": "北京市",
+    "city": "北京市",
+    "type": "综合类",
+    "level": "985",
+    "isVerified": true
+  },
+  "isDefaultModifyPwd": false,
+  "isPasswordExpired": false
+}

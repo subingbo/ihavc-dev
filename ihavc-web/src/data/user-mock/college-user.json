@@ -1,0 +1,58 @@
+{
+  "code": 200,
+  "msg": "操作成功",
+  "token": "mock-token-college-user-13579",
+  "user": {
+    "userId": 3001,
+    "userName": "college_admin",
+    "nickName": "计算机科学与技术学院管理员",
+    "email": "cs_admin@tsinghua.edu.cn",
+    "phone": "13634567890",
+    "avatar": "/uploads/avatar/2024/02/10/college_avatar.jpg",
+    "gender": "2",
+    "status": "0",
+    "createTime": "2024-02-10 09:20:00",
+    "lastLoginTime": "2024-12-07 11:45:00"
+  },
+  "roles": ["ROLE_COLLEGE"],
+  "permissions": [
+    "system:user:view",
+    "system:user:profile",
+    "college:manage",
+    "college:profile:edit",
+    "college:lecture:create",
+    "college:lecture:edit",
+    "college:lecture:delete",
+    "college:booth:manage",
+    "college:openday:create",
+    "college:openday:edit",
+    "college:openday:delete",
+    "college:cooperation:manage",
+    "content:view",
+    "content:comment",
+    "content:manage"
+  ],
+  "userType": "college",
+  "universityInfo": {
+    "universityId": 1002,
+    "universityName": "清华大学",
+    "universityCode": "10003",
+    "province": "北京市",
+    "city": "北京市",
+    "type": "综合类",
+    "level": "985",
+    "isVerified": true
+  },
+  "collegeInfo": {
+    "collegeId": 2001,
+    "collegeName": "计算机科学与技术学院",
+    "collegeCode": "CS001",
+    "collegeType": "工科学院",
+    "establishYear": 1956,
+    "deanName": "张教授",
+    "contactPhone": "010-62781234",
+    "contactEmail": "cs@tsinghua.edu.cn"
+  },
+  "isDefaultModifyPwd": false,
+  "isPasswordExpired": false
+}

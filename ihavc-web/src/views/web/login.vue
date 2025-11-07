@@ -60,18 +60,18 @@
                 </div>
               </el-option>
               <el-option
-                  label="学院用户"
+                  label="高校学院用户"
                   value="college"
                   class="identity-option"
               >
                 <div class="option-content">
                   <el-icon><OfficeBuilding /></el-icon>
-                  <span>学院用户</span>
+                  <span>高校学院用户</span>
                 </div>
               </el-option>
               <el-option
                   label="中学用户"
-                  value="school"
+                  value="middle_school"
                   class="identity-option"
               >
                 <div class="option-content">
@@ -80,13 +80,13 @@
                 </div>
               </el-option>
               <el-option
-                  label="个人用户"
-                  value="individual"
+                  label="普通用户"
+                  value="ordinary"
                   class="identity-option"
               >
                 <div class="option-content">
                   <el-icon><User /></el-icon>
-                  <span>个人用户</span>
+                  <span>普通用户</span>
                 </div>
               </el-option>
             </el-select>
@@ -165,8 +165,13 @@ import {
   User,
   Lock
 } from '@element-plus/icons-vue'
+import useMockUserStore from '@/store/modules/user-mock'
 
 const router = useRouter()
+const userStore = useMockUserStore()
+
+// console.log(userStore.name);
+
 
 // 表单引用
 const loginFormRef = ref()
@@ -198,22 +203,6 @@ const rules = reactive({
   ]
 })
 
-// 计算身份对应的重定向路径
-const getRedirectPath = () => {
-  switch (loginForm.identity) {
-    case 'university':
-      return '/university-profile'
-    case 'college':
-      return '/college-profile'
-    case 'school':
-      return '/school-profile'
-    case 'individual':
-      return '/profile'
-    default:
-      return '/profile'
-  }
-}
-
 // 登录处理
 const handleLogin = async () => {
   if (!loginFormRef.value) return
@@ -222,51 +211,46 @@ const handleLogin = async () => {
     await loginFormRef.value.validate()
     loading.value = true
 
-    // 判断输入的是用户名还是邮箱
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginForm.username)
+    // 准备登录数据
     const loginData = {
-      [isEmail ? 'email' : 'username']: loginForm.username,
+      username: loginForm.username,
       password: loginForm.password,
-      rememberMe: loginForm.rememberMe,
-      autoLogin: loginForm.autoLogin,
       identity: loginForm.identity
     }
 
     console.log('登录信息：', loginData)
 
-    // 模拟登录请求
-    setTimeout(() => {
-      loading.value = false
+    // 使用模拟store进行登录
+    try {
+      await userStore.mockLogin(loginData)
 
-      // 模拟登录成功
-      if (loginForm.username && loginForm.password && loginForm.identity) {
-        ElMessage.success('登录成功！')
+      ElMessage.success('登录成功！')
 
-        // 保存登录状态
-        if (loginForm.rememberMe) {
-          localStorage.setItem('rememberMe', 'true')
-          localStorage.setItem('username', loginForm.username)
-          localStorage.setItem('identity', loginForm.identity)
-        } else {
-          localStorage.removeItem('rememberMe')
-          localStorage.removeItem('username')
-          localStorage.removeItem('identity')
-        }
-
-        // 保存身份信息
-        localStorage.setItem('userIdentity', loginForm.identity)
-
-        // 根据身份跳转到对应的资料页面
-        const redirectPath = getRedirectPath()
-        console.log('跳转路径:', redirectPath)
-        router.push(redirectPath)
+      // 保存登录状态
+      if (loginForm.rememberMe) {
+        localStorage.setItem('rememberMe', 'true')
+        localStorage.setItem('username', loginForm.username)
+        localStorage.setItem('identity', loginForm.identity)
       } else {
-        ElMessage.error('请填写完整的登录信息')
+        localStorage.removeItem('rememberMe')
+        localStorage.removeItem('username')
+        localStorage.removeItem('identity')
       }
-    }, 1500)
+
+      // 根据用户类型跳转到对应的首页
+      const redirectPath = userStore.getHomeRoute()
+      console.log('跳转路径:', redirectPath)
+      router.push(redirectPath)
+
+    } catch (loginError) {
+      ElMessage.error(loginError.message || '登录失败')
+      console.error('登录错误:', loginError)
+    }
 
   } catch (error) {
     console.log('表单验证失败:', error)
+  } finally {
+    loading.value = false
   }
 }
 

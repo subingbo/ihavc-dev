@@ -1,0 +1,27 @@
+{
+  "code": 200,
+  "msg": "操作成功",
+  "token": "mock-token-ordinary-user-12345",
+  "user": {
+    "userId": 1001,
+    "userName": "ordinary_user",
+    "nickName": "普通用户",
+    "email": "ordinary@example.com",
+    "phone": "13812345678",
+    "avatar": "/uploads/avatar/2024/01/15/ordinary_user_avatar.jpg",
+    "gender": "1",
+    "status": "0",
+    "createTime": "2024-01-15 10:00:00",
+    "lastLoginTime": "2024-12-07 09:30:00"
+  },
+  "roles": ["ROLE_ORDINARY"],
+  "permissions": [
+    "system:user:view",
+    "system:user:profile",
+    "content:view",
+    "content:comment"
+  ],
+  "userType": "ordinary",
+  "isDefaultModifyPwd": false,
+  "isPasswordExpired": false
+}

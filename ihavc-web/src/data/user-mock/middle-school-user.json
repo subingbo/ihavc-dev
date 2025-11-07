@@ -1,0 +1,53 @@
+{
+  "code": 200,
+  "msg": "操作成功",
+  "token": "mock-token-middle-school-user-24680",
+  "user": {
+    "userId": 4001,
+    "userName": "middle_school_admin",
+    "nickName": "北京四中管理员",
+    "email": "admin@beijing4zhong.edu.cn",
+    "phone": "13745678901",
+    "avatar": "/uploads/avatar/2024/03/05/middle_school_avatar.jpg",
+    "gender": "1",
+    "status": "0",
+    "createTime": "2024-03-05 16:10:00",
+    "lastLoginTime": "2024-12-07 13:20:00"
+  },
+  "roles": ["ROLE_MIDDLE_SCHOOL"],
+  "permissions": [
+    "system:user:view",
+    "system:user:profile",
+    "school:manage",
+    "school:profile:edit",
+    "school:booth:create",
+    "school:booth:edit",
+    "school:booth:delete",
+    "school:cooperation:create",
+    "school:cooperation:edit",
+    "school:cooperation:delete",
+    "school:profile:manage",
+    "content:view",
+    "content:comment",
+    "content:manage"
+  ],
+  "userType": "middle_school",
+  "schoolInfo": {
+    "schoolId": 3001,
+    "schoolName": "北京市第四中学",
+    "schoolCode": "BHS001",
+    "province": "北京市",
+    "city": "北京市",
+    "district": "西城区",
+    "schoolType": "公办高中",
+    "schoolLevel": "省级示范",
+    "establishYear": 1907,
+    "principalName": "李校长",
+    "contactPhone": "010-66012345",
+    "contactEmail": "contact@beijing4zhong.edu.cn",
+    "studentCount": 2800,
+    "teacherCount": 320
+  },
+  "isDefaultModifyPwd": false,
+  "isPasswordExpired": false
+}
