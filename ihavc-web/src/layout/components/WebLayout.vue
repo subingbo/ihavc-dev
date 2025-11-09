@@ -81,6 +81,14 @@
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item command="profile">个人资料</el-dropdown-item>
+                    <!-- 高校用户管理入口 -->
+                    <el-dropdown-item
+                      v-if="userStore.isUniversityRelated"
+                      command="manage"
+                      :icon="Setting"
+                    >
+                      管理中心
+                    </el-dropdown-item>
                     <el-dropdown-item command="settings">账户设置</el-dropdown-item>
                     <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
                   </el-dropdown-menu>
@@ -106,7 +114,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { BellFilled, ArrowDown } from '@element-plus/icons-vue'
+import { BellFilled, ArrowDown, Setting } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
 const route = useRoute()
@@ -190,6 +198,8 @@ const handleUserCommand = (command) => {
     handleLogout()
   } else if (command === 'profile') {
     router.push('/profile')
+  } else if (command === 'manage') {
+    router.push('/university-manage')
   } else if (command === 'settings') {
     ElMessage.info('账户设置功能开发中...')
   }

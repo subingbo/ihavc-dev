@@ -4,7 +4,7 @@
       "id": 1,
       "institution": "广东外语外贸大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "logo": "https://static-data.gaokao.cn/upload/logo/11845.jpg",
+      "logo": "https://static-data.gaokao.cn/upload/logo/1003.jpg",
       "category": "语言类",
       "level": "普通本科",
       "location": "广东",
@@ -37,7 +37,7 @@
       "id": 2,
       "institution": "中山大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "logo": "https://static-data.gaokao.cn/upload/logo/10558.jpg",
+      "logo": "https://static-data.gaokao.cn/upload/logo/1007.jpg",
       "category": "综合类",
       "level": "985",
       "location": "广东",
@@ -63,7 +63,7 @@
       "id": 3,
       "institution": "华南理工大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "logo": "https://static-data.gaokao.cn/upload/logo/10561.jpg",
+      "logo": "https://static-data.gaokao.cn/upload/logo/1003.jpg",
       "category": "理工类",
       "level": "985",
       "location": "广东",
@@ -82,7 +82,9 @@
       "id": 4,
       "institution": "暨南大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "category": "本科",
+      "logo": "https://static-data.gaokao.cn/upload/logo/1001.jpg",
+      "category": "综合类",
+      "level": "211",
       "location": "广东",
       "nature": "公办",
       "liveSessions": [
@@ -106,16 +108,18 @@
       "id": 5,
       "institution": "华南师范大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "category": "本科",
+      "logo": "https://static-data.gaokao.cn/upload/logo/1005.jpg",
+      "category": "师范类",
+      "level": "211",
       "location": "广东",
       "nature": "公办",
       "liveSessions": [
         {
           "sessionId": 9,
           "title": "师范类专业介绍",
-          "time": "2025-06-25 14:00-15:30",
+          "time": "2025-06-25 15:00-16:30",
           "status": "直播中",
-          "viewers": "1.9万"
+          "viewers": "2.1万"
         }
       ]
     },
@@ -123,72 +127,44 @@
       "id": 6,
       "institution": "深圳大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
-      "category": "本科",
+      "logo": "https://static-data.gaokao.cn/upload/logo/1006.jpg",
+      "category": "综合类",
+      "level": "普通本科",
       "location": "广东",
       "nature": "公办",
       "liveSessions": [
         {
           "sessionId": 10,
-          "title": "创新人才培养",
-          "time": "2025-06-26 15:00-16:30",
+          "title": "创新创业教育特色",
+          "time": "2025-06-26 16:00-17:30",
           "status": "即将开始",
           "viewers": "0"
-        },
-        {
-          "sessionId": 11,
-          "title": "深圳就业优势",
-          "time": "2025-06-24 20:00-21:00",
-          "status": "回放",
-          "viewers": "2.1万"
         }
       ]
     }
   ],
   "locations": [
-    { "id": "all", "name": "全部" },
     { "id": "beijing", "name": "北京" },
-    { "id": "tianjin", "name": "天津" },
-    { "id": "hebei", "name": "河北" },
-    { "id": "shanxi", "name": "山西" },
-    { "id": "neimenggu", "name": "内蒙古" },
-    { "id": "liaoning", "name": "辽宁" },
-    { "id": "jilin", "name": "吉林" },
-    { "id": "heilongjiang", "name": "黑龙江" },
     { "id": "shanghai", "name": "上海" },
-    { "id": "jiangsu", "name": "江苏" },
     { "id": "zhejiang", "name": "浙江" },
-    { "id": "anhui", "name": "安徽" },
-    { "id": "fujian", "name": "福建" },
-    { "id": "jiangxi", "name": "江西" },
-    { "id": "shandong", "name": "山东" },
-    { "id": "henan", "name": "河南" },
-    { "id": "hubei", "name": "湖北" },
-    { "id": "hunan", "name": "湖南" },
+    { "id": "jiangsu", "name": "江苏" },
     { "id": "guangdong", "name": "广东" },
-    { "id": "guangxi", "name": "广西" },
-    { "id": "hainan", "name": "海南" },
-    { "id": "chongqing", "name": "重庆" },
     { "id": "sichuan", "name": "四川" },
-    { "id": "guizhou", "name": "贵州" },
-    { "id": "yunnan", "name": "云南" },
-    { "id": "xizang", "name": "西藏" },
-    { "id": "shaanxi", "name": "陕西" },
-    { "id": "gansu", "name": "甘肃" },
-    { "id": "qinghai", "name": "青海" },
-    { "id": "ningxia", "name": "宁夏" },
-    { "id": "xinjiang", "name": "新疆" },
-    { "id": "xianggang", "name": "香港" },
-    { "id": "aomen", "name": "澳门" }
+    { "id": "hubei", "name": "湖北" },
+    { "id": "shandong", "name": "山东" }
   ],
   "schoolNatures": [
-    { "id": "all", "name": "全部" },
     { "id": "public", "name": "公办" },
-    { "id": "private", "name": "民办" }
+    { "id": "private", "name": "民办" },
+    { "id": "cooperation", "name": "中外合作" }
   ],
   "schoolCategories": [
-    { "id": "all", "name": "全部" },
-    { "id": "undergraduate", "name": "本科" },
-    { "id": "specialist", "name": "专科" },
-    { "id": "higher", "name": "(高职)" }
+    { "id": "comprehensive", "name": "综合类" },
+    { "id": "science", "name": "理工类" },
+    { "id": "normal", "name": "师范类" },
+    { "id": "language", "name": "语言类" },
+    { "id": "medicine", "name": "医药类" },
+    { "id": "finance", "name": "财经类" },
+    { "id": "agriculture", "name": "农林类" }
   ]
 }

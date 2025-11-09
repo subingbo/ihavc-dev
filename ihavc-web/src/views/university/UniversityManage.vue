@@ -1,0 +1,183 @@
+<template>
+  <div class="university-manage">
+    <!-- 页面标题 -->
+    <div class="page-header">
+      <h1 class="page-title">高校管理中心</h1>
+      <p class="page-subtitle">管理直播间、开放日和宣讲活动</p>
+    </div>
+
+    <!-- 用户信息卡片 -->
+    <el-card class="user-info-card" v-if="mockUserStore.universityInfo">
+      <div class="user-info">
+        <el-avatar
+          :size="60"
+          :src="mockUserStore.avatar"
+          :fit="cover"
+        />
+        <div class="info-content">
+          <h3>{{ mockUserStore.nickName }}</h3>
+          <p>{{ mockUserStore.universityInfo.universityName }}</p>
+          <el-tag type="success">{{ mockUserStore.userTypeDisplayName }}</el-tag>
+        </div>
+      </div>
+    </el-card>
+
+    <!-- 管理模块选项卡 -->
+    <el-card class="main-content">
+      <el-tabs v-model="activeTab" type="border-card">
+        <!-- 直播间管理 -->
+        <el-tab-pane label="直播间管理" name="livestream">
+          <template #label>
+            <span class="tab-label">
+              <el-icon><VideoCamera /></el-icon>
+              直播间管理
+            </span>
+          </template>
+          <LivestreamManage />
+        </el-tab-pane>
+
+        <!-- 高校开放日管理 -->
+        <el-tab-pane label="高校开放日管理" name="openday">
+          <template #label>
+            <span class="tab-label">
+              <el-icon><Calendar /></el-icon>
+              高校开放日管理
+            </span>
+          </template>
+          <OpenDayManage />
+        </el-tab-pane>
+
+        <!-- 中学宣讲管理 -->
+        <el-tab-pane label="中学宣讲管理" name="lecture">
+          <template #label>
+            <span class="tab-label">
+              <el-icon><Promotion /></el-icon>
+              中学宣讲管理
+            </span>
+          </template>
+          <LectureManage />
+        </el-tab-pane>
+      </el-tabs>
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { VideoCamera, Calendar, Promotion } from '@element-plus/icons-vue'
+import useMockUserStore from '@/store/modules/user-mock'
+import LivestreamManage from './components/LivestreamManage.vue'
+import OpenDayManage from './components/OpenDayManage.vue'
+import LectureManage from './components/LectureManage.vue'
+
+// 组件名称
+defineOptions({
+  name: 'UniversityManage'
+})
+
+// 状态管理
+const mockUserStore = useMockUserStore()
+const activeTab = ref('livestream')
+
+// 页面初始化
+onMounted(() => {
+  // 确保用户已登录且是高校用户
+  if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+    ElMessage.error('您没有权限访问此页面')
+    return
+  }
+})
+</script>
+
+<style scoped>
+.university-manage {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 84px);
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  font-size: 16px;
+  color: #7f8c8d;
+  margin: 0;
+}
+
+.user-info-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.info-content h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  color: #2c3e50;
+}
+
+.info-content p {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #7f8c8d;
+}
+
+.main-content {
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.tab-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 选项卡内容区域样式 */
+:deep(.el-tabs__content) {
+  padding: 20px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .university-manage {
+    padding: 15px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+
+  .user-info {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+  }
+
+  .info-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</style>

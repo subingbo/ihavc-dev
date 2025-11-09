@@ -20,8 +20,18 @@
             <span>返回开放日详情</span>
           </div>
           <div class="title-info" v-if="data">
-            <h1 class="page-title">{{ data.sessionInfo.title }}</h1>
-            <span class="subtitle">{{ data.universityInfo.name }} - {{ data.collegeInfo.name }}</span>
+            <div class="university-info">
+              <img
+                class="university-logo"
+                :src="data.universityInfo.logo"
+                :alt="data.universityInfo.name + '校徽'"
+                @error="handleLogoError"
+              />
+              <div class="university-details">
+                <h1 class="page-title">{{ data.sessionInfo.title }}</h1>
+                <span class="subtitle">{{ data.universityInfo.name }} - {{ data.collegeInfo.name }}</span>
+              </div>
+            </div>
             <span class="viewers">{{ data.sessionInfo.viewerCount || viewerCount }}人观看</span>
           </div>
         </div>
@@ -289,11 +299,21 @@
               <!-- 头部状态区域 -->
               <div class="chat-header-new">
                 <div class="session-info" v-if="data">
-                  <h2 class="session-title">{{ data.sessionInfo.title }}</h2>
-                  <div class="session-meta">
-                    <span class="university-name">{{ data.universityInfo.name }}</span>
-                    <span class="separator">•</span>
-                    <span class="college-name">{{ data.collegeInfo.name }}</span>
+                  <div class="session-university-info">
+                    <img
+                      class="session-university-logo"
+                      :src="data.universityInfo.logo"
+                      :alt="data.universityInfo.name + '校徽'"
+                      @error="handleLogoError"
+                    />
+                    <div class="session-details">
+                      <h2 class="session-title">{{ data.sessionInfo.title }}</h2>
+                      <div class="session-meta">
+                        <span class="university-name">{{ data.universityInfo.name }}</span>
+                        <span class="separator">•</span>
+                        <span class="college-name">{{ data.collegeInfo.name }}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -911,6 +931,12 @@ const formatNumber = (num) => {
   return num.toString()
 }
 
+// 处理校徽加载错误
+const handleLogoError = (event) => {
+  // 设置默认校徽图片
+  event.target.src = 'https://static-data.gaokao.cn/upload/logo/default.jpg'
+}
+
 // 生命周期
 onMounted(() => {
   findCollegeById(collegeId.value)
@@ -993,7 +1019,30 @@ onMounted(() => {
 .title-info {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
+}
+
+.university-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.university-logo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: white;
+}
+
+.university-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .page-title {
@@ -1776,6 +1825,26 @@ onMounted(() => {
 
 .session-info {
   margin-bottom: 20px;
+}
+
+.session-university-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.session-university-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f0f0f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
+.session-details {
+  flex: 1;
 }
 
 .session-title {
@@ -3288,7 +3357,25 @@ onMounted(() => {
   .title-info {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 12px;
+  }
+
+  .university-info {
+    gap: 12px;
+  }
+
+  .university-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .session-university-info {
+    gap: 12px;
+  }
+
+  .session-university-logo {
+    width: 40px;
+    height: 40px;
   }
 
   .info-grid {

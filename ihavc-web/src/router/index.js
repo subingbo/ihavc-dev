@@ -2,6 +2,8 @@ import { createWebHistory, createRouter } from 'vue-router'
 /* Layout */
 import Layout from '@/layout'
 import WebLayout from '@/layout/components/WebLayout.vue'
+// 导入路由守卫设置函数
+import { setupRouterGuards } from './guards'
 
 /**
  * Note: 路由配置项
@@ -177,6 +179,17 @@ export const constantRoutes = [
         component: () => import('@/views/web/UnifiedAuth.vue'),
         name: 'UnifiedAuth',
         meta: { title: '统一认证' }
+      },
+      // 高校管理页面
+      {
+        path: 'university-manage',
+        component: () => import('@/views/university/UniversityManage.vue'),
+        name: 'UniversityManage',
+        meta: {
+          title: '高校管理中心',
+          requiresAuth: true,
+          allowedRoles: ['university', 'college']
+        }
       }
     ]
   },
@@ -204,5 +217,8 @@ const router = createRouter({
     return { top: 0 }
   },
 })
+
+// 设置路由守卫
+setupRouterGuards(router)
 
 export default router

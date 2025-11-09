@@ -3,8 +3,8 @@
     <!-- 顶部Tab栏 -->
     <div class="top-tabs">
       <div class="tabs-container">
-        <div 
-          v-for="tab in topTabs" 
+        <div
+          v-for="tab in topTabs"
           :key="tab.id"
           :class="['tab-item', { active: activeTopTab === tab.id }]"
           @click="setActiveTopTab(tab.id)"
@@ -17,124 +17,18 @@
     <!-- 分类导航 -->
     <div class="category-nav">
       <div class="card">
-        <!-- 筛选条件 -->
-        <div class="filter-section">
-          <div class="filter-item">
-            <span class="filter-label">院校所属:</span>
-            <div class="filter-options">
-              <a
-                  class="filter-option"
-                  :class="{ active: selectedLocation === 'all' }"
-                  href="#"
-                  @click.prevent="selectedLocation = 'all'"
-              >
-                全部
-              </a>
-              <a
-                  v-for="location in locations"
-                  :key="location.id"
-                  class="filter-option"
-                  :class="{ active: selectedLocation === location.id }"
-                  href="#"
-                  @click.prevent="selectedLocation = location.id"
-              >
-                {{ location.name }}
-              </a>
-            </div>
-          </div>
-
-          <div class="filter-item">
-            <span class="filter-label">办学性质:</span>
-            <div class="filter-options">
-              <a
-                  class="filter-option"
-                  :class="{ active: selectedNature === 'all' }"
-                  href="#"
-                  @click.prevent="selectedNature = 'all'"
-              >
-                全部
-              </a>
-              <a
-                  v-for="nature in schoolNatures"
-                  :key="nature.id"
-                  class="filter-option"
-                  :class="{ active: selectedNature === nature.id }"
-                  href="#"
-                  @click.prevent="selectedNature = nature.id"
-              >
-                {{ nature.name }}
-              </a>
-            </div>
-          </div>
-
-          <div class="filter-item">
-            <span class="filter-label">学校类别:</span>
-            <div class="filter-options">
-              <a
-                  class="filter-option"
-                  :class="{ active: selectedCategory === 'all' }"
-                  href="#"
-                  @click.prevent="selectedCategory = 'all'"
-              >
-                全部
-              </a>
-              <a
-                  v-for="category in schoolCategories"
-                  :key="category.id"
-                  class="filter-option"
-                  :class="{ active: selectedCategory === category.id }"
-                  href="#"
-                  @click.prevent="selectedCategory = category.id"
-              >
-                {{ category.name }}
-              </a>
-            </div>
-          </div>
-
-          <!-- 举办时间 -->
-          <div class="filter-item">
-            <span class="filter-label">举办时间:</span>
-            <div class="filter-options">
-              <div class="date-range-picker">
-                <el-date-picker
-                  v-model="startTime"
-                  type="datetime"
-                  placeholder="开始时间"
-                  format="YYYY-MM-DD HH:mm"
-                  value-format="YYYY-MM-DD HH:mm:ss"
-                  class="date-picker"
-                  size="default"
-                />
-                <span class="date-separator">至</span>
-                <el-date-picker
-                  v-model="endTime"
-                  type="datetime"
-                  placeholder="结束时间"
-                  format="YYYY-MM-DD HH:mm"
-                  value-format="YYYY-MM-DD HH:mm:ss"
-                  class="date-picker"
-                  size="default"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- 已选筛选条件 -->
-          <div v-if="hasActiveFilters" class="active-filters">
-            <span class="filter-label">已选条件:</span>
-            <div class="active-filter-tags">
-              <span
-                  v-for="filter in activeFilters"
-                  :key="filter.type + filter.value"
-                  class="active-filter-tag"
-              >
-                {{ filter.text }}
-                <el-icon @click="removeFilter(filter.type, filter.value)"><Close /></el-icon>
-              </span>
-              <a href="#" @click.prevent="clearAllFilters" class="clear-all">清空所有</a>
-            </div>
-          </div>
-        </div>
+        <!-- 使用高校筛选组件 -->
+        <UniversityFilterSection
+          v-model="filters"
+          :provinces="provinces"
+          :university-types="universityTypes"
+          :school-types="schoolTypes"
+          :school-levels="schoolLevels"
+          :university-features="universityFeatures"
+          :departments="departments"
+          :other-tags="otherTags"
+          :show-date-filter="true"
+        />
       </div>
     </div>
         
@@ -171,7 +65,11 @@
             >
                 <div class="school-header">
                     <div class="school-logo">
-                        <img :src="stream.logo" :alt="stream.institution">
+                        <img
+                            :src="stream.logo"
+                            :alt="stream.institution + '校徽'"
+                            @error="handleLogoError"
+                        >
                     </div>
                     <div class="school-info">
                         <h3 class="school-name">{{ stream.institution }}</h3>
@@ -213,7 +111,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import router from '../../router'
-import { Close } from '@element-plus/icons-vue'
+import UniversityFilterSection from '../../components/Common/UniversityFilterSection.vue'
 import streamsData from '../../data/streams.json'
 
 // 顶部Tab数据
@@ -225,20 +123,55 @@ const topTabs = ref([
 
 const activeTopTab = ref('schools')
 
-// 从JSON文件加载筛选数据
-const locations = ref(streamsData.locations)
-const schoolNatures = ref(streamsData.schoolNatures)
-const schoolCategories = ref(streamsData.schoolCategories)
+// 高校筛选数据
+const provinces = ref([
+  '北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江',
+  '上海', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南',
+  '湖北', '湖南', '广东', '广西', '海南', '重庆', '四川', '贵州',
+  '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '香港',
+  '澳门', '台湾'
+])
 
-// 选中状态
-const selectedLocation = ref('all')
-const selectedNature = ref('all')
-const selectedCategory = ref('all')
+const universityTypes = ref([
+  '综合', '理工', '农林', '医药', '师范', '语言', '财经', '政法',
+  '体育', '艺术', '民族', '军事'
+])
+
+const schoolTypes = ref([
+  '公办', '民办'
+])
+
+const schoolLevels = ref([
+  '本科', '专科(高职)', '公办', '民办', '中外合作办学', '内地与港澳台地区合作办学'
+])
+
+const universityFeatures = ref([
+  '985', '211', '双一流', '101计划', 'C9', 'E9', '国防七子',
+  '五院四系', '两电一邮', '八大美院', '华东五虎'
+])
+
+const departments = ref([
+  '教育部', '中央部委', '原中央部委'
+])
+
+const otherTags = ref([
+  '保研资格', '国际本科', '军校', '警校'
+])
+
+// 筛选状态 - 使用高校筛选对象
+const filters = ref({
+  province: '全部',
+  type: '全部',
+  schoolType: '全部',
+  level: '全部',
+  feature: '全部',
+  department: '全部',
+  tag: '全部',
+  startTime: '',
+  endTime: ''
+})
+
 const searchQuery = ref('')
-
-// 时间筛选
-const startTime = ref('')
-const endTime = ref('')
 
 // 从JSON文件加载直播数据
 const allStreamsData = ref(streamsData.streams)
@@ -247,23 +180,43 @@ const allStreamsData = ref(streamsData.streams)
 const filteredStreams = computed(() => {
     let filtered = allStreamsData.value
 
-    // 根据地区筛选
-    if (selectedLocation.value !== 'all') {
-        filtered = filtered.filter(stream => stream.location === selectedLocation.value)
+    // 根据省份筛选
+    if (filters.value.province !== '全部') {
+        filtered = filtered.filter(stream => stream.location === filters.value.province)
     }
 
-    // 根据办学性质筛选
-    if (selectedNature.value !== 'all') {
-        filtered = filtered.filter(stream => stream.nature === selectedNature.value)
+    // 根据院校类型筛选
+    if (filters.value.type !== '全部') {
+        filtered = filtered.filter(stream => stream.category === filters.value.type)
     }
 
-    // 根据学校类别筛选
-    if (selectedCategory.value !== 'all') {
-        filtered = filtered.filter(stream => stream.category === selectedCategory.value)
+    // 根据办学类型筛选
+    if (filters.value.schoolType !== '全部') {
+        filtered = filtered.filter(stream => stream.nature === filters.value.schoolType)
+    }
+
+    // 根据办学层次筛选
+    if (filters.value.level !== '全部') {
+        filtered = filtered.filter(stream => stream.level === filters.value.level)
+    }
+
+    // 根据院校特色筛选
+    if (filters.value.feature !== '全部') {
+        filtered = filtered.filter(stream => stream.tags && stream.tags.includes(filters.value.feature))
+    }
+
+    // 根据所属部委筛选
+    if (filters.value.department !== '全部') {
+        filtered = filtered.filter(stream => stream.department === filters.value.department)
+    }
+
+    // 根据其他标签筛选
+    if (filters.value.tag !== '全部') {
+        filtered = filtered.filter(stream => stream.tags && stream.tags.includes(filters.value.tag))
     }
 
     // 时间范围筛选
-    if (startTime.value || endTime.value) {
+    if (filters.value.startTime || filters.value.endTime) {
         filtered = filtered.filter(stream => {
             if (!stream.liveSessions || stream.liveSessions.length === 0) return false
 
@@ -280,15 +233,15 @@ const filteredStreams = computed(() => {
                 // 构建完整的开始时间
                 const sessionStartDateTime = new Date(`${datePart} ${startTimeStr}:00`)
 
-                if (startTime.value && endTime.value) {
-                    const start = new Date(startTime.value)
-                    const end = new Date(endTime.value)
+                if (filters.value.startTime && filters.value.endTime) {
+                    const start = new Date(filters.value.startTime)
+                    const end = new Date(filters.value.endTime)
                     return sessionStartDateTime >= start && sessionStartDateTime <= end
-                } else if (startTime.value) {
-                    const start = new Date(startTime.value)
+                } else if (filters.value.startTime) {
+                    const start = new Date(filters.value.startTime)
                     return sessionStartDateTime >= start
-                } else if (endTime.value) {
-                    const end = new Date(endTime.value)
+                } else if (filters.value.endTime) {
+                    const end = new Date(filters.value.endTime)
                     return sessionStartDateTime <= end
                 }
                 return true
@@ -336,60 +289,6 @@ const allStreams = computed(() => {
     return filtered
 })
 
-// 已激活的筛选条件
-const activeFilters = computed(() => {
-  const filters = []
-
-  if (selectedLocation.value !== 'all') {
-    const location = locations.value.find(loc => loc.id === selectedLocation.value)
-    filters.push({
-      type: 'location',
-      value: selectedLocation.value,
-      text: `地区: ${location ? location.name : selectedLocation.value}`
-    })
-  }
-
-  if (selectedNature.value !== 'all') {
-    const nature = schoolNatures.value.find(n => n.id === selectedNature.value)
-    filters.push({
-      type: 'nature',
-      value: selectedNature.value,
-      text: `性质: ${nature ? nature.name : selectedNature.value}`
-    })
-  }
-
-  if (selectedCategory.value !== 'all') {
-    const category = schoolCategories.value.find(c => c.id === selectedCategory.value)
-    filters.push({
-      type: 'category',
-      value: selectedCategory.value,
-      text: `类别: ${category ? category.name : selectedCategory.value}`
-    })
-  }
-
-  if (startTime.value) {
-    filters.push({
-      type: 'startTime',
-      value: startTime.value,
-      text: `开始时间: ${startTime.value}`
-    })
-  }
-
-  if (endTime.value) {
-    filters.push({
-      type: 'endTime',
-      value: endTime.value,
-      text: `结束时间: ${endTime.value}`
-    })
-  }
-
-  return filters
-})
-
-// 是否有激活的筛选条件
-const hasActiveFilters = computed(() => {
-  return activeFilters.value.length > 0
-})
 
 // 方法
 const setActiveTopTab = (tabId) => {
@@ -455,33 +354,6 @@ const handleSearch = () => {
     // 执行搜索逻辑
 }
 
-const removeFilter = (type, value) => {
-  switch(type) {
-    case 'location':
-      selectedLocation.value = 'all'
-      break
-    case 'nature':
-      selectedNature.value = 'all'
-      break
-    case 'category':
-      selectedCategory.value = 'all'
-      break
-    case 'startTime':
-      startTime.value = ''
-      break
-    case 'endTime':
-      endTime.value = ''
-      break
-  }
-}
-
-const clearAllFilters = () => {
-  selectedLocation.value = 'all'
-  selectedNature.value = 'all'
-  selectedCategory.value = 'all'
-  startTime.value = ''
-  endTime.value = ''
-}
 
 // 点击直播卡片跳转
 const goToLiveDetail = (liveID) => {
@@ -505,6 +377,12 @@ const goToLiveDetail = (liveID) => {
             }
         })
     }
+}
+
+// 处理校徽加载错误
+const handleLogoError = (event) => {
+    // 设置默认校徽图片
+    event.target.src = 'https://static-data.gaokao.cn/upload/logo/default.jpg'
 }
 
 onMounted(() => {
