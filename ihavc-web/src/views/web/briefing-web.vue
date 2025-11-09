@@ -63,6 +63,7 @@
                 class="stream-card"
                 @click="goToLiveDetail(stream.id)"
             >
+  
                 <div class="school-header">
                     <div class="school-logo">
                         <img
@@ -100,8 +101,18 @@
                             </div>
                         </div>
                     </div>
-                    <div class="stream-detail-link">
-                        查看详情 >
+                    <div class="stream-actions">
+                        <div class="stream-detail-link" @click.stop="goToLiveDetail(stream.id)">
+                            查看详情 >
+                        </div>
+                        <!-- 管理直播按钮 -->
+                        <button
+                            v-if="isMyLivestream(stream)"
+                            class="manage-livestream-btn"
+                            @click.stop="goToLivestreamManage"
+                        >
+                            管理直播
+                        </button>
                     </div>
                 </div>
             </div>
@@ -113,6 +124,7 @@ import { ref, computed, onMounted } from 'vue'
 import router from '../../router'
 import UniversityFilterSection from '../../components/Common/UniversityFilterSection.vue'
 import streamsData from '../../data/streams.json'
+import useMockUserStore from '@/store/modules/user-mock'
 
 // 顶部Tab数据
 const topTabs = ref([
@@ -175,6 +187,9 @@ const searchQuery = ref('')
 
 // 从JSON文件加载直播数据
 const allStreamsData = ref(streamsData.streams)
+
+// 用户状态管理
+const mockUserStore = useMockUserStore()
 
 // 根据筛选条件和tab筛选直播数据
 const filteredStreams = computed(() => {
@@ -347,6 +362,36 @@ const getPrimarySessionViewers = (liveSessions) => {
 const getSessionCountByStatus = (liveSessions, status) => {
     if (!liveSessions || liveSessions.length === 0) return 0
     return liveSessions.filter(session => session.status === status).length
+}
+
+// 检查直播是否属于当前用户
+const isMyLivestream = (stream) => {
+    if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+        return false
+    }
+
+    // 如果用户有高校信息，检查是否匹配
+    if (mockUserStore.universityInfo) {
+        return stream.institution === mockUserStore.universityInfo.universityName
+    }
+
+    // 如果用户有学院信息，检查是否匹配
+    if (mockUserStore.collegeInfo) {
+        return stream.institution === mockUserStore.collegeInfo.collegeName
+    }
+
+    return false
+}
+
+
+// 跳转到直播管理页面
+const goToLivestreamManage = () => {
+    router.push({
+        name: 'UniversityManage',
+        query: { tab: 'livestream' }
+    }).catch(err => {
+        console.error('跳转失败:', err)
+    })
 }
 
 const handleSearch = () => {
@@ -798,12 +843,48 @@ filter
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
-    margin-top: auto;
+    flex: 1;
 }
 
 .stream-detail-link:hover {
     color: #e55a00;
     transform: translateX(2px);
+}
+
+
+/* 直播卡片操作区域 */
+.stream-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    gap: 12px;
+}
+
+/* 管理直播按钮样式 */
+.manage-livestream-btn {
+    background: linear-gradient(135deg, #FF7800, #FF9D4D);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.manage-livestream-btn:hover {
+    background: linear-gradient(135deg, #E65C00, #FF7800);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
+}
+
+.manage-livestream-btn:active {
+    transform: translateY(0);
 }
 
 /* 空状态样式 */

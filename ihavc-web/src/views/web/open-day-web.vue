@@ -34,6 +34,7 @@
             class="open-day-card"
             @click="goToOpenDayDetail(openDay)"
           >
+  
             <div class="open-day-header">
               <img class="university-logo" :src="openDay.universityLogo" :alt="openDay.universityName" />
               <div class="university-info">
@@ -82,6 +83,16 @@
                 </span>
               </div>
             </div>
+
+            <!-- 管理按钮区域 -->
+            <div v-if="isMyOpenDay(openDay)" class="open-day-actions">
+              <button
+                class="manage-open-day-btn"
+                @click.stop="goToOpenDayManage"
+              >
+                开放日管理
+              </button>
+            </div>
           </div>
         </div>
 
@@ -109,11 +120,15 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import UniversityFilterSection from '@/components/Common/UniversityFilterSection.vue'
 import lectureDataJson from '@/data/lectureData.json'
+import useMockUserStore from '@/store/modules/user-mock'
 
 // 从JSON获取高校数据
 const universities = computed(() => lectureDataJson.universities || [])
 
 const router = useRouter()
+
+// 用户状态管理
+const mockUserStore = useMockUserStore()
 
 // 响应式数据
 const searchKeyword = ref('')
@@ -319,6 +334,36 @@ const getStatusClass = (status) => {
     default:
       return 'status-default'
   }
+}
+
+// 检查开放日是否属于当前用户
+const isMyOpenDay = (openDay) => {
+    if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+        return false
+    }
+
+    // 如果用户有高校信息，检查是否匹配
+    if (mockUserStore.universityInfo) {
+        return openDay.universityName === mockUserStore.universityInfo.universityName
+    }
+
+    // 如果用户有学院信息，检查是否匹配
+    if (mockUserStore.collegeInfo) {
+        return openDay.universityName === mockUserStore.collegeInfo.universityName
+    }
+
+    return false
+}
+
+
+// 跳转到开放日管理页面
+const goToOpenDayManage = () => {
+    router.push({
+        name: 'UniversityManage',
+        query: { tab: 'openday' }
+    }).catch(err => {
+        console.error('跳转失败:', err)
+    })
 }
 
 // 方法
@@ -686,6 +731,40 @@ onMounted(() => {
   font-size: 11px;
   font-weight: 500;
   border: 1px solid #FFE0B2;
+}
+
+
+/* 开放日管理按钮区域 */
+.open-day-actions {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #F0F0F0;
+    text-align: center;
+}
+
+/* 开放日管理按钮样式 */
+.manage-open-day-btn {
+    background: linear-gradient(135deg, #FF7800, #FF9D4D);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+    width: 100%;
+}
+
+.manage-open-day-btn:hover {
+    background: linear-gradient(135deg, #E65C00, #FF7800);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
+}
+
+.manage-open-day-btn:active {
+    transform: translateY(0);
 }
 
 /* 分页区域 */

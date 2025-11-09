@@ -184,7 +184,7 @@
             v-for="lecture in filteredLectureList"
             :key="lecture.id"
             class="lecture-card"
-            @click="goToLectureDetail(lecture)"
+            @click="handleLectureClick(lecture)"
           >
             <div class="lecture-header">
               <img class="school-logo" :src="lecture.schoolLogo" :alt="lecture.schoolName" />
@@ -194,7 +194,7 @@
               </div>
               <div class="lecture-status">
                 <span class="status-tag" :class="getStatusClass(lecture.status)">
-                  {{ lecture.status }}
+                  {{ getLectureButtonText(lecture) }}
                 </span>
               </div>
             </div>
@@ -242,8 +242,12 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close } from '@element-plus/icons-vue'
+import useMockUserStore from '@/store/modules/user-mock'
 
 const router = useRouter()
+
+// 用户状态管理
+const mockUserStore = useMockUserStore()
 
 // 响应式数据
 const searchKeyword = ref('')
@@ -625,6 +629,75 @@ const getStatusClass = (status) => {
     default:
       return 'status-default'
   }
+}
+
+// 检查用户是否为高校用户
+const isUniversityUser = () => {
+  return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
+}
+
+// 获取宣讲会按钮文本
+const getLectureButtonText = (lecture) => {
+  if (!isUniversityUser()) {
+    // 非高校用户显示状态文本
+    switch (lecture.status) {
+      case '报名中':
+        return '即将开始'
+      case '进入':
+        return '正在进行'
+      case '已结束':
+        return '已结束'
+      default:
+        return lecture.status
+    }
+  } else {
+    // 高校用户显示操作文本
+    switch (lecture.status) {
+      case '报名中':
+        return '立即报名'
+      case '进入':
+        return '进入'
+      case '已结束':
+        return '已结束'
+      default:
+        return lecture.status
+    }
+  }
+}
+
+// 处理宣讲会卡片点击
+const handleLectureClick = (lecture) => {
+  if (!isUniversityUser()) {
+    // 非高校用户直接跳转到详情页
+    goToLectureDetail(lecture)
+  } else {
+    // 高校用户根据状态处理
+    if (lecture.status === '报名中') {
+      // 跳转到高校管理页面的中学宣讲模块
+      router.push({
+        name: 'UniversityManage',
+        query: { tab: 'lecture' }
+      }).catch(err => {
+        console.error('跳转失败:', err)
+      })
+    } else if (lecture.status === '进入') {
+      // 跳转到详情页
+      goToLectureDetail(lecture)
+    } else {
+      // 已结束状态，跳转到详情页
+      goToLectureDetail(lecture)
+    }
+  }
+}
+
+// 跳转到宣讲管理页面
+const goToLectureManage = () => {
+  router.push({
+    name: 'UniversityManage',
+    query: { tab: 'lecture' }
+  }).catch(err => {
+    console.error('跳转失败:', err)
+  })
 }
 
 // 方法

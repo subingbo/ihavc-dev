@@ -63,9 +63,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { VideoCamera, Calendar, Promotion } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import useMockUserStore from '@/store/modules/user-mock'
 import LivestreamManage from './components/LivestreamManage.vue'
 import OpenDayManage from './components/OpenDayManage.vue'
@@ -79,7 +80,16 @@ defineOptions({
 // 状态管理
 const mockUserStore = useMockUserStore()
 const router = useRouter()
+const route = useRoute()
 const activeTab = ref('livestream')
+
+// 处理查询参数设置活跃tab
+const setActiveTabFromQuery = () => {
+  const tabParam = route.query.tab
+  if (tabParam && ['livestream', 'openday', 'lecture'].includes(tabParam)) {
+    activeTab.value = tabParam
+  }
+}
 
 // 页面初始化
 onMounted(() => {
@@ -96,7 +106,20 @@ onMounted(() => {
     router.push(mockUserStore.getHomeRoute())
     return
   }
+
+  // 处理查询参数
+  setActiveTabFromQuery()
 })
+
+// 监听路由查询参数变化
+watch(
+  () => route.query.tab,
+  (newTab) => {
+    if (newTab && ['livestream', 'openday', 'lecture'].includes(newTab)) {
+      activeTab.value = newTab
+    }
+  }
+)
 </script>
 
 <style scoped>
