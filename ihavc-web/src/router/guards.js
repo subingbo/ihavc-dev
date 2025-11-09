@@ -21,7 +21,11 @@ export function setupRouterGuards(routerInstance) {
     '/briefing',
     '/lecture',
     '/open-day',
-    '/404'
+    '/404',
+    '/profile',
+    '/university-profile',
+    '/college-profile',
+    '/school-profile'
   ]
 
   // 路由前置守卫
@@ -57,9 +61,13 @@ export function setupRouterGuards(routerInstance) {
         // 使用权限工具检查路由访问权限
         if (!canAccessRoute(to)) {
           ElMessage.error('您没有权限访问此页面')
-          // 根据用户角色跳转到对应页面
+          // 避免死循环：如果目标页面已经是用户首页，则不进行重定向
           const homeRoute = getUserHomeRoute()
-          next({ path: homeRoute })
+          if (to.path === homeRoute) {
+            next(false) // 取消导航
+            return
+          }
+          next({ path: homeRoute, replace: true })
           return
         }
 

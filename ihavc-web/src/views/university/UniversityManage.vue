@@ -12,7 +12,7 @@
         <el-avatar
           :size="60"
           :src="mockUserStore.avatar"
-          :fit="cover"
+          fit="cover"
         />
         <div class="info-content">
           <h3>{{ mockUserStore.nickName }}</h3>
@@ -64,6 +64,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { VideoCamera, Calendar, Promotion } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 import LivestreamManage from './components/LivestreamManage.vue'
@@ -77,13 +78,22 @@ defineOptions({
 
 // 状态管理
 const mockUserStore = useMockUserStore()
+const router = useRouter()
 const activeTab = ref('livestream')
 
 // 页面初始化
 onMounted(() => {
-  // 确保用户已登录且是高校用户
-  if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+  // 路由守卫已经处理了权限检查，这里只需要做额外的验证
+  if (!mockUserStore.isLoggedIn) {
+    ElMessage.error('请先登录')
+    router.push('/login')
+    return
+  }
+
+  if (!mockUserStore.isUniversityRelated) {
     ElMessage.error('您没有权限访问此页面')
+    // 跳转到用户对应的首页
+    router.push(mockUserStore.getHomeRoute())
     return
   }
 })

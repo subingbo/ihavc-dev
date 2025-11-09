@@ -277,34 +277,84 @@
     <el-dialog
       v-model="showLecturerDialog"
       title="指派宣讲负责人"
-      width="400px"
+      width="600px"
     >
-      <el-form :model="lecturerForm" label-width="80px">
-        <el-form-item label="负责人" required>
+      <div class="lecturer-selector">
+        <!-- 搜索框 -->
+        <div class="search-section">
           <el-input
-            v-model="lecturerForm.name"
-            placeholder="请输入负责人姓名"
-          />
-        </el-form-item>
-        <el-form-item label="联系电话" required>
-          <el-input
-            v-model="lecturerForm.phone"
-            placeholder="请输入联系电话"
-          />
-        </el-form-item>
-        <el-form-item label="职务">
-          <el-input
-            v-model="lecturerForm.position"
-            placeholder="请输入职务"
-          />
-        </el-form-item>
-      </el-form>
+            v-model="lecturerSearchKeyword"
+            placeholder="搜索宣讲负责人姓名"
+            clearable
+            @input="handleLecturerSearch"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </div>
+
+        <!-- 负责人列表 -->
+        <div class="lecturer-list" v-loading="loadingLecturers">
+          <div
+            v-for="lecturer in filteredLecturers"
+            :key="lecturer.id"
+            class="lecturer-item"
+            :class="{ 'selected': selectedLecturer?.id === lecturer.id }"
+            @click="selectLecturer(lecturer)"
+          >
+            <div class="lecturer-avatar">
+              <el-avatar :size="40">{{ lecturer.name.charAt(0) }}</el-avatar>
+            </div>
+            <div class="lecturer-info">
+              <div class="lecturer-name">{{ lecturer.name }}</div>
+              <div class="lecturer-details">
+                <span class="lecturer-position">{{ lecturer.position }}</span>
+                <span class="lecturer-college">{{ lecturer.college }}</span>
+                <span class="lecturer-phone">{{ lecturer.phone }}</span>
+              </div>
+            </div>
+            <div class="lecturer-select">
+              <el-icon v-if="selectedLecturer?.id === lecturer.id" color="#409eff">
+                <Check />
+              </el-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- 空状态 -->
+        <el-empty
+          v-if="filteredLecturers.length === 0 && !loadingLecturers"
+          description="未找到匹配的负责人"
+          :image-size="120"
+        />
+
+        <!-- 选中信息显示 -->
+        <div class="selected-info" v-if="selectedLecturer">
+          <el-divider content-position="left">已选负责人信息</el-divider>
+          <div class="selected-details">
+            <el-descriptions :column="2" border>
+              <el-descriptions-item label="姓名">{{ selectedLecturer.name }}</el-descriptions-item>
+              <el-descriptions-item label="工号">{{ selectedLecturer.employeeId }}</el-descriptions-item>
+              <el-descriptions-item label="职位">{{ selectedLecturer.position }}</el-descriptions-item>
+              <el-descriptions-item label="所属部门">{{ selectedLecturer.college }}</el-descriptions-item>
+              <el-descriptions-item label="联系电话">{{ selectedLecturer.phone }}</el-descriptions-item>
+              <el-descriptions-item label="邮箱">{{ selectedLecturer.email }}</el-descriptions-item>
+            </el-descriptions>
+          </div>
+        </div>
+      </div>
 
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="showLecturerDialog = false">取消</el-button>
-          <el-button type="primary" @click="assignLecturer" :loading="assigningLecturer">
-            确定
+          <el-button
+            type="primary"
+            @click="assignLecturer"
+            :loading="assigningLecturer"
+            :disabled="!selectedLecturer"
+          >
+            确定指派
           </el-button>
         </div>
       </template>
@@ -338,6 +388,9 @@ const currentLecture = ref(null)
 const materialFiles = ref([])
 const uploadingMaterials = ref(false)
 const assigningLecturer = ref(false)
+const loadingLecturers = ref(false)
+const lecturerSearchKeyword = ref('')
+const selectedLecturer = ref(null)
 
 // 宣讲邀请数据（模拟数据）
 const lectureInvitations = ref([
@@ -389,6 +442,18 @@ const lectureInvitations = ref([
   }
 ])
 
+// 宣讲负责人列表（模拟数据）
+const allLecturers = ref([
+  { id: 1, name: '张教授', employeeId: 'L001', position: '招生办主任', college: '招生办公室', phone: '010-82529666', email: 'zhang@university.edu.cn' },
+  { id: 2, name: '李老师', employeeId: 'L002', position: '宣传部部长', college: '宣传部', phone: '010-82753266', email: 'li@university.edu.cn' },
+  { id: 3, name: '王主任', employeeId: 'L003', position: '学生处处长', college: '学生工作部', phone: '010-62751201', email: 'wang@university.edu.cn' },
+  { id: 4, name: '陈教授', employeeId: 'L004', position: '信息科学技术学院院长', college: '信息科学技术学院', phone: '010-82529888', email: 'chen@university.edu.cn' },
+  { id: 5, name: '刘老师', employeeId: 'L005', position: '国际交流处处长', college: '国际交流部', phone: '010-62754401', email: 'liu@university.edu.cn' },
+  { id: 6, name: '赵教授', employeeId: 'L006', position: '光华管理学院院长', college: '光华管理学院', phone: '010-82753122', email: 'zhao@university.edu.cn' },
+  { id: 7, name: '孙博士', employeeId: 'L007', position: '教务处副处长', college: '教务部', phone: '010-62753000', email: 'sun@university.edu.cn' },
+  { id: 8, name: '周老师', employeeId: 'L008', position: '研究生院副院长', college: '研究生院', phone: '010-62753276', email: 'zhou@university.edu.cn' }
+])
+
 // 表单数据
 const lecturerForm = reactive({
   name: '',
@@ -418,6 +483,20 @@ const filteredInvitations = computed(() => {
   }
 
   return filtered
+})
+
+// 过滤后的宣讲负责人列表
+const filteredLecturers = computed(() => {
+  if (!lecturerSearchKeyword.value) {
+    return allLecturers.value
+  }
+
+  return allLecturers.value.filter(lecturer =>
+    lecturer.name.includes(lecturerSearchKeyword.value) ||
+    lecturer.position.includes(lecturerSearchKeyword.value) ||
+    lecturer.college.includes(lecturerSearchKeyword.value) ||
+    lecturer.phone.includes(lecturerSearchKeyword.value)
+  )
 })
 
 // 方法
@@ -542,19 +621,28 @@ const uploadMaterialsSubmit = () => {
 
 const changeLecturer = (lecture) => {
   currentLecture.value = lecture
+  // 如果已有负责人，尝试在列表中找到并预选
   if (lecture.lecturer) {
-    Object.assign(lecturerForm, lecture.lecturer)
+    selectedLecturer.value = allLecturers.value.find(l => l.name === lecture.lecturer.name && l.phone === lecture.lecturer.phone) || null
   } else {
-    lecturerForm.name = ''
-    lecturerForm.phone = ''
-    lecturerForm.position = ''
+    selectedLecturer.value = null
   }
+  lecturerSearchKeyword.value = ''
   showLecturerDialog.value = true
 }
 
+// 宣讲负责人选择相关方法
+const handleLecturerSearch = () => {
+  // 搜索功能已通过计算属性实现
+}
+
+const selectLecturer = (lecturer) => {
+  selectedLecturer.value = lecturer
+}
+
 const assignLecturer = () => {
-  if (!lecturerForm.name.trim() || !lecturerForm.phone.trim()) {
-    ElMessage.warning('请填写负责人姓名和联系电话')
+  if (!selectedLecturer.value) {
+    ElMessage.warning('请选择一个宣讲负责人')
     return
   }
 
@@ -562,14 +650,15 @@ const assignLecturer = () => {
 
   setTimeout(() => {
     currentLecture.value.lecturer = {
-      name: lecturerForm.name,
-      phone: lecturerForm.phone,
-      position: lecturerForm.position
+      name: selectedLecturer.value.name,
+      phone: selectedLecturer.value.phone,
+      position: selectedLecturer.value.position
     }
 
     ElMessage.success('宣讲负责人指派成功')
     showLecturerDialog.value = false
     assigningLecturer.value = false
+    selectedLecturer.value = null
   }, 500)
 }
 
@@ -794,6 +883,89 @@ const completeLecture = (lecture) => {
   width: 100%;
 }
 
+/* 宣讲负责人选择弹窗样式 */
+.lecturer-selector {
+  min-height: 400px;
+}
+
+.search-section {
+  margin-bottom: 16px;
+}
+
+.lecturer-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.lecturer-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.lecturer-item:hover {
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+}
+
+.lecturer-item.selected {
+  background-color: #ecf5ff;
+  border-color: #409eff;
+}
+
+.lecturer-avatar {
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.lecturer-info {
+  flex: 1;
+}
+
+.lecturer-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.lecturer-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.lecturer-position,
+.lecturer-college,
+.lecturer-phone {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lecturer-select {
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.selected-info {
+  margin-top: 16px;
+}
+
+.selected-details {
+  margin-top: 8px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .toolbar {
@@ -827,6 +999,19 @@ const completeLecture = (lecture) => {
 
   .person-info {
     flex-wrap: wrap;
+  }
+
+  .lecturer-selector {
+    min-height: 350px;
+  }
+
+  .lecturer-list {
+    max-height: 200px;
+  }
+
+  .lecturer-details {
+    flex-direction: column;
+    gap: 4px;
   }
 }
 </style>

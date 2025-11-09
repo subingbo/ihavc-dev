@@ -275,28 +275,83 @@
     <el-dialog
       v-model="showAssignPersonDialog"
       title="指派学院负责人"
-      width="400px"
+      width="600px"
     >
-      <el-form :model="personForm" label-width="80px">
-        <el-form-item label="负责人" required>
+      <div class="person-selector">
+        <!-- 搜索框 -->
+        <div class="search-section">
           <el-input
-            v-model="personForm.personName"
-            placeholder="请输入负责人姓名"
-          />
-        </el-form-item>
-        <el-form-item label="联系电话">
-          <el-input
-            v-model="personForm.phoneNumber"
-            placeholder="请输入联系电话"
-          />
-        </el-form-item>
-      </el-form>
+            v-model="personSearchKeyword"
+            placeholder="搜索负责人姓名"
+            clearable
+            @input="handlePersonSearch"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </div>
+
+        <!-- 负责人列表 -->
+        <div class="person-list" v-loading="loadingPersons">
+          <div
+            v-for="person in filteredPersons"
+            :key="person.id"
+            class="person-item"
+            :class="{ 'selected': selectedPerson?.id === person.id }"
+            @click="selectPerson(person)"
+          >
+            <div class="person-avatar">
+              <el-avatar :size="40">{{ person.name.charAt(0) }}</el-avatar>
+            </div>
+            <div class="person-info">
+              <div class="person-name">{{ person.name }}</div>
+              <div class="person-details">
+                <span class="person-college">{{ person.college }}</span>
+                <span class="person-phone">{{ person.phone }}</span>
+              </div>
+            </div>
+            <div class="person-select">
+              <el-icon v-if="selectedPerson?.id === person.id" color="#409eff">
+                <Check />
+              </el-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- 空状态 -->
+        <el-empty
+          v-if="filteredPersons.length === 0 && !loadingPersons"
+          description="未找到匹配的负责人"
+          :image-size="120"
+        />
+
+        <!-- 选中信息显示 -->
+        <div class="selected-info" v-if="selectedPerson">
+          <el-divider content-position="left">已选负责人信息</el-divider>
+          <div class="selected-details">
+            <el-descriptions :column="2" border>
+              <el-descriptions-item label="姓名">{{ selectedPerson.name }}</el-descriptions-item>
+              <el-descriptions-item label="工号">{{ selectedPerson.employeeId }}</el-descriptions-item>
+              <el-descriptions-item label="所属学院">{{ selectedPerson.college }}</el-descriptions-item>
+              <el-descriptions-item label="联系电话">{{ selectedPerson.phone }}</el-descriptions-item>
+              <el-descriptions-item label="职称">{{ selectedPerson.title }}</el-descriptions-item>
+              <el-descriptions-item label="邮箱">{{ selectedPerson.email }}</el-descriptions-item>
+            </el-descriptions>
+          </div>
+        </div>
+      </div>
 
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="showAssignPersonDialog = false">取消</el-button>
-          <el-button type="primary" @click="confirmAssignPerson" :loading="assigningPerson">
-            确定
+          <el-button
+            type="primary"
+            @click="confirmAssignPerson"
+            :loading="assigningPerson"
+            :disabled="!selectedPerson"
+          >
+            确定指派
           </el-button>
         </div>
       </template>
@@ -308,7 +363,7 @@
 import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown
+  Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -332,6 +387,9 @@ const currentCollege = ref(null)
 const submitting = ref(false)
 const addingColleges = ref(false)
 const assigningPerson = ref(false)
+const loadingPersons = ref(false)
+const personSearchKeyword = ref('')
+const selectedPerson = ref(null)
 const formRef = ref()
 
 // 开放日列表数据（模拟数据）
@@ -409,6 +467,25 @@ const availableColleges = ref([
   { id: 14, name: '艺术学院' }
 ])
 
+// 负责人列表（模拟数据）
+const allPersons = ref([
+  { id: 1, name: '张教授', employeeId: 'P001', college: '信息科学技术学院', phone: '010-82529666', title: '教授', email: 'zhang@university.edu.cn' },
+  { id: 2, name: '李老师', employeeId: 'P002', college: '光华管理学院', phone: '010-82753266', title: '副教授', email: 'li@university.edu.cn' },
+  { id: 3, name: '王院长', employeeId: 'P003', college: '元培学院', phone: '010-62751201', title: '院长', email: 'wang@university.edu.cn' },
+  { id: 4, name: '陈教授', employeeId: 'P004', college: '信息科学技术学院', phone: '010-82529688', title: '教授', email: 'chen@university.edu.cn' },
+  { id: 5, name: '刘教授', employeeId: 'P005', college: '数学科学学院', phone: '010-62751800', title: '教授', email: 'liu@university.edu.cn' },
+  { id: 6, name: '赵老师', employeeId: 'P006', college: '物理学院', phone: '010-62751123', title: '讲师', email: 'zhao@university.edu.cn' },
+  { id: 7, name: '孙教授', employeeId: 'P007', college: '化学与分子工程学院', phone: '010-62751500', title: '教授', email: 'sun@university.edu.cn' },
+  { id: 8, name: '周老师', employeeId: 'P008', college: '生命科学学院', phone: '010-62759800', title: '副教授', email: 'zhou@university.edu.cn' },
+  { id: 9, name: '吴教授', employeeId: 'P009', college: '城市与环境学院', phone: '010-62751101', title: '教授', email: 'wu@university.edu.cn' },
+  { id: 10, name: '郑老师', employeeId: 'P010', college: '法学院', phone: '010-62751234', title: '讲师', email: 'zheng@university.edu.cn' },
+  { id: 11, name: '钱教授', employeeId: 'P011', college: '马克思主义学院', phone: '010-62751001', title: '教授', email: 'qian@university.edu.cn' },
+  { id: 12, name: '冯老师', employeeId: 'P012', college: '政府管理学院', phone: '010-62751688', title: '副教授', email: 'feng@university.edu.cn' },
+  { id: 13, name: '卫教授', employeeId: 'P013', college: '外国语学院', phone: '010-62751155', title: '教授', email: 'wei@university.edu.cn' },
+  { id: 14, name: '蒋老师', employeeId: 'P014', college: '艺术学院', phone: '010-62751999', title: '讲师', email: 'jiang@university.edu.cn' },
+  { id: 15, name: '沈教授', employeeId: 'P015', college: '中国语言文学系', phone: '010-62751023', title: '教授', email: 'shen@university.edu.cn' }
+])
+
 // 表单数据
 const form = reactive({
   title: '',
@@ -466,6 +543,19 @@ const filteredOpenDays = computed(() => {
   }
 
   return filtered
+})
+
+// 过滤后的负责人列表
+const filteredPersons = computed(() => {
+  if (!personSearchKeyword.value) {
+    return allPersons.value
+  }
+
+  return allPersons.value.filter(person =>
+    person.name.includes(personSearchKeyword.value) ||
+    person.college.includes(personSearchKeyword.value) ||
+    person.phone.includes(personSearchKeyword.value)
+  )
 })
 
 // 方法
@@ -548,15 +638,20 @@ const deleteOpenDay = (openDay) => {
 
 const assignPerson = (college) => {
   currentCollege.value = college
-  personForm.personName = ''
-  personForm.phoneNumber = ''
+  selectedPerson.value = null
+  personSearchKeyword.value = ''
   showAssignPersonDialog.value = true
 }
 
 const editPerson = (college) => {
   currentCollege.value = college
-  personForm.personName = college.personInCharge || ''
-  personForm.phoneNumber = college.phone || ''
+  // 如果已有负责人，尝试在列表中找到并预选
+  if (college.personInCharge) {
+    selectedPerson.value = allPersons.value.find(p => p.name === college.personInCharge && p.phone === college.phone) || null
+  } else {
+    selectedPerson.value = null
+  }
+  personSearchKeyword.value = ''
   showAssignPersonDialog.value = true
 }
 
@@ -613,21 +708,31 @@ const addColleges = () => {
   }, 500)
 }
 
+// 负责人选择相关方法
+const handlePersonSearch = () => {
+  // 搜索功能已通过计算属性实现
+}
+
+const selectPerson = (person) => {
+  selectedPerson.value = person
+}
+
 const confirmAssignPerson = () => {
-  if (!personForm.personName.trim()) {
-    ElMessage.warning('请输入负责人姓名')
+  if (!selectedPerson.value) {
+    ElMessage.warning('请选择一个负责人')
     return
   }
 
   assigningPerson.value = true
 
   setTimeout(() => {
-    currentCollege.value.personInCharge = personForm.personName
-    currentCollege.value.phone = personForm.phoneNumber
+    currentCollege.value.personInCharge = selectedPerson.value.name
+    currentCollege.value.phone = selectedPerson.value.phone
 
     ElMessage.success('负责人指派成功')
     showAssignPersonDialog.value = false
     assigningPerson.value = false
+    selectedPerson.value = null
   }, 500)
 }
 
@@ -848,6 +953,87 @@ const resetForm = () => {
   border-left: 4px solid #409eff;
 }
 
+/* 负责人选择弹窗样式 */
+.person-selector {
+  min-height: 400px;
+}
+
+.search-section {
+  margin-bottom: 16px;
+}
+
+.person-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.person-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.person-item:hover {
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+}
+
+.person-item.selected {
+  background-color: #ecf5ff;
+  border-color: #409eff;
+}
+
+.person-avatar {
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.person-info {
+  flex: 1;
+}
+
+.person-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.person-details {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.person-college,
+.person-phone {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.person-select {
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.selected-info {
+  margin-top: 16px;
+}
+
+.selected-details {
+  margin-top: 8px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .toolbar {
@@ -876,6 +1062,19 @@ const resetForm = () => {
 
   .colleges-grid {
     grid-template-columns: 1fr;
+  }
+
+  .person-selector {
+    min-height: 350px;
+  }
+
+  .person-list {
+    max-height: 200px;
+  }
+
+  .person-details {
+    flex-direction: column;
+    gap: 4px;
   }
 }
 </style>
