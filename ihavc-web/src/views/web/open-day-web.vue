@@ -86,6 +86,9 @@
 
             <!-- 管理按钮区域 -->
             <div v-if="isMyOpenDay(openDay)" class="open-day-actions">
+              <div class="open-day-detail-link" @click.stop="goToOpenDayDetail(openDay)">
+                查看详情 >
+              </div>
               <button
                 class="manage-open-day-btn"
                 @click.stop="goToOpenDayManage"
@@ -557,7 +560,7 @@ onMounted(() => {
 
 .open-day-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
   margin-bottom: 24px;
 }
@@ -565,38 +568,39 @@ onMounted(() => {
 /* 开放日卡片 */
 .open-day-card {
   background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-radius: 8px;
+  overflow: hidden;
   cursor: pointer;
   transition: all 0.3s ease;
-  border: 1px solid #E5E5E5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #f0f0f0;
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
 .open-day-card:hover {
-  box-shadow: 0 8px 24px rgba(255, 120, 0, 0.2);
   transform: translateY(-4px);
-  border-color: #FF7800;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  border-color: #ff6600;
 }
 
 /* 开放日卡片头部 */
 .open-day-header {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .university-logo {
-  width: 50px;
-  height: 50px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #F0F0F0;
+  border: 2px solid #f0f0f0;
   flex-shrink: 0;
+  margin-right: 16px;
 }
 
 .university-info {
@@ -671,48 +675,45 @@ onMounted(() => {
 
 /* 开放日详细信息 */
 .open-day-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid #F0F0F0;
-  margin-bottom: 16px;
+  padding: 16px;
 }
 
 .detail-item {
   display: flex;
   align-items: center;
   font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.detail-item:last-child {
+  margin-bottom: 0;
 }
 
 .detail-item .label {
-  color: #FF7800;
+  color: #666;
   margin-right: 8px;
   flex-shrink: 0;
   font-weight: 500;
-  min-width: 70px;
+  min-width: 60px;
 }
 
 .detail-item .value {
   color: #333333;
   font-weight: 400;
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* 活动亮点 */
 .open-day-highlights {
   margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid #F5F5F5;
+  padding: 12px 16px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .highlights-title {
   font-size: 13px;
   font-weight: 600;
-  color: #FF7800;
+  color: #ff6600;
   margin-bottom: 8px;
 }
 
@@ -725,21 +726,24 @@ onMounted(() => {
 .highlight-tag {
   display: inline-block;
   padding: 4px 8px;
-  background-color: #FFF4E6;
-  color: #FF7800;
-  border-radius: 12px;
-  font-size: 11px;
+  background-color: #fff2e8;
+  color: #fa8c16;
+  border-radius: 4px;
+  font-size: 12px;
   font-weight: 500;
-  border: 1px solid #FFE0B2;
+  border: 1px solid #ffd591;
 }
 
 
 /* 开放日管理按钮区域 */
 .open-day-actions {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid #F0F0F0;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: auto;
+    gap: 12px;
 }
 
 /* 开放日管理按钮样式 */
@@ -747,14 +751,15 @@ onMounted(() => {
     background: linear-gradient(135deg, #FF7800, #FF9D4D);
     color: white;
     border: none;
-    padding: 10px 24px;
+    padding: 8px 16px;
     border-radius: 20px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
-    width: 100%;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .manage-open-day-btn:hover {
@@ -765,6 +770,23 @@ onMounted(() => {
 
 .manage-open-day-btn:active {
     transform: translateY(0);
+}
+
+.open-day-detail-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    color: #ff6600;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+}
+
+.open-day-detail-link:hover {
+    color: #e55a00;
+    transform: translateX(2px);
 }
 
 /* 分页区域 */
@@ -780,7 +802,8 @@ onMounted(() => {
 /* 响应式设计 */
 @media (max-width: 1200px) {
   .open-day-list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
   }
 }
 
@@ -795,8 +818,8 @@ onMounted(() => {
   }
 
   .open-day-list {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
   }
 }
 
@@ -848,8 +871,8 @@ onMounted(() => {
   }
 
   .open-day-list {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
   }
 
   .date-range-picker {
@@ -876,8 +899,20 @@ onMounted(() => {
     padding: 16px;
   }
 
-  .open-day-card {
+  .open-day-header {
     padding: 16px;
+  }
+
+  .open-day-details {
+    padding: 12px 16px;
+  }
+
+  .open-day-highlights {
+    padding: 8px 16px;
+  }
+
+  .open-day-actions {
+    padding: 8px 16px;
   }
 
   .university-logo {

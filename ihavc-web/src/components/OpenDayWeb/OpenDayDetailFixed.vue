@@ -533,29 +533,34 @@ onMounted(() => {
 
 /* 学院列表 */
 .college-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
 }
 
 .college-item {
   display: flex;
+  flex-direction: column;
   gap: 16px;
   padding: 20px;
   border: 1px solid #E5E5E5;
   border-radius: 8px;
   transition: all 0.3s ease;
-  background: #FAFAFA;
+  background: white;
+  cursor: pointer;
+  height: 100%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .college-item:hover {
   border-color: #FF7800;
-  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.1);
+  box-shadow: 0 8px 24px rgba(255, 120, 0, 0.2);
+  transform: translateY(-4px);
 }
 
 .college-icon {
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
   background: linear-gradient(135deg, #FF7800, #FF9D4D);
   border-radius: 50%;
   display: flex;
@@ -564,6 +569,7 @@ onMounted(() => {
   color: white;
   font-size: 24px;
   flex-shrink: 0;
+  margin-bottom: 8px;
 }
 
 .college-content {
@@ -572,9 +578,6 @@ onMounted(() => {
 }
 
 .college-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
   margin-bottom: 12px;
 }
 
@@ -612,8 +615,8 @@ onMounted(() => {
 
 .college-details {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+  flex-direction: column;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
@@ -633,20 +636,25 @@ onMounted(() => {
 }
 
 .college-description {
-  font-size: 14px;
+  font-size: 13px;
   color: #666666;
-  line-height: 1.6;
+  line-height: 1.5;
   margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .college-actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  margin-top: auto;
 }
 
 .live-btn {
-  padding: 8px 16px;
+  padding: 10px 16px;
   border-radius: 6px;
   border: none;
   font-size: 14px;
@@ -655,9 +663,11 @@ onMounted(() => {
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 6px;
   background: linear-gradient(135deg, #52C41A, #73D13D);
   color: white;
+  width: 100%;
 }
 
 .live-btn:hover {
@@ -718,18 +728,27 @@ onMounted(() => {
     justify-content: center;
   }
 
+  .college-list {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
   .college-item {
-    flex-direction: column;
-    gap: 12px;
+    padding: 16px;
   }
 
-  .college-details {
-    flex-direction: column;
-    gap: 8px;
+  .college-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
   }
 
-  .college-actions {
-    justify-content: center;
+  .college-name {
+    font-size: 16px;
+  }
+
+  .college-major {
+    font-size: 13px;
   }
 }
 </style>
