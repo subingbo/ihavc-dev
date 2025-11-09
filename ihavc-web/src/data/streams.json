@@ -1,6 +1,46 @@
 {
   "streams": [
     {
+      "id": 7,
+      "institution": "北京大学",
+      "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",
+      "logo": "https://static-data.gaokao.cn/upload/logo/10001.jpg",
+      "category": "综合类",
+      "level": "985",
+      "location": "北京",
+      "nature": "公办",
+      "liveSessions": [
+        {
+          "sessionId": 11,
+          "title": "北大2025年招生政策全面解读",
+          "time": "2025-06-25 19:00-20:30",
+          "status": "直播中",
+          "viewers": "5.2万"
+        },
+        {
+          "sessionId": 12,
+          "title": "元培学院人才培养模式介绍",
+          "time": "2025-06-26 15:00-16:30",
+          "status": "即将开始",
+          "viewers": "0"
+        },
+        {
+          "sessionId": 13,
+          "title": "光华管理学院专业优势分析",
+          "time": "2025-06-24 14:00-15:30",
+          "status": "回放",
+          "viewers": "3.8万"
+        },
+        {
+          "sessionId": 14,
+          "title": "信息科学技术学科前沿动态",
+          "time": "2025-06-27 16:00-17:30",
+          "status": "即将开始",
+          "viewers": "0"
+        }
+      ]
+    },
+    {
       "id": 1,
       "institution": "广东外语外贸大学",
       "image": "https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg",

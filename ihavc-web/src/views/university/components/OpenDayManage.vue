@@ -99,14 +99,31 @@
                   负责人：{{ college.personInCharge }}
                 </div>
               </div>
-              <el-button
-                size="small"
-                type="text"
-                @click="assignPerson(college)"
-                v-if="!college.personInCharge"
-              >
-                指派负责人
-              </el-button>
+              <div class="college-actions">
+                <el-button
+                  size="small"
+                  type="text"
+                  @click="assignPerson(college)"
+                  v-if="!college.personInCharge"
+                >
+                  指派负责人
+                </el-button>
+                <el-button
+                  size="small"
+                  type="text"
+                  @click="editPerson(college)"
+                  v-if="college.personInCharge"
+                >
+                  编辑负责人
+                </el-button>
+                <el-button
+                  size="small"
+                  type="danger"
+                  @click="removeCollege(openDay, college)"
+                >
+                  删除
+                </el-button>
+              </div>
             </div>
           </div>
           <el-button
@@ -321,6 +338,36 @@ const formRef = ref()
 const openDays = ref([
   {
     id: 1,
+    title: '2025年北京大学校园开放日',
+    description: '欢迎高中学生和家长参观北大校园，了解学校专业设置和招生政策',
+    startDate: '2025-04-15',
+    endDate: '2025-04-17',
+    status: 'active',
+    location: '全校范围',
+    expectedVisitors: 5000,
+    colleges: [
+      { id: 1, name: '信息科学技术学院', personInCharge: '张教授', phone: '010-82529666' },
+      { id: 2, name: '光华管理学院', personInCharge: '李老师', phone: '010-82753266' },
+      { id: 3, name: '元培学院', personInCharge: '王院长', phone: '010-62751201' },
+      { id: 4, name: '中国语言文学系', personInCharge: null, phone: null }
+    ]
+  },
+  {
+    id: 2,
+    title: '2025年北大研究生招生开放日',
+    description: '针对有意向报考研究生的学生，展示北大科研实力和导师资源',
+    startDate: '2025-05-20',
+    endDate: '2025-05-21',
+    status: 'upcoming',
+    location: '英杰交流中心',
+    expectedVisitors: 2000,
+    colleges: [
+      { id: 1, name: '信息科学技术学院', personInCharge: '陈教授', phone: '010-82529688' },
+      { id: 5, name: '数学科学学院', personInCharge: '刘教授', phone: '010-62751800' }
+    ]
+  },
+  {
+    id: 3,
     title: '2025年春季校园开放日',
     description: '欢迎高中学生和家长参观校园，了解学校专业设置和招生政策',
     startDate: '2025-04-15',
@@ -335,7 +382,7 @@ const openDays = ref([
     ]
   },
   {
-    id: 2,
+    id: 4,
     title: '2025年研究生招生开放日',
     description: '针对有意向报考研究生的学生，展示学校科研实力和导师资源',
     startDate: '2025-05-20',
@@ -351,11 +398,15 @@ const openDays = ref([
 
 // 可选学院列表（模拟数据）
 const availableColleges = ref([
-  { id: 4, name: '数学科学学院' },
-  { id: 5, name: '物理学院' },
-  { id: 6, name: '化学学院' },
-  { id: 7, name: '生命科学学院' },
-  { id: 8, name: '艺术学院' }
+  { id: 6, name: '物理学院' },
+  { id: 7, name: '化学与分子工程学院' },
+  { id: 8, name: '生命科学学院' },
+  { id: 9, name: '城市与环境学院' },
+  { id: 10, name: '法学院' },
+  { id: 11, name: '马克思主义学院' },
+  { id: 12, name: '政府管理学院' },
+  { id: 13, name: '外国语学院' },
+  { id: 14, name: '艺术学院' }
 ])
 
 // 表单数据
@@ -500,6 +551,33 @@ const assignPerson = (college) => {
   personForm.personName = ''
   personForm.phoneNumber = ''
   showAssignPersonDialog.value = true
+}
+
+const editPerson = (college) => {
+  currentCollege.value = college
+  personForm.personName = college.personInCharge || ''
+  personForm.phoneNumber = college.phone || ''
+  showAssignPersonDialog.value = true
+}
+
+const removeCollege = (openDay, college) => {
+  ElMessageBox.confirm(
+    `确定要将学院"${college.name}"从开放日活动中移除吗？此操作不可恢复。`,
+    '确认删除',
+    {
+      confirmButtonText: '确定删除',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    const index = openDay.colleges.findIndex(c => c.id === college.id)
+    if (index > -1) {
+      openDay.colleges.splice(index, 1)
+      ElMessage.success('学院已从开放日活动中移除')
+    }
+  }).catch(() => {
+    // 用户取消删除
+  })
 }
 
 const openAddCollegeDialog = (openDay) => {
@@ -740,6 +818,19 @@ const resetForm = () => {
 .college-person {
   font-size: 12px;
   color: #666;
+}
+
+.college-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.college-actions .el-button {
+  margin-left: 0;
+  padding: 4px 8px;
 }
 
 .add-college-btn {

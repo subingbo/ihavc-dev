@@ -96,6 +96,14 @@
                 <span>{{ stream.viewerCount || 0 }} 观看</span>
               </div>
             </div>
+            <!-- 负责人信息 -->
+            <div class="stream-manager" v-if="stream.manager">
+              <div class="manager-info">
+                <el-avatar :size="24">{{ stream.manager.name.charAt(0) }}</el-avatar>
+                <span class="manager-name">{{ stream.manager.name }}</span>
+                <el-tag size="small" type="info">{{ stream.manager.position }}</el-tag>
+              </div>
+            </div>
           </div>
         </el-card>
       </div>
@@ -195,6 +203,20 @@
             <el-option label="在线答疑" value="qa" />
           </el-select>
         </el-form-item>
+
+        <el-form-item label="直播间负责人" prop="manager">
+          <el-input
+            v-model="selectedManagerName"
+            placeholder="请选择直播间负责人"
+            readonly
+            style="cursor: pointer"
+            @click="showManagerSelector = true"
+          >
+            <template #suffix>
+              <el-icon style="cursor: pointer"><User /></el-icon>
+            </template>
+          </el-input>
+        </el-form-item>
       </el-form>
 
       <template #footer>
@@ -206,14 +228,89 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 负责人选择弹窗 -->
+    <el-dialog
+      v-model="showManagerSelector"
+      title="选择直播间负责人"
+      width="800px"
+      :close-on-click-modal="false"
+    >
+      <div class="manager-selector">
+        <!-- 搜索框 -->
+        <div class="search-section">
+          <el-input
+            v-model="managerSearchKeyword"
+            placeholder="搜索负责人姓名、职位或学院"
+            style="width: 100%"
+            clearable
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </div>
+
+        <!-- 负责人列表 -->
+        <div class="manager-list">
+          <div
+            v-for="manager in filteredManagers"
+            :key="manager.id"
+            class="manager-card"
+            :class="{ 'selected': form.managerId === manager.id }"
+            @click="selectManager(manager)"
+          >
+            <div class="manager-avatar">
+              <el-avatar :size="50">{{ manager.name.charAt(0) }}</el-avatar>
+            </div>
+            <div class="manager-details">
+              <h4 class="manager-name">{{ manager.name }}</h4>
+              <p class="manager-position">{{ manager.position }}</p>
+              <div class="manager-contact">
+                <span class="contact-item">
+                  <el-icon><OfficeBuilding /></el-icon>
+                  {{ manager.college }}
+                </span>
+                <span class="contact-item">
+                  <el-icon><Phone /></el-icon>
+                  {{ manager.phone }}
+                </span>
+                <span class="contact-item">
+                  <el-icon><Message /></el-icon>
+                  {{ manager.email }}
+                </span>
+              </div>
+            </div>
+            <div class="manager-select">
+              <el-icon v-if="form.managerId === manager.id" class="selected-icon"><Check /></el-icon>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="filteredManagers.length === 0" class="empty-result">
+          <el-empty description="未找到匹配的负责人" :image-size="120" />
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="showManagerSelector = false">取消</el-button>
+          <el-button type="primary" @click="confirmManagerSelection" :disabled="!form.managerId">
+            确定
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Plus, Search, VideoPlay, Edit, Delete, Calendar, User
+  Plus, Search, VideoPlay, Edit, Delete, Calendar, User,
+  OfficeBuilding, Phone, Message, Check
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -224,14 +321,18 @@ defineOptions({
 
 // 状态管理
 const mockUserStore = useMockUserStore()
+const router = useRouter()
 
 // 响应式数据
 const searchKeyword = ref('')
 const statusFilter = ref('')
 const showCreateDialog = ref(false)
+const showManagerSelector = ref(false)
 const editingStream = ref(null)
 const submitting = ref(false)
 const formRef = ref()
+const managerSearchKeyword = ref('')
+const selectedManagerName = ref('')
 
 // 直播间列表数据（模拟数据）
 const livestreams = ref([
@@ -267,6 +368,18 @@ const livestreams = ref([
   }
 ])
 
+// 可选负责人列表（模拟数据）
+const availableManagers = ref([
+  { id: 1, name: '张教授', position: '招生办主任', college: '招生办公室', phone: '010-82529666', email: 'zhang@peking.edu.cn' },
+  { id: 2, name: '李老师', position: '宣传部部长', college: '宣传部', phone: '010-82753266', email: 'li@peking.edu.cn' },
+  { id: 3, name: '王主任', position: '学生处处长', college: '学生工作部', phone: '010-62751201', email: 'wang@peking.edu.cn' },
+  { id: 4, name: '陈教授', position: '信息科学技术学院院长', college: '信息科学技术学院', phone: '010-82529888', email: 'chen@peking.edu.cn' },
+  { id: 5, name: '刘老师', position: '国际交流处处长', college: '国际交流部', phone: '010-62754401', email: 'liu@peking.edu.cn' },
+  { id: 6, name: '赵教授', position: '光华管理学院院长', college: '光华管理学院', phone: '010-82753122', email: 'zhao@peking.edu.cn' },
+  { id: 7, name: '孙博士', position: '教务处副处长', college: '教务部', phone: '010-62753000', email: 'sun@peking.edu.cn' },
+  { id: 8, name: '周老师', position: '研究生院副院长', college: '研究生院', phone: '010-62753276', email: 'zhou@peking.edu.cn' }
+])
+
 // 表单数据
 const form = reactive({
   title: '',
@@ -274,7 +387,8 @@ const form = reactive({
   startTime: '',
   duration: 60,
   coverImage: '',
-  type: ''
+  type: '',
+  managerId: null
 })
 
 // 表单验证规则
@@ -318,6 +432,19 @@ const filteredStreams = computed(() => {
   return filtered
 })
 
+const filteredManagers = computed(() => {
+  if (!managerSearchKeyword.value) {
+    return availableManagers.value
+  }
+
+  const keyword = managerSearchKeyword.value.toLowerCase()
+  return availableManagers.value.filter(manager =>
+    manager.name.toLowerCase().includes(keyword) ||
+    manager.position.toLowerCase().includes(keyword) ||
+    manager.college.toLowerCase().includes(keyword)
+  )
+})
+
 // 方法
 const getStatusText = (status) => {
   const statusMap = {
@@ -335,7 +462,51 @@ const formatDateTime = (dateTime) => {
 
 const enterLivestream = (stream) => {
   ElMessage.success(`正在进入直播间：${stream.title}`)
-  // 这里可以跳转到直播间管理界面
+
+  // 根据用户学校信息找到对应的学校直播
+  if (mockUserStore.universityInfo) {
+    const universityName = mockUserStore.universityInfo.universityName
+
+    // 导入streams数据
+    import('@/data/streams.json').then(({ default: streamsData }) => {
+      const universityStream = streamsData.streams.find(
+        s => s.institution === universityName
+      )
+
+      if (universityStream) {
+        // 跳转到对应学校的直播详情页
+        const firstSession = universityStream.liveSessions[0]
+        router.push({
+          name: 'LiveStreamDetail',
+          params: {
+            id: `${universityStream.id}_${firstSession.sessionId}`
+          }
+        })
+      } else {
+        // 如果没找到对应学校，跳转到直播列表页
+        router.push('/briefing')
+      }
+    }).catch(() => {
+      // 如果加载失败，跳转到直播列表页
+      router.push('/briefing')
+    })
+  } else {
+    // 如果用户没有学校信息，跳转到直播列表页
+    router.push('/briefing')
+  }
+}
+
+// 负责人选择相关方法
+const selectManager = (manager) => {
+  form.managerId = manager.id
+}
+
+const confirmManagerSelection = () => {
+  const selectedManager = availableManagers.value.find(m => m.id === form.managerId)
+  if (selectedManager) {
+    selectedManagerName.value = `${selectedManager.name} - ${selectedManager.position}`
+  }
+  showManagerSelector.value = false
 }
 
 const editStream = (stream) => {
@@ -346,8 +517,17 @@ const editStream = (stream) => {
     startTime: stream.startTime,
     duration: stream.duration || 60,
     coverImage: stream.coverImage,
-    type: stream.type
+    type: stream.type,
+    managerId: stream.manager?.id || null
   })
+
+  // 设置负责人名称显示
+  if (stream.manager) {
+    selectedManagerName.value = `${stream.manager.name} - ${stream.manager.position}`
+  } else {
+    selectedManagerName.value = ''
+  }
+
   showCreateDialog.value = true
 }
 
@@ -389,13 +569,17 @@ const submitForm = async () => {
     // 模拟API调用
     await new Promise(resolve => setTimeout(resolve, 1000))
 
+    // 获取负责人信息
+    const manager = form.managerId ? availableManagers.value.find(m => m.id === form.managerId) : null
+
     if (editingStream.value) {
       // 更新直播间
       const index = livestreams.value.findIndex(item => item.id === editingStream.value.id)
       if (index > -1) {
         livestreams.value[index] = {
           ...livestreams.value[index],
-          ...form
+          ...form,
+          manager: manager
         }
       }
       ElMessage.success('直播间更新成功')
@@ -406,7 +590,8 @@ const submitForm = async () => {
         ...form,
         status: 'upcoming',
         viewerCount: 0,
-        universityId: mockUserStore.universityInfo?.universityId
+        universityId: mockUserStore.universityInfo?.universityId,
+        manager: manager
       }
       livestreams.value.unshift(newStream)
       ElMessage.success('直播间创建成功')
@@ -428,8 +613,11 @@ const resetForm = () => {
     startTime: '',
     duration: 60,
     coverImage: '',
-    type: ''
+    type: '',
+    managerId: null
   })
+  selectedManagerName.value = ''
+  managerSearchKeyword.value = ''
   if (formRef.value) {
     formRef.value.resetFields()
   }
@@ -604,6 +792,190 @@ onMounted(() => {
   margin-top: 4px;
 }
 
+.manager-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.manager-name {
+  font-weight: 500;
+  color: #333;
+}
+
+.manager-title {
+  font-size: 12px;
+  color: #666;
+}
+
+.stream-manager {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.manager-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manager-name {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 橙色主题样式 */
+.toolbar {
+  background: linear-gradient(135deg, #fff5f0 0%, #ffffff 100%);
+}
+
+.toolbar .el-button--primary {
+  background-color: #FF7800;
+  border-color: #FF7800;
+}
+
+.toolbar .el-button--primary:hover {
+  background-color: #E65C00;
+  border-color: #E65C00;
+}
+
+.stream-card {
+  border: 1px solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.stream-card:hover {
+  border-color: #FF7800;
+  box-shadow: 0 4px 20px rgba(255, 120, 0, 0.15);
+}
+
+.stream-actions .el-button--primary {
+  background-color: #FF7800;
+  border-color: #FF7800;
+}
+
+.stream-actions .el-button--primary:hover {
+  background-color: #E65C00;
+  border-color: #E65C00;
+}
+
+.stream-actions .el-button--success {
+  background-color: #67C23A;
+  border-color: #67C23A;
+}
+
+.stream-actions .el-button--danger {
+  background-color: #F56C6C;
+  border-color: #F56C6C;
+}
+
+.stream-status.live {
+  background: linear-gradient(45deg, #FF7800, #ff9337);
+}
+
+/* 负责人选择弹窗样式 */
+.manager-selector {
+  min-height: 400px;
+}
+
+.search-section {
+  margin-bottom: 20px;
+}
+
+.manager-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.manager-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 2px solid #f0f0f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #fff;
+}
+
+.manager-card:hover {
+  border-color: #FF7800;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.1);
+}
+
+.manager-card.selected {
+  border-color: #FF7800;
+  background: #fff5f0;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.2);
+}
+
+.manager-avatar {
+  flex-shrink: 0;
+}
+
+.manager-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.manager-details h4 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.manager-position {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.manager-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #888;
+}
+
+.contact-item .el-icon {
+  font-size: 14px;
+}
+
+.manager-select {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.selected-icon {
+  color: #FF7800;
+  font-size: 18px;
+}
+
+.empty-result {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .toolbar {
@@ -623,6 +995,17 @@ onMounted(() => {
 
   .livestream-grid {
     grid-template-columns: 1fr;
+  }
+
+  .manager-card {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: center;
+  }
+
+  .manager-contact {
+    flex-direction: column;
+    gap: 6px;
   }
 }
 </style>

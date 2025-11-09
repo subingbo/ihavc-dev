@@ -106,7 +106,7 @@ onMounted(() => {
 .page-title {
   font-size: 32px;
   font-weight: 600;
-  color: #2c3e50;
+  color: #FF7800;
   margin-bottom: 8px;
 }
 
@@ -131,7 +131,7 @@ onMounted(() => {
 .info-content h3 {
   margin: 0 0 8px 0;
   font-size: 18px;
-  color: #2c3e50;
+  color: #FF7800;
 }
 
 .info-content p {
@@ -151,11 +151,43 @@ onMounted(() => {
   gap: 8px;
   font-size: 14px;
   font-weight: 500;
+  color: #FF7800;
+}
+
+/* 橙色主题选项卡样式 */
+:deep(.el-tabs--border-card > .el-tabs__header .el-tabs__item) {
+  color: #666;
+}
+
+:deep(.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active) {
+  color: #FF7800;
+  background-color: #fff5f0;
+}
+
+:deep(.el-tabs--border-card > .el-tabs__header .el-tabs__item:hover) {
+  color: #FF7800;
 }
 
 /* 选项卡内容区域样式 */
 :deep(.el-tabs__content) {
   padding: 20px;
+}
+
+/* 主要按钮橙色主题 */
+:deep(.el-button--primary) {
+  background-color: #FF7800;
+  border-color: #FF7800;
+}
+
+:deep(.el-button--primary:hover) {
+  background-color: #E65C00;
+  border-color: #E65C00;
+}
+
+:deep(.el-tag--success) {
+  background-color: #fff5f0;
+  border-color: #FF7800;
+  color: #FF7800;
 }
 
 /* 响应式设计 */
