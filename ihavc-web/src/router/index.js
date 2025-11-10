@@ -173,6 +173,15 @@ export const constantRoutes = [
         component: () => import('@/views/web/CollegeProfile.vue'),
         name: 'CollegeProfile',
         meta: { title: '学院资料' }
+      }, {
+        path: 'school-stream-manage',
+        component: () => import('@/views/web/SchoolStreamManage.vue'),
+        name: 'SchoolStreamManage',
+        meta: {
+          title: '中学直播管理',
+          requiresAuth: true,
+          allowedRoles: ['middle_school']
+        }
       },
       // 统一认证页面
       {        path: 'unified-auth',

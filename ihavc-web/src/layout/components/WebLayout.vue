@@ -89,6 +89,14 @@
                     >
                       管理中心
                     </el-dropdown-item>
+                    <!-- 中学用户管理入口 -->
+                    <el-dropdown-item
+                      v-if="userStore.userType === 'middle_school'"
+                      command="school-manage"
+                      :icon="Setting"
+                    >
+                      直播管理
+                    </el-dropdown-item>
                     <el-dropdown-item command="settings">账户设置</el-dropdown-item>
                     <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
                   </el-dropdown-menu>
@@ -197,9 +205,18 @@ const handleUserCommand = (command) => {
   if (command === 'logout') {
     handleLogout()
   } else if (command === 'profile') {
-    router.push('/profile')
+    // 根据用户类型跳转到对应的个人资料页面
+    if (userStore.userType === 'middle_school') {
+      router.push('/school-profile')
+    } else if (userStore.isUniversityRelated) {
+      router.push('/university-profile')
+    } else {
+      router.push('/profile')
+    }
   } else if (command === 'manage') {
     router.push('/university-manage')
+  } else if (command === 'school-manage') {
+    router.push('/school-stream-manage')
   } else if (command === 'settings') {
     ElMessage.info('账户设置功能开发中...')
   }

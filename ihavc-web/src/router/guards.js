@@ -25,7 +25,14 @@ export function setupRouterGuards(routerInstance) {
     '/profile',
     '/university-profile',
     '/college-profile',
-    '/school-profile'
+    '/school-profile',
+    '/school-stream-manage',
+    '/live-stream',
+    '/open-day-live',
+    '/open-day-chat',
+    '/lecture',
+    '/live',
+    '/chat'
   ]
 
   // 路由前置守卫
@@ -75,7 +82,17 @@ export function setupRouterGuards(routerInstance) {
       }
     } else {
       // 没有token
-      if (whiteList.includes(to.path)) {
+      // 检查是否在白名单中（支持带参数的路由）
+      const isInWhitelist = whiteList.some(path => {
+        if (path.includes(':')) {
+          // 处理带参数的路由模式
+          const pathRegex = new RegExp(path.replace(/:[^/]+/g, '[^/]+'))
+          return pathRegex.test(to.path)
+        }
+        return to.path === path || to.path.startsWith(path + '/')
+      })
+
+      if (isInWhitelist) {
         // 在白名单中，直接放行
         next()
       } else {

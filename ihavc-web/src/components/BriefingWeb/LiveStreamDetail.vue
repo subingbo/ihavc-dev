@@ -10,10 +10,18 @@
       <!-- 左侧主要内容区 -->
       <div class="left-section">
         <!-- 播放器区域 -->
-        <div class="player-container">
+        <div class="player-container" :class="{ 'fullscreen': isFullscreen }">
           <div class="video-player">
-            <div class="live-indicator">🔴 直播中</div>
-            <div class="viewer-count">👥 {{ streamData.viewers }}人观看</div>
+            <div class="video-header">
+              <div class="live-indicator">🔴 直播中</div>
+              <div class="viewer-count">👥 {{ streamData.viewers }}人观看</div>
+              <button class="fullscreen-btn" @click="toggleFullscreen">
+                <el-icon>
+                  <FullScreen v-if="!isFullscreen" />
+                  <Aim v-else />
+                </el-icon>
+              </button>
+            </div>
             <!-- 这里可以集成实际的播放器组件 -->
             <div class="player-placeholder">
               <img :src="streamData.image" :alt="streamData.title" class="stream-thumbnail">
@@ -146,8 +154,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { FullScreen, Aim } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
 import streamsData from '../../data/streams.json'
 
@@ -181,6 +190,7 @@ const isSessionDetail = computed(() => parsedParams.value.isSessionDetail)
 
 // 状态管理
 const isFollowing = ref(false)
+const isFullscreen = ref(false)
 
 // 从JSON文件加载直播数据
 const allStreamsData = ref(streamsData.streams)
@@ -220,6 +230,32 @@ const relatedStreams = computed(() => {
 const joinStream = () => {
   console.log('加入直播:', streamData.value.title)
   // 这里可以添加打开播放器的逻辑
+}
+
+// 全屏切换函数
+const toggleFullscreen = () => {
+  isFullscreen.value = !isFullscreen.value
+
+  if (isFullscreen.value) {
+    // 进入全屏
+    const playerContainer = document.querySelector('.player-container')
+    if (playerContainer.requestFullscreen) {
+      playerContainer.requestFullscreen()
+    } else if (playerContainer.webkitRequestFullscreen) { /* Safari */
+      playerContainer.webkitRequestFullscreen()
+    } else if (playerContainer.msRequestFullscreen) { /* IE11 */
+      playerContainer.msRequestFullscreen()
+    }
+  } else {
+    // 退出全屏
+    if (document.exitFullscreen) {
+      document.exitFullscreen()
+    } else if (document.webkitExitFullscreen) { /* Safari */
+      document.webkitExitFullscreen()
+    } else if (document.msExitFullscreen) { /* IE11 */
+      document.msExitFullscreen()
+    }
+  }
 }
 
 const likeStream = () => {
@@ -331,11 +367,38 @@ const loadStreamData = () => {
 }
 
 // 监听路由参数变化
-watch([institutionId, sessionId], ([newInstitutionId, newSessionId]) => {
-  if (newInstitutionId) {
+watch(routeParam, (newRouteParam) => {
+  if (newRouteParam) {
+    console.log('路由参数变化，重新加载数据:', newRouteParam)
     loadStreamData()
   }
 }, { immediate: true })
+
+// 监听全屏状态变化
+const handleFullscreenChange = () => {
+  const isElementFullscreen = document.fullscreenElement ||
+                             document.webkitFullscreenElement ||
+                             document.msFullscreenElement
+
+  if (!isElementFullscreen && isFullscreen.value) {
+    // 用户通过ESC键或其他方式退出了全屏
+    isFullscreen.value = false
+  }
+}
+
+onMounted(() => {
+  // 添加全屏变化监听器
+  document.addEventListener('fullscreenchange', handleFullscreenChange)
+  document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
+  document.addEventListener('msfullscreenchange', handleFullscreenChange)
+})
+
+// 组件卸载时清理监听器
+onUnmounted(() => {
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
+  document.removeEventListener('msfullscreenchange', handleFullscreenChange)
+})
 
 onMounted(() => {
   console.log('直播详情页已加载，路由参数ID:', routeParam.value)
@@ -402,6 +465,45 @@ onMounted(() => {
   background: #000;
 }
 
+.video-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.video-player:hover .video-header {
+  opacity: 1;
+}
+
+.fullscreen-btn {
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.fullscreen-btn:hover {
+  background: rgba(255, 120, 0, 0.8);
+  transform: scale(1.1);
+}
+
 .stream-thumbnail {
   position: absolute;
   top: 0;
@@ -412,9 +514,6 @@ onMounted(() => {
 }
 
 .live-indicator {
-  position: absolute;
-  top: 15px;
-  left: 15px;
   background: linear-gradient(45deg, #ff4444, #ff6666);
   color: white;
   padding: 6px 14px;
@@ -423,20 +522,15 @@ onMounted(() => {
   font-weight: bold;
   animation: pulse 2s infinite;
   box-shadow: 0 2px 10px rgba(255, 68, 68, 0.4);
-  z-index: 10;
 }
 
 .viewer-count {
-  position: absolute;
-  top: 15px;
-  right: 15px;
   background: rgba(0, 0, 0, 0.8);
   color: white;
   padding: 6px 14px;
   border-radius: 20px;
   font-size: 12px;
   backdrop-filter: blur(10px);
-  z-index: 10;
 }
 
 .play-overlay {
@@ -1045,5 +1139,46 @@ onMounted(() => {
   .related-meta {
     font-size: 11px;
   }
+}
+
+/* 全屏样式 */
+.player-container.fullscreen {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}
+
+.player-container.fullscreen .video-player {
+  height: 100% !important;
+  padding-bottom: 0 !important;
+}
+
+.player-container.fullscreen .stream-thumbnail {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+.player-container.fullscreen .video-header {
+  opacity: 1 !important;
+}
+
+.player-container.fullscreen .fullscreen-btn {
+  width: 48px !important;
+  height: 48px !important;
+  font-size: 18px !important;
+}
+
+/* 全屏模式下的播放覆盖层 */
+.player-container.fullscreen .play-overlay {
+  display: flex !important;
 }
 </style>
