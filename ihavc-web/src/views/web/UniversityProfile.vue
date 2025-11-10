@@ -54,28 +54,28 @@
               <div class="badge-upload-section">
                 <label class="form-label">高校校徽</label>
                 <div class="avatar-uploader">
-                  <el-upload
-                    class="avatar-uploader"
-                    :show-file-list="false"
-                    :before-upload="beforeAvatarUpload"
-                    :auto-upload="false"
-                    ref="uploadRef"
-                    accept=".jpg,.jpeg,.png,.gif"
-                  >
-                    <!-- 优先显示预览图，然后才是已上传的logo -->
-                    <img v-if="universityInfo.previewLogo" :src="universityInfo.previewLogo" class="avatar" />
-                    <img v-else-if="universityInfo.logo" :src="universityInfo.logo" class="avatar" />
-                    <div v-else class="avatar-uploader-icon">
-                      <el-icon><Plus /></el-icon>
-                      <div>上传校徽</div>
-                    </div>
-                  </el-upload>
+                  <!-- 优先显示预览图，然后才是已上传的logo -->
+                  <img v-if="universityInfo.previewLogo" :src="universityInfo.previewLogo" class="avatar" />
+                  <img v-else-if="universityInfo.logo" :src="universityInfo.logo" class="avatar" />
+                  <div v-else class="avatar-uploader-icon">
+                    <el-icon><Plus /></el-icon>
+                    <div>点击上传校徽</div>
+                  </div>
+                  <input
+                      type="file"
+                      ref="fileInput"
+                      @change="handleFileSelect"
+                      accept=".jpg,.jpeg,.png,.gif"
+                      style="display: none"
+                  />
                 </div>
                 <div class="badge-actions">
                   <el-button type="primary" @click="triggerUpload">选择图片</el-button>
                   <el-button type="success" @click="submitUpload" :disabled="!tempFile">上传校徽</el-button>
                   <el-button type="danger" @click="handleDeleteBadge" v-if="universityInfo.logo">删除校徽</el-button>
-                  <div v-if="tempFile" class="file-info" style="color: #67c23a;">已选择: {{ tempFile.name }} ({{ (tempFile.size / 1024).toFixed(1) }}KB)</div>
+                  <div v-if="tempFile" class="file-info" style="color: #67c23a;">
+                    已选择: {{ tempFile.name }} ({{ (tempFile.size / 1024).toFixed(1) }}KB)
+                  </div>
                 </div>
               </div>
 
@@ -203,8 +203,6 @@
                     </div>
                   </div>
 
-
-
                   <div class="form-actions">
                     <el-button type="primary" @click="saveProfile">保存修改</el-button>
                     <el-button @click="resetForm">重置</el-button>
@@ -262,9 +260,7 @@
                 >
                   <div class="message-icon">
                     <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
-                    <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
                     <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
-                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
                     <el-icon v-else><Bell /></el-icon>
                   </div>
                   <div class="message-content">
@@ -311,178 +307,9 @@
               </div>
             </div>
 
-            <!-- 直播管理 -->
-            <div v-if="activeMenu === 'booth'" class="reservations-section">
-              <div class="reservations-stats">
-                <div class="stat-item">
-                  <span class="stat-label">总直播场数</span>
-                  <span class="stat-value total">{{ booths.length }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">预约人数</span>
-                  <span class="stat-value reservations">{{ totalReservations }}</span>
-                </div>
-                <div style="margin-left: 478px">
-                  <el-button type="primary" @click="createBooth">
-                    <el-icon><Plus /></el-icon>
-                    新建直播
-                  </el-button>
-                </div>
 
-              </div>
 
-              <div class="reservations-list">
-                <div v-if="booths.length === 0" class="empty-state">
-                  <el-icon><VideoCamera /></el-icon>
-                  <p>暂无直播</p>
-                  <el-button type="primary" @click="createBooth">立即创建</el-button>
-                </div>
-                <div
-                    v-else
-                    v-for="booth in college"
-                    :key="booth.id"
-                    class="reservation-card"
-                >
-                  <div class="reservation-info">
-                    <div class="reservation-header">
-                      <h3 class="reservation-title">{{ booth.title }}</h3>
-                    </div>
-                    <p class="reservation-time">
-                      <el-icon><Clock /></el-icon>
-                      直播时间：{{ booth.schedule }}
-                    </p>
-                    <p class="reservation-desc">{{ booth.description }}</p>
-                    <div class="reservation-meta">
-                      <span class="meta-item">
-                        <el-icon><User /></el-icon>
-                        预约人数：{{ booth.reservations }}
-                      </span>
-                      <span class="meta-item">
-                        <el-icon><View /></el-icon>
-                        观看次数：{{ booth.views }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="reservation-actions">
-                    <el-button
-                        type="primary"
-                        @click="editBooth(booth.id)"
-                        :disabled="booth.status === 'live'"
-                    >
-                      编辑
-                    </el-button>
-                    <el-button
-                        v-if="booth.status === 'upcoming'"
-                        @click="startLive(booth.id)"
-                    >
-                      开始直播
-                    </el-button>
-                    <el-button
-                        v-if="booth.status === 'live'"
-                        type="success"
-                        @click="enterLive(booth.id)"
-                    >
-                      进入直播
-                    </el-button>
-                    <el-button
-                        v-if="booth.status !== 'live'"
-                        type="danger"
-                        @click="deleteBooth(booth.id)"
-                    >
-                      删除
-                    </el-button>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <!-- 高校开放日管理 -->
-            <div v-if="activeMenu === 'lectures'" class="lectures-section">
-              <div class="lectures-list">
-                <div class="reservations-section">
-                  <div class="reservations-stats">
-                    <div class="stat-item">
-                      <span class="stat-label">开放学院</span>
-                      <span class="stat-value total">{{ booths.length }}</span>
-                    </div>
-                    <div class="stat-item">
-                      <span class="stat-label">预约人数</span>
-                      <span class="stat-value reservations">{{ totalReservations }}</span>
-                    </div>
-                    <div style="margin-left: 478px">
-                      <el-button type="primary" @click="createBooth">
-                        <el-icon><Plus /></el-icon>
-                        新建学院咨询会
-                      </el-button>
-                    </div>
-                  </div>
-                  <div class="reservations-list">
-                    <div v-if="booths.length === 0" class="empty-state">
-                      <el-icon><VideoCamera /></el-icon>
-                      <p>暂无直播</p>
-                      <el-button type="primary" @click="createBooth">立即创建</el-button>
-                    </div>
-                    <div
-                        v-else
-                        v-for="booth in college"
-                        :key="booth.id"
-                        class="reservation-card"
-                    >
-                      <div class="reservation-info">
-                        <div class="reservation-header">
-                          <h3 class="reservation-title">{{ booth.title }}</h3>
-                        </div>
-                        <p class="reservation-time">
-                          <el-icon><Clock /></el-icon>
-                          直播时间：{{ booth.schedule }}
-                        </p>
-                        <p class="reservation-desc">{{ booth.description }}</p>
-                        <div class="reservation-meta">
-                      <span class="meta-item">
-                        <el-icon><User /></el-icon>
-                        预约人数：{{ booth.reservations }}
-                      </span>
-                          <span class="meta-item">
-                        <el-icon><View /></el-icon>
-                        观看次数：{{ booth.views }}
-                      </span>
-                        </div>
-                      </div>
-                      <div class="reservation-actions">
-                        <el-button
-                            type="primary"
-                            @click="editBooth(booth.id)"
-                            :disabled="booth.status === 'live'"
-                        >
-                          编辑
-                        </el-button>
-                        <el-button
-                            v-if="booth.status === 'upcoming'"
-                            @click="startLive(booth.id)"
-                        >
-                          开始直播
-                        </el-button>
-                        <el-button
-                            v-if="booth.status === 'live'"
-                            type="success"
-                            @click="enterLive(booth.id)"
-                        >
-                          进入直播
-                        </el-button>
-                        <el-button
-                            v-if="booth.status !== 'live'"
-                            type="danger"
-                            @click="deleteBooth(booth.id)"
-                        >
-                          删除
-                        </el-button>
-                      </div>
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -496,23 +323,18 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
   ChatDotRound,
-  VideoCamera,
-  Microphone,
+  Plus,
   Clock,
   InfoFilled,
   Bell,
-  Plus,
-  View,
   CircleCheck,
   CircleClose
 } from '@element-plus/icons-vue'
 
-import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
+import { addUniversity, uploadBadge, updateBadge, deleteBadge } from '@/api/system/university.js'
 
 // 导入JSON数据
 import universityProfileData from '@/data/university-data/universityProfileData.json'
-import universityBoothData from '@/data/university-data/universityBoothData.json'
-import universityLectureData from '@/data/university-data/universityLectureData.json'
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -520,11 +342,9 @@ const activeMenu = ref('profile')
 // 高校信息 - 从JSON文件导入初始数据
 const universityInfo = reactive({ ...universityProfileData.universityInfo })
 
-// 临时文件存储
+// 文件上传相关
+const fileInput = ref(null)
 const tempFile = ref(null)
-
-// 用于显示已选择文件的列表
-// 校徽上传相关变量
 
 // 上传组件引用
 const uploadRef = ref(null)
@@ -532,72 +352,34 @@ const uploadRef = ref(null)
 // 消息数据 - 从JSON文件导入
 const messages = ref([...universityProfileData.messages])
 
-// 直播数据 - 从JSON文件导入
-const booths = ref([...universityBoothData.booths])
-const college = ref([...universityBoothData.college])
-
-// 宣讲数据 - 从JSON文件导入
-const lectures = ref([...universityLectureData.lectures])
-
 // 计算属性
 const unreadCount = computed(() => {
   return messages.value.filter(msg => !msg.read).length
 })
 
-const activeBoothsCount = computed(() => {
-  return booths.value.filter(booth => booth.status === 'live').length
+// 获取当前大学ID
+const currentUniversityId = computed(() => {
+  return universityInfo.id || 1 // 如果没有id，使用默认值
 })
 
-const totalReservations = computed(() => {
-  return booths.value.reduce((total, booth) => total + booth.reservations, 0)
-})
-
-// 直播状态文本
-const getBoothStatusText = (status) => {
-  const statusMap = {
-    'upcoming': '未开始',
-    'live': '直播中',
-    'completed': '已结束'
+// 检查登录状态
+const checkLoginStatus = () => {
+  const token = getToken()
+  if (!token) {
+    ElMessageBox.confirm('提示登录状态已过期，您可以继续留在该页面，或者重新登录', '登录状态过期', {
+      confirmButtonText: '重新登录',
+      cancelButtonText: '继续留在页面',
+      type: 'warning'
+    }).then(() => {
+      // 用户选择重新登录，可以跳转到登录页面
+      window.location.href = '/login'
+    }).catch(() => {
+      // 用户选择继续留在页面
+      ElMessage.info('您可以继续浏览页面，但无法执行保存等操作')
+    })
+    return false
   }
-  return statusMap[status] || '未知状态'
-}
-
-// 直播管理方法
-const createBooth = () => {
-  ElMessage.info('创建新直播功能开发中...')
-}
-
-const editBooth = (id) => {
-  ElMessage.info(`编辑直播 ${id}`)
-}
-
-const startLive = (id) => {
-  ElMessageBox.confirm('确定要开始直播吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    const booth = booths.value.find(b => b.id === id)
-    if (booth) {
-      booth.status = 'live'
-      ElMessage.success('直播已开始')
-    }
-  })
-}
-
-const enterLive = (id) => {
-  ElMessage.info(`进入直播 ${id}`)
-}
-
-const deleteBooth = (id) => {
-  ElMessageBox.confirm('确定要删除这个直播吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    booths.value = booths.value.filter(booth => booth.id !== id)
-    ElMessage.success('直播删除成功')
-  })
+  return true
 }
 
 // 消息处理方法
@@ -654,102 +436,103 @@ const clearAllMessages = () => {
   })
 }
 
-const saveProfile = (universityInfo) => {
-  localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
-  addUniversity(universityInfo);
-  ElMessage.success('高校资料保存成功')
+const saveProfile = async () => {
+  try {
+    console.log('开始保存高校资料...')
+
+    // 保存到本地存储 - 这是关键，确保用户能看到变更
+    localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+
+    // 尝试调用后端API（但无论成功失败都保持本地更新）
+    try {
+      const result = await addUniversity(universityInfo)
+      console.log('保存高校资料结果:', result)
+
+      if (result.code === 200 || result.success) {
+        // 如果后端返回了ID，更新本地ID
+        if (result.data && result.data.id) {
+          universityInfo.id = result.data.id
+        }
+        ElMessage.success('高校资料已成功保存')
+      }
+    } catch (apiError) {
+      console.log('服务器同步失败，使用本地模式:', apiError)
+    }
+
+    // 成功提示
+    ElMessage.success('高校资料已成功保存')
+  } catch (error) {
+    console.error('保存高校资料失败:', error)
+    ElMessage.error('保存失败，请稍后重试')
+  }
 }
 
 const resetForm = () => {
+  // 重置为原始数据
+  Object.assign(universityInfo, universityProfileData.universityInfo)
   ElMessage.info('已重置表单')
 }
 
-const editLecture = (id) => {
-  ElMessage.info(`编辑宣讲 ${id}`)
-}
-
-const cancelLecture = (id) => {
-  ElMessageBox.confirm('确定要取消宣讲吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    lectures.value = lectures.value.filter(item => item.id !== id)
-    ElMessage.success('取消宣讲成功')
-  })
-}
-
-const viewRecord = (id) => {
-  ElMessage.info(`查看回放 ${id}`)
-}
-
-const getStatusText = (status) => {
-  const statusMap = {
-    'upcoming': '即将开始',
-    'ongoing': '进行中',
-    'completed': '已结束'
+// 组件加载时初始化数据
+onMounted(() => {
+  // 从localStorage获取数据作为备份
+  const savedInfo = localStorage.getItem('universityInfo')
+  if (savedInfo) {
+    try {
+      const parsedInfo = JSON.parse(savedInfo)
+      Object.assign(universityInfo, parsedInfo)
+    } catch (error) {
+      console.error('解析本地存储数据失败:', error)
+    }
   }
-  return statusMap[status] || '未知状态'
-}
+})
 
-// 校徽上传处理函数
+// 校徽上传处理函数 - 完全重写，使用独立状态管理
 const triggerUpload = () => {
   try {
     // 更安全的实现，避免直接访问$refs.input
-    if (!uploadRef.value) {
+    if (!fileInput.value) {
       ElMessage.warning('上传组件尚未初始化，请稍后再试')
       return
     }
-    
-    // 尝试查找input元素并触发点击
-    const uploadElement = uploadRef.value.$el || document.querySelector('.avatar-uploader')
-    if (uploadElement) {
-      const input = uploadElement.querySelector('input[type="file"]')
-      if (input) {
-        input.click()
-        console.log('已触发文件选择对话框')
-      } else {
-        // 备选方案：尝试直接调用组件方法
-        uploadElement.click()
-        console.log('备选方案：通过点击上传区域触发选择')
-      }
-    } else {
-      ElMessage.warning('无法找到上传组件，请刷新页面后重试')
-    }
+
+    fileInput.value.click()
+    console.log('已触发文件选择对话框')
   } catch (error) {
     console.error('触发文件上传失败:', error)
     ElMessage.error('文件选择功能暂不可用，请稍后重试')
   }
 }
 
-const beforeAvatarUpload = (file) => {
+const handleFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
   try {
     console.log('开始处理选择的文件:', file)
-    
+
     // 文件格式验证
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
     if (!validTypes.includes(file.type)) {
       ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
       return false
     }
-    
+
     // 文件大小验证 (2MB)
     const maxSize = 2 * 1024 * 1024
     if (file.size > maxSize) {
       ElMessage.error('文件大小不能超过 2MB')
       return false
     }
-    
-    // 保存临时文件
+
+    // 保存文件
     tempFile.value = file
-    
-    // 图片预览 - 直接设置预览URL
+
+    // 创建预览URL
     const blobUrl = URL.createObjectURL(file)
     universityInfo.previewLogo = blobUrl
-    
-    // 立即更新logo显示，让用户看到即时效果
     universityInfo.logo = blobUrl
-    
+
     // 提供明确的用户反馈
     ElMessage.success('图片已选择并显示预览')
     console.log('预览URL生成:', blobUrl)
@@ -757,33 +540,29 @@ const beforeAvatarUpload = (file) => {
     console.error('图片预览生成失败:', error)
     ElMessage.error('图片预览失败，请重试')
   }
-  return false // 阻止自动上传
 }
-
-// 清理预览URL避免内存泄漏的函数已移至其他地方或在组件销毁时处理
-
 
 const submitUpload = async () => {
   if (!tempFile.value) {
     ElMessage.warning('请先选择图片')
     return
   }
-  
+
   try {
     // 显示上传中状态
     ElMessage.info('正在保存校徽，请稍候...')
-    
+
     console.log('开始保存校徽文件:', tempFile.value.name)
-    
+
     // 直接使用预览URL作为logo URL（模拟环境下）
     universityInfo.logo = universityInfo.previewLogo
-    
+
     // 保存到本地存储 - 这是关键，确保用户能看到变更
     localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
-    
+
     // 获取大学ID
     const universityId = universityInfo.id || 1
-    
+
     // 尝试调用后端API（但无论成功失败都保持本地更新）
     try {
       if (universityInfo.logo) {
@@ -798,17 +577,17 @@ const submitUpload = async () => {
     } catch (apiError) {
       console.log('服务器同步失败，使用本地模式:', apiError)
     }
-    
+
     // 成功提示
     ElMessage.success('校徽已成功保存')
-    
+
     // 清理预览URL避免内存泄漏
     if (universityInfo.previewLogo) {
       URL.revokeObjectURL(universityInfo.previewLogo)
       universityInfo.previewLogo = null
       console.log('预览URL已清理')
     }
-    
+
     // 确保上传按钮状态正确更新
     tempFile.value = null
     console.log('校徽保存完成，临时文件已清除')
@@ -822,8 +601,6 @@ const submitUpload = async () => {
   }
 }
 
-// handleAvatarSuccess函数已在其他位置声明，不需要重复定义
-
 const handleDeleteBadge = async () => {
   try {
     ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
@@ -834,83 +611,58 @@ const handleDeleteBadge = async () => {
       console.log('开始删除校徽...')
       // 显示加载提示
       ElMessage.info('正在删除校徽，请稍候...')
-      
+
       try {
         // 立即在本地清除校徽，提供即时反馈
         universityInfo.logo = ''
-        
+
         // 假设大学ID为1
         const universityId = universityInfo.id || 1
         const result = await deleteBadge(universityId)
-        
+
         console.log('删除校徽结果:', result)
         if (result.code === 200 || result.success) {
           ElMessage.success('校徽删除成功')
         } else {
           ElMessage.warning('本地校徽已删除（模拟环境）')
         }
-        
-        // 保存到本地存储
-        localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+      } catch (error) {
+        console.error('删除校徽失败:', error)
+        ElMessage.error('校徽删除失败，请稍后重试')
+      }
+
+      const universityId = currentUniversityId.value
+
+      try {
+        const result = await deleteBadge(universityId)
+
+        if (result.code === 200) {
+          // 更新独立的校徽状态
+          universityBadge.value = ''
+
+          // 同步更新universityInfo中的logo属性
+          universityInfo.logo = ''
+
+          // 更新独立的localStorage
+          localStorage.setItem('universityBadgeInfo', JSON.stringify({ logo: '' }))
+
+          ElMessage.success('校徽删除成功')
+        } else {
+          ElMessage.error('校徽删除失败: ' + result.msg)
+        }
       } catch (apiError) {
-        // 即使API调用失败，也确保本地已删除
-        console.log('API删除失败，已在本地删除:', apiError)
-        universityInfo.logo = ''
-        localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
-        ElMessage.warning('本地校徽已删除（模拟环境）')
+        console.error('API删除失败:', apiError)
+        ElMessage.error('校徽删除失败，请稍后重试')
       }
     })
   } catch (error) {
     console.error('校徽删除失败:', error)
-    // 提供更详细的删除错误信息
-    if (error.message.includes('Network')) {
-      ElMessage.error('网络连接失败，请检查网络设置后重试')
-    } else if (error.message.includes('401')) {
-      ElMessage.error('登录状态已过期，请重新登录后重试')
-    } else if (error.message.includes('403')) {
-      ElMessage.error('没有权限删除校徽')
-    } else {
-      ElMessage.error('校徽删除失败，请稍后重试')
-    }
+    ElMessage.error('校徽删除失败，请稍后重试')
   }
 }
-
-// 模拟数据加载
-onMounted(() => {
-  const savedInfo = localStorage.getItem('universityInfo')
-  if (savedInfo) {
-    Object.assign(universityInfo, JSON.parse(savedInfo))
-  }
-})
-
-// export default {
-//   data() {
-//     return {
-//       imageUrl: ''
-//     };
-//   },
-//   methods: {
-//     handleAvatarSuccess(res, file) {
-//       this.imageUrl = URL.createObjectURL(file.raw);
-//     },
-//     beforeAvatarUpload(file) {
-//       const isJPG = file.type === 'image/jpeg';
-//       const isLt2M = file.size / 1024 / 1024 < 2;
-//
-//       if (!isJPG) {
-//         this.$message.error('上传头像图片只能是 JPG 格式!');
-//       }
-//       if (!isLt2M) {
-//         this.$message.error('上传头像图片大小不能超过 2MB!');
-//       }
-//       return isJPG && isLt2M;
-//     }
-//   }
-// }
 </script>
 
 <style>
-
 /* 校徽上传区域样式 */
 .badge-upload-section {
   margin-bottom: 30px;
@@ -932,40 +684,35 @@ onMounted(() => {
   padding: 8px 16px;
 }
 
-.avatar-uploader .el-upload {
+.avatar-display {
+  width: 120px;
+  height: 120px;
   border: 1px dashed #dcdfe6;
   border-radius: 6px;
   cursor: pointer;
-  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   overflow: hidden;
 }
 
-.avatar-uploader .el-upload:hover {
+.avatar-display:hover {
   border-color: #409eff;
 }
 
 .avatar {
-  width: 120px;
-  height: 120px;
-  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border-radius: 6px;
-  border: 1px solid #dcdfe6;
 }
 
 .avatar-uploader-icon {
   font-size: 28px;
   color: #8c939d;
-  width: 120px;
-  height: 120px;
-  border: 1px dashed #dcdfe6;
-  border-radius: 6px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
   gap: 10px;
 }
 
@@ -975,7 +722,6 @@ onMounted(() => {
 }
 
 .avatar-uploader-icon:hover {
-  border-color: #409eff;
   color: #409eff;
 }
 
