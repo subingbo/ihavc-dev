@@ -24,7 +24,7 @@ import 'virtual:svg-icons-register'
 import SvgIcon from '@/components/SvgIcon'
 import elementIcons from '@/components/SvgIcon/svgicon'
 
-import './permission' // permission control
+// import './permission' // permission control - 已移除，使用新的路由守卫
 
 import { useDict } from '@/utils/dict'
 import { getConfigKey } from "@/api/system/config"

@@ -8,7 +8,7 @@ import { canAccessRoute, getUserHomeRoute } from '@/utils/permission-mock'
  * @param {Router} routerInstance - Vue Router 实例
  */
 export function setupRouterGuards(routerInstance) {
-  // 白名单路由（不需要登录就可以访问的页面）
+  // 白名单路由（不需要登录就可以访问的基础功能页面）
   const whiteList = [
     '/login',
     '/register',
@@ -22,17 +22,13 @@ export function setupRouterGuards(routerInstance) {
     '/lecture',
     '/open-day',
     '/404',
-    '/profile',
-    '/university-profile',
-    '/college-profile',
-    '/school-profile',
-    '/school-stream-manage',
-    '/live-stream',
-    '/open-day-live',
-    '/open-day-chat',
-    '/lecture',
-    '/live',
-    '/chat'
+    '/open-day/:id',
+    '/open-day-live/:collegeId',
+    '/open-day-chat/:collegeId',
+    '/lecture/:id',
+    '/live/:lectureId',
+    '/chat/:lectureId',
+    '/live-stream/:id'
   ]
 
   // 路由前置守卫
@@ -65,17 +61,20 @@ export function setupRouterGuards(routerInstance) {
           }
         }
 
-        // 使用权限工具检查路由访问权限
-        if (!canAccessRoute(to)) {
-          ElMessage.error('您没有权限访问此页面')
-          // 避免死循环：如果目标页面已经是用户首页，则不进行重定向
-          const homeRoute = getUserHomeRoute()
-          if (to.path === homeRoute) {
-            next(false) // 取消导航
+        // 检查路由是否需要特定的用户权限
+        if (to.meta && to.meta.requiresAuth) {
+          // 需要权限的页面，检查用户权限
+          if (!canAccessRoute(to)) {
+            ElMessage.error('您没有权限访问此页面')
+            // 避免死循环：如果目标页面已经是用户首页，则不进行重定向
+            const homeRoute = getUserHomeRoute()
+            if (to.path === homeRoute) {
+              next(false) // 取消导航
+              return
+            }
+            next({ path: homeRoute, replace: true })
             return
           }
-          next({ path: homeRoute, replace: true })
-          return
         }
 
         next()
@@ -92,13 +91,20 @@ export function setupRouterGuards(routerInstance) {
         return to.path === path || to.path.startsWith(path + '/')
       })
 
+      // 检查路由是否需要登录权限
+      if (to.meta && to.meta.requiresAuth) {
+        // 需要权限但未登录，重定向到登录页
+        ElMessage.warning('请先登录')
+        next(`/login?redirect=${to.path}`)
+        return
+      }
+
       if (isInWhitelist) {
         // 在白名单中，直接放行
         next()
       } else {
-        // 不在白名单中，重定向到登录页
-        ElMessage.warning('请先登录')
-        next(`/login?redirect=${to.path}`)
+        // 不在白名单中且不需要权限，也放行（允许访问基础功能）
+        next()
       }
     }
   })

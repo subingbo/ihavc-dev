@@ -11,18 +11,20 @@ const whiteList = ['/login', '/register', '/forgot-password']
 
 router.beforeEach(async (to, from, next) => {
   NProgress.start()
-  
+
   const userStore = useMockUserStore()
-  
+
   // 检查是否有token，如果有则初始化用户状态
   if (getToken() && !userStore.isLoggedIn) {
     await userStore.initState()
   }
-  
-  // 判断用户是否已登录
-  const hasToken = userStore.token && userStore.isLoggedIn
-  
-  if (hasToken) {
+
+  // 判断用户是否已登录 - 优先检查isLoggedIn状态，token作为辅助验证
+  const isLoggedIn = userStore.isLoggedIn
+  const hasToken = userStore.token
+  const isAuthenticated = isLoggedIn && hasToken
+
+  if (isAuthenticated) {
     // 已登录状态下，访问登录页会重定向到首页
     if (to.path === '/login') {
       const redirectPath = userStore.getHomeRoute()

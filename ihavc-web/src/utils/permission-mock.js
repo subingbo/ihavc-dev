@@ -96,12 +96,16 @@ export function canAccessRoute(route) {
 
   // 检查角色权限
   if (route.meta && route.meta.allowedRoles) {
-    return hasMockRole(route.meta.allowedRoles)
+    if (!hasMockRole(route.meta.allowedRoles)) {
+      return false
+    }
   }
 
   // 检查特定权限
   if (route.meta && route.meta.permissions) {
-    return hasMockPermission(route.meta.permissions)
+    if (!hasMockPermission(route.meta.permissions)) {
+      return false
+    }
   }
 
   return true

@@ -157,22 +157,38 @@ export const constantRoutes = [
         path: 'profile',
         component: () => import('@/views/web/Profile.vue'),
         name: 'Profile',
-        meta: { title: '个人资料' }
+        meta: {
+          title: '个人资料',
+          requiresAuth: true
+        }
       },
       {
         path: 'university-profile',
         component: () => import('@/views/web/UniversityProfile.vue'),
         name: 'UniversityProfile',
-        meta: { title: '高校资料' }
+        meta: {
+          title: '高校资料',
+          requiresAuth: true,
+          allowedRoles: ['university', 'college']
+        }
       },{
         path: 'school-profile',
         component: () => import('@/views/web/SchoolProfile.vue'),
         name: 'SchoolProfile',
-        meta: { title: '中学资料' }
-      }, {        path: 'college-profile',
+        meta: {
+          title: '中学资料',
+          requiresAuth: true,
+          allowedRoles: ['middle_school']
+        }
+      }, {
+        path: 'college-profile',
         component: () => import('@/views/web/CollegeProfile.vue'),
         name: 'CollegeProfile',
-        meta: { title: '学院资料' }
+        meta: {
+          title: '学院资料',
+          requiresAuth: true,
+          allowedRoles: ['college']
+        }
       }, {
         path: 'school-stream-manage',
         component: () => import('@/views/web/SchoolStreamManage.vue'),

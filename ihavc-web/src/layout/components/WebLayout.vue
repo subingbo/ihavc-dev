@@ -44,7 +44,7 @@
                   :class="{ active: currentNav === 'lecture' }"
                   @click="setCurrentNav('lecture')"
               >
-                中学在线宣讲会
+                中学在线咨询
               </router-link>
               <router-link
                   to="/open-day"
@@ -140,14 +140,14 @@ const userInfo = ref({})
 // 加载用户信息
 const loadUserInfo = () => {
   try {
-    // 先尝试从userStore获取
-    if (userStore.userInfo && Object.keys(userStore.userInfo).length > 0) {
-      userInfo.value = userStore.userInfo
-    } else {
-      // 从localStorage获取
-      const storedUserInfo = localStorage.getItem('userInfo')
-      if (storedUserInfo) {
-        userInfo.value = JSON.parse(storedUserInfo)
+    // 从userStore获取用户信息
+    if (userStore.isLoggedIn && (userStore.nickName || userStore.name)) {
+      userInfo.value = {
+        name: userStore.name,
+        nickName: userStore.nickName,
+        avatar: userStore.avatar,
+        userType: userStore.userType,
+        ...userStore
       }
     }
   } catch (error) {
@@ -158,14 +158,30 @@ const loadUserInfo = () => {
 // 在组件挂载时加载用户信息
 onMounted(() => {
   loadUserInfo()
-  
-  // 监听localStorage变化（简单实现）
+
+  // 监听localStorage变化（Pinia持久化数据）
   window.addEventListener('storage', (e) => {
-    if (e.key === 'userInfo' || e.key === 'token') {
+    if (e.key === 'mock-user-state') {
       loadUserInfo()
     }
   })
 })
+
+// 监听userStore状态变化
+watch(() => userStore.isLoggedIn, (newValue) => {
+  if (newValue) {
+    loadUserInfo()
+  } else {
+    userInfo.value = {}
+  }
+})
+
+// 监听userStore用户信息变化
+watch(() => [userStore.nickName, userStore.name, userStore.avatar], () => {
+  if (userStore.isLoggedIn) {
+    loadUserInfo()
+  }
+}, { deep: true })
 
 // 资料页面路径列表
 const profilePaths = [
@@ -177,7 +193,8 @@ const profilePaths = [
 
 // 计算属性：判断是否已经登录
 const isLoggedIn = computed(() => {
-  return !!localStorage.getItem('token') || !!localStorage.getItem('userInfo') || userStore.isLoggedIn
+  // 确保token和登录状态的一致性
+  return userStore.isLoggedIn && userStore.token
 })
 
 // 根据当前路由路径设置导航状态
@@ -229,17 +246,13 @@ const handleLogout = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    // 清除登录状态
-    localStorage.removeItem('token')
-    localStorage.removeItem('userInfo')
-    
-    // 清除store中的状态（使用正确的方法名）
+    // 清除store中的状态（这会自动清理Cookie和Pinia持久化数据）
     if (userStore && typeof userStore.mockLogout === 'function') {
       userStore.mockLogout()
-    } else {
-      // 手动重置用户信息
-      userInfo.value = {}
     }
+
+    // 手动重置用户信息
+    userInfo.value = {}
 
     ElMessage.success('退出登录成功')
     router.push('/login')
@@ -263,12 +276,6 @@ const handleSearch = () => {
 
 onMounted(() => {
   updateNavFromRoute()
-
-  // 从本地存储加载用户信息
-  const savedUserInfo = localStorage.getItem('userInfo')
-  if (savedUserInfo) {
-    userInfo.value = JSON.parse(savedUserInfo)
-  }
 })
 </script>
 

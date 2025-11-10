@@ -1,3 +1,4 @@
+import { defineStore } from 'pinia'
 import router from '@/router'
 import { ElMessageBox } from 'element-plus'
 import { getToken, setToken, removeToken } from '@/utils/auth'
@@ -11,7 +12,8 @@ const useMockUserStore = defineStore(
     persist: {
       key: 'mock-user-state',
       storage: localStorage,
-      paths: ['token', 'id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'userType', 'isLoggedIn']
+      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'userType', 'isLoggedIn', 'universityInfo', 'collegeInfo', 'schoolInfo']
+      // 移除token，只使用Cookie存储
     },
     state: () => ({
       token: getToken(),
@@ -52,17 +54,47 @@ const useMockUserStore = defineStore(
     actions: {
       // 初始化状态 - 在应用启动时调用
       initState() {
-        // 从localStorage恢复状态
-        const savedToken = getToken();
-        if (savedToken) {
-          this.token = savedToken;
-          this.isLoggedIn = true;
-          // 尝试获取用户信息
-          this.mockGetInfo().catch(() => {
-            // 如果获取失败，清除token
-            this.mockLogout();
-          });
+        // 只从Cookie获取token
+        const token = getToken();
+
+        if (token) {
+          this.token = token;
+          // 只有在有持久化数据的情况下才设置登录状态
+          if (this.userType || this.name || this.nickName) {
+            this.isLoggedIn = true;
+
+            // 如果用户类型为空但有token，尝试获取用户信息
+            if (!this.userType) {
+              this.mockGetInfo().catch(() => {
+                // 如果获取失败，只清除登录状态，保留token
+                this.isLoggedIn = false;
+                // 不完全清除token，让用户可以重新尝试
+                console.warn('获取用户信息失败，请重新登录');
+              });
+            }
+          } else {
+            // 有token但没有持久化用户数据，保持未登录状态
+            this.isLoggedIn = false;
+          }
+        } else {
+          // 没有token，确保状态是清空的
+          this.clearUserState();
         }
+      },
+
+      // 清除用户状态的辅助方法
+      clearUserState() {
+        this.id = '';
+        this.name = '';
+        this.nickName = '';
+        this.avatar = '';
+        this.roles = [];
+        this.permissions = [];
+        this.userType = '';
+        this.universityInfo = null;
+        this.collegeInfo = null;
+        this.schoolInfo = null;
+        this.isLoggedIn = false;
       },
       
       // 模拟登录
@@ -73,7 +105,7 @@ const useMockUserStore = defineStore(
 
         return new Promise((resolve, reject) => {
           mockLogin(username, password, identity).then(res => {
-            // 设置token
+            // 设置token到Cookie
             setToken(res.token)
             this.token = res.token
 
@@ -183,21 +215,15 @@ const useMockUserStore = defineStore(
       // 退出登录
       mockLogout() {
         return new Promise((resolve) => {
-          this.token = ''
-          this.id = ''
-          this.name = ''
-          this.nickName = ''
-          this.avatar = ''
-          this.roles = []
-          this.permissions = []
-          this.userType = ''
-          this.universityInfo = null
-          this.collegeInfo = null
-          this.schoolInfo = null
-          this.isLoggedIn = false
+          // 使用辅助方法清除状态
+          this.clearUserState();
 
-          removeToken()
-          resolve()
+          // 清除token
+          this.token = '';
+
+          // 清除Cookie中的token
+          removeToken();
+          resolve();
         })
       },
 

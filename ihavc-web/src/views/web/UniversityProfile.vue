@@ -23,7 +23,7 @@
               <span>我的消息</span>
               <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount }}</span>
             </div>
-            <div
+            <!-- <div
                 class="menu-item"
                 :class="{ active: activeMenu === 'booth' }"
                 @click="activeMenu = 'booth'"
@@ -38,7 +38,7 @@
             >
               <el-icon><Microphone /></el-icon>
               <span>高校开放日管理</span>
-            </div>
+            </div> -->
           </div>
         </div>
 

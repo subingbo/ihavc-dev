@@ -328,7 +328,7 @@ const filteredOpenDayList = computed(() => {
 // 状态样式方法
 const getStatusClass = (status) => {
   switch (status) {
-    case '报名中':
+    case '正在进行':
       return 'status-active'
     case '即将开始':
       return 'status-upcoming'

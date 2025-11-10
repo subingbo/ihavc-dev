@@ -7,8 +7,49 @@
 
     <!-- 主要内容 -->
     <div v-else class="main-container">
-      <!-- 左侧主要内容区 -->
-      <div class="left-section">
+      <!-- 左侧直播安排侧边栏 -->
+      <div class="left-sidebar">
+        <div class="schedule-header">
+          <h3>直播安排</h3>
+          <div class="institution-info">
+            <img :src="streamData.logo" :alt="streamData.institution" class="institution-logo">
+            <span class="institution-name">{{ streamData.institution }}</span>
+          </div>
+        </div>
+        <div class="schedule-list">
+          <div
+            v-for="session in institutionSessions"
+            :key="session.sessionId"
+            class="schedule-item"
+            :class="{
+              'current': session.sessionId === currentSession?.sessionId,
+              'live': session.status === '直播中',
+              'upcoming': session.status === '即将开始',
+              'replay': session.status === '回放'
+            }"
+            @click="switchToSession(session)"
+          >
+            <div class="session-status">
+              <div class="status-indicator" :class="getStatusClass(session.status)"></div>
+              <span class="status-text">{{ session.status }}</span>
+            </div>
+            <div class="session-content">
+              <h4 class="session-title">{{ session.title }}</h4>
+              <div class="session-time">
+                <el-icon><Clock /></el-icon>
+                <span>{{ session.time }}</span>
+              </div>
+              <div class="session-viewers" v-if="session.viewers && session.viewers !== '0'">
+                <el-icon><View /></el-icon>
+                <span>{{ session.viewers }}人观看</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧主要内容区 -->
+      <div class="right-section">
         <!-- 播放器区域 -->
         <div class="player-container" :class="{ 'fullscreen': isFullscreen }">
           <div class="video-player">
@@ -156,7 +197,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { FullScreen, Aim } from '@element-plus/icons-vue'
+import { FullScreen, Aim, Clock, View } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
 import streamsData from '../../data/streams.json'
 
@@ -201,15 +242,29 @@ const streamData = ref(null)
 // 当前直播的场次信息
 const currentSession = ref(null)
 
+// 高校所有直播场次（用于左侧边栏）
+const institutionSessions = computed(() => {
+  if (!streamData.value) return []
+
+  // 找到同一高校的所有场次
+  const sameInstitution = allStreamsData.value.find(stream => stream.id === institutionId.value)
+  if (!sameInstitution || !sameInstitution.liveSessions) return []
+
+  return sameInstitution.liveSessions.sort((a, b) => {
+    // 按时间排序，正在直播的排在最前面
+    if (a.status === '直播中' && b.status !== '直播中') return -1
+    if (b.status === '直播中' && a.status !== '直播中') return 1
+    if (a.status === '即将开始' && b.status === '回放') return -1
+    if (b.status === '即将开始' && a.status === '回放') return 1
+    return 0
+  })
+})
+
 // 相关推荐数据（动态计算）- 同一高校的其他直播场次
 const relatedStreams = computed(() => {
   if (!streamData.value || !currentSession.value) return []
 
-  // 找到同一高校的其他场次
-  const sameInstitution = allStreamsData.value.find(stream => stream.id === institutionId.value)
-  if (!sameInstitution || !sameInstitution.liveSessions) return []
-
-  return sameInstitution.liveSessions
+  return institutionSessions.value
     .filter(session => session.sessionId !== currentSession.value.sessionId)
     .slice(0, 6) // 最多显示6个相关直播
     .map(session => ({
@@ -289,6 +344,21 @@ const switchStream = (stream) => {
   // 可以添加路由跳转或更新数据的逻辑
 }
 
+// 切换到指定场次
+const switchToSession = (session) => {
+  console.log('切换到场次:', session.title)
+  // 更新当前场次
+  currentSession.value = session
+
+  // 跳转到场次详情页
+  router.push({
+    name: 'LiveStreamDetail',
+    params: {
+      id: `${institutionId.value}_${session.sessionId}`
+    }
+  })
+}
+
 const searchByTag = (tag) => {
   console.log('按标签搜索:', tag)
   // 可以添加搜索逻辑
@@ -349,7 +419,7 @@ const loadStreamData = () => {
       tags: ['招生政策', '专业介绍', '答疑解惑', institutionData.institution, '高考'],
       hostName: institutionData.institution + '招生办',
       hostDescription: '官方直播间',
-      hostAvatar: '/default-avatar.png',
+      hostAvatar: institutionData.logo || '/default-avatar.png',
       followers: '8.6万'
     }
 
@@ -430,21 +500,187 @@ onMounted(() => {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
+#app .main-container {
+  margin-left: 0;
+}
+
 .main-container {
-  max-width: 1400px;
+  width: 100%;
+  max-width: 1920px;
   margin: 0 auto;
   display: flex;
-  gap: 20px;
+  gap: 30px;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-.left-section {
-  flex: 1;
-  min-width: 0;
-}
-
-.right-section {
+/* 左侧直播安排侧边栏 */
+.left-sidebar {
   width: 320px;
   flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 15px;
+  padding: 25px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+.schedule-header {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #ff6d00;
+}
+
+.schedule-header h3 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #212529;
+  margin-bottom: 12px;
+}
+
+.institution-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.institution-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f0f0f0;
+}
+
+.institution-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ff6d00;
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-item {
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.schedule-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.schedule-item.current {
+  border-color: #ff6d00;
+  background: rgba(255, 109, 0, 0.05);
+  box-shadow: 0 4px 16px rgba(255, 109, 0, 0.15);
+}
+
+.schedule-item.live {
+  border-left: 4px solid #ff4d4f;
+}
+
+.schedule-item.upcoming {
+  border-left: 4px solid #fa8c16;
+}
+
+.schedule-item.replay {
+  border-left: 4px solid #52c41a;
+}
+
+.session-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9d9d9;
+  animation: pulse 2s infinite;
+}
+
+.status-indicator.status-live {
+  background: #ff4d4f;
+  animation: pulse 2s infinite;
+}
+
+.status-indicator.status-upcoming {
+  background: #fa8c16;
+  animation: none;
+}
+
+.status-indicator.status-replay {
+  background: #52c41a;
+  animation: none;
+}
+
+.status-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+}
+
+.session-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.session-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #212529;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.schedule-item.current .session-title {
+  color: #ff6d00;
+}
+
+.session-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #666;
+}
+
+.session-viewers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #ff6d00;
+  font-weight: 500;
+}
+
+/* 右侧主要内容区 */
+.right-section {
+  flex: 4;
+  min-width: 0;
+  max-width: 1200px;
 }
 
 /* 播放器区域 */
@@ -455,7 +691,8 @@ onMounted(() => {
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
+  margin-bottom: 25px;
+  width: 100%;
 }
 
 .video-player {
@@ -579,18 +816,19 @@ onMounted(() => {
 .stream-info {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 15px;
-  padding: 25px;
+  padding: 30px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
+  margin-bottom: 25px;
+  width: 100%;
 }
 
 .stream-title {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: bold;
   color: #212529;
-  margin-bottom: 15px;
+  margin-bottom: 18px;
   line-height: 1.3;
 }
 
@@ -731,10 +969,11 @@ onMounted(() => {
 .description-section {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 15px;
-  padding: 20px 25px;
+  padding: 25px 30px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  width: 100%;
 }
 
 .description-section h3 {
@@ -754,10 +993,11 @@ onMounted(() => {
 .related-section {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 15px;
-  padding: 25px;
+  padding: 30px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  width: 100%;
 }
 
 .related-section h3 {
@@ -771,8 +1011,8 @@ onMounted(() => {
 
 .related-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
 }
 
 .related-card {
@@ -1045,13 +1285,32 @@ onMounted(() => {
 }
 
 /* 响应式设计 */
+@media (max-width: 1400px) {
+  .left-sidebar {
+    width: 300px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .left-sidebar {
+    width: 280px;
+  }
+}
+
 @media (max-width: 1024px) {
   .main-container {
     flex-direction: column;
   }
 
+  .left-sidebar {
+    width: 100%;
+    max-height: none;
+    margin-bottom: 25px;
+  }
+
   .right-section {
     width: 100%;
+    max-width: none;
   }
 
   .host-info-card {
@@ -1067,6 +1326,22 @@ onMounted(() => {
 @media (max-width: 768px) {
   .live-stream-detail {
     padding: 10px;
+  }
+
+  .left-sidebar {
+    padding: 15px;
+  }
+
+  .schedule-header h3 {
+    font-size: 16px;
+  }
+
+  .schedule-item {
+    padding: 12px;
+  }
+
+  .session-title {
+    font-size: 13px;
   }
 
   .stream-title {
@@ -1098,6 +1373,34 @@ onMounted(() => {
 }
 
 @media (max-width: 480px) {
+  .left-sidebar {
+    padding: 12px;
+  }
+
+  .schedule-header {
+    margin-bottom: 15px;
+  }
+
+  .schedule-item {
+    padding: 10px;
+  }
+
+  .session-title {
+    font-size: 12px;
+  }
+
+  .status-text {
+    font-size: 11px;
+  }
+
+  .session-time {
+    font-size: 11px;
+  }
+
+  .session-viewers {
+    font-size: 11px;
+  }
+
   .stream-stats {
     gap: 15px;
   }
