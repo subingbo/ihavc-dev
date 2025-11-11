@@ -1,11 +1,28 @@
 <template>
   <div class="stream-manage-page">
     <div class="container">
+
       <!-- 页面标题 -->
       <div class="page-header">
         <h1 class="page-title">中学直播管理</h1>
         <p class="page-subtitle">管理您的在线宣讲会直播活动</p>
       </div>
+
+      <!-- 用户信息卡片 -->
+      <el-card class="user-info-card">
+        <div class="user-info">
+          <el-avatar
+            :size="60"
+            :src="mockUserStore.avatar || '/default-avatar.jpg'"
+            fit="cover"
+          />
+          <div class="info-content">
+            <h3>{{ mockUserStore.nickName || '中学管理员' }}</h3>
+            <p>{{ mockUserStore.middleSchoolInfo?.middleSchoolName || '示例中学' }}</p>
+            <el-tag type="success">{{ mockUserStore.userTypeDisplayName || '中学用户' }}</el-tag>
+          </div>
+        </div>
+      </el-card>
 
       <!-- 主要内容区域 -->
       <div class="stream-content">
@@ -161,41 +178,35 @@
             <div class="stream-actions">
               <el-button
                   v-if="stream.status === 'upcoming'"
-                  type="primary"
+                  type="success"
                   size="small"
-                  @click="startStream(stream.id)"
+                  @click="approveStream(stream.id)"
               >
-                开始直播
+                通过
               </el-button>
-              <el-button
+            <el-button
                   v-if="stream.status === 'live'"
-                  type="danger"
+                  type="success"
                   size="small"
-                  @click="endStream(stream.id)"
+                  @click="approveStream(stream.id)"
               >
-                结束直播
+                通过
               </el-button>
-              <el-button
+            <el-button
                   v-if="stream.status === 'completed'"
                   type="success"
                   size="small"
-                  @click="viewStream(stream.id)"
+                  @click="approveStream(stream.id)"
               >
-                查看回放
+                通过
               </el-button>
-              <el-button
-                  size="small"
-                  @click="editStream(stream.id)"
-              >
-                编辑
-              </el-button>
+  
               <el-button
                   type="danger"
-                  text
                   size="small"
-                  @click="deleteStream(stream.id)"
+                  @click="rejectStream(stream.id)"
               >
-                删除
+                拒绝
               </el-button>
             </div>
           </div>
@@ -297,8 +308,9 @@ import {
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
-// 用户状态管理
-const userStore = useMockUserStore()
+// 状态管理
+const mockUserStore = useMockUserStore()
+
 
 // 直播管理相关数据
 const selectedStatus = ref('all')
@@ -480,38 +492,28 @@ const refreshStreams = () => {
   ElMessage.success('直播列表已刷新')
 }
 
-const startStream = (streamId) => {
+const approveStream = (streamId) => {
   const stream = streams.value.find(s => s.id === streamId)
   if (stream) {
-    stream.status = 'live'
-    ElMessage.success('直播已开始')
+    if (stream.status === 'upcoming') {
+      stream.status = 'live'
+    } else if (stream.status === 'live') {
+      stream.status = 'completed'
+    }
+    ElMessage.success('已通过申请')
   }
 }
 
-const endStream = (streamId) => {
-  const stream = streams.value.find(s => s.id === streamId)
-  if (stream) {
-    stream.status = 'completed'
-    ElMessage.success('直播已结束')
-  }
-}
 
-const viewStream = (streamId) => {
-  ElMessage.info('查看回放功能开发中...')
-}
 
-const editStream = (streamId) => {
-  ElMessage.info('编辑直播功能开发中...')
-}
-
-const deleteStream = (streamId) => {
+const rejectStream = (streamId) => {
   ElMessageBox.confirm('确定要删除这个直播吗？此操作不可恢复', '警告', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
     streams.value = streams.value.filter(s => s.id !== streamId)
-    ElMessage.success('直播删除成功')
+    ElMessage.success('直播已删除')
   })
 }
 
@@ -525,7 +527,10 @@ const goToPage = (page) => {
 // 组件挂载时初始化
 onMounted(() => {
   // 可以在这里加载用户相关的直播数据
-  console.log('中学用户直播管理页面已加载，用户类型:', userStore.userType)
+  console.log('中学用户直播管理页面已加载，用户类型:', mockUserStore.userType)
+  
+  // 由于是演示环境，我们直接使用默认值显示用户信息，不再依赖mockUserStore中的实际数据
+  console.log('使用默认用户信息显示')
 })
 </script>
 
@@ -538,6 +543,8 @@ onMounted(() => {
   padding: 24px 0;
 }
 
+
+
 .container {
   width: 100%;
   max-width: 1200px;
@@ -548,7 +555,41 @@ onMounted(() => {
 /* 页面头部 */
 .page-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
+}
+
+/* 用户信息卡片样式 */
+.user-info-card {
+  margin-bottom: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.info-content h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.info-content p {
+  margin: 0 0 12px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+:deep(.el-tag--success) {
+  background-color: #fff5f0;
+  border-color: #FF7800;
+  color: #FF7800;
 }
 
 .page-title {
@@ -1007,6 +1048,18 @@ onMounted(() => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .user-info {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+  }
+  
+  .info-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
   .stream-header {
     flex-direction: column;
     align-items: flex-start;
