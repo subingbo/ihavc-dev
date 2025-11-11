@@ -1,6 +1,5 @@
 <template>
   <div class="login-page">
-    <!-- 页面标题 -->
     <!-- 登录内容 -->
     <div class="login-section">
       <div class="login-card">
@@ -9,114 +8,248 @@
           <p>登录您的账户继续使用</p>
         </div>
 
-        <el-form
-            ref="loginFormRef"
-            :model="loginForm"
-            :rules="rules"
-            class="login-form"
-            @submit.prevent="handleLogin"
-        >
-          <!-- 用户名/邮箱 -->
-          <div class="form-item">
-            <el-input
-                v-model="loginForm.username"
-                placeholder="请输入用户名或邮箱地址"
-                prefix-icon="User"
-                clearable
-                @keyup.enter="handleLogin"
-                class="login-input-username"
-            />
-          </div>
-
-          <!-- 密码 -->
-          <div class="form-item">
-            <el-input
-                v-model="loginForm.password"
-                type="password"
-                placeholder="请输入密码"
-                prefix-icon="Lock"
-                show-password
-                clearable
-                @keyup.enter="handleLogin"
-            />
-          </div>
-
-          <!-- 身份选择 - 下拉选择框 -->
-          <div class="form-item">
-            <el-select
-                v-model="loginForm.identity"
-                placeholder="请选择登录身份"
-                class="identity-select"
-                clearable
-            >
-              <el-option
-                  label="高校用户"
-                  value="university"
-                  class="identity-option"
+        <!-- 登录方式选项卡 -->
+        <div class="login-method-tabs">
+          <el-tabs v-model="activeLoginMethod" class="login-tabs">
+            <el-tab-pane label="密码登录" name="password">
+              <el-form
+                  ref="passwordLoginFormRef"
+                  :model="passwordLoginForm"
+                  :rules="passwordRules"
+                  class="login-form"
+                  @submit.prevent="handlePasswordLogin"
               >
-                <div class="option-content">
-                  <el-icon><School /></el-icon>
-                  <span>高校用户</span>
+                <!-- 用户名/邮箱 -->
+                <div class="form-item">
+                  <el-input
+                      v-model="passwordLoginForm.username"
+                      placeholder="请输入用户名或邮箱地址"
+                      prefix-icon="User"
+                      clearable
+                      @keyup.enter="handlePasswordLogin"
+                  />
                 </div>
-              </el-option>
-              <el-option
-                  label="高校学院用户"
-                  value="college"
-                  class="identity-option"
-              >
-                <div class="option-content">
-                  <el-icon><OfficeBuilding /></el-icon>
-                  <span>高校学院用户</span>
-                </div>
-              </el-option>
-              <el-option
-                  label="中学用户"
-                  value="middle_school"
-                  class="identity-option"
-              >
-                <div class="option-content">
-                  <el-icon><Reading /></el-icon>
-                  <span>中学用户</span>
-                </div>
-              </el-option>
-              <el-option
-                  label="普通用户"
-                  value="ordinary"
-                  class="identity-option"
-              >
-                <div class="option-content">
-                  <el-icon><User /></el-icon>
-                  <span>普通用户</span>
-                </div>
-              </el-option>
-            </el-select>
-          </div>
 
-          <!-- 记住密码和自动登录 -->
-          <div class="login-options">
-            <el-checkbox v-model="loginForm.rememberMe">记住密码</el-checkbox>
-            <el-checkbox v-model="loginForm.autoLogin">自动登录</el-checkbox>
-          </div>
+                <!-- 密码 -->
+                <div class="form-item">
+                  <el-input
+                      v-model="passwordLoginForm.password"
+                      type="password"
+                      placeholder="请输入密码"
+                      prefix-icon="Lock"
+                      show-password
+                      clearable
+                      @keyup.enter="handlePasswordLogin"
+                  />
+                </div>
 
-          <!-- 忘记密码 -->
-          <div class="forgot-password">
-            <el-link type="primary" :underline="false" @click="handleForgotPassword">
-              忘记密码？
-            </el-link>
-          </div>
+                <!-- 身份选择 -->
+                <div class="form-item">
+                  <el-select
+                      v-model="passwordLoginForm.identity"
+                      placeholder="请选择登录身份"
+                      class="identity-select"
+                      clearable
+                  >
+                    <el-option
+                        label="高校用户"
+                        value="university"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><School /></el-icon>
+                        <span>高校</span>
+                      </div>
+                    </el-option>
+                    <el-option
+                        label="高校学院用户"
+                        value="college"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><OfficeBuilding /></el-icon>
+                        <span>学院</span>
+                      </div>
+                    </el-option>
+                    <el-option
+                        label="中学用户"
+                        value="middle_school"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><Reading /></el-icon>
+                        <span>中学</span>
+                      </div>
+                    </el-option>
+                    <el-option
+                        label="普通用户"
+                        value="ordinary"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><User /></el-icon>
+                        <span>个人</span>
+                      </div>
+                    </el-option>
+                  </el-select>
+                </div>
 
-          <!-- 登录按钮 -->
-          <div class="form-item">
-            <el-button
-                type="primary"
-                class="login-btn"
-                :loading="loading"
-                @click="handleLogin"
-            >
-              立即登录
-            </el-button>
-          </div>
-        </el-form>
+                <!-- 记住密码和自动登录 -->
+                <div class="login-options">
+                  <el-checkbox v-model="passwordLoginForm.rememberMe">记住密码</el-checkbox>
+                  <el-checkbox v-model="passwordLoginForm.autoLogin">自动登录</el-checkbox>
+                </div>
+
+                <!-- 登录按钮 -->
+                <div class="form-item">
+                  <el-button
+                      type="primary"
+                      class="login-btn"
+                      :loading="loading"
+                      @click="handlePasswordLogin"
+                  >
+                    立即登录
+                  </el-button>
+                </div>
+
+                <!-- 忘记密码 -->
+                <div class="forgot-password">
+                  <el-link type="primary" :underline="false" @click="handleForgotPassword">
+                    忘记密码？
+                  </el-link>
+                </div>
+              </el-form>
+            </el-tab-pane>
+
+            <el-tab-pane label="手机验证码登录" name="sms">
+              <el-form
+                  ref="smsLoginFormRef"
+                  :model="smsLoginForm"
+                  :rules="smsRules"
+                  class="login-form"
+                  @submit.prevent="handleSmsLogin"
+              >
+                <!-- 手机号 -->
+                <div class="form-item">
+                  <el-input
+                      v-model="smsLoginForm.phone"
+                      placeholder="请输入手机号码"
+                      prefix-icon="Iphone"
+                      clearable
+                      @keyup.enter="handleSmsLogin"
+                  >
+                    <template #prepend>
+                      +86
+                    </template>
+                  </el-input>
+                </div>
+
+                <!-- 验证码 -->
+                <div class="form-item">
+                  <el-input
+                      v-model="smsLoginForm.code"
+                      placeholder="请输入验证码"
+                      prefix-icon="Message"
+                      clearable
+                      @keyup.enter="handleSmsLogin"
+                  >
+                    <template #append>
+                      <el-button
+                          :disabled="countdown > 0"
+                          @click="handleSendCode"
+                          class="code-btn"
+                      >
+                        {{ countdown > 0 ? `${countdown}秒后重试` : '获取验证码' }}
+                      </el-button>
+                    </template>
+                  </el-input>
+                </div>
+
+                <!-- 身份选择 -->
+                <div class="form-item">
+                  <el-select
+                      v-model="smsLoginForm.identity"
+                      placeholder="请选择登录身份"
+                      class="identity-select"
+                      clearable
+                  >
+                    <el-option
+                        label="高校用户"
+                        value="university"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><School /></el-icon>
+                        <span>高校用户</span>
+                      </div>
+                    </el-option>
+                    <el-option
+                        label="高校学院用户"
+                        value="college"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><OfficeBuilding /></el-icon>
+                        <span>高校学院用户</span>
+                      </div>
+                    </el-option>
+                    <el-option
+                        label="中学用户"
+                        value="middle_school"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><Reading /></el-icon>
+                        <span>中学用户</span>
+                      </div>
+                    </el-option>
+                    <el-option
+                        label="普通用户"
+                        value="ordinary"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><User /></el-icon>
+                        <span>普通用户</span>
+                      </div>
+                    </el-option>
+                  </el-select>
+                </div>
+
+                <!-- 登录按钮 -->
+                <div class="form-item">
+                  <el-button
+                      type="primary"
+                      class="login-btn"
+                      :loading="loading"
+                      @click="handleSmsLogin"
+                  >
+                    立即登录
+                  </el-button>
+                </div>
+              </el-form>
+            </el-tab-pane>
+
+            <el-tab-pane label="第三方登录" name="thirdParty">
+              <div class="third-party-content">
+                <div class="social-login">
+                  <el-button class="social-btn wechat-btn" @click="handleWechatLogin">
+                    <svg class="social-icon" viewBox="0 0 24 24" fill="#07C160">
+                      <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 4.882-1.786 7.267-.736-.847-3.206-4.468-5.647-8.91-5.647zM5.785 5.991c.642 0 1.162.529 1.162 1.18 0 .652-.52 1.18-1.162 1.18-.642 0-1.162-.528-1.162-1.18 0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18 0 .652-.52 1.18-1.162 1.18-.642 0-1.162-.528-1.162-1.18 0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982 0 .542-.434.982-.969.982s-.969-.44-.969-.982c0-.542.434-.982.969-.982zm4.844 0c.535 0 .969.44.969.982 0 .542-.434.982-.969.982s-.969-.44-.969-.982c0-.542.434-.982.969-.982z"/>
+                    </svg>
+                    微信登录
+                  </el-button>
+                  <el-button class="social-btn qq-btn" @click="handleQQLogin">
+                    <svg class="social-icon" viewBox="0 0 24 24" fill="#12B7F5">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                    </svg>
+                    QQ登录
+                  </el-button>
+                </div>
+              </div>
+            </el-tab-pane>
+          </el-tabs>
+        </div>
 
         <!-- 注册链接 -->
         <div class="register-link">
@@ -127,27 +260,6 @@
         <!-- 返回首页链接 -->
         <div class="back-to-home">
           <router-link to="/" class="link-text">返回首页</router-link>
-        </div>
-
-        <!-- 第三方登录 -->
-        <div class="third-party-login">
-          <div class="divider">
-            <span>或使用其他方式登录</span>
-          </div>
-          <div class="social-login">
-            <el-button class="social-btn wechat-btn" @click="handleWechatLogin">
-              <svg class="social-icon" viewBox="0 0 24 24" fill="#07C160">
-                <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 4.882-1.786 7.267-.736-.847-3.206-4.468-5.647-8.91-5.647zM5.785 5.991c.642 0 1.162.529 1.162 1.18 0 .652-.52 1.18-1.162 1.18-.642 0-1.162-.528-1.162-1.18 0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18 0 .652-.52 1.18-1.162 1.18-.642 0-1.162-.528-1.162-1.18 0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982 0 .542-.434.982-.969.982s-.969-.44-.969-.982c0-.542.434-.982.969-.982zm4.844 0c.535 0 .969.44.969.982 0 .542-.434.982-.969.982s-.969-.44-.969-.982c0-.542.434-.982.969-.982z"/>
-              </svg>
-              微信登录
-            </el-button>
-            <el-button class="social-btn qq-btn" @click="handleQQLogin">
-              <svg class="social-icon" viewBox="0 0 24 24" fill="#12B7F5">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
-              </svg>
-              QQ登录
-            </el-button>
-          </div>
         </div>
       </div>
     </div>
@@ -163,24 +275,30 @@ import {
   OfficeBuilding,
   Reading,
   User,
-  Lock
+  Lock,
+  Iphone,
+  Message
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
 const router = useRouter()
 const userStore = useMockUserStore()
 
-// console.log(userStore.name);
-
+// 登录方式选项卡
+const activeLoginMethod = ref('password')
 
 // 表单引用
-const loginFormRef = ref()
+const passwordLoginFormRef = ref()
+const smsLoginFormRef = ref()
 
 // 加载状态
 const loading = ref(false)
 
-// 表单数据
-const loginForm = reactive({
+// 倒计时
+const countdown = ref(0)
+
+// 密码登录表单数据
+const passwordLoginForm = reactive({
   username: '',
   password: '',
   identity: '',
@@ -188,8 +306,15 @@ const loginForm = reactive({
   autoLogin: false
 })
 
-// 表单验证规则
-const rules = reactive({
+// 短信登录表单数据
+const smsLoginForm = reactive({
+  phone: '',
+  code: '',
+  identity: ''
+})
+
+// 密码登录验证规则
+const passwordRules = reactive({
   username: [
     { required: true, message: '请输入用户名或邮箱', trigger: 'blur' },
     { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
@@ -203,22 +328,37 @@ const rules = reactive({
   ]
 })
 
-// 登录处理
-const handleLogin = async () => {
-  if (!loginFormRef.value) return
+// 短信登录验证规则
+const smsRules = reactive({
+  phone: [
+    { required: true, message: '请输入手机号码', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { pattern: /^\d{6}$/, message: '验证码为6位数字', trigger: 'blur' }
+  ],
+  identity: [
+    { required: true, message: '请选择登录身份', trigger: 'change' }
+  ]
+})
+
+// 密码登录处理
+const handlePasswordLogin = async () => {
+  if (!passwordLoginFormRef.value) return
 
   try {
-    await loginFormRef.value.validate()
+    await passwordLoginFormRef.value.validate()
     loading.value = true
 
     // 准备登录数据
     const loginData = {
-      username: loginForm.username,
-      password: loginForm.password,
-      identity: loginForm.identity
+      username: passwordLoginForm.username,
+      password: passwordLoginForm.password,
+      identity: passwordLoginForm.identity
     }
 
-    console.log('登录信息：', loginData)
+    console.log('密码登录信息：', loginData)
 
     // 使用模拟store进行登录
     try {
@@ -227,10 +367,10 @@ const handleLogin = async () => {
       ElMessage.success('登录成功！')
 
       // 保存登录状态
-      if (loginForm.rememberMe) {
+      if (passwordLoginForm.rememberMe) {
         localStorage.setItem('rememberMe', 'true')
-        localStorage.setItem('username', loginForm.username)
-        localStorage.setItem('identity', loginForm.identity)
+        localStorage.setItem('username', passwordLoginForm.username)
+        localStorage.setItem('identity', passwordLoginForm.identity)
       } else {
         localStorage.removeItem('rememberMe')
         localStorage.removeItem('username')
@@ -252,6 +392,67 @@ const handleLogin = async () => {
   } finally {
     loading.value = false
   }
+}
+
+// 短信登录处理
+const handleSmsLogin = async () => {
+  if (!smsLoginFormRef.value) return
+
+  try {
+    await smsLoginFormRef.value.validate()
+    loading.value = true
+
+    // 准备登录数据
+    const loginData = {
+      phone: smsLoginForm.phone,
+      code: smsLoginForm.code,
+      identity: smsLoginForm.identity
+    }
+
+    console.log('短信登录信息：', loginData)
+
+    // 模拟短信登录
+    setTimeout(() => {
+      loading.value = false
+      ElMessage.success('短信登录成功！')
+
+      // 根据用户类型跳转到对应的首页
+      const redirectPath = userStore.getHomeRoute()
+      router.push(redirectPath)
+    }, 1500)
+
+  } catch (error) {
+    console.log('表单验证失败:', error)
+    loading.value = false
+  }
+}
+
+// 发送验证码
+const handleSendCode = async () => {
+  if (!smsLoginForm.phone) {
+    ElMessage.warning('请输入手机号码')
+    return
+  }
+
+  // 验证手机号格式
+  const phoneReg = /^1[3-9]\d{9}$/
+  if (!phoneReg.test(smsLoginForm.phone)) {
+    ElMessage.warning('请输入正确的手机号码')
+    return
+  }
+
+  // 开始倒计时
+  countdown.value = 60
+  const timer = setInterval(() => {
+    countdown.value--
+    if (countdown.value <= 0) {
+      clearInterval(timer)
+    }
+  }, 1000)
+
+  // 模拟发送验证码
+  ElMessage.success('验证码已发送')
+  console.log('发送验证码到:', smsLoginForm.phone)
 }
 
 // 忘记密码处理
@@ -276,10 +477,10 @@ onMounted(() => {
   const savedIdentity = localStorage.getItem('identity')
 
   if (rememberMe === 'true' && savedUsername) {
-    loginForm.rememberMe = true
-    loginForm.username = savedUsername
+    passwordLoginForm.rememberMe = true
+    passwordLoginForm.username = savedUsername
     if (savedIdentity) {
-      loginForm.identity = savedIdentity
+      passwordLoginForm.identity = savedIdentity
     }
   }
 })
@@ -291,22 +492,6 @@ onMounted(() => {
   background-color: #F8F8F8;
   color: #333333;
   min-height: 80vh;
-}
-
-/* 页面标题 */
-.page-header {
-  background-color: white;
-  padding: 24px 0;
-  margin-bottom: 32px;
-  border-bottom: 1px solid #E5E5E5;
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-  text-align: center;
 }
 
 /* 登录区域 */
@@ -348,6 +533,35 @@ onMounted(() => {
   margin: 0;
 }
 
+/* 登录方式选项卡 */
+.login-method-tabs {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.login-tabs {
+  width: 100%;
+}
+
+:deep(.el-tabs__nav-wrap::after) {
+  background-color: #E5E5E5;
+}
+
+:deep(.el-tabs__item) {
+  font-size: 16px;
+  font-weight: 500;
+  color: #666666;
+}
+
+:deep(.el-tabs__item.is-active) {
+  color: #FF7800;
+  font-weight: 600;
+}
+
+:deep(.el-tabs__active-bar) {
+  background-color: #FF7800;
+}
+
 /* 表单样式 */
 .login-form {
   margin-bottom: 24px;
@@ -358,15 +572,6 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 
-.login-input-username {
-  margin-bottom: 16px;
-}
-
-:deep(.el-form-item__label) {
-  font-weight: 600;
-  color: #333333;
-}
-
 :deep(.el-input__wrapper) {
   border-radius: 8px;
   padding: 12px 16px;
@@ -374,6 +579,24 @@ onMounted(() => {
 
 :deep(.el-input__inner) {
   font-size: 16px;
+}
+
+/* 验证码按钮 */
+.code-btn {
+  background-color: #FF7800;
+  border-color: #FF7800;
+  color: white;
+  font-size: 14px;
+}
+
+.code-btn:hover {
+  background-color: #FF6600;
+  border-color: #FF6600;
+}
+
+.code-btn:disabled {
+  background-color: #cccccc;
+  border-color: #cccccc;
 }
 
 /* 身份选择下拉框 */
@@ -435,8 +658,8 @@ onMounted(() => {
 
 /* 忘记密码 */
 .forgot-password {
-  text-align: right;
-  margin-bottom: 24px;
+  text-align: center;
+  margin-top: 16px;
   padding: 0 8px;
 }
 
@@ -447,11 +670,6 @@ onMounted(() => {
 
 :deep(.el-link--primary:hover) {
   color: #FF6600;
-}
-
-:deep(.el-form-item) {
-  justify-content: center;
-  align-items: center;
 }
 
 /* 登录按钮 */
@@ -474,66 +692,9 @@ onMounted(() => {
   box-shadow: 0 4px 12px rgba(255, 120, 0, 0.3);
 }
 
-/* 注册链接 */
-.register-link {
-  text-align: center;
-  font-size: 14px;
-  color: #666666;
-  margin-bottom: 16px;
-}
-
-/* 返回首页链接 */
-.back-to-home {
-  text-align: center;
-  font-size: 14px;
-  color: #666666;
-  margin-bottom: 32px;
-}
-
-.link-text {
-  color: #FF7800;
-  text-decoration: none;
-  font-weight: 600;
-  margin-left: 4px;
-  transition: color 0.3s ease;
-}
-
-.link-text:hover {
-  color: #FF6600;
-  text-decoration: underline;
-}
-
-/* 第三方登录 */
-.third-party-login {
-  border-top: 1px solid #E5E5E5;
-  padding-top: 24px;
-  width: 100%;
-}
-
-.divider {
-  text-align: center;
-  position: relative;
-  margin-bottom: 24px;
-}
-
-.divider::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: #E5E5E5;
-  z-index: 1;
-}
-
-.divider span {
-  background-color: white;
-  padding: 0 16px;
-  color: #999999;
-  font-size: 14px;
-  position: relative;
-  z-index: 2;
+/* 第三方登录内容 */
+.third-party-content {
+  padding: 20px 0;
 }
 
 .social-login {
@@ -578,6 +739,35 @@ onMounted(() => {
   vertical-align: middle;
 }
 
+/* 注册链接 */
+.register-link {
+  text-align: center;
+  font-size: 14px;
+  color: #666666;
+  margin-bottom: 16px;
+}
+
+/* 返回首页链接 */
+.back-to-home {
+  text-align: center;
+  font-size: 14px;
+  color: #666666;
+  margin-bottom: 32px;
+}
+
+.link-text {
+  color: #FF7800;
+  text-decoration: none;
+  font-weight: 600;
+  margin-left: 4px;
+  transition: color 0.3s ease;
+}
+
+.link-text:hover {
+  color: #FF6600;
+  text-decoration: underline;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .login-card {
@@ -589,14 +779,6 @@ onMounted(() => {
   }
 
   .login-header p {
-    font-size: 14px;
-  }
-
-  .page-title {
-    font-size: 28px;
-  }
-
-  :deep(.el-form-item__label) {
     font-size: 14px;
   }
 
@@ -624,10 +806,6 @@ onMounted(() => {
     margin: 0 8px;
   }
 
-  .page-title {
-    font-size: 24px;
-  }
-
   .form-item {
     margin-bottom: 16px;
   }
@@ -652,11 +830,6 @@ onMounted(() => {
 :deep(.el-form-item.is-error .el-input__wrapper) {
   border-color: #F56C6C;
   box-shadow: 0 0 0 1px rgba(245, 108, 108, 0.2) inset;
-}
-
-:deep(.el-form-item.is-success .el-input__wrapper) {
-  border-color: #67C23A;
-  box-shadow: 0 0 0 1px rgba(103, 194, 58, 0.2) inset;
 }
 
 :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
