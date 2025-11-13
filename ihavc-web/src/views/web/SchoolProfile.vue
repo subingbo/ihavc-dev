@@ -32,8 +32,89 @@
           <div class="content-area">
             <!-- 中学资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
-              <h2 class="section-title">中学资料</h2>
-              <div class="info-card">
+              <div class="section-header">
+                <h2 class="section-title">中学资料</h2>
+                <el-button
+                    v-if="!isEditing"
+                    type="primary"
+                    @click="startEditing"
+                    class="edit-btn"
+                >
+                  <el-icon><Edit /></el-icon>
+                  编辑资料
+                </el-button>
+              </div>
+
+              <!-- 查看模式 -->
+              <div v-if="!isEditing" class="info-display">
+                <div class="school-overview">
+                  <div class="school-header">
+                    <div class="school-info-basic">
+                      <h3 class="school-name">{{ schoolInfo.name || '未设置学校名称' }}</h3>
+                      <div class="school-meta">
+                        <div class="meta-item">
+                          <span class="meta-label">学校代码</span>
+                          <span class="meta-value">{{ schoolInfo.code || '未设置' }}</span>
+                        </div>
+                        <div class="meta-item">
+                          <span class="meta-label">所在地区</span>
+                          <span class="meta-value">{{ schoolInfo.region || '未设置' }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="school-details">
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><User /></el-icon>
+                        联系信息
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-item">
+                          <div class="detail-label">联系人</div>
+                          <div class="detail-value">{{ schoolInfo.contactPerson || '未设置' }}</div>
+                        </div>
+                        <div class="detail-item">
+                          <div class="detail-label">联系电话</div>
+                          <div class="detail-value">{{ schoolInfo.phone || '未设置' }}</div>
+                        </div>
+                        <div class="detail-item">
+                          <div class="detail-label">邮箱</div>
+                          <div class="detail-value">{{ schoolInfo.email || '未设置' }}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><InfoFilled /></el-icon>
+                        学校简介
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-text description-text">
+                          {{ schoolInfo.description || '暂无学校简介...' }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><ChatDotRound /></el-icon>
+                        毕业生情况
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-text graduates-text">
+                          {{ schoolInfo.graduates || '暂无毕业生情况信息...' }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 编辑模式 -->
+              <div v-if="isEditing" class="info-card">
                 <div class="info-form">
                   <div class="form-row">
                     <div class="form-group">
@@ -117,7 +198,7 @@
                   </div>
                   <div class="form-actions">
                     <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                    <el-button @click="resetForm">重置</el-button>
+                    <el-button @click="cancelEditing">取消编辑</el-button>
                   </div>
                 </div>
               </div>
@@ -237,7 +318,8 @@ import {
   InfoFilled,
   Bell,
   CircleCheck,
-  CircleClose
+  CircleClose,
+  Edit
 } from '@element-plus/icons-vue'
 
 // 导入JSON数据
@@ -245,6 +327,12 @@ import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
+
+// 编辑状态
+const isEditing = ref(false)
+
+// 备份中学信息，用于取消编辑时恢复
+const schoolInfoBackup = ref({})
 
 // 中学信息 - 从JSON文件导入初始数据
 const schoolInfo = reactive({ ...schoolProfileData.schoolInfo })
@@ -306,13 +394,33 @@ const clearAllMessages = () => {
   })
 }
 
+// 开始编辑
+const startEditing = () => {
+  // 备份当前中学信息
+  schoolInfoBackup.value = JSON.parse(JSON.stringify(schoolInfo))
+  isEditing.value = true
+}
+
+// 取消编辑
+const cancelEditing = () => {
+  // 恢复备份的中学信息
+  Object.assign(schoolInfo, schoolInfoBackup.value)
+  isEditing.value = false
+  ElMessage.info('已取消编辑')
+}
+
 const saveProfile = () => {
   localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+  isEditing.value = false
   ElMessage.success('中学资料保存成功')
 }
 
 const resetForm = () => {
-  ElMessage.info('已重置表单')
+  // 重置为备份数据
+  if (Object.keys(schoolInfoBackup.value).length > 0) {
+    Object.assign(schoolInfo, schoolInfoBackup.value)
+    ElMessage.info('已重置表单')
+  }
 }
 
 // 模拟数据加载
@@ -431,6 +539,154 @@ onMounted(() => {
 /* 个人资料表单 */
 .info-card {
   max-width: 600px;
+}
+
+/* 区域头部 */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.section-header .section-title {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.edit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 查看模式样式 */
+.info-display {
+  max-width: 900px;
+}
+
+.school-overview {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.school-header {
+  background: #f8f9fa;
+  color: #333333;
+  padding: 32px;
+  text-align: center;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.school-name {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  color: #333333;
+}
+
+.school-meta {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.meta-label {
+  font-size: 12px;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.meta-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.school-details {
+  padding: 32px;
+}
+
+.detail-section {
+  margin-bottom: 32px;
+}
+
+.detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.detail-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 20px 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.detail-title .el-icon {
+  color: #FF7800;
+  font-size: 20px;
+}
+
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.5;
+}
+
+.detail-text {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.6;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #FF7800;
+}
+
+.description-text {
+  font-style: italic;
+}
+
+.graduates-text {
+  background-color: #f0f7ff;
+  border-left-color: #1890ff;
+  font-style: italic;
 }
 
 .form-row {
@@ -805,6 +1061,40 @@ onMounted(() => {
   .menu-item.active {
     border-left: none;
     border-bottom-color: #FF7800;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .school-header {
+    padding: 24px 20px;
+  }
+
+  .school-name {
+    font-size: 24px;
+  }
+
+  .school-meta {
+    gap: 20px;
+  }
+
+  .school-details {
+    padding: 24px 20px;
+  }
+
+  .detail-section {
+    margin-bottom: 24px;
+  }
+
+  .detail-content {
+    gap: 12px;
+  }
+
+  .detail-text {
+    padding: 16px;
   }
 
   .form-row {

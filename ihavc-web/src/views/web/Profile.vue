@@ -48,8 +48,67 @@
           <div class="content-area">
             <!-- 个人资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
-              <h2 class="section-title">个人资料</h2>
-              <div class="info-card">
+              <div class="section-header">
+                <h2 class="section-title">个人资料</h2>
+                <el-button
+                    v-if="!isEditing"
+                    type="primary"
+                    @click="startEditing"
+                    class="edit-btn"
+                >
+                  <el-icon><Edit /></el-icon>
+                  编辑资料
+                </el-button>
+              </div>
+
+              <!-- 查看模式 -->
+              <div v-if="!isEditing" class="info-display">
+                <div class="profile-overview">
+                  <div class="avatar-section">
+                    <div class="avatar-container">
+                      <img :src="userInfo.avatar" alt="头像" class="avatar" />
+                      <div class="avatar-status"></div>
+                    </div>
+                  </div>
+
+                  <div class="basic-info">
+                    <div class="info-item">
+                      <div class="info-label">用户名</div>
+                      <div class="info-value">{{ userInfo.name || '未设置' }}</div>
+                    </div>
+
+                    <div class="info-item">
+                      <div class="info-label">邮箱</div>
+                      <div class="info-value">{{ userInfo.email || '未设置' }}</div>
+                    </div>
+
+                    <div class="info-item">
+                      <div class="info-label">手机号码</div>
+                      <div class="info-value">{{ userInfo.phone || '未设置' }}</div>
+                    </div>
+
+                    <div class="info-item">
+                      <div class="info-label">身份</div>
+                      <div class="info-value">
+                        <el-tag
+                            :type="getIdentityTagType(userInfo.identity)"
+                            size="small"
+                        >
+                          {{ getIdentityLabel(userInfo.identity) }}
+                        </el-tag>
+                      </div>
+                    </div>
+
+                    <div class="info-item full-width">
+                      <div class="info-label">个人简介</div>
+                      <div class="info-value bio-text">{{ userInfo.bio || '这个人很懒，什么都没有留下...' }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 编辑模式 -->
+              <div v-if="isEditing" class="info-card">
                 <div class="info-form">
                   <div class="form-row">
                     <div class="form-group">
@@ -109,7 +168,7 @@
                   </div>
                   <div class="form-actions">
                     <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                    <el-button @click="resetForm">重置</el-button>
+                    <el-button @click="cancelEditing">取消编辑</el-button>
                   </div>
                 </div>
               </div>
@@ -300,11 +359,18 @@ import {
   Clock,
   School,
   InfoFilled,
-  Bell
+  Bell,
+  Edit
 } from '@element-plus/icons-vue'
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
+
+// 编辑状态
+const isEditing = ref(false)
+
+// 备份用户信息，用于取消编辑时恢复
+const userInfoBackup = ref({})
 
 // 用户信息
 const userInfo = reactive({
@@ -419,17 +485,52 @@ const clearAllMessages = () => {
   })
 }
 
+// 开始编辑
+const startEditing = () => {
+  // 备份当前用户信息
+  userInfoBackup.value = JSON.parse(JSON.stringify(userInfo))
+  isEditing.value = true
+}
+
+// 取消编辑
+const cancelEditing = () => {
+  // 恢复备份的用户信息
+  Object.assign(userInfo, userInfoBackup.value)
+  isEditing.value = false
+  ElMessage.info('已取消编辑')
+}
+
 // 保存个人资料
 const saveProfile = () => {
   // 保存到本地存储
   localStorage.setItem('userInfo', JSON.stringify(userInfo))
+  isEditing.value = false
   ElMessage.success('个人资料保存成功')
 }
 
 // 重置表单
 const resetForm = () => {
-  // 这里应该重置为原始数据，简化处理
-  ElMessage.info('已重置表单')
+  // 重置为备份数据
+  if (Object.keys(userInfoBackup.value).length > 0) {
+    Object.assign(userInfo, userInfoBackup.value)
+    ElMessage.info('已重置表单')
+  }
+}
+
+// 获取身份标签
+const getIdentityLabel = (identity) => {
+  const option = identityOptions.find(item => item.value === identity)
+  return option ? option.label : '未知身份'
+}
+
+// 获取身份标签类型
+const getIdentityTagType = (identity) => {
+  const typeMap = {
+    'university': 'primary',
+    'school': 'success',
+    'individual': 'info'
+  }
+  return typeMap[identity] || 'info'
 }
 
 // 进入直播
@@ -598,6 +699,108 @@ onMounted(() => {
 /* 个人资料表单 */
 .info-card {
   max-width: 600px;
+}
+
+/* 区域头部 */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.section-header .section-title {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.edit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 查看模式样式 */
+.info-display {
+  max-width: 800px;
+}
+
+.profile-overview {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.avatar-section {
+  flex-shrink: 0;
+}
+
+.avatar-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.avatar-status {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  background-color: #67C23A;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+
+.basic-info {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.info-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.5;
+}
+
+.bio-text {
+  line-height: 1.6;
+  padding: 12px 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #FF7800;
+  font-style: italic;
 }
 
 .form-row {
@@ -943,6 +1146,28 @@ onMounted(() => {
   .menu-item.active {
     border-left: none;
     border-bottom-color: #FF7800;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .profile-overview {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .avatar-container {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto;
+  }
+
+  .basic-info {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 
   .form-row {

@@ -48,39 +48,167 @@
           <div class="content-area">
             <!-- 高校资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
-              <h2 class="section-title">高校资料</h2>
+              <div class="section-header">
+                <h2 class="section-title">高校资料</h2>
+                <el-button
+                    v-if="!isEditing"
+                    type="primary"
+                    @click="startEditing"
+                    class="edit-btn"
+                >
+                  <el-icon><Edit /></el-icon>
+                  编辑资料
+                </el-button>
+              </div>
 
-              <!-- 校徽上传区域 -->
-              <div class="badge-upload-section">
-                <label class="form-label">高校校徽</label>
-                <div class="avatar-uploader">
-                  <!-- 优先显示预览图，然后才是已上传的logo -->
-                  <img v-if="universityInfo.previewLogo" :src="universityInfo.previewLogo" class="avatar" />
-                  <img v-else-if="universityInfo.logo" :src="universityInfo.logo" class="avatar" />
-                  <div v-else class="avatar-uploader-icon">
-                    <el-icon><Plus /></el-icon>
-                    <div>点击上传校徽</div>
+              <!-- 查看模式 -->
+              <div v-if="!isEditing" class="info-display">
+                <div class="university-overview">
+                  <!-- 校徽展示 -->
+                  <div class="university-header">
+                    <div class="university-logo-section">
+                      <div class="logo-container">
+                        <img
+                          v-if="universityInfo.logo"
+                          :src="universityInfo.logo"
+                          alt="校徽"
+                          class="university-logo"
+                        />
+                        <div v-else class="logo-placeholder">
+                          <el-icon><School /></el-icon>
+                          <span>暂无校徽</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="university-title-section">
+                      <h3 class="university-name">{{ universityInfo.name || '未设置学校名称' }}</h3>
+                      <div class="university-meta">
+                        <div class="meta-tag" v-if="universityInfo.university_type">
+                          {{ universityInfo.university_type }}
+                        </div>
+                        <div class="meta-tag" v-if="universityInfo.professional_type">
+                          {{ universityInfo.professional_type }}
+                        </div>
+                        <div class="meta-tag" v-if="universityInfo.eucational_level">
+                          {{ universityInfo.eucational_level }}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <input
-                      type="file"
-                      ref="fileInput"
-                      @change="handleFileSelect"
-                      accept=".jpg,.jpeg,.png,.gif"
-                      style="display: none"
-                  />
-                </div>
-                <div class="badge-actions">
-                  <el-button type="primary" @click="triggerUpload">选择图片</el-button>
-                  <el-button type="success" @click="submitUpload" :disabled="!tempFile">上传校徽</el-button>
-                  <el-button type="danger" @click="handleDeleteBadge" v-if="universityInfo.logo">删除校徽</el-button>
-                  <div v-if="tempFile" class="file-info" style="color: #67c23a;">
-                    已选择: {{ tempFile.name }} ({{ (tempFile.size / 1024).toFixed(1) }}KB)
+
+                  <div class="university-details">
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><InfoFilled /></el-icon>
+                        基本信息
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-grid">
+                          <div class="detail-item">
+                            <div class="detail-label">学校编号</div>
+                            <div class="detail-value">{{ universityInfo.code || '未设置' }}</div>
+                          </div>
+                          <div class="detail-item">
+                            <div class="detail-label">所属部委</div>
+                            <div class="detail-value">{{ universityInfo.department || '未设置' }}</div>
+                          </div>
+                          <div class="detail-item">
+                            <div class="detail-label">创建时间</div>
+                            <div class="detail-value">{{ universityInfo.build_year || '未设置' }}</div>
+                          </div>
+                          <div class="detail-item">
+                            <div class="detail-label">占地面积</div>
+                            <div class="detail-value">{{ universityInfo.area || '未设置' }}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><Phone /></el-icon>
+                        联系信息
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-grid">
+                          <div class="detail-item">
+                            <div class="detail-label">学校邮箱</div>
+                            <div class="detail-value">{{ universityInfo.email || '未设置' }}</div>
+                          </div>
+                          <div class="detail-item">
+                            <div class="detail-label">学校电话</div>
+                            <div class="detail-value">{{ universityInfo.phone || '未设置' }}</div>
+                          </div>
+                          <div class="detail-item">
+                            <div class="detail-label">主管部门</div>
+                            <div class="detail-value">{{ universityInfo.leader || '未设置' }}</div>
+                          </div>
+                          <div class="detail-item">
+                            <div class="detail-label">官网地址</div>
+                            <div class="detail-value">
+                              <a
+                                v-if="universityInfo.web_address"
+                                :href="universityInfo.web_address"
+                                target="_blank"
+                                class="website-link"
+                              >
+                                {{ universityInfo.web_address }}
+                              </a>
+                              <span v-else>未设置</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><Location /></el-icon>
+                        学校地址
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-text address-text">
+                          {{ universityInfo.address || '未设置学校地址...' }}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div class="info-card">
-                <div class="info-form">
+              <!-- 编辑模式 -->
+              <div v-if="isEditing" class="info-edit-form">
+                <!-- 校徽上传区域 -->
+                <div class="badge-upload-section">
+                  <label class="form-label">高校校徽</label>
+                  <div class="avatar-uploader">
+                    <!-- 优先显示预览图，然后才是已上传的logo -->
+                    <img v-if="universityInfo.previewLogo" :src="universityInfo.previewLogo" class="avatar" />
+                    <img v-else-if="universityInfo.logo" :src="universityInfo.logo" class="avatar" />
+                    <div v-else class="avatar-uploader-icon">
+                      <el-icon><Plus /></el-icon>
+                      <div>点击上传校徽</div>
+                    </div>
+                    <input
+                        type="file"
+                        ref="fileInput"
+                        @change="handleFileSelect"
+                        accept=".jpg,.jpeg,.png,.gif"
+                        style="display: none"
+                    />
+                  </div>
+                  <div class="badge-actions">
+                    <el-button type="primary" @click="triggerUpload">选择图片</el-button>
+                    <el-button type="success" @click="submitUpload" :disabled="!tempFile">上传校徽</el-button>
+                    <el-button type="danger" @click="handleDeleteBadge" v-if="universityInfo.logo">删除校徽</el-button>
+                    <div v-if="tempFile" class="file-info" style="color: #67c23a;">
+                      已选择: {{ tempFile.name }} ({{ (tempFile.size / 1024).toFixed(1) }}KB)
+                    </div>
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="info-form">
                   <div class="form-row">
                     <div class="form-group">
                       <label class="form-label">高校名称</label>
@@ -207,7 +335,7 @@
 
                   <div class="form-actions">
                     <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                    <el-button @click="resetForm">重置</el-button>
+                    <el-button @click="cancelEditing">取消编辑</el-button>
                   </div>
                 </div>
               </div>
@@ -488,6 +616,7 @@
       </div>
     </div>
   </div>
+  </div>
 </template>
 
 <script setup>
@@ -504,7 +633,11 @@ import {
   Plus,
   View,
   CircleCheck,
-  CircleClose
+  CircleClose,
+  Edit,
+  Phone,
+  Location,
+  School
 } from '@element-plus/icons-vue'
 
 import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
@@ -516,6 +649,12 @@ import universityLectureData from '@/data/university-data/universityLectureData.
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
+
+// 编辑状态
+const isEditing = ref(false)
+
+// 备份高校信息，用于取消编辑时恢复
+const universityInfoBackup = ref({})
 
 // 高校信息 - 从JSON文件导入初始数据
 const universityInfo = reactive({ ...universityProfileData.universityInfo })
@@ -649,6 +788,21 @@ const clearAllMessages = () => {
   })
 }
 
+// 开始编辑
+const startEditing = () => {
+  // 备份当前高校信息
+  universityInfoBackup.value = JSON.parse(JSON.stringify(universityInfo))
+  isEditing.value = true
+}
+
+// 取消编辑
+const cancelEditing = () => {
+  // 恢复备份的高校信息
+  Object.assign(universityInfo, universityInfoBackup.value)
+  isEditing.value = false
+  ElMessage.info('已取消编辑')
+}
+
 const saveProfile = async () => {
   try {
     console.log('开始保存高校资料...')
@@ -673,6 +827,7 @@ const saveProfile = async () => {
     }
 
     // 成功提示
+    isEditing.value = false
     ElMessage.success('高校资料已成功保存')
   } catch (error) {
     console.error('保存高校资料失败:', error)
@@ -681,9 +836,11 @@ const saveProfile = async () => {
 }
 
 const resetForm = () => {
-  // 重置为原始数据
-  Object.assign(universityInfo, universityProfileData.universityInfo)
-  ElMessage.info('已重置表单')
+  // 重置为备份数据
+  if (Object.keys(universityInfoBackup.value).length > 0) {
+    Object.assign(universityInfo, universityInfoBackup.value)
+    ElMessage.info('已重置表单')
+  }
 }
 
 const editLecture = (id) => {
@@ -1083,6 +1240,201 @@ onMounted(() => {
 /* 个人资料表单 */
 .info-card {
   max-width: 600px;
+}
+
+/* 区域头部 */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.section-header .section-title {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.edit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 查看模式样式 */
+.info-display {
+  max-width: 900px;
+}
+
+.university-overview {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.university-header {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 32px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.university-logo-section {
+  flex-shrink: 0;
+}
+
+.logo-container {
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #fff;
+  border: 2px solid #e5e5e5;
+  overflow: hidden;
+}
+
+.university-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.logo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+}
+
+.logo-placeholder .el-icon {
+  font-size: 40px;
+}
+
+.logo-placeholder span {
+  font-size: 14px;
+}
+
+.university-title-section {
+  flex: 1;
+}
+
+.university-name {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 16px 0;
+}
+
+.university-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meta-tag {
+  background-color: #f0f0f0;
+  color: #666;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.university-details {
+  padding: 32px;
+}
+
+.detail-section {
+  margin-bottom: 32px;
+}
+
+.detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.detail-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 20px 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.detail-title .el-icon {
+  color: #FF7800;
+  font-size: 20px;
+}
+
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.5;
+}
+
+.website-link {
+  color: #FF7800;
+  text-decoration: none;
+}
+
+.website-link:hover {
+  text-decoration: underline;
+}
+
+.detail-text {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.6;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #FF7800;
+}
+
+.address-text {
+  background-color: #f0f7ff;
+  border-left-color: #1890ff;
+}
+
+/* 编辑模式容器样式 */
+.info-edit-form {
+  max-width: 800px;
 }
 
 .form-row {
@@ -1540,6 +1892,40 @@ onMounted(() => {
   .menu-item.active {
     border-left: none;
     border-bottom-color: #FF7800;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .university-header {
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .university-name {
+    font-size: 24px;
+  }
+
+  .university-meta {
+    justify-content: center;
+  }
+
+  .university-details {
+    padding: 24px 20px;
+  }
+
+  .detail-section {
+    margin-bottom: 24px;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 
   .form-row {
