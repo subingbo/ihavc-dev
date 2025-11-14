@@ -23,21 +23,29 @@
               <span>我的消息</span>
               <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount }}</span>
             </div>
-             <div
+            <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'booth' }"
-                @click="activeMenu = 'booth'"
+                :class="{ active: activeMenu === 'livestream' }"
+                @click="activeMenu = 'livestream'"
             >
               <el-icon><VideoCamera /></el-icon>
-              <span>院校直播管理</span>
+              <span>直播间管理</span>
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'lectures' }"
-                @click="activeMenu = 'lectures'"
+                :class="{ active: activeMenu === 'openday' }"
+                @click="activeMenu = 'openday'"
             >
-              <el-icon><Microphone /></el-icon>
+              <el-icon><Calendar /></el-icon>
               <span>高校开放日管理</span>
+            </div>
+            <div
+                class="menu-item"
+                :class="{ active: activeMenu === 'lecture' }"
+                @click="activeMenu = 'lecture'"
+            >
+              <el-icon><Promotion /></el-icon>
+              <span>中学宣讲管理</span>
             </div>
           </div>
         </div>
@@ -69,10 +77,10 @@
                     <div class="university-logo-section">
                       <div class="logo-container">
                         <img
-                          v-if="universityInfo.logo"
-                          :src="universityInfo.logo"
-                          alt="校徽"
-                          class="university-logo"
+                            v-if="universityInfo.logo"
+                            :src="universityInfo.logo"
+                            alt="校徽"
+                            class="university-logo"
                         />
                         <div v-else class="logo-placeholder">
                           <el-icon><School /></el-icon>
@@ -147,10 +155,10 @@
                             <div class="detail-label">官网地址</div>
                             <div class="detail-value">
                               <a
-                                v-if="universityInfo.web_address"
-                                :href="universityInfo.web_address"
-                                target="_blank"
-                                class="website-link"
+                                  v-if="universityInfo.web_address"
+                                  :href="universityInfo.web_address"
+                                  target="_blank"
+                                  class="website-link"
                               >
                                 {{ universityInfo.web_address }}
                               </a>
@@ -181,7 +189,7 @@
                 <!-- 校徽上传区域 -->
                 <div class="badge-upload-section">
                   <label class="form-label">高校校徽</label>
-                  <div class="avatar-uploader">
+                  <div class="avatar-uploader" @click="triggerUpload">
                     <!-- 优先显示预览图，然后才是已上传的logo -->
                     <img v-if="universityInfo.previewLogo" :src="universityInfo.previewLogo" class="avatar" />
                     <img v-else-if="universityInfo.logo" :src="universityInfo.logo" class="avatar" />
@@ -209,133 +217,132 @@
 
                 <div class="info-card">
                   <div class="info-form">
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">高校名称</label>
-                      <el-input
-                          v-model="universityInfo.name"
-                          placeholder="请输入高校名称"
-                          clearable
-                      />
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">高校名称</label>
+                        <el-input
+                            v-model="universityInfo.name"
+                            placeholder="请输入高校名称"
+                            clearable
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">高校编号(国际或统一的招生编号)</label>
+                        <el-input
+                            v-model="universityInfo.code"
+                            placeholder="请输入高校编号"
+                            clearable
+                        />
+                      </div>
                     </div>
-                    <div class="form-group">
-                      <label class="form-label">高校编号(国际或统一的招生编号)</label>
-                      <el-input
-                          v-model="universityInfo.code"
-                          placeholder="请输入高校编号"
-                          clearable
-                      />
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">所属部委(教育部，工信部等)</label>
+                        <el-input
+                            v-model="universityInfo.department"
+                            placeholder="请输入院校所属部委"
+                            clearable
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">办学层次，本专科，中外合作</label>
+                        <el-input
+                            v-model="universityInfo.eucational_level"
+                            placeholder="请输入办学层次"
+                            clearable
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">所属部委(教育部，工信部等)</label>
-                      <el-input
-                          v-model="universityInfo.department"
-                          placeholder="请输入院校所属部委"
-                          clearable
-                      />
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">院校类型，综合，理工，财经，政法等</label>
+                        <el-input
+                            v-model="universityInfo.professional_type"
+                            placeholder="请输入院校类型"
+                            clearable
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">办学类型，公办或民办</label>
+                        <el-input
+                            v-model="universityInfo.university_type"
+                            placeholder="请输入办学类型"
+                            clearable
+                        />
+                      </div>
                     </div>
-                    <div class="form-group">
-                      <label class="form-label">办学层次，本专科，中外合作</label>
-                      <el-input
-                          v-model="universityInfo.eucational_level"
-                          placeholder="请输入办学层次"
-                          clearable
-                      />
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">学校邮箱</label>
+                        <el-input
+                            v-model="universityInfo.email"
+                            placeholder="请输入邮箱"
+                            clearable
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">学校电话</label>
+                        <el-input
+                            v-model="universityInfo.phone"
+                            placeholder="请输入电话"
+                            clearable
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">院校类型，综合，理工，财经，政法等</label>
-                      <el-input
-                          v-model="universityInfo.professional_type"
-                          placeholder="请输入院校类型"
-                          clearable
-                      />
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">学校学校官网</label>
+                        <el-input
+                            v-model="universityInfo.web_address"
+                            placeholder="请输入官网地址"
+                            clearable
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">学校创建时间(年份)</label>
+                        <el-input
+                            v-model="universityInfo.build_year"
+                            placeholder="请输入创建时间"
+                            clearable
+                        />
+                      </div>
                     </div>
-                    <div class="form-group">
-                      <label class="form-label">办学类型，公办或民办</label>
-                      <el-input
-                          v-model="universityInfo.university_type"
-                          placeholder="请输入办学类型"
-                          clearable
-                      />
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">学校占地面积</label>
+                        <el-input
+                            v-model="universityInfo.area"
+                            placeholder="请输入占地面积"
+                            clearable
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">学校主管部门(如教育部等)</label>
+                        <el-input
+                            v-model="universityInfo.leader"
+                            placeholder="请输入主管部门"
+                            clearable
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">学校邮箱</label>
-                      <el-input
-                          v-model="universityInfo.email"
-                          placeholder="请输入邮箱"
-                          clearable
-                      />
+                    <div class="form-row">
+                      <div class="form-group full-width">
+                        <label class="form-label">学校地址</label>
+                        <el-input
+                            v-model="universityInfo.address"
+                            type="textarea"
+                            :rows="1"
+                            placeholder="请输入学校地址"
+                            maxlength="50"
+                            show-word-limit
+                        />
+                      </div>
                     </div>
-                    <div class="form-group">
-                      <label class="form-label">学校电话</label>
-                      <el-input
-                          v-model="universityInfo.phone"
-                          placeholder="请输入电话"
-                          clearable
-                      />
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">学校学校官网</label>
-                      <el-input
-                          v-model="universityInfo.web_address"
-                          placeholder="请输入官网地址"
-                          clearable
-                      />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">学校创建时间(年份)</label>
-                      <el-input
-                          v-model="universityInfo.build_year"
-                          placeholder="请输入创建时间"
-                          clearable
-                      />
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">学校占地面积</label>
-                      <el-input
-                          v-model="universityInfo.area"
-                          placeholder="请输入占地面积"
-                          clearable
-                      />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">学校主管部门(如教育部等)</label>
-                      <el-input
-                          v-model="universityInfo.leader"
-                          placeholder="请输入主管部门"
-                          clearable
-                      />
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group full-width">
-                      <label class="form-label">学校地址</label>
-                      <el-input
-                          v-model="universityInfo.address"
-                          type="textarea"
-                          :rows="1"
-                          placeholder="请输入学校地址"
-                          maxlength="50"
-                          show-word-limit
-                      />
-                    </div>
-                  </div>
 
-
-
-                  <div class="form-actions">
-                    <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                    <el-button @click="cancelEditing">取消编辑</el-button>
+                    <div class="form-actions">
+                      <el-button type="primary" @click="saveProfile">保存修改</el-button>
+                      <el-button @click="cancelEditing">取消编辑</el-button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -346,22 +353,51 @@
               <div class="messages-header">
                 <h2 class="section-title">我的消息</h2>
                 <div class="messages-actions">
-                  <el-button
-                      type="primary"
-                      text
-                      @click="markAllAsRead"
-                      :disabled="unreadCount === 0"
-                  >
-                    全部标记为已读
-                  </el-button>
-                  <el-button
-                      type="danger"
-                      text
-                      @click="clearAllMessages"
-                      :disabled="messages.length === 0"
-                  >
-                    清空消息
-                  </el-button>
+                  <!-- 批量操作按钮 -->
+                  <div class="batch-actions" v-if="selectedMessages.length > 0">
+                    <el-button type="primary" @click="batchMarkAsRead">
+                      标记已读
+                    </el-button>
+                    <el-button type="info" @click="batchMarkAsUnread">
+                      标记未读
+                    </el-button>
+                    <el-button type="warning" @click="batchToggleImportant">
+                      {{ getBatchImportantText }}
+                    </el-button>
+                    <el-button type="danger" @click="batchDeleteMessages">
+                      批量删除
+                    </el-button>
+                    <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
+                    <el-button text @click="clearSelection">取消选择</el-button>
+                  </div>
+
+                  <!-- 单个操作按钮 -->
+                  <div v-else class="single-actions">
+                    <el-button
+                        type="primary"
+                        text
+                        @click="markAllAsRead"
+                        :disabled="unreadCount === 0"
+                    >
+                      全部标记为已读
+                    </el-button>
+                    <el-button
+                        type="info"
+                        text
+                        @click="markAllAsUnread"
+                        :disabled="messages.length === unreadCount"
+                    >
+                      全部标记为未读
+                    </el-button>
+                    <el-button
+                        type="danger"
+                        text
+                        @click="clearAllMessages"
+                        :disabled="messages.length === 0"
+                    >
+                      清空消息
+                    </el-button>
+                  </div>
                 </div>
               </div>
 
@@ -369,6 +405,10 @@
                 <div class="stat-item">
                   <span class="stat-label">未读消息</span>
                   <span class="stat-value unread">{{ unreadCount }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">重要消息</span>
+                  <span class="stat-value important">{{ importantCount }}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">总消息数</span>
@@ -381,13 +421,29 @@
                   <el-icon><ChatDotRound /></el-icon>
                   <p>暂无消息通知</p>
                 </div>
+
                 <div
                     v-else
                     v-for="message in messages"
                     :key="message.id"
                     class="message-item"
-                    :class="{ unread: !message.read, [message.type]: true }"
+                    :class="{
+                    read: message.read,
+                    unread: !message.read,
+                    [message.type]: true,
+                    important: message.important,
+                    selected: selectedMessages.includes(message.id)
+                  }"
                 >
+                  <!-- 选择框 -->
+                  <div class="message-checkbox">
+                    <el-checkbox
+                        v-model="selectedMessages"
+                        :label="message.id"
+                        @click.stop
+                    />
+                  </div>
+
                   <div class="message-icon">
                     <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
                     <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
@@ -395,238 +451,126 @@
                     <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
                     <el-icon v-else><Bell /></el-icon>
                   </div>
-                  <div class="message-content">
+
+                  <div class="message-content" @click="toggleMessageSelect(message.id)">
                     <div class="message-header">
-                      <span class="message-title" v-html="message.title"></span>
+                      <div class="message-title-wrapper">
+                        <!-- 重要标记 -->
+                        <el-icon
+                            v-if="message.important"
+                            class="important-icon"
+                            @click.stop="toggleImportant(message.id)"
+                        >
+                          <Star />
+                        </el-icon>
+                        <el-icon
+                            v-else
+                            class="not-important-icon"
+                            @click.stop="toggleImportant(message.id)"
+                        >
+                          <Star />
+                        </el-icon>
+                        <span class="message-title">{{ message.title }}</span>
+                      </div>
                       <span class="message-time">{{ message.time }}</span>
                     </div>
                     <div class="message-body">
                       {{ message.content }}
                     </div>
                   </div>
+
+                  <!-- 操作按钮区域 - 悬停时显示 -->
                   <div class="message-actions">
-                    <div class="action-buttons" v-if="!message.read">
+                    <!-- 单个消息操作按钮 -->
+                    <div class="action-buttons">
                       <el-button
+                          v-if="!message.read"
                           type="success"
                           size="small"
-                          @click="approveMessage(message.id)"
-                          class="approve-btn"
+                          @click="markAsRead(message.id)"
+                          class="read-btn"
                       >
-                        <el-icon><CircleCheck /></el-icon>
-                        通过
+                        标记已读
                       </el-button>
                       <el-button
-                          type="danger"
+                          v-else
+                          type="info"
                           size="small"
-                          @click="rejectMessage(message.id)"
-                          class="reject-btn"
+                          @click="markAsUnread(message.id)"
+                          class="unread-btn"
                       >
-                        <el-icon><CircleClose /></el-icon>
-                        拒绝
+                        标记未读
                       </el-button>
+
+                      <div v-if="!message.read && (message.type === 'reservation' || message.type === 'lecture')" class="review-buttons">
+                        <el-button
+                            type="success"
+                            size="small"
+                            @click="approveMessage(message.id)"
+                            class="approve-btn"
+                        >
+                          通过
+                        </el-button>
+                        <el-button
+                            type="danger"
+                            size="small"
+                            @click="rejectMessage(message.id)"
+                            class="reject-btn"
+                        >
+                          拒绝
+                        </el-button>
+                      </div>
                     </div>
-                    <el-button
-                        type="danger"
-                        text
-                        size="small"
-                        @click="deleteMessage(message.id)"
-                        class="delete-btn"
-                    >
-                      删除
-                    </el-button>
+
+                    <!-- 删除按钮 - 悬停显示 -->
+                    <div class="delete-action">
+                      <el-tooltip content="删除消息" placement="top">
+                        <el-button
+                            type="danger"
+                            text
+                            size="small"
+                            @click="deleteMessage(message.id)"
+                            class="delete-btn"
+                            :icon="Delete"
+                        />
+                      </el-tooltip>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 直播管理 -->
-            <div v-if="activeMenu === 'booth'" class="reservations-section">
-              <div class="reservations-stats">
-                <div class="stat-item">
-                  <span class="stat-label">总直播场数</span>
-                  <span class="stat-value total">{{ booths.length }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">预约人数</span>
-                  <span class="stat-value reservations">{{ totalReservations }}</span>
-                </div>
-                <div style="margin-left: 478px">
-                  <el-button type="primary" @click="createBooth">
-                    <el-icon><Plus /></el-icon>
-                    新建直播
-                  </el-button>
-                </div>
-
-              </div>
-
-              <div class="reservations-list">
-                <div v-if="booths.length === 0" class="empty-state">
-                  <el-icon><VideoCamera /></el-icon>
-                  <p>暂无直播</p>
-                  <el-button type="primary" @click="createBooth">立即创建</el-button>
-                </div>
-                <div
-                    v-else
-                    v-for="booth in college"
-                    :key="booth.id"
-                    class="reservation-card"
-                >
-                  <div class="reservation-info">
-                    <div class="reservation-header">
-                      <h3 class="reservation-title">{{ booth.title }}</h3>
-                    </div>
-                    <p class="reservation-time">
-                      <el-icon><Clock /></el-icon>
-                      直播时间：{{ booth.schedule }}
-                    </p>
-                    <p class="reservation-desc">{{ booth.description }}</p>
-                    <div class="reservation-meta">
-                      <span class="meta-item">
-                        <el-icon><User /></el-icon>
-                        预约人数：{{ booth.reservations }}
-                      </span>
-                      <span class="meta-item">
-                        <el-icon><View /></el-icon>
-                        观看次数：{{ booth.views }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="reservation-actions">
-                    <el-button
-                        type="primary"
-                        @click="editBooth(booth.id)"
-                        :disabled="booth.status === 'live'"
-                    >
-                      编辑
-                    </el-button>
-                    <el-button
-                        v-if="booth.status === 'upcoming'"
-                        @click="startLive(booth.id)"
-                    >
-                      开始直播
-                    </el-button>
-                    <el-button
-                        v-if="booth.status === 'live'"
-                        type="success"
-                        @click="enterLive(booth.id)"
-                    >
-                      进入直播
-                    </el-button>
-                    <el-button
-                        v-if="booth.status !== 'live'"
-                        type="danger"
-                        @click="deleteBooth(booth.id)"
-                    >
-                      删除
-                    </el-button>
-                  </div>
-                </div>
-              </div>
+            <!-- 直播间管理 -->
+            <div v-if="activeMenu === 'livestream'" class="management-section">
+              <LivestreamManage />
             </div>
 
             <!-- 高校开放日管理 -->
-            <div v-if="activeMenu === 'lectures'" class="lectures-section">
-              <div class="lectures-list">
-                <div class="reservations-section">
-                  <div class="reservations-stats">
-                    <div class="stat-item">
-                      <span class="stat-label">开放学院</span>
-                      <span class="stat-value total">{{ booths.length }}</span>
-                    </div>
-                    <div class="stat-item">
-                      <span class="stat-label">预约人数</span>
-                      <span class="stat-value reservations">{{ totalReservations }}</span>
-                    </div>
-                    <div style="margin-left: 478px">
-                      <el-button type="primary" @click="createBooth">
-                        <el-icon><Plus /></el-icon>
-                        新建学院咨询会
-                      </el-button>
-                    </div>
-                  </div>
-                  <div class="reservations-list">
-                    <div v-if="booths.length === 0" class="empty-state">
-                      <el-icon><VideoCamera /></el-icon>
-                      <p>暂无直播</p>
-                      <el-button type="primary" @click="createBooth">立即创建</el-button>
-                    </div>
-                    <div
-                        v-else
-                        v-for="booth in college"
-                        :key="booth.id"
-                        class="reservation-card"
-                    >
-                      <div class="reservation-info">
-                        <div class="reservation-header">
-                          <h3 class="reservation-title">{{ booth.title }}</h3>
-                        </div>
-                        <p class="reservation-time">
-                          <el-icon><Clock /></el-icon>
-                          直播时间：{{ booth.schedule }}
-                        </p>
-                        <p class="reservation-desc">{{ booth.description }}</p>
-                        <div class="reservation-meta">
-                      <span class="meta-item">
-                        <el-icon><User /></el-icon>
-                        预约人数：{{ booth.reservations }}
-                      </span>
-                          <span class="meta-item">
-                        <el-icon><View /></el-icon>
-                        观看次数：{{ booth.views }}
-                      </span>
-                        </div>
-                      </div>
-                      <div class="reservation-actions">
-                        <el-button
-                            type="primary"
-                            @click="editBooth(booth.id)"
-                            :disabled="booth.status === 'live'"
-                        >
-                          编辑
-                        </el-button>
-                        <el-button
-                            v-if="booth.status === 'upcoming'"
-                            @click="startLive(booth.id)"
-                        >
-                          开始直播
-                        </el-button>
-                        <el-button
-                            v-if="booth.status === 'live'"
-                            type="success"
-                            @click="enterLive(booth.id)"
-                        >
-                          进入直播
-                        </el-button>
-                        <el-button
-                            v-if="booth.status !== 'live'"
-                            type="danger"
-                            @click="deleteBooth(booth.id)"
-                        >
-                          删除
-                        </el-button>
-                      </div>
-                    </div>
-                  </div>
+            <div v-if="activeMenu === 'openday'" class="management-section">
+              <OpenDayManage />
+            </div>
 
-                </div>
-              </div>
+            <!-- 中学宣讲管理 -->
+            <div v-if="activeMenu === 'lecture'" class="management-section">
+              <LectureManage />
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-  </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
 import {
   User,
   ChatDotRound,
   VideoCamera,
   Microphone,
+  Calendar,
+  Promotion,
   Clock,
   InfoFilled,
   Bell,
@@ -637,8 +581,13 @@ import {
   Edit,
   Phone,
   Location,
-  School
+  School,
+  Star,
+  Delete
 } from '@element-plus/icons-vue'
+import LivestreamManage from '../university/components/LivestreamManage.vue'
+import OpenDayManage from '../university/components/OpenDayManage.vue'
+import LectureManage from '../university/components/LectureManage.vue'
 
 import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
 
@@ -673,9 +622,24 @@ const college = ref([...universityBoothData.college])
 // 宣讲数据 - 从JSON文件导入
 const lectures = ref([...universityLectureData.lectures])
 
+// 新增：选中的消息ID数组
+const selectedMessages = ref([])
+
 // 计算属性
 const unreadCount = computed(() => {
   return messages.value.filter(msg => !msg.read).length
+})
+
+// 新增计算属性
+const importantCount = computed(() => {
+  return messages.value.filter(msg => msg.important).length
+})
+
+const getBatchImportantText = computed(() => {
+  const selectedImportantCount = messages.value.filter(msg =>
+      selectedMessages.value.includes(msg.id) && msg.important
+  ).length
+  return selectedImportantCount > 0 ? '取消重要标记' : '标记为重要'
 })
 
 const activeBoothsCount = computed(() => {
@@ -753,9 +717,17 @@ const rejectMessage = (messageId) => {
 
 const markAsRead = (messageId) => {
   const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
+  if (message && !message.read) {
     message.read = true
     ElMessage.success('消息已标记为已读')
+  }
+}
+
+const markAsUnread = (messageId) => {
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message && message.read) {
+    message.read = false
+    ElMessage.success('消息已标记为未读')
   }
 }
 
@@ -766,6 +738,13 @@ const markAllAsRead = () => {
   ElMessage.success('所有消息已标记为已读')
 }
 
+const markAllAsUnread = () => {
+  messages.value.forEach(msg => {
+    msg.read = false
+  })
+  ElMessage.success('所有消息已标记为未读')
+}
+
 const deleteMessage = (messageId) => {
   ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
     confirmButtonText: '确定',
@@ -773,6 +752,11 @@ const deleteMessage = (messageId) => {
     type: 'warning'
   }).then(() => {
     messages.value = messages.value.filter(msg => msg.id !== messageId)
+    // 从选中列表中移除
+    const index = selectedMessages.value.indexOf(messageId)
+    if (index > -1) {
+      selectedMessages.value.splice(index, 1)
+    }
     ElMessage.success('消息删除成功')
   })
 }
@@ -784,6 +768,7 @@ const clearAllMessages = () => {
     type: 'warning'
   }).then(() => {
     messages.value = []
+    selectedMessages.value = []
     ElMessage.success('所有消息已清空')
   })
 }
@@ -1045,16 +1030,379 @@ const handleDeleteBadge = async () => {
   }
 }
 
+// 新增方法
+const toggleMessageSelect = (messageId) => {
+  const index = selectedMessages.value.indexOf(messageId)
+  if (index > -1) {
+    selectedMessages.value.splice(index, 1)
+  } else {
+    selectedMessages.value.push(messageId)
+  }
+}
+
+const clearSelection = () => {
+  selectedMessages.value = []
+}
+
+const batchMarkAsRead = () => {
+  messages.value.forEach(msg => {
+    if (selectedMessages.value.includes(msg.id) && !msg.read) {
+      msg.read = true
+    }
+  })
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
+  selectedMessages.value = []
+}
+
+const batchMarkAsUnread = () => {
+  messages.value.forEach(msg => {
+    if (selectedMessages.value.includes(msg.id) && msg.read) {
+      msg.read = false
+    }
+  })
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
+  selectedMessages.value = []
+}
+
+const batchToggleImportant = () => {
+  const hasImportant = messages.value.some(msg =>
+      selectedMessages.value.includes(msg.id) && msg.important
+  )
+
+  messages.value.forEach(msg => {
+    if (selectedMessages.value.includes(msg.id)) {
+      msg.important = !hasImportant
+    }
+  })
+
+  ElMessage.success(`已${hasImportant ? '取消' : '设置'} ${selectedMessages.value.length} 条消息的重要标记`)
+  selectedMessages.value = []
+}
+
+const batchDeleteMessages = () => {
+  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    const originalLength = messages.value.length
+    messages.value = messages.value.filter(msg => !selectedMessages.value.includes(msg.id))
+    ElMessage.success(`已删除 ${originalLength - messages.value.length} 条消息`)
+    selectedMessages.value = []
+  })
+}
+
+const toggleImportant = (messageId) => {
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    message.important = !message.important
+    ElMessage.success(`消息已${message.important ? '标记为重要' : '取消重要标记'}`)
+  }
+}
+
 // 模拟数据加载
 onMounted(() => {
   const savedInfo = localStorage.getItem('universityInfo')
   if (savedInfo) {
     Object.assign(universityInfo, JSON.parse(savedInfo))
   }
+
+  // 为现有消息添加important属性
+  messages.value.forEach(msg => {
+    if (msg.important === undefined) {
+      msg.important = false
+    }
+  })
 })
 </script>
 
-<style>
+<style scoped>
+/* 已读消息样式 */
+.message-item.read {
+  background-color: #f8f9fa;
+  opacity: 0.7;
+}
+
+.message-item.read .message-title {
+  color: #999;
+}
+
+.message-item.read .message-body {
+  color: #999;
+}
+
+.message-item.read .message-icon {
+  background-color: #e9ecef;
+}
+
+.message-item.read .message-icon .el-icon {
+  color: #999;
+}
+
+/* 消息操作区域布局优化 */
+.message-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  align-items: flex-end;
+  min-width: 120px;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: all 0.3s ease;
+}
+
+.message-item:hover .message-actions {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.review-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+/* 删除按钮 */
+.delete-action {
+  margin-top: auto;
+}
+
+/* 已读按钮样式 */
+.read-btn {
+  background-color: #67c23a;
+  border-color: #67c23a;
+  color: white;
+}
+
+.read-btn:hover {
+  background-color: #5daf34;
+  border-color: #5daf34;
+}
+
+/* 未读按钮样式 */
+.unread-btn {
+  background-color: #909399;
+  border-color: #909399;
+  color: white;
+}
+
+.unread-btn:hover {
+  background-color: #82848a;
+  border-color: #82848a;
+}
+
+/* 批量操作区域 */
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.selected-count {
+  color: #666;
+  font-size: 14px;
+  margin: 0 8px;
+}
+
+/* 消息项选择框 */
+.message-checkbox {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+  flex-shrink: 0;
+}
+
+/* 重要消息样式 */
+.message-item.important {
+  background-color: #fffaf0;
+  border-left-color: #e6a23c;
+}
+
+.important-icon {
+  color: #e6a23c;
+  margin-right: 6px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.not-important-icon {
+  color: #c0c4cc;
+  margin-right: 6px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.not-important-icon:hover {
+  color: #e6a23c;
+}
+
+.message-title-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+/* 选中状态 */
+.message-item.selected {
+  background-color: #f0f7ff;
+  border: 1px solid #1890ff;
+}
+
+/* 消息列表 */
+.messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #e5e7eb;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.message-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.message-item.unread {
+  background-color: #f0f7ff;
+  border-left-color: #1890ff;
+}
+
+.message-item.system {
+  border-left-color: #52c41a;
+}
+
+.message-item.reservation {
+  border-left-color: #fa8c16;
+}
+
+.message-item.contact {
+  border-left-color: #722ed1;
+}
+
+.message-item.lecture {
+  border-left-color: #13c2c2;
+}
+
+.message-item.info {
+  border-left-color: #1890ff;
+}
+
+/* 消息图标 */
+.message-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #f5f5f5;
+  flex-shrink: 0;
+}
+
+.message-item.unread .message-icon {
+  background-color: #e6f7ff;
+}
+
+.message-icon .el-icon {
+  font-size: 18px;
+  color: #666;
+}
+
+.message-item.unread .message-icon .el-icon {
+  color: #1890ff;
+}
+
+/* 消息内容 */
+.message-content {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.message-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.message-item.unread .message-title {
+  color: #1890ff;
+}
+
+.message-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.message-body {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .batch-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .selected-count {
+    margin-left: 0;
+  }
+
+  .message-actions {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+    min-width: auto;
+    opacity: 1;
+    transform: none;
+  }
+
+  .action-buttons {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .message-item {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
 /* 校徽上传区域样式 */
 .badge-upload-section {
   margin-bottom: 30px;
@@ -1103,7 +1451,7 @@ onMounted(() => {
   width: 120px;
   height: 120px;
   border: 1px dashed #dcdfe6;
-  border-radius: 6px;
+  border-radius: 50%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1111,6 +1459,18 @@ onMounted(() => {
   cursor: pointer;
   transition: all 0.3s ease;
   gap: 10px;
+}
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-uploader {
+  cursor: pointer;
+  display: inline-block;
 }
 
 .avatar-uploader-icon div {
@@ -1183,9 +1543,10 @@ onMounted(() => {
 }
 
 .menu-item.active {
-  background-color: rgba(255, 120, 0, 0.1);
-  border-left-color: #FF7800;
+  background-color: #fff5f0;
   color: #FF7800;
+  border-left-color: #FF7800;
+  font-weight: 500;
 }
 
 .menu-item .el-icon {
@@ -1235,6 +1596,14 @@ onMounted(() => {
   margin: 0 0 24px 0;
   padding-bottom: 16px;
   border-bottom: 1px solid #E5E5E5;
+}
+
+/* 管理模块容器样式 */
+.management-section {
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* 个人资料表单 */
@@ -1293,7 +1662,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 50%;
   background: #fff;
   border: 2px solid #e5e5e5;
   overflow: hidden;
@@ -1533,6 +1902,10 @@ onMounted(() => {
   color: #ff4d4f;
 }
 
+.stat-value.important {
+  color: #e6a23c;
+}
+
 .stat-value.total {
   color: #1890ff;
 }
@@ -1543,154 +1916,6 @@ onMounted(() => {
 
 .stat-value.reservations {
   color: #FF7800;
-}
-
-/* 消息列表 */
-.messages-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.message-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border-left: 4px solid #e5e7eb;
-  transition: all 0.3s ease;
-}
-
-.message-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
-}
-
-.message-item.unread {
-  background-color: #f0f7ff;
-  border-left-color: #1890ff;
-}
-
-.message-item.system {
-  border-left-color: #52c41a;
-}
-
-.message-item.reservation {
-  border-left-color: #fa8c16;
-}
-
-.message-item.contact {
-  border-left-color: #722ed1;
-}
-
-.message-item.lecture {
-  border-left-color: #13c2c2;
-}
-
-.message-item.info {
-  border-left-color: #1890ff;
-}
-
-/* 消息图标 */
-.message-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #f5f5f5;
-  flex-shrink: 0;
-}
-
-.message-item.unread .message-icon {
-  background-color: #e6f7ff;
-}
-
-.message-icon .el-icon {
-  font-size: 18px;
-  color: #666;
-}
-
-.message-item.unread .message-icon .el-icon {
-  color: #1890ff;
-}
-
-/* 消息内容 */
-.message-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.message-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.message-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-}
-
-.message-item.unread .message-title {
-  color: #1890ff;
-}
-
-.message-time {
-  font-size: 12px;
-  color: #999;
-}
-
-.message-body {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
-}
-
-/* 消息操作 */
-.message-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex-shrink: 0;
-  align-items: flex-end;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.approve-btn {
-  background-color: #67C23A;
-  border-color: #67C23A;
-  color: white;
-}
-
-.approve-btn:hover {
-  background-color: #5daf34;
-  border-color: #5daf34;
-}
-
-.reject-btn {
-  background-color: #F56C6C;
-  border-color: #F56C6C;
-  color: white;
-}
-
-.reject-btn:hover {
-  background-color: #e05c5c;
-  border-color: #e05c5c;
-}
-
-.delete-btn {
-  margin-top: 4px;
 }
 
 /* 空状态 */
@@ -1708,153 +1933,6 @@ onMounted(() => {
 .empty-state p {
   margin: 0;
   font-size: 16px;
-}
-
-/* 预约卡片 */
-.reservations-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.reservations-stats {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
-}
-
-.reservations-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.reservation-card,
-.lecture-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  border: 1px solid #E5E5E5;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  transition: box-shadow 0.3s;
-}
-
-.reservation-card:hover,
-.lecture-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.reservation-info,
-.lecture-info {
-  flex: 1;
-}
-
-.reservation-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.reservation-title,
-.lecture-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 8px 0;
-}
-
-.reservation-status {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.reservation-status.upcoming {
-  background-color: rgba(255, 120, 0, 0.1);
-  color: #FF7800;
-}
-
-.reservation-status.live {
-  background-color: rgba(103, 194, 58, 0.1);
-  color: #67C23A;
-}
-
-.reservation-status.completed {
-  background-color: rgba(144, 147, 153, 0.1);
-  color: #909399;
-}
-
-.reservation-time,
-.reservation-desc,
-.lecture-time {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #666666;
-  margin: 4px 0;
-}
-
-.reservation-time .el-icon,
-.reservation-desc .el-icon,
-.lecture-time .el-icon {
-  font-size: 14px;
-}
-
-.reservation-desc {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.reservation-meta {
-  display: flex;
-  gap: 16px;
-  margin-top: 12px;
-}
-
-.meta-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #999;
-}
-
-.lecture-status {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.lecture-status.upcoming {
-  background-color: rgba(255, 120, 0, 0.1);
-  color: #FF7800;
-}
-
-.lecture-status.ongoing {
-  background-color: rgba(103, 194, 58, 0.1);
-  color: #67C23A;
-}
-
-.lecture-status.completed {
-  background-color: rgba(144, 147, 153, 0.1);
-  color: #909399;
-}
-
-.reservation-actions,
-.lecture-actions {
-  display: flex;
-  gap: 12px;
 }
 
 /* Element Plus 主题色覆盖 */
@@ -1939,51 +2017,14 @@ onMounted(() => {
     gap: 16px;
   }
 
-  .reservations-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .messages-stats,
-  .reservations-stats {
+  .messages-stats {
     flex-direction: column;
     gap: 16px;
-  }
-
-  .message-item {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .message-actions {
-    flex-direction: row;
-    width: 100%;
-    justify-content: flex-end;
   }
 
   .action-buttons {
     flex-direction: column;
     gap: 8px;
-  }
-
-  .reservation-card,
-  .lecture-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .reservation-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .reservation-actions,
-  .lecture-actions {
-    width: 100%;
-    justify-content: flex-end;
   }
 }
 
