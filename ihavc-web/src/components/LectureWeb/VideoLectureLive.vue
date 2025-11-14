@@ -144,7 +144,7 @@
                   />
                   <div class="message-input-actions">
                     <span class="char-count">{{ danmuMessage.length }}/50</span>
-                    <button class="send-btn" @click="sendDanmu" :disabled="!danmuMessage.trim()">
+                    <button class="danmu-send-btn" @click="sendDanmu" :disabled="!danmuMessage.trim()">
                       发送
                     </button>
                   </div>
@@ -2531,17 +2531,23 @@ onUnmounted(() => {
 
 /* 发送消息按钮状态 */
 .control-btn.message-btn {
-  border-color: rgba(59, 130, 246, 0.3);
+  border-color: rgba(251, 146, 60, 0.3);
 }
 
 .control-btn.message-btn:hover {
-  background: rgba(59, 130, 246, 0.2);
-  border-color: rgba(59, 130, 246, 0.6);
+  background: rgba(251, 146, 60, 0.2);
+  border-color: rgba(251, 146, 60, 0.6);
 }
 
 .control-btn.message-btn.active {
-  background: rgba(59, 130, 246, 0.8);
-  border-color: rgba(59, 130, 246, 1);
+  background: rgba(251, 146, 60, 0.8);
+  border-color: rgba(251, 146, 60, 1);
+  box-shadow: 0 0 10px rgba(251, 146, 60, 0.4);
+}
+
+.control-btn.message-btn.active:hover {
+  background: rgba(251, 146, 60, 0.95);
+  box-shadow: 0 0 15px rgba(251, 146, 60, 0.6);
 }
 
 /* 弹幕输入框样式 */
@@ -2597,28 +2603,37 @@ onUnmounted(() => {
   font-size: 12px;
 }
 
-.send-btn {
-  background: rgba(59, 130, 246, 0.8);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 16px;
+.danmu-send-btn {
+  background: rgba(251, 146, 60, 0.9) !important;
+  color: white !important;
+  border: 1px solid rgba(251, 146, 60, 1) !important;
+  border-radius: 2px !important;
+  padding: 8px 20px;
   font-size: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
   font-weight: 500;
+  min-width: 60px;
+  outline: none;
+  box-sizing: border-box;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 
-.send-btn:hover:not(:disabled) {
-  background: rgba(59, 130, 246, 0.95);
+.danmu-send-btn:hover:not(:disabled) {
+  background: rgba(251, 146, 60, 1) !important;
+  border-color: rgba(251, 146, 60, 1) !important;
   transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(251, 146, 60, 0.4) !important;
 }
 
-.send-btn:disabled {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.3);
+.danmu-send-btn:disabled {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
   cursor: not-allowed;
-  transform: none;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 @keyframes slideUp {
@@ -2666,9 +2681,10 @@ onUnmounted(() => {
     font-size: 13px;
   }
 
-  .send-btn {
-    padding: 6px 12px;
+  .danmu-send-btn {
+    padding: 6px 16px;
     font-size: 13px;
+    min-width: 50px;
   }
 }
 
