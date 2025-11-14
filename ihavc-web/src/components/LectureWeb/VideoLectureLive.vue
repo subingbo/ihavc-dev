@@ -21,14 +21,14 @@
           </div>
           <div class="title-info">
             <h1 class="page-title">{{ lectureData.title }}</h1>
-            <span class="subtitle">{{ lectureData.universityName }}</span>
-            <span class="viewers">{{ viewerCount }}人观看</span>
+            <!-- <span class="subtitle">{{ lectureData.universityName }}</span> -->
+            <!-- <span class="viewers">{{ viewerCount }}人观看</span> -->
           </div>
         </div>
       </div>
 
       <!-- Tab 栏 -->
-      <div class="lecture-tabs">
+      <!-- <div class="lecture-tabs">
         <div class="tabs-container">
           <button
             class="tab-btn"
@@ -55,7 +55,7 @@
             <span>语音宣讲</span>
           </button>
         </div>
-      </div>
+      </div> -->
     </div>
 
     <!-- 顶部内容区域：主内容 + FAQ -->
@@ -75,7 +75,7 @@
               </div>
 
               <!-- 播放控制按钮 -->
-              <div class="video-controls">
+              <!-- <div class="video-controls">
                 <button v-if="!isLive && !isQueued" class="play-button" @click="startLive">
                   <el-icon><VideoPlay /></el-icon>
                   <span>立即观看</span>
@@ -95,13 +95,13 @@
                     <el-icon><ArrowDown /></el-icon>
                   </button>
                 </div>
-              </div>
+              </div> -->
 
               <!-- 排队人数显示 -->
-              <div class="queue-count" v-if="!isLive && queueCount > 0">
+              <!-- <div class="queue-count" v-if="!isLive && queueCount > 0">
                 <el-icon><User /></el-icon>
                 <span>{{ queueCount }} 人排队</span>
-              </div>
+              </div> -->
 
               <!-- 观看人数浮动显示 -->
               <div class="viewer-count" v-if="isLive">
@@ -113,6 +113,43 @@
               <button class="fullscreen-btn" @click="toggleFullscreen">
                 <el-icon><FullScreen /></el-icon>
               </button>
+
+              <!-- 播放器控制按钮组 -->
+              <div class="player-controls">
+                <button class="control-btn microphone-btn" @click="toggleMicrophone" :class="{ active: isMicrophoneOn }">
+                  <el-icon><Microphone /></el-icon>
+                  <span>{{ isMicrophoneOn ? '关闭麦克风' : '开启麦克风' }}</span>
+                </button>
+                <button class="control-btn camera-btn" @click="toggleCamera" :class="{ active: isCameraOn }">
+                  <el-icon><VideoCameraFilled /></el-icon>
+                  <span>{{ isCameraOn ? '关闭摄像头' : '开启摄像头' }}</span>
+                </button>
+                <button class="control-btn message-btn" @click="toggleMessageInput" :class="{ active: showMessagePopup }">
+                  <el-icon><ChatDotRound /></el-icon>
+                  <span>{{ showMessagePopup ? '取消发送' : '发送消息' }}</span>
+                </button>
+              </div>
+
+              <!-- 弹幕发送输入框 -->
+              <div v-if="showMessagePopup" class="message-popup">
+                <div class="message-input-wrapper">
+                  <input
+                    v-model="danmuMessage"
+                    ref="danmuInput"
+                    class="danmu-input"
+                    placeholder="发送信息..."
+                    @keydown.enter="sendDanmu"
+                    @keydown.esc="hideMessageInput"
+                    maxlength="50"
+                  />
+                  <div class="message-input-actions">
+                    <span class="char-count">{{ danmuMessage.length }}/50</span>
+                    <button class="send-btn" @click="sendDanmu" :disabled="!danmuMessage.trim()">
+                      发送
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- 清晰度选择面板 -->
@@ -143,14 +180,6 @@
               <button v-else-if="!isLive && isQueued" class="queue-action-btn queued" @click="leaveQueue">
                 <el-icon><User /></el-icon>
                 <span>退出排队</span>
-              </button>
-              <button class="action-btn" :class="{ active: isFollowing }" @click="toggleFollow">
-                <el-icon><Star /></el-icon>
-                <span>{{ isFollowing ? '已关注' : '关注' }}</span>
-              </button>
-              <button class="action-btn" @click="shareLive">
-                <el-icon><Share /></el-icon>
-                <span>分享</span>
               </button>
             </div>
           </div>
@@ -234,7 +263,7 @@
                 <p class="host-desc">{{ lectureData.description }}</p>
 
                 <!-- 排队信息 -->
-                <div v-if="!isLive" class="queue-info-section">
+                <!-- <div v-if="!isLive" class="queue-info-section">
                   <div class="queue-status">
                     <div class="queue-count-info">
                       <el-icon><User /></el-icon>
@@ -247,7 +276,7 @@
                       <button class="leave-queue-small" @click="leaveQueue">退出排队</button>
                     </div>
                   </div>
-                </div>
+                </div> -->
 
                 <button class="follow-btn" :class="{ active: isFollowing }" @click="toggleFollow">
                   {{ isFollowing ? '已关注' : '+ 关注' }}
@@ -708,7 +737,7 @@ import { ElMessage } from 'element-plus'
 import {
   ArrowLeft, VideoPlay, User, FullScreen, Check, ArrowDown,
   Star, Share, Delete, Setting, Promotion, Close, Warning,
-  ChatDotRound, Microphone, Clock, View
+  ChatDotRound, Microphone, Clock, View, VideoCameraFilled
 } from '@element-plus/icons-vue'
 import lectureDataJson from '@/data/lectureData.json'
 
@@ -719,6 +748,11 @@ const route = useRoute()
 const activeTab = ref('video')
 const isLive = ref(false)
 const isFullscreen = ref(false)
+const isMicrophoneOn = ref(false)
+const isCameraOn = ref(false)
+const showMessagePopup = ref(false)
+const danmuMessage = ref('')
+const danmuInput = ref(null)
 const viewerCount = ref(1285)
 const likeCount = ref(3421)
 const queueCount = ref(0)
@@ -997,6 +1031,119 @@ const toggleFullscreen = () => {
       document.msExitFullscreen()
     }
   }
+}
+
+// 切换麦克风状态
+const toggleMicrophone = async () => {
+  try {
+    if (!isMicrophoneOn.value) {
+      // 请求麦克风权限
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      isMicrophoneOn.value = true
+      ElMessage.success('麦克风已开启')
+
+      // 这里可以保存stream引用用于后续处理
+      // microphoneStream.value = stream
+    } else {
+      // 关闭麦克风
+      // if (microphoneStream.value) {
+      //   microphoneStream.value.getTracks().forEach(track => track.stop())
+      // }
+      isMicrophoneOn.value = false
+      ElMessage.info('麦克风已关闭')
+    }
+  } catch (error) {
+    console.error('麦克风操作失败:', error)
+    ElMessage.error('无法访问麦克风，请检查权限设置')
+  }
+}
+
+// 切换摄像头状态
+const toggleCamera = async () => {
+  try {
+    if (!isCameraOn.value) {
+      // 请求摄像头权限
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+      isCameraOn.value = true
+      ElMessage.success('摄像头已开启')
+
+      // 这里可以保存stream引用用于后续处理
+      // cameraStream.value = stream
+    } else {
+      // 关闭摄像头
+      // if (cameraStream.value) {
+      //   cameraStream.value.getTracks().forEach(track => track.stop())
+      // }
+      isCameraOn.value = false
+      ElMessage.info('摄像头已关闭')
+    }
+  } catch (error) {
+    console.error('摄像头操作失败:', error)
+    ElMessage.error('无法访问摄像头，请检查权限设置')
+  }
+}
+
+// 切换消息输入框显示
+const toggleMessageInput = () => {
+  showMessagePopup.value = !showMessagePopup.value
+  if (showMessagePopup.value) {
+    nextTick(() => {
+      danmuInput.value?.focus()
+      // 添加点击外部关闭的事件监听
+      document.addEventListener('click', handleClickOutside)
+    })
+  } else {
+    // 移除事件监听
+    document.removeEventListener('click', handleClickOutside)
+  }
+}
+
+// 处理点击外部关闭
+const handleClickOutside = (event) => {
+  const messagePopup = document.querySelector('.message-popup')
+  const messageBtn = document.querySelector('.message-btn')
+
+  if (messagePopup && !messagePopup.contains(event.target) &&
+      messageBtn && !messageBtn.contains(event.target)) {
+    hideMessageInput()
+  }
+}
+
+// 隐藏消息输入框
+const hideMessageInput = () => {
+  showMessagePopup.value = false
+  danmuMessage.value = ''
+  // 移除事件监听
+  document.removeEventListener('click', handleClickOutside)
+}
+
+// 发送弹幕消息
+const sendDanmu = () => {
+  const message = danmuMessage.value.trim()
+  if (!message) return
+
+  // 这里可以添加发送弹幕的逻辑，比如发送到后端或添加到聊天消息列表
+  // 暂时显示成功消息
+  ElMessage.success('弹幕发送成功！')
+
+  // 模拟添加到聊天区域
+  const newMessage = {
+    id: Date.now(),
+    type: 'user',
+    username: '我',
+    content: message,
+    avatar: '/default-avatar.png', // 这里应该是用户的真实头像
+    color: '#3B82F6',
+    time: new Date()
+  }
+
+  // 如果有chatMessages数组，添加到数组中
+  if (typeof chatMessages !== 'undefined') {
+    chatMessages.value.push(newMessage)
+  }
+
+  // 清空输入框并隐藏
+  hideMessageInput()
 }
 
 // 监听全屏状态变化
@@ -1308,6 +1455,7 @@ onUnmounted(() => {
   document.removeEventListener('mozfullscreenchange', handleFullscreenChange)
   document.removeEventListener('MSFullscreenChange', handleFullscreenChange)
   document.removeEventListener('keydown', handleEscapeKey)
+  document.removeEventListener('click', handleClickOutside)
 
   // 清理语音进度
   stopVoiceProgress()
@@ -1319,7 +1467,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #F5F5F7;
+  /* background: #F5F5F7; */
 }
 
 /* 直播页面标题 */
@@ -2279,6 +2427,284 @@ onUnmounted(() => {
   font-size: 12px;
 }
 
+/* 播放器控制按钮组 */
+.player-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  display: flex;
+  gap: 12px;
+  z-index: 10;
+}
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.control-btn:hover {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 麦克风按钮状态 */
+.control-btn.microphone-btn {
+  border-color: rgba(239, 68, 68, 0.3);
+  position: relative;
+}
+
+.control-btn.microphone-btn.active {
+  background: rgba(239, 68, 68, 0.8);
+  border-color: rgba(239, 68, 68, 1);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+}
+
+.control-btn.microphone-btn.active::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  border: 2px solid white;
+  animation: pulse 2s infinite;
+}
+
+.control-btn.microphone-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.control-btn.microphone-btn.active:hover {
+  background: rgba(239, 68, 68, 0.95);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+}
+
+/* 摄像头按钮状态 */
+.control-btn.camera-btn {
+  border-color: rgba(34, 197, 94, 0.3);
+  position: relative;
+}
+
+.control-btn.camera-btn.active {
+  background: rgba(34, 197, 94, 0.8);
+  border-color: rgba(34, 197, 94, 1);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+}
+
+.control-btn.camera-btn.active::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  border: 2px solid white;
+  animation: pulse 2s infinite;
+}
+
+.control-btn.camera-btn:hover {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: rgba(34, 197, 94, 0.6);
+}
+
+.control-btn.camera-btn.active:hover {
+  background: rgba(34, 197, 94, 0.95);
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.6);
+}
+
+/* 发送消息按钮状态 */
+.control-btn.message-btn {
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.control-btn.message-btn:hover {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.6);
+}
+
+.control-btn.message-btn.active {
+  background: rgba(59, 130, 246, 0.8);
+  border-color: rgba(59, 130, 246, 1);
+}
+
+/* 弹幕输入框样式 */
+.message-popup {
+  position: absolute;
+  bottom: 80px;
+  left: 20px;
+  right: 20px;
+  z-index: 100;
+  animation: slideUp 0.3s ease-out;
+}
+
+.message-input-wrapper {
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.danmu-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+  margin-bottom: 12px;
+}
+
+.danmu-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.danmu-input:focus {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(59, 130, 246, 0.8);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.message-input-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.char-count {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.send-btn {
+  background: rgba(59, 130, 246, 0.8);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.95);
+  transform: translateY(-1px);
+}
+
+.send-btn:disabled {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.3);
+  cursor: not-allowed;
+  transform: none;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+  }
+
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+  }
+
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .message-popup {
+    bottom: 120px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .message-input-wrapper {
+    padding: 12px;
+  }
+
+  .danmu-input {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .send-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+
+.control-btn .el-icon {
+  font-size: 16px;
+}
+
+.control-btn span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .player-controls {
+    flex-direction: column;
+    gap: 8px;
+    bottom: 70px;
+    left: 10px;
+  }
+
+  .control-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .control-btn span {
+    display: none;
+  }
+
+  .control-btn .el-icon {
+    font-size: 18px;
+    margin: 0;
+  }
+}
+
 .fullscreen-btn {
   position: absolute;
   bottom: 20px;
@@ -2874,10 +3300,20 @@ onUnmounted(() => {
 .top-content-area {
   display: flex;
   gap: 24px;
-  align-items: flex-start;
-  max-width: 1400px;
+  /* max-width: 100%; */
+  width: 100%;
   margin: 24px auto;
-  padding: 0 20px;
+  /* padding: 0 20px; */
+  min-height: calc(100vh - 180px);
+  align-items: stretch;
+}
+
+/* 主要内容区域 */
+.live-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 /* 右侧常见问题板块 */
@@ -2888,8 +3324,9 @@ onUnmounted(() => {
   padding: 24px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   flex-shrink: 0;
-  height: fit-content;
-  max-height: 600px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
   overflow-y: auto;
 }
 
