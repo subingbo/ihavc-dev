@@ -1,4 +1,4 @@
-<template>
+<template id="video-lecuture-live">
   <div class="live-container">
     <!-- 错误状态 -->
     <div v-if="!lectureInfo" class="error-container">
@@ -179,7 +179,10 @@
               </button>
               <button v-else-if="!isLive && isQueued" class="queue-action-btn queued" @click="leaveQueue">
                 <el-icon><User /></el-icon>
-                <span>退出排队</span>
+                <div class="queue-info">
+                  <span class="queue-status">排队中...</span>
+                  <span class="queue-position" v-if="queueCount > 0">前面还有{{ queueCount }}人</span>
+                </div>
               </button>
             </div>
           </div>
@@ -187,6 +190,54 @@
 
         <!-- 互动区域 -->
         <div class="interaction-section">
+          <!-- 老师列表 -->
+          <div class="teacher-list">
+            <div class="teacher-list-header">
+              <h3>老师列表</h3>
+              <div class="teacher-count">{{ onlineTeachers.length }} 人在线</div>
+            </div>
+            <div class="teacher-list-content">
+              <div
+                v-for="teacher in onlineTeachers"
+                :key="teacher.id"
+                class="teacher-item"
+                :class="{ active: selectedTeacher?.id === teacher.id }"
+                @click="selectTeacher(teacher)"
+              >
+                <div class="teacher-avatar">
+                  <el-avatar :size="40" :src="teacher.avatar">
+                    {{ teacher.name ? teacher.name.charAt(0) : '老' }}
+                  </el-avatar>
+                  <div class="teacher-status" :class="teacher.status"></div>
+                </div>
+                <div class="teacher-info">
+                  <div class="teacher-name">{{ teacher.name }}</div>
+                  <div class="teacher-title">{{ teacher.title }}</div>
+                  <div class="teacher-status-text" :class="teacher.status">
+                    {{ getStatusText(teacher.status) }}
+                  </div>
+                </div>
+                <div class="teacher-actions">
+                  <button
+                    v-if="teacher.status === 'online'"
+                    class="action-btn chat-btn"
+                    @click.stop="startPrivateChat(teacher)"
+                    title="私聊"
+                  >
+                    <el-icon><ChatDotRound /></el-icon>
+                  </button>
+                  <button
+                    class="action-btn profile-btn"
+                    @click.stop="viewTeacherProfile(teacher)"
+                    title="查看资料"
+                  >
+                    <el-icon><User /></el-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- 聊天评论区 -->
           <div class="chat-section">
             <div class="chat-header">
@@ -251,73 +302,7 @@
             </div>
           </div>
 
-          <!-- 直播信息侧栏 -->
-          <div class="sidebar">
-            <!-- 主播信息卡片 -->
-            <div class="host-card">
-              <div class="host-avatar">
-                <img :src="lectureData.universityLogo" :alt="lectureData.universityName" />
-              </div>
-              <div class="host-info">
-                <h4>{{ lectureData.universityName }}</h4>
-                <p class="host-desc">{{ lectureData.description }}</p>
-
-                <!-- 排队信息 -->
-                <!-- <div v-if="!isLive" class="queue-info-section">
-                  <div class="queue-status">
-                    <div class="queue-count-info">
-                      <el-icon><User /></el-icon>
-                      <span>{{ queueCount }} 人正在排队</span>
-                    </div>
-                    <div class="queue-action-small" v-if="!isQueued">
-                      <button class="join-queue-small" @click="joinQueue">加入排队</button>
-                    </div>
-                    <div class="queue-action-small" v-else>
-                      <button class="leave-queue-small" @click="leaveQueue">退出排队</button>
-                    </div>
-                  </div>
-                </div> -->
-
-                <button class="follow-btn" :class="{ active: isFollowing }" @click="toggleFollow">
-                  {{ isFollowing ? '已关注' : '+ 关注' }}
-                </button>
-              </div>
-            </div>
-
-            <!-- 直播数据统计 -->
-            <div class="stats-card">
-              <h4>直播数据</h4>
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <div class="stat-number">{{ formatNumber(viewerCount) }}</div>
-                  <div class="stat-label">观看人数</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number">{{ formatNumber(likeCount) }}</div>
-                  <div class="stat-label">点赞数</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number">{{ formatNumber(chatMessages.length) }}</div>
-                  <div class="stat-label">讨论消息</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 相关推荐 -->
-            <div class="recommend-card">
-              <h4>相关宣讲</h4>
-              <div class="recommend-list">
-                <div v-for="item in recommendedLectures" :key="item.id" class="recommend-item" @click="goToLecture(item.id)">
-                  <img :src="item.coverImage" :alt="item.title" class="recommend-cover" />
-                  <div class="recommend-info">
-                    <h5>{{ item.title }}</h5>
-                    <p>{{ item.universityName }}</p>
-                    <span class="recommend-status" :class="item.statusClass">{{ item.status }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          
         </div>
       </div>
 
@@ -837,6 +822,10 @@ const speakerData = ref({
   avatar: ''
 })
 
+// 老师列表相关数据
+const onlineTeachers = ref([])
+const selectedTeacher = ref(null)
+
 // 语音宣讲参与者
 const voiceParticipants = ref([])
 
@@ -1335,6 +1324,83 @@ const stopVoiceProgress = () => {
   }
 }
 
+// 初始化在线老师列表数据
+const initializeTeacherData = () => {
+  // 初始化老师列表
+  onlineTeachers.value = [
+    {
+      id: 1,
+      name: lectureData.value.speaker || '张教授',
+      title: '招生办主任',
+      status: 'online',
+      avatar: lectureData.value.universityLogo || 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=张',
+      department: '招生办公室',
+      specialties: ['招生政策', '专业咨询', '就业指导']
+    },
+    {
+      id: 2,
+      name: '李老师',
+      title: '副教授',
+      status: 'online',
+      avatar: 'https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=李',
+      department: '计算机科学系',
+      specialties: ['计算机科学', '人工智能', '软件开发']
+    },
+    {
+      id: 3,
+      name: '王教授',
+      title: '教授',
+      status: 'busy',
+      avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=王',
+      department: '经济管理学院',
+      specialties: ['经济学', '管理学', '金融']
+    },
+    {
+      id: 4,
+      name: '陈老师',
+      title: '讲师',
+      status: 'offline',
+      avatar: 'https://via.placeholder.com/40x40/FF9800/FFFFFF?text=陈',
+      department: '外国语学院',
+      specialties: ['英语', '翻译', '跨文化交际']
+    },
+    {
+      id: 5,
+      name: '刘教授',
+      title: '教授',
+      status: 'online',
+      avatar: 'https://via.placeholder.com/40x40/9C27B0/FFFFFF?text=刘',
+      department: '工程学院',
+      specialties: ['机械工程', '电子工程', '自动化']
+    }
+  ]
+}
+
+// 老师列表相关方法
+const selectTeacher = (teacher) => {
+  selectedTeacher.value = teacher
+  ElMessage.info(`已选择 ${teacher.name}`)
+}
+
+const startPrivateChat = (teacher) => {
+  ElMessage.success(`开始与 ${teacher.name} 私聊`)
+  // 这里可以打开私聊窗口或跳转到私聊页面
+}
+
+const viewTeacherProfile = (teacher) => {
+  ElMessage.info(`查看 ${teacher.name} 的详细资料`)
+  // 这里可以显示老师详细资料弹窗或跳转到资料页面
+}
+
+const getStatusText = (status) => {
+  const statusMap = {
+    online: '在线',
+    busy: '忙碌',
+    offline: '离线'
+  }
+  return statusMap[status] || '未知'
+}
+
 // 初始化在线对话宣讲数据
 const initializeChatData = () => {
   // 确保基础数据存在
@@ -1431,6 +1497,9 @@ const startQueueSimulation = () => {
 onMounted(() => {
   // 初始化数据
   initializeData()
+
+  // 初始化老师列表数据
+  initializeTeacherData()
 
   // 启动排队人数模拟
   startQueueSimulation()
@@ -2855,11 +2924,31 @@ onUnmounted(() => {
 }
 
 .queue-action-btn.queued {
-  background: #999;
+  background: #FF7800;
 }
 
 .queue-action-btn.queued:hover {
-  background: #666;
+  background: #e55a00;
+  transform: translateY(-1px);
+}
+
+.queue-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.queue-status {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.queue-position {
+  font-size: 11px;
+  opacity: 0.9;
+  font-weight: 400;
 }
 
 .queue-badge {
@@ -2933,6 +3022,229 @@ onUnmounted(() => {
   min-width: 0;
 }
 
+/* 老师列表样式 */
+.teacher-list {
+  width: 280px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+  flex-shrink: 0;
+}
+
+.teacher-list-header {
+  padding: 16px;
+  border-bottom: 1px solid #F0F0F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FAFAFA;
+  border-radius: 8px 8px 0 0;
+}
+
+.teacher-list-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.teacher-count {
+  font-size: 12px;
+  color: #666;
+  background: #F0F0F0;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.teacher-list-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.teacher-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  margin-bottom: 4px;
+  background: #FAFAFA;
+}
+
+.teacher-item:hover {
+  background: #F5F5F7;
+  border-color: #E0E0E0;
+  transform: translateX(2px);
+}
+
+.teacher-item.active {
+  background: linear-gradient(135deg, #FFF4E6, #FFF9F5);
+  border-color: #FF7800;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.15);
+}
+
+.teacher-avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.teacher-status {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.teacher-status.online {
+  background: #52C41A;
+  animation: pulse-green 2s infinite;
+}
+
+.teacher-status.busy {
+  background: #FF9800;
+  animation: pulse-orange 2s infinite;
+}
+
+.teacher-status.offline {
+  background: #999;
+}
+
+@keyframes pulse-green {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes pulse-orange {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.teacher-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teacher-title {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teacher-status-text {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.teacher-status-text.online {
+  color: #52C41A;
+  background: #F6FFED;
+}
+
+.teacher-status-text.busy {
+  color: #FF9800;
+  background: #FFF7E6;
+}
+
+.teacher-status-text.offline {
+  color: #999;
+  background: #F5F5F5;
+}
+
+.teacher-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.teacher-item:hover .teacher-actions {
+  opacity: 1;
+}
+
+.action-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  background: #F0F0F0;
+  color: #666;
+}
+
+.action-btn:hover {
+  background: #E0E0E0;
+  color: #333;
+  transform: scale(1.1);
+}
+
+.chat-btn:hover {
+  background: #E6F7FF;
+  color: #1890FF;
+}
+
+.profile-btn:hover {
+  background: #F0F7FF;
+  color: #FF7800;
+}
+
+.teacher-item.active .teacher-actions {
+  opacity: 1;
+}
+
+.teacher-item.active .action-btn {
+  background: rgba(255, 120, 0, 0.1);
+  color: #FF7800;
+}
+
+.teacher-item.active .action-btn:hover {
+  background: rgba(255, 120, 0, 0.2);
+}
+
 .chat-section {
   flex: 1;
   background: white;
@@ -2941,6 +3253,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   height: 600px;
+  min-width: 0; /* 确保聊天区域可以缩小 */
 }
 
 .chat-header {
@@ -3450,6 +3763,32 @@ onUnmounted(() => {
     padding: 0 16px;
   }
 
+  .interaction-section {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .teacher-list {
+    width: 100%;
+    height: 200px;
+  }
+
+  .teacher-list-content {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .teacher-item {
+    flex-shrink: 0;
+    width: 200px;
+    margin-bottom: 0;
+    margin-right: 8px;
+  }
+
   .faq-sidebar {
     width: 100%;
     max-height: 400px;
@@ -3484,6 +3823,54 @@ onUnmounted(() => {
     flex-direction: column;
     gap: 16px;
     padding: 0 12px;
+  }
+
+  .interaction-section {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .teacher-list {
+    width: 100%;
+    height: 180px;
+  }
+
+  .teacher-list-content {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .teacher-item {
+    width: 160px;
+    padding: 8px;
+  }
+
+  .teacher-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .teacher-name {
+    font-size: 13px;
+  }
+
+  .teacher-title {
+    font-size: 11px;
+  }
+
+  .teacher-actions {
+    opacity: 1; /* 在移动端始终显示操作按钮 */
+    flex-direction: row;
+    gap: 2px;
+  }
+
+  .action-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .chat-section {
+    height: 400px;
   }
 
   .faq-sidebar {

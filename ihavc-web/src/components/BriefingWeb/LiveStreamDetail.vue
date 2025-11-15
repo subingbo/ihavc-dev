@@ -7,89 +7,8 @@
 
     <!-- 主要内容 -->
     <div v-else class="main-container">
-      <!-- 右侧主要内容区 -->
-      <div class="right-section">
-        <!-- 播放器区域 -->
-        <div class="player-container" :class="{ 'fullscreen': isFullscreen }">
-          <div class="video-player">
-            <div class="video-header">
-              <div class="live-indicator">🔴 直播中</div>
-              <div class="viewer-count">👥 {{ streamData.viewers }}人观看</div>
-              <button class="fullscreen-btn" @click="toggleFullscreen">
-                <el-icon>
-                  <FullScreen v-if="!isFullscreen" />
-                  <Aim v-else />
-                </el-icon>
-              </button>
-            </div>
-            <!-- 这里可以集成实际的播放器组件 -->
-            <div class="player-placeholder">
-              <img :src="streamData.image" :alt="streamData.title" class="stream-thumbnail">
-              <div class="play-overlay">
-                <button class="play-btn">▶️ 观看直播</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 直播信息区域 -->
-        <div class="stream-info">
-          <h1 class="stream-title">{{ streamData.title }}</h1>
-          <div class="stream-meta">
-            <span class="institution-tag">{{ streamData.institution }}</span>
-            <span class="stream-time">开播时间: {{ streamData.startTime }}</span>
-          </div>
-          <div class="stream-stats">
-            <div class="stat-item">
-              <span class="stat-number">{{ streamData.likes || '12.3万' }}</span>
-              <span class="stat-label">点赞数</span>
-            </div>
-          </div>
-
-<!--          <div class="stream-actions">-->
-<!--            <button class="action-btn primary-btn" @click="joinStream">-->
-<!--              <span class="btn-icon">🔴</span>-->
-<!--              立即观看-->
-<!--            </button>-->
-<!--            <button class="action-btn" @click="likeStream">-->
-<!--              <span class="btn-icon">👍</span>-->
-<!--              点赞-->
-<!--            </button>-->
-<!--            <button class="action-btn" @click="shareStream">-->
-<!--              <span class="btn-icon">📤</span>-->
-<!--              分享-->
-<!--            </button>-->
-<!--            <button class="action-btn" @click="bookmarkStream">-->
-<!--              <span class="btn-icon">⭐</span>-->
-<!--              收藏-->
-<!--            </button>-->
-<!--          </div>-->
-        </div>
-
-        <!-- 标签区域 -->
-<!--        <div class="tags-section">-->
-<!--          <h3>相关标签</h3>-->
-<!--          <div class="tags-container">-->
-<!--            <span-->
-<!--              v-for="tag in streamData.tags"-->
-<!--              :key="tag"-->
-<!--              class="tag"-->
-<!--              @click="searchByTag(tag)"-->
-<!--            >-->
-<!--              {{ tag }}-->
-<!--            </span>-->
-<!--          </div>-->
-<!--        </div>-->
-
-        <!-- 直播介绍 -->
-        <div class="description-section">
-          <h3>直播介绍</h3>
-          <div class="description-content">
-            <p>{{ streamData.description || streamData.institution + '为您提供精彩的招生宣讲直播内容，包括专业介绍、招生政策解读、答疑解惑等环节。' }}</p>
-          </div>
-        </div>
-
-        <!-- 直播安排 -->
+      <!-- 左侧直播安排侧边栏 -->
+      <div class="left-sidebar">
         <div class="schedule-section">
           <div class="schedule-header">
             <h3>直播安排</h3>
@@ -208,6 +127,89 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧主要内容区 -->
+      <div class="right-section">
+        <!-- 播放器区域 -->
+        <div class="player-container" :class="{ 'fullscreen': isFullscreen }">
+          <div class="video-player">
+            <div class="video-header">
+              <div class="live-indicator">🔴 直播中</div>
+              <div class="viewer-count">👥 {{ streamData.viewers }}人观看</div>
+              <button class="fullscreen-btn" @click="toggleFullscreen">
+                <el-icon>
+                  <FullScreen v-if="!isFullscreen" />
+                  <Aim v-else />
+                </el-icon>
+              </button>
+            </div>
+            <!-- 这里可以集成实际的播放器组件 -->
+            <div class="player-placeholder">
+              <img :src="streamData.image" :alt="streamData.title" class="stream-thumbnail">
+              <div class="play-overlay">
+                <button class="play-btn">▶️ 观看直播</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 直播信息区域 -->
+        <div class="stream-info">
+          <h1 class="stream-title">{{ streamData.title }}</h1>
+          <div class="stream-meta">
+            <span class="institution-tag">{{ streamData.institution }}</span>
+            <span class="stream-time">开播时间: {{ streamData.startTime }}</span>
+          </div>
+          <div class="stream-stats">
+            <div class="stat-item">
+              <span class="stat-number">{{ streamData.likes || '12.3万' }}</span>
+              <span class="stat-label">点赞数</span>
+            </div>
+          </div>
+
+<!--          <div class="stream-actions">-->
+<!--            <button class="action-btn primary-btn" @click="joinStream">-->
+<!--              <span class="btn-icon">🔴</span>-->
+<!--              立即观看-->
+<!--            </button>-->
+<!--            <button class="action-btn" @click="likeStream">-->
+<!--              <span class="btn-icon">👍</span>-->
+<!--              点赞-->
+<!--            </button>-->
+<!--            <button class="action-btn" @click="shareStream">-->
+<!--              <span class="btn-icon">📤</span>-->
+<!--              分享-->
+<!--            </button>-->
+<!--            <button class="action-btn" @click="bookmarkStream">-->
+<!--              <span class="btn-icon">⭐</span>-->
+<!--              收藏-->
+<!--            </button>-->
+<!--          </div>-->
+        </div>
+
+        <!-- 标签区域 -->
+<!--        <div class="tags-section">-->
+<!--          <h3>相关标签</h3>-->
+<!--          <div class="tags-container">-->
+<!--            <span-->
+<!--              v-for="tag in streamData.tags"-->
+<!--              :key="tag"-->
+<!--              class="tag"-->
+<!--              @click="searchByTag(tag)"-->
+<!--            >-->
+<!--              {{ tag }}-->
+<!--            </span>-->
+<!--          </div>-->
+<!--        </div>-->
+
+        <!-- 直播介绍 -->
+        <div class="description-section">
+          <h3>直播介绍</h3>
+          <div class="description-content">
+            <p>{{ streamData.description || streamData.institution + '为您提供精彩的招生宣讲直播内容，包括专业介绍、招生政策解读、答疑解惑等环节。' }}</p>
           </div>
         </div>
       </div>
@@ -583,14 +585,25 @@ onMounted(() => {
 
 .main-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
 }
 
+/* 左侧边栏 */
+.left-sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
 
 /* 右侧主要内容区 */
 .right-section {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
 }
 
 /* 播放器区域 */
@@ -903,12 +916,13 @@ onMounted(() => {
 .schedule-section {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 15px;
-  padding: 30px;
+  padding: 20px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   width: 100%;
-  margin-top: 25px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .schedule-header {
@@ -946,7 +960,7 @@ onMounted(() => {
 
 /* 分组标题 */
 .schedule-group {
-  margin-bottom: 25px;
+  margin-bottom: 20px;
 }
 
 .schedule-group:last-child {
@@ -957,20 +971,20 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .group-header h4 {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #212529;
   margin: 0;
 }
 
 .group-count {
-  font-size: 14px;
+  font-size: 13px;
   color: #666;
   font-weight: 500;
 }
@@ -978,12 +992,12 @@ onMounted(() => {
 .schedule-cards {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .schedule-card {
-  padding: 15px;
-  border-radius: 12px;
+  padding: 10px;
+  border-radius: 8px;
   border: 1px solid rgba(0, 0, 0, 0.1);
   background: white;
   cursor: pointer;
@@ -991,7 +1005,7 @@ onMounted(() => {
   position: relative;
   overflow: hidden;
   display: flex;
-  gap: 15px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -1008,9 +1022,9 @@ onMounted(() => {
 
 /* 封面图片样式 */
 .card-thumbnail {
-  width: 120px;
-  height: 80px;
-  border-radius: 8px;
+  width: 80px;
+  height: 60px;
+  border-radius: 6px;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
@@ -1057,14 +1071,14 @@ onMounted(() => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .session-title {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #212529;
-  line-height: 1.4;
+  line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1080,24 +1094,23 @@ onMounted(() => {
 .session-meta {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   flex-wrap: wrap;
 }
-
 
 .session-time {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
+  gap: 4px;
+  font-size: 12px;
   color: #666;
 }
 
 .session-viewers {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
+  gap: 4px;
+  font-size: 12px;
   color: #ff6d00;
   font-weight: 500;
 }
@@ -1372,10 +1385,35 @@ onMounted(() => {
 }
 
 /* 响应式设计 */
+@media (max-width: 1200px) {
+  .main-container {
+    max-width: 100%;
+    padding: 0 20px;
+  }
+
+  .left-sidebar {
+    width: 280px;
+  }
+}
+
 @media (max-width: 1024px) {
   .main-container {
-    width: 100%;
+    flex-direction: column;
     padding: 0 10px;
+  }
+
+  .left-sidebar {
+    width: 100%;
+    order: 2;
+  }
+
+  .right-section {
+    order: 1;
+  }
+
+  .schedule-section {
+    position: static;
+    margin-bottom: 20px;
   }
 
   .host-info-card {
@@ -1388,14 +1426,14 @@ onMounted(() => {
   }
 
   .schedule-card {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
     gap: 12px;
   }
 
   .card-thumbnail {
-    width: 100%;
-    height: 160px;
+    width: 120px;
+    height: 80px;
   }
 
   .session-meta {
