@@ -431,6 +431,7 @@ import {
   Plus,
   View
 } from '@element-plus/icons-vue'
+import useMockUserStore from '@/store/modules/user-mock'
 
 // 导入JSON数据
 import collegeProfileData from '@/data/college-data/collegeProfileData.json'
@@ -440,11 +441,14 @@ import collegeLectureData from '@/data/college-data/collegeLectureData.json'
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
+// 用户存储
+const userStore = useMockUserStore()
+
 // 学院信息 - 从JSON文件导入初始数据
 const collegeInfo = reactive({ ...collegeProfileData.collegeInfo })
 
-// 消息数据 - 从JSON文件导入
-const messages = ref([...collegeProfileData.messages])
+// 消息数据 - 从用户存储获取
+const messages = computed(() => userStore.messages)
 
 // 摊位数据 - 从JSON文件导入
 const booths = ref([...collegeBoothData.booths])
@@ -453,9 +457,7 @@ const booths = ref([...collegeBoothData.booths])
 const lectures = ref([...collegeLectureData.lectures])
 
 // 计算属性
-const unreadCount = computed(() => {
-  return messages.value.filter(msg => !msg.read).length
-})
+const unreadCount = computed(() => userStore.unreadMessageCount)
 
 const approvedBoothsCount = computed(() => {
   return booths.value.filter(booth => booth.universityApproval === 'approved').length
@@ -538,17 +540,12 @@ const deleteBooth = (id) => {
 
 // 其他方法
 const markAsRead = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.read = true
-    ElMessage.success('消息已标记为已读')
-  }
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('消息已标记为已读')
 }
 
 const markAllAsRead = () => {
-  messages.value.forEach(msg => {
-    msg.read = true
-  })
+  userStore.markAllMessagesAsRead()
   ElMessage.success('所有消息已标记为已读')
 }
 
@@ -558,7 +555,7 @@ const deleteMessage = (messageId) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = messages.value.filter(msg => msg.id !== messageId)
+    userStore.deleteMessage(messageId)
     ElMessage.success('消息删除成功')
   })
 }
@@ -569,7 +566,7 @@ const clearAllMessages = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = []
+    userStore.clearAllMessages()
     ElMessage.success('所有消息已清空')
   })
 }

@@ -52,7 +52,7 @@
                       clearable
                   >
                     <el-option
-                        label="高校用户"
+                        label="高校"
                         value="university"
                         class="identity-option"
                     >
@@ -62,7 +62,7 @@
                       </div>
                     </el-option>
                     <el-option
-                        label="高校学院用户"
+                        label="学院"
                         value="college"
                         class="identity-option"
                     >
@@ -72,7 +72,7 @@
                       </div>
                     </el-option>
                     <el-option
-                        label="中学用户"
+                        label="中学"
                         value="middle_school"
                         class="identity-option"
                     >
@@ -82,7 +82,7 @@
                       </div>
                     </el-option>
                     <el-option
-                        label="普通用户"
+                        label="个人"
                         value="ordinary"
                         class="identity-option"
                     >

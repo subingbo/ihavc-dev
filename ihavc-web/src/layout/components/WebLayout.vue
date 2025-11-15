@@ -68,7 +68,56 @@
               <button class="search-btn" @click="handleSearch">搜索</button>
             </div>
             <span class="location">广东 [切换]</span>
-            <el-icon><BellFilled /></el-icon>
+            
+            <!-- 消息铃铛组件 -->
+            <div v-if="isLoggedIn" class="message-bell">
+              <el-dropdown @command="handleMessageCommand" trigger="click">
+                <div class="bell-container" @click="goToMessagesPage">
+                  <el-badge :value="unreadMessageCount" :max="99" class="bell-badge">
+                    <el-icon class="bell-icon">
+                      <BellFilled />
+                    </el-icon>
+                  </el-badge>
+                </div>
+                <template #dropdown>
+                  <el-dropdown-menu class="message-dropdown">
+                    <div class="message-header">
+                      <span class="message-title">我的消息</span>
+                      <span class="message-count">
+                        <span class="unread-count">{{ unreadMessageCount }}</span>/{{ totalMessageCount }}
+                      </span>
+                    </div>
+                    <el-dropdown-item divided class="message-item" v-if="recentMessages.length === 0">
+                      <div class="empty-message">
+                        <el-icon><ChatDotRound /></el-icon>
+                        <span>暂无消息通知</span>
+                      </div>
+                    </el-dropdown-item>
+                    <el-dropdown-item 
+                      v-for="message in recentMessages" 
+                      :key="message.id"
+                      :class="{ 'unread-message': !message.read }"
+                      class="message-item"
+                      @click="handleMessageClick(message)"
+                    >
+                      <div class="message-content">
+                        <div class="message-title-line">
+                          <span class="message-type" :class="message.type">{{ getMessageTypeText(message.type) }}</span>
+                          <span class="message-time">{{ formatMessageTime(message.time) }}</span>
+                        </div>
+                        <div class="message-text">{{ message.content }}</div>
+                      </div>
+                    </el-dropdown-item>
+                    <el-dropdown-item divided class="view-all-messages">
+                      <div @click="goToMessagesPage">
+                        <el-icon><More /></el-icon>
+                        <span>查看全部消息</span>
+                      </div>
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
 
             <!-- 动态显示用户头像或登录按钮 -->
             <div v-if="isLoggedIn" class="user-avatar-nav">
@@ -122,7 +171,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { BellFilled, ArrowDown, Setting } from '@element-plus/icons-vue'
+import { BellFilled, ArrowDown, Setting, ChatDotRound, More } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
 const route = useRoute()
@@ -197,6 +246,23 @@ const isLoggedIn = computed(() => {
   return userStore.isLoggedIn && userStore.token
 })
 
+// 消息相关计算属性
+const unreadMessageCount = computed(() => {
+  return userStore.unreadMessageCount || 0
+})
+
+const totalMessageCount = computed(() => {
+  return userStore.messages?.length || 0
+})
+
+const recentMessages = computed(() => {
+  if (!userStore.messages || userStore.messages.length === 0) {
+    return []
+  }
+  // 返回最新的5条消息
+  return userStore.messages.slice(-5).reverse()
+})
+
 // 根据当前路由路径设置导航状态
 const updateNavFromRoute = () => {
   const path = route.path
@@ -259,6 +325,78 @@ const handleLogout = () => {
   }).catch(() => {
     // 用户取消操作
   })
+}
+
+// 消息相关方法
+const handleMessageCommand = (command) => {
+  console.log('消息命令:', command)
+}
+
+const handleMessageClick = (message) => {
+  // 标记消息为已读
+  if (!message.read) {
+    userStore.markMessageAsRead(message.id)
+  }
+  
+  // 根据消息类型处理点击事件
+  switch (message.type) {
+    case 'system':
+      ElMessage.info(`系统消息: ${message.content}`)
+      break
+    case 'notification':
+      ElMessage.info(`通知消息: ${message.content}`)
+      break
+    case 'reminder':
+      ElMessage.info(`提醒消息: ${message.content}`)
+      break
+    default:
+      ElMessage.info(`消息内容: ${message.content}`)
+  }
+}
+
+const goToMessagesPage = () => {
+  // 根据用户类型跳转到对应的消息页面
+  if (userStore.userType === 'middle_school') {
+    router.push('/school-profile')
+  } else if (userStore.isUniversityRelated) {
+    router.push('/university-profile')
+  } else {
+    router.push('/profile')
+  }
+}
+
+const getMessageTypeText = (type) => {
+  const typeMap = {
+    'system': '系统',
+    'notification': '通知',
+    'reminder': '提醒'
+  }
+  return typeMap[type] || '消息'
+}
+
+const formatMessageTime = (time) => {
+  if (!time) return ''
+  
+  const messageTime = new Date(time)
+  const now = new Date()
+  const diff = now.getTime() - messageTime.getTime()
+  
+  // 计算时间差
+  const minutes = Math.floor(diff / (1000 * 60))
+  const hours = Math.floor(diff / (1000 * 60 * 60))
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  
+  if (minutes < 1) {
+    return '刚刚'
+  } else if (minutes < 60) {
+    return `${minutes}分钟前`
+  } else if (hours < 24) {
+    return `${hours}小时前`
+  } else if (days < 7) {
+    return `${days}天前`
+  } else {
+    return messageTime.toLocaleDateString()
+  }
 }
 
 // 监听路由变化
@@ -540,5 +678,211 @@ onMounted(() => {
     padding: 6px 12px;
     font-size: 14px;
   }
+}
+
+/* 消息铃铛组件样式 */
+.message-bell {
+  position: relative;
+}
+
+.bell-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.bell-container:hover {
+  background-color: rgba(255, 120, 0, 0.1);
+}
+
+.bell-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bell-icon {
+  font-size: 20px;
+  color: #666666;
+  transition: color 0.3s ease;
+}
+
+.dark-mode .bell-icon {
+  color: #A0A0A0;
+}
+
+.bell-container:hover .bell-icon {
+  color: #FF7800;
+}
+
+/* 消息下拉菜单样式 */
+.message-dropdown {
+  width: 320px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #E5E5E5;
+  background-color: #F8F8F8;
+}
+
+.dark-mode .message-header {
+  border-bottom-color: #333333;
+  background-color: #1E1E1E;
+}
+
+.message-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.dark-mode .message-title {
+  color: #E0E0E0;
+}
+
+.message-count {
+  font-size: 14px;
+  color: #666666;
+}
+
+.dark-mode .message-count {
+  color: #A0A0A0;
+}
+
+.unread-count {
+  color: #FF7800;
+  font-weight: 600;
+}
+
+.message-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.message-item:hover {
+  background-color: #F5F5F5;
+}
+
+.dark-mode .message-item:hover {
+  background-color: #2A2A2A;
+}
+
+.unread-message {
+  background-color: #FFF8E6;
+}
+
+.dark-mode .unread-message {
+  background-color: #2A2A2A;
+}
+
+.empty-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  color: #999999;
+  text-align: center;
+}
+
+.dark-mode .empty-message {
+  color: #666666;
+}
+
+.empty-message .el-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.message-content {
+  width: 100%;
+}
+
+.message-title-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.message-type {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.message-type.system {
+  background-color: #E6F7FF;
+  color: #1890FF;
+}
+
+.dark-mode .message-type.system {
+  background-color: #15395B;
+  color: #40A9FF;
+}
+
+.message-type.notification {
+  background-color: #F6FFED;
+  color: #52C41A;
+}
+
+.dark-mode .message-type.notification {
+  background-color: #162312;
+  color: #73D13D;
+}
+
+.message-type.reminder {
+  background-color: #FFF7E6;
+  color: #FA8C16;
+}
+
+.dark-mode .message-type.reminder {
+  background-color: #2B2111;
+  color: #FFA940;
+}
+
+.message-time {
+  font-size: 12px;
+  color: #999999;
+}
+
+.dark-mode .message-time {
+  color: #666666;
+}
+
+.message-text {
+  font-size: 14px;
+  color: #333333;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.dark-mode .message-text {
+  color: #E0E0E0;
+}
+
+.view-all-messages {
+  text-align: center;
+  padding: 8px 16px;
+}
+
+.view-all-messages .el-icon {
+  margin-right: 4px;
+}
+
+.view-all-messages:hover {
+  color: #FF7800;
 }
 </style>

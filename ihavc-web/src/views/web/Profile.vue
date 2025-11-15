@@ -349,7 +349,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
@@ -362,6 +362,10 @@ import {
   Bell,
   Edit
 } from '@element-plus/icons-vue'
+import useMockUserStore from '@/store/modules/user-mock'
+
+// 用户存储
+const userStore = useMockUserStore()
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -389,75 +393,31 @@ const identityOptions = [
   { value: 'individual', label: '个人' }
 ]
 
-// 消息数据 - 有消息的示例数据
-const messages = ref([
-  {
-    id: 1,
-    title: '系统通知',
-    content: '您的直播预约"复旦大学2024年招生政策解读"即将开始，请提前做好准备。',
-    time: '2024-01-15 10:30',
-    type: 'system',
-    read: false
-  },
-  {
-    id: 2,
-    title: '预约成功',
-    content: '您已成功预约"浙江大学专业选择指导"直播，直播时间：2024-01-20 14:00',
-    time: '2024-01-14 16:45',
-    type: 'reservation',
-    read: true
-  },
-  {
-    id: 3,
-    title: '沟通提醒',
-    content: '您与"华南师范大学附属中学"的沟通排队已到，请立即进入沟通室。',
-    time: '2024-01-14 09:15',
-    type: 'contact',
-    read: false
-  },
-  {
-    id: 4,
-    title: '新消息通知',
-    content: '您关注的"中山大学"发布了新的招生简章，请及时查看。',
-    time: '2024-01-13 18:20',
-    type: 'info',
-    read: true
-  },
-  {
-    id: 5,
-    title: '宣讲会提醒',
-    content: '您创建的"华南师范大学附属中学招生宣讲"将于明天下午开始，请做好准备。',
-    time: '2024-01-13 14:30',
-    type: 'lecture',
-    read: true
-  }
-])
-
 // 预约数据
 const reservations = ref([])
 
 // 宣讲数据
 const lectures = ref([])
 
+// 消息数据从用户存储中获取
+const messages = computed(() => {
+  return userStore.messages || []
+})
+
 // 计算未读消息数量
 const unreadCount = computed(() => {
-  return messages.value.filter(msg => !msg.read).length
+  return userStore.unreadMessageCount || 0
 })
 
 // 标记单条消息为已读
 const markAsRead = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.read = true
-    ElMessage.success('消息已标记为已读')
-  }
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('消息已标记为已读')
 }
 
 // 标记所有消息为已读
 const markAllAsRead = () => {
-  messages.value.forEach(msg => {
-    msg.read = true
-  })
+  userStore.markAllMessagesAsRead()
   ElMessage.success('所有消息已标记为已读')
 }
 
@@ -468,7 +428,7 @@ const deleteMessage = (messageId) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = messages.value.filter(msg => msg.id !== messageId)
+    userStore.deleteMessage(messageId)
     ElMessage.success('消息删除成功')
   })
 }
@@ -480,7 +440,7 @@ const clearAllMessages = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = []
+    userStore.clearAllMessages()
     ElMessage.success('所有消息已清空')
   })
 }

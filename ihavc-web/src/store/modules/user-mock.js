@@ -5,6 +5,10 @@ import { getToken, setToken, removeToken } from '@/utils/auth'
 import { isHttp, isEmpty } from "@/utils/validate"
 import defAva from '@/assets/images/profile.jpg'
 import { mockLogin, getMockUserInfo, USER_TYPES } from '@/utils/user-mock'
+import messagesData from '@/data/user-mock/messages.json'
+import collegeMessagesData from '@/data/college-data/collegeMessages.json'
+import schoolMessagesData from '@/data/middleschool-data/schoolMessages.json'
+import universityMessagesData from '@/data/university-data/universityMessages.json'
 
 const useMockUserStore = defineStore(
   'mockUser',
@@ -12,7 +16,7 @@ const useMockUserStore = defineStore(
     persist: {
       key: 'mock-user-state',
       storage: localStorage,
-      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'userType', 'isLoggedIn', 'universityInfo', 'collegeInfo', 'schoolInfo']
+      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'userType', 'isLoggedIn', 'universityInfo', 'collegeInfo', 'schoolInfo', 'messages', 'unreadMessageCount']
       // 移除token，只使用Cookie存储
     },
     state: () => ({
@@ -27,7 +31,9 @@ const useMockUserStore = defineStore(
       universityInfo: null, // 高校信息
       collegeInfo: null, // 学院信息
       schoolInfo: null, // 中学信息
-      isLoggedIn: false // 登录状态
+      isLoggedIn: false, // 登录状态
+      messages: [], // 用户消息列表
+      unreadMessageCount: 0 // 未读消息数量
     }),
     getters: {
       // 获取用户中文名称
@@ -49,6 +55,14 @@ const useMockUserStore = defineStore(
       // 判断是否有管理权限
       hasAdminPermission: (state) => {
         return state.userType !== USER_TYPES.ORDINARY
+      },
+
+      // 获取未读消息数量
+      unreadMessagesCount: (state) => {
+        if (!state.messages || !Array.isArray(state.messages)) {
+          return 0
+        }
+        return state.messages.filter(msg => !msg.read).length
       }
     },
     actions: {
@@ -95,6 +109,8 @@ const useMockUserStore = defineStore(
         this.collegeInfo = null;
         this.schoolInfo = null;
         this.isLoggedIn = false;
+        this.messages = [];
+        this.unreadMessageCount = 0;
       },
       
       // 模拟登录
@@ -143,6 +159,35 @@ const useMockUserStore = defineStore(
             if (res.schoolInfo) {
               this.schoolInfo = res.schoolInfo
             }
+
+            // 根据用户类型加载不同的消息数据
+            let userMessages = []
+            
+            switch (this.userType) {
+              case USER_TYPES.UNIVERSITY:
+                if (universityMessagesData && universityMessagesData.messages) {
+                  userMessages = universityMessagesData.messages
+                }
+                break
+              case USER_TYPES.COLLEGE:
+                if (collegeMessagesData && collegeMessagesData.messages) {
+                  userMessages = collegeMessagesData.messages
+                }
+                break
+              case USER_TYPES.MIDDLE_SCHOOL:
+                if (schoolMessagesData && schoolMessagesData.messages) {
+                  userMessages = schoolMessagesData.messages
+                }
+                break
+              default:
+                // 个人用户使用默认消息数据
+                if (messagesData && messagesData.messages) {
+                  userMessages = messagesData.messages
+                }
+            }
+            
+            this.messages = userMessages
+            this.unreadMessageCount = this.messages.filter(msg => !msg.read).length
 
             /* 初始密码提示 */
             if(res.isDefaultModifyPwd) {
@@ -265,6 +310,71 @@ const useMockUserStore = defineStore(
         }
 
         return homeRoutes[this.userType] || '/profile'
+      },
+
+      // 消息管理相关actions
+      
+      // 设置消息列表
+      setMessages(messages) {
+        this.messages = messages || [];
+        this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+      },
+
+      // 添加新消息
+      addMessage(message) {
+        if (!this.messages) {
+          this.messages = [];
+        }
+        
+        // 确保消息有唯一ID
+        const newMessage = {
+          id: Date.now() + Math.random(),
+          ...message,
+          time: message.time || new Date().toLocaleString('zh-CN')
+        };
+        
+        this.messages.unshift(newMessage); // 新消息放在最前面
+        this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+      },
+
+      // 标记消息为已读
+      markMessageAsRead(messageId) {
+        if (!this.messages) return;
+        
+        const message = this.messages.find(msg => msg.id === messageId);
+        if (message && !message.read) {
+          message.read = true;
+          this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+        }
+      },
+
+      // 标记所有消息为已读
+      markAllMessagesAsRead() {
+        if (!this.messages) return;
+        
+        this.messages.forEach(msg => {
+          msg.read = true;
+        });
+        this.unreadMessageCount = 0;
+      },
+
+      // 删除消息
+      deleteMessage(messageId) {
+        if (!this.messages) return;
+        
+        this.messages = this.messages.filter(msg => msg.id !== messageId);
+        this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+      },
+
+      // 清空所有消息
+      clearAllMessages() {
+        this.messages = [];
+        this.unreadMessageCount = 0;
+      },
+
+      // 获取未读消息数量
+      getUnreadMessageCount() {
+        return this.unreadMessageCount;
       }
     }
   }

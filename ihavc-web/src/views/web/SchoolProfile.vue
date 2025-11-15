@@ -269,6 +269,14 @@
                   <div class="message-actions">
                     <div class="action-buttons" v-if="!message.read">
                       <el-button
+                          type="primary"
+                          text
+                          size="small"
+                          @click="markAsRead(message.id)"
+                      >
+                        标记已读
+                      </el-button>
+                      <el-button
                           type="success"
                           size="small"
                           @click="approveMessage(message.id)"
@@ -321,6 +329,7 @@ import {
   CircleClose,
   Edit
 } from '@element-plus/icons-vue'
+import useMockUserStore from '@/store/modules/user-mock'
 
 // 导入JSON数据
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
@@ -334,41 +343,39 @@ const isEditing = ref(false)
 // 备份中学信息，用于取消编辑时恢复
 const schoolInfoBackup = ref({})
 
+// 用户存储
+const userStore = useMockUserStore()
+
 // 中学信息 - 从JSON文件导入初始数据
 const schoolInfo = reactive({ ...schoolProfileData.schoolInfo })
 
-// 消息数据 - 从JSON文件导入
-const messages = ref([...schoolProfileData.messages])
+// 消息数据 - 从用户存储获取
+const messages = computed(() => userStore.messages)
 
 
 // 计算属性
-const unreadCount = computed(() => {
-  return messages.value.filter(msg => !msg.read).length
-})
+const unreadCount = computed(() => userStore.unreadMessageCount)
 
 
 
 // 消息处理方法
 const approveMessage = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.read = true
-    ElMessage.success('申请已通过')
-  }
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('申请已通过')
 }
 
 const rejectMessage = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.read = true
-    ElMessage.success('申请已拒绝')
-  }
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('申请已拒绝')
+}
+
+const markAsRead = (messageId) => {
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('消息已标记为已读')
 }
 
 const markAllAsRead = () => {
-  messages.value.forEach(msg => {
-    msg.read = true
-  })
+  userStore.markAllMessagesAsRead()
   ElMessage.success('所有消息已标记为已读')
 }
 
@@ -378,7 +385,7 @@ const deleteMessage = (messageId) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = messages.value.filter(msg => msg.id !== messageId)
+    userStore.deleteMessage(messageId)
     ElMessage.success('消息删除成功')
   })
 }
@@ -389,7 +396,7 @@ const clearAllMessages = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = []
+    userStore.clearAllMessages()
     ElMessage.success('所有消息已清空')
   })
 }

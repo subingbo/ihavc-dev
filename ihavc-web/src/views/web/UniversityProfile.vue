@@ -585,16 +585,20 @@ import {
   Star,
   Delete
 } from '@element-plus/icons-vue'
-import LivestreamManage from '../university/components/LivestreamManage.vue'
-import OpenDayManage from '../university/components/OpenDayManage.vue'
-import LectureManage from '../university/components/LectureManage.vue'
+import LivestreamManage from '../university/components/livestreammanage.vue'
+import OpenDayManage from '../university/components/opendaymanage.vue'
+import LectureManage from '../university/components/lecturemanage.vue'
 
 import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
+import useMockUserStore from '@/store/modules/user-mock'
 
 // 导入JSON数据
 import universityProfileData from '@/data/university-data/universityProfileData.json'
 import universityBoothData from '@/data/university-data/universityBoothData.json'
 import universityLectureData from '@/data/university-data/universityLectureData.json'
+
+// 用户存储
+const userStore = useMockUserStore()
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -612,8 +616,8 @@ const universityInfo = reactive({ ...universityProfileData.universityInfo })
 const fileInput = ref(null)
 const tempFile = ref(null)
 
-// 消息数据 - 从JSON文件导入
-const messages = ref([...universityProfileData.messages])
+// 消息数据 - 从用户存储获取
+const messages = computed(() => userStore.messages)
 
 // 直播数据 - 从JSON文件导入
 const booths = ref([...universityBoothData.booths])
@@ -626,9 +630,7 @@ const lectures = ref([...universityLectureData.lectures])
 const selectedMessages = ref([])
 
 // 计算属性
-const unreadCount = computed(() => {
-  return messages.value.filter(msg => !msg.read).length
-})
+const unreadCount = computed(() => userStore.unreadMessageCount)
 
 // 新增计算属性
 const importantCount = computed(() => {
@@ -700,48 +702,32 @@ const deleteBooth = (id) => {
 
 // 消息处理方法
 const approveMessage = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.read = true
-    ElMessage.success('申请已通过')
-  }
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('申请已通过')
 }
 
 const rejectMessage = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.read = true
-    ElMessage.success('申请已拒绝')
-  }
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('申请已拒绝')
 }
 
 const markAsRead = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message && !message.read) {
-    message.read = true
-    ElMessage.success('消息已标记为已读')
-  }
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('消息已标记为已读')
 }
 
 const markAsUnread = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message && message.read) {
-    message.read = false
-    ElMessage.success('消息已标记为未读')
-  }
+  userStore.markMessageAsUnread(messageId)
+  ElMessage.success('消息已标记为未读')
 }
 
 const markAllAsRead = () => {
-  messages.value.forEach(msg => {
-    msg.read = true
-  })
+  userStore.markAllMessagesAsRead()
   ElMessage.success('所有消息已标记为已读')
 }
 
 const markAllAsUnread = () => {
-  messages.value.forEach(msg => {
-    msg.read = false
-  })
+  userStore.markAllMessagesAsUnread()
   ElMessage.success('所有消息已标记为未读')
 }
 
@@ -751,7 +737,7 @@ const deleteMessage = (messageId) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = messages.value.filter(msg => msg.id !== messageId)
+    userStore.deleteMessage(messageId)
     // 从选中列表中移除
     const index = selectedMessages.value.indexOf(messageId)
     if (index > -1) {
@@ -767,7 +753,7 @@ const clearAllMessages = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    messages.value = []
+    userStore.clearAllMessages()
     selectedMessages.value = []
     ElMessage.success('所有消息已清空')
   })
@@ -1045,20 +1031,16 @@ const clearSelection = () => {
 }
 
 const batchMarkAsRead = () => {
-  messages.value.forEach(msg => {
-    if (selectedMessages.value.includes(msg.id) && !msg.read) {
-      msg.read = true
-    }
+  selectedMessages.value.forEach(messageId => {
+    userStore.markMessageAsRead(messageId)
   })
   ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
   selectedMessages.value = []
 }
 
 const batchMarkAsUnread = () => {
-  messages.value.forEach(msg => {
-    if (selectedMessages.value.includes(msg.id) && msg.read) {
-      msg.read = false
-    }
+  selectedMessages.value.forEach(messageId => {
+    userStore.markMessageAsUnread(messageId)
   })
   ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
   selectedMessages.value = []
@@ -1069,9 +1051,10 @@ const batchToggleImportant = () => {
       selectedMessages.value.includes(msg.id) && msg.important
   )
 
-  messages.value.forEach(msg => {
-    if (selectedMessages.value.includes(msg.id)) {
-      msg.important = !hasImportant
+  selectedMessages.value.forEach(messageId => {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      message.important = !hasImportant
     }
   })
 
@@ -1085,9 +1068,10 @@ const batchDeleteMessages = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    const originalLength = messages.value.length
-    messages.value = messages.value.filter(msg => !selectedMessages.value.includes(msg.id))
-    ElMessage.success(`已删除 ${originalLength - messages.value.length} 条消息`)
+    selectedMessages.value.forEach(messageId => {
+      userStore.deleteMessage(messageId)
+    })
+    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
     selectedMessages.value = []
   })
 }
