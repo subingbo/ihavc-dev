@@ -37,94 +37,7 @@
       </div>
     </div>
 
-    <!-- 宣讲邀请列表 -->
-    <div class="section">
-      <h3 class="section-title">
-        <el-icon><Bell /></el-icon>
-        宣讲邀请管理
-        <el-badge :value="pendingLectures.length" type="warning" v-if="pendingLectures.length > 0" />
-      </h3>
 
-      <div class="lecture-list">
-        <el-card
-          v-for="lecture in filteredInvitations"
-          :key="lecture.id"
-          class="invitation-card"
-          shadow="hover"
-        >
-          <div class="lecture-header">
-            <div class="lecture-info">
-              <div class="school-info">
-                <el-avatar :size="40" :src="lecture.schoolLogo">
-                  {{ lecture.schoolName.charAt(0) }}
-                </el-avatar>
-                <div class="school-details">
-                  <h4 class="school-name">{{ lecture.schoolName }}</h4>
-                  <p class="lecture-title">{{ lecture.title }}</p>
-                </div>
-              </div>
-              <div class="lecture-meta">
-                <el-tag :type="getStatusType(lecture.status)">
-                  {{ getStatusText(lecture.status) }}
-                </el-tag>
-                <span class="lecture-date">
-                  <el-icon><Calendar /></el-icon>
-                  {{ formatDateTime(lecture.lectureTime) }}
-                </span>
-              </div>
-            </div>
-            <div class="lecture-actions" v-if="lecture.status === 'pending'">
-              <el-button-group size="small">
-                <el-button
-                  type="success"
-                  :icon="Check"
-                  @click="acceptInvitation(lecture)"
-                >
-                  接受
-                </el-button>
-                <el-button
-                  type="danger"
-                  :icon="Close"
-                  @click="rejectInvitation(lecture)"
-                >
-                  拒绝
-                </el-button>
-              </el-button-group>
-            </div>
-          </div>
-
-          <!-- 宣讲详情 -->
-          <div class="lecture-details">
-            <p class="description">{{ lecture.description }}</p>
-            <div class="contact-info" v-if="lecture.contactPerson">
-              <span><strong>联系人：</strong>{{ lecture.contactPerson }}</span>
-              <span><strong>电话：</strong>{{ lecture.contactPhone }}</span>
-            </div>
-          </div>
-
-          <!-- 操作按钮 -->
-          <div class="action-buttons" v-if="lecture.status !== 'pending'">
-            <el-button
-              size="small"
-              type="primary"
-              :icon="Edit"
-              @click="manageLecture(lecture)"
-              v-if="lecture.status === 'accepted'"
-            >
-              管理宣讲
-            </el-button>
-            <el-button
-              size="small"
-              type="info"
-              :icon="View"
-              @click="viewDetails(lecture)"
-            >
-              查看详情
-            </el-button>
-          </div>
-        </el-card>
-      </div>
-    </div>
 
     <!-- 我的宣讲活动 -->
     <div class="section" v-if="acceptedLectures.length > 0">
@@ -376,6 +289,23 @@ defineOptions({
   name: 'LectureManage'
 })
 
+// 定义props
+const props = defineProps({
+  // 从消息系统获取的宣讲邀请数据
+  lectureMessages: {
+    type: Array,
+    default: () => []
+  },
+  // 从宣讲数据文件获取的宣讲活动数据
+  lectureActivities: {
+    type: Array,
+    default: () => []
+  }
+})
+
+// 定义emit事件
+const emit = defineEmits(['accept-lecture', 'reject-lecture'])
+
 // 状态管理
 const mockUserStore = useMockUserStore()
 
@@ -392,55 +322,26 @@ const loadingLecturers = ref(false)
 const lecturerSearchKeyword = ref('')
 const selectedLecturer = ref(null)
 
-// 宣讲邀请数据（模拟数据）
-const lectureInvitations = ref([
-  {
-    id: 1,
-    schoolName: '北京四中',
+// 宣讲邀请数据 - 从消息系统获取
+const lectureInvitations = computed(() => {
+  // 从消息系统中筛选出宣讲类型的消息
+  const lectureMessages = props.lectureMessages.filter(msg => msg.type === 'lecture')
+  
+  // 将消息数据转换为宣讲邀请格式
+  return lectureMessages.map(msg => ({
+    id: msg.id,
+    schoolName: msg.lectureData?.schoolName || '未知学校',
     schoolLogo: '',
-    title: '2025年招生政策宣讲会',
-    description: '希望贵校能够派老师来我校进行招生政策宣讲，为高三学生和家长介绍贵校的专业设置、录取要求等信息。',
-    lectureTime: '2025-06-20 14:00:00',
-    contactPerson: '张老师',
-    contactPhone: '010-12345678',
-    status: 'pending',
-    materials: null,
-    lecturer: null
-  },
-  {
-    id: 2,
-    schoolName: '人大附中',
-    schoolLogo: '',
-    title: '高考志愿填报指导',
-    description: '邀请贵校招生老师为我校高三学生提供专业的高考志愿填报指导服务。',
-    lectureTime: '2025-06-25 15:00:00',
-    contactPerson: '李主任',
-    contactPhone: '010-87654321',
-    status: 'accepted',
-    materials: [
-      { id: 1, name: '2025年招生简章.pdf', url: '#' },
-      { id: 2, name: '专业介绍.pptx', url: '#' }
-    ],
-    lecturer: {
-      name: '王教授',
-      phone: '13800138000',
-      position: '招生办主任'
-    }
-  },
-  {
-    id: 3,
-    schoolName: '清华附中',
-    schoolLogo: '',
-    title: '大学专业选择指导',
-    description: '希望邀请贵校专家为我校学生进行专业选择指导讲座。',
-    lectureTime: '2025-06-18 16:00:00',
-    contactPerson: '赵老师',
-    contactPhone: '010-11223344',
-    status: 'rejected',
-    materials: null,
-    lecturer: null
-  }
-])
+    title: msg.lectureData?.title || msg.title,
+    description: msg.lectureData?.description || msg.content,
+    lectureTime: msg.lectureData?.lectureTime || msg.time,
+    contactPerson: msg.lectureData?.contactPerson || '未知联系人',
+    contactPhone: msg.lectureData?.contactPhone || '未知电话',
+    status: msg.lectureData?.status || 'pending',
+    materials: msg.lectureData?.materials || null,
+    lecturer: msg.lectureData?.lecturer || null
+  }))
+})
 
 // 宣讲负责人列表（模拟数据）
 const allLecturers = ref([
@@ -467,6 +368,12 @@ const pendingLectures = computed(() => {
 })
 
 const acceptedLectures = computed(() => {
+  // 优先使用从props传入的宣讲活动数据
+  if (props.lectureActivities && props.lectureActivities.length > 0) {
+    return props.lectureActivities
+  }
+  
+  // 如果没有传入宣讲活动数据，则从邀请数据中筛选已接受的宣讲
   return lectureInvitations.value.filter(lecture => lecture.status === 'accepted')
 })
 
@@ -535,7 +442,8 @@ const acceptInvitation = (lecture) => {
       type: 'success',
     }
   ).then(() => {
-    lecture.status = 'accepted'
+    // 通过emit事件通知父组件处理宣讲接受
+    emit('accept-lecture', lecture.id)
     ElMessage.success('宣讲邀请已接受，请准备相关材料和安排宣讲负责人')
   }).catch(() => {
     // 用户取消
@@ -549,8 +457,8 @@ const rejectInvitation = (lecture) => {
     type: 'warning',
     inputPlaceholder: '请输入拒绝理由'
   }).then(({ value }) => {
-    lecture.status = 'rejected'
-    lecture.rejectReason = value || ''
+    // 通过emit事件通知父组件处理宣讲拒绝
+    emit('reject-lecture', lecture.id, value || '')
     ElMessage.success('宣讲邀请已拒绝')
   }).catch(() => {
     // 用户取消

@@ -552,7 +552,12 @@
 
             <!-- 中学宣讲管理 -->
             <div v-if="activeMenu === 'lecture'" class="management-section">
-              <LectureManage />
+              <LectureManage
+                :lecture-messages="messages"
+                :lecture-activities="lectures"
+                @accept-lecture="handleAcceptLecture"
+                @reject-lecture="handleRejectLecture"
+              />
             </div>
           </div>
         </div>
@@ -596,6 +601,7 @@ import useMockUserStore from '@/store/modules/user-mock'
 import universityProfileData from '@/data/university-data/universityProfileData.json'
 import universityBoothData from '@/data/university-data/universityBoothData.json'
 import universityLectureData from '@/data/university-data/universityLectureData.json'
+import universityMessages from '@/data/university-data/universityMessages.json'
 
 // 用户存储
 const userStore = useMockUserStore()
@@ -702,13 +708,46 @@ const deleteBooth = (id) => {
 
 // 消息处理方法
 const approveMessage = (messageId) => {
+  const message = userStore.messages.find(msg => msg.id === messageId)
+  if (message && message.type === 'lecture') {
+    // 处理宣讲邀请消息
+    if (message.lectureData) {
+      message.lectureData.status = 'accepted'
+      // 将接受的宣讲添加到宣讲列表
+      const newLecture = {
+        id: lectures.value.length + 1,
+        title: message.lectureData.title,
+        time: message.lectureData.time,
+        status: 'upcoming',
+        schoolName: message.lectureData.schoolName,
+        lectureTime: message.lectureData.lectureTime,
+        contactPerson: message.lectureData.contactPerson,
+        contactPhone: message.lectureData.contactPhone,
+        description: message.lectureData.description,
+        materials: message.lectureData.materials || [],
+        lecturer: message.lectureData.lecturer || {}
+      }
+      lectures.value.push(newLecture)
+      ElMessage.success(`宣讲邀请已接受：${message.lectureData.title}`)
+    }
+  } else {
+    ElMessage.success('申请已通过')
+  }
   userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已通过')
 }
 
 const rejectMessage = (messageId) => {
+  const message = userStore.messages.find(msg => msg.id === messageId)
+  if (message && message.type === 'lecture') {
+    // 处理宣讲邀请消息
+    if (message.lectureData) {
+      message.lectureData.status = 'rejected'
+      ElMessage.success(`宣讲邀请已拒绝：${message.lectureData.title}`)
+    }
+  } else {
+    ElMessage.success('申请已拒绝')
+  }
   userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已拒绝')
 }
 
 const markAsRead = (messageId) => {
@@ -1084,6 +1123,26 @@ const toggleImportant = (messageId) => {
   }
 }
 
+// 处理宣讲接受
+const handleAcceptLecture = (lectureId) => {
+  // 调用现有的approveMessage方法来处理宣讲接受
+  approveMessage(lectureId)
+}
+
+// 处理宣讲拒绝
+const handleRejectLecture = (lectureId, rejectReason) => {
+  // 调用现有的rejectMessage方法来处理宣讲拒绝
+  rejectMessage(lectureId)
+
+  // 如果有拒绝理由，可以记录到消息中
+  if (rejectReason) {
+    const message = userStore.messages.find(msg => msg.id === lectureId)
+    if (message && message.type === 'lecture') {
+      message.rejectReason = rejectReason
+    }
+  }
+}
+
 // 模拟数据加载
 onMounted(() => {
   const savedInfo = localStorage.getItem('universityInfo')
@@ -1091,8 +1150,13 @@ onMounted(() => {
     Object.assign(universityInfo, JSON.parse(savedInfo))
   }
 
-  // 为现有消息添加important属性
-  messages.value.forEach(msg => {
+  // 初始化消息数据 - 只有在用户存储中没有消息时才加载
+  if (userStore.messages.length === 0 && universityMessages.messages.length > 0) {
+    userStore.messages = [...universityMessages.messages]
+  }
+
+  // 为现有消息添加important属性（如果缺失）
+  userStore.messages.forEach(msg => {
     if (msg.important === undefined) {
       msg.important = false
     }
