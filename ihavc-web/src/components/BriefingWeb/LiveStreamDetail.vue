@@ -121,7 +121,7 @@
                     </div>
                     <div class="session-viewers" v-if="session.viewers && session.viewers !== '0'">
                       <el-icon><View /></el-icon>
-                      <span>{{ session.viewers }}人观看</span>
+                      <span>{{ session.viewers }}播放</span>
                     </div>
                   </div>
                 </div>
@@ -154,6 +154,25 @@
               </div>
             </div>
           </div>
+          <!-- 弹幕发布区域 -->
+          <div class="danmaku-input-section">
+            <div class="danmaku-input-wrapper">
+              <input
+                v-model="danmakuText"
+                @keyup.enter="sendDanmaku"
+                placeholder="发个友善的弹幕见证当下~"
+                class="danmaku-input"
+                maxlength="50"
+              />
+              <button
+                @click="sendDanmaku"
+                :disabled="!danmakuText.trim()"
+                class="danmaku-send-btn"
+              >
+                发送
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- 直播信息区域 -->
@@ -165,8 +184,20 @@
           </div>
           <div class="stream-stats">
             <div class="stat-item">
-              <span class="stat-number">{{ streamData.likes || '12.3万' }}</span>
+              <span class="stat-number">{{ formatNumber(streamData.viewers) }}</span>
+              <span class="stat-label">观看人数</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ formatNumber(streamData.likes || '12.3万') }}</span>
               <span class="stat-label">点赞数</span>
+            </div>
+          </div>
+
+          <!-- 直播介绍 -->
+          <div class="stream-description">
+            <h3>直播介绍</h3>
+            <div class="description-content">
+              <p>{{ streamData.description || streamData.institution + '为您提供精彩的招生宣讲直播内容，包括专业介绍、招生政策解读、答疑解惑等环节。' }}</p>
             </div>
           </div>
 
@@ -205,11 +236,32 @@
 <!--          </div>-->
 <!--        </div>-->
 
-        <!-- 直播介绍 -->
-        <div class="description-section">
-          <h3>直播介绍</h3>
-          <div class="description-content">
-            <p>{{ streamData.description || streamData.institution + '为您提供精彩的招生宣讲直播内容，包括专业介绍、招生政策解读、答疑解惑等环节。' }}</p>
+        <!-- 弹幕展示区域 -->
+        <div class="danmaku-section">
+          <div class="danmaku-header">
+            <h3>弹幕互动</h3>
+            <span class="danmaku-count">共 {{ danmakuList.length }} 条弹幕</span>
+          </div>
+          <div class="danmaku-container" ref="danmakuContainer">
+            <div class="danmaku-list">
+              <div
+                v-for="danmaku in danmakuList"
+                :key="danmaku.id"
+                class="danmaku-item"
+              >
+                <div class="danmaku-avatar">
+                  <img :src="danmaku.avatar" :alt="danmaku.username" />
+                </div>
+                <div class="danmaku-content">
+                  <div class="danmaku-user">{{ danmaku.username }}</div>
+                  <div class="danmaku-text">{{ danmaku.content }}</div>
+                  <div class="danmaku-time">{{ formatTime(danmaku.timestamp) }}</div>
+                </div>
+              </div>
+              <div v-if="danmakuList.length === 0" class="no-danmaku">
+                还没有弹幕，快来发第一条弹幕吧！
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -251,7 +303,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { FullScreen, Aim, Clock, View } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
@@ -288,6 +340,11 @@ const isSessionDetail = computed(() => parsedParams.value.isSessionDetail)
 // 状态管理
 const isFollowing = ref(false)
 const isFullscreen = ref(false)
+
+// 弹幕相关数据
+const danmakuText = ref('')
+const danmakuList = ref([])
+const danmakuContainer = ref(null)
 
 // 从JSON文件加载直播数据
 const allStreamsData = ref(streamsData.streams)
@@ -467,6 +524,76 @@ const handleRelatedStreamClick = (stream) => {
   })
 }
 
+// 弹幕发送方法
+const sendDanmaku = () => {
+  const text = danmakuText.value.trim()
+  if (!text) return
+
+  const newDanmaku = {
+    id: Date.now(),
+    username: '用户' + Math.floor(Math.random() * 10000),
+    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${Math.random()}`,
+    content: text,
+    timestamp: new Date()
+  }
+
+  danmakuList.value.push(newDanmaku)
+  danmakuText.value = ''
+
+  // 滚动到最新弹幕
+  nextTick(() => {
+    if (danmakuContainer.value) {
+      const danmakuListEl = danmakuContainer.value.querySelector('.danmaku-list')
+      danmakuListEl.scrollTop = danmakuListEl.scrollHeight
+    }
+  })
+
+  console.log('发送弹幕:', text)
+}
+
+// 格式化时间
+const formatTime = (timestamp) => {
+  const now = new Date()
+  const time = new Date(timestamp)
+  const diff = now - time
+
+  if (diff < 60000) { // 1分钟内
+    return '刚刚'
+  } else if (diff < 3600000) { // 1小时内
+    return `${Math.floor(diff / 60000)}分钟前`
+  } else if (diff < 86400000) { // 24小时内
+    return `${Math.floor(diff / 3600000)}小时前`
+  } else {
+    return time.toLocaleDateString() + ' ' + time.toLocaleTimeString().slice(0, 5)
+  }
+}
+
+// 格式化数字显示
+const formatNumber = (num) => {
+  if (!num) return '0'
+
+  // 如果是字符串形式的数字（如 '5.2万'），直接返回
+  if (typeof num === 'string') {
+    if (num.includes('万')) {
+      return num
+    } else if (num === '0') {
+      return '暂无观看'
+    }
+  }
+
+  const number = parseInt(num)
+
+  if (number >= 10000) {
+    return (number / 10000).toFixed(1) + '万'
+  } else if (number >= 1000) {
+    return (number / 1000).toFixed(1) + 'k'
+  } else if (number === 0) {
+    return '暂无观看'
+  } else {
+    return number.toString()
+  }
+}
+
 // 加载数据的函数
 const loadStreamData = () => {
   const institutionData = allStreamsData.value.find(stream => stream.id === institutionId.value)
@@ -494,6 +621,7 @@ const loadStreamData = () => {
       ...institutionData,
       title: targetSession ? targetSession.title : institutionData.institution + '直播间',
       startTime: targetSession ? targetSession.time : '2025-06-25 20:15',
+      viewers: targetSession ? targetSession.viewers : '1.2万',
       likes: targetSession ? targetSession.viewers : '10万',
       tags: ['招生政策', '专业介绍', '答疑解惑', institutionData.institution, '高考'],
       hostName: institutionData.institution + '招生办',
@@ -888,25 +1016,19 @@ onMounted(() => {
   transform: translateY(-1px);
 }
 
-/* 描述区域 */
-.description-section {
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 15px;
-  padding: 25px 30px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  width: 100%;
+/* 直播介绍样式（在stream-info内部） */
+.stream-description {
+  margin-top: 25px;
 }
 
-.description-section h3 {
+.stream-description h3 {
   font-size: 16px;
   font-weight: bold;
   color: #212529;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
 }
 
-.description-content {
+.stream-description .description-content {
   line-height: 1.6;
   color: rgba(33, 37, 41, 0.8);
   font-size: 14px;
@@ -1570,5 +1692,224 @@ onMounted(() => {
 /* 全屏模式下的播放覆盖层 */
 .player-container.fullscreen .play-overlay {
   display: flex !important;
+}
+
+/* 弹幕输入区域样式 */
+.danmaku-input-section {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.danmaku-input-wrapper {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: rgba(248, 249, 250, 0.8);
+  padding:5px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 109, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.danmaku-input-wrapper:focus-within {
+  border-color: #ff6d00;
+  background: white;
+  box-shadow: 0 4px 20px rgba(255, 109, 0, 0.15);
+}
+
+.danmaku-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #212529;
+  font-size: 15px;
+  outline: none;
+  padding: 0;
+}
+
+.danmaku-input::placeholder {
+  color: rgba(33, 37, 41, 0.5);
+}
+
+.danmaku-send-btn {
+  background: linear-gradient(45deg, #ff6d00, #ff8f00);
+  border: none;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(255, 109, 0, 0.3);
+}
+
+.danmaku-send-btn:hover:not(:disabled) {
+  background: linear-gradient(45deg, #e65100, #f57c00);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(255, 109, 0, 0.4);
+}
+
+.danmaku-send-btn:disabled {
+  background: rgba(206, 212, 218, 0.8);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* 弹幕展示区域样式 */
+.danmaku-section {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 15px;
+  padding: 25px 30px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  margin-top: 25px;
+  width: 100%;
+}
+
+.danmaku-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #ff6d00;
+}
+
+.danmaku-header h3 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #212529;
+  margin: 0;
+}
+
+.danmaku-count {
+  font-size: 14px;
+  color: rgba(33, 37, 41, 0.6);
+  font-weight: 500;
+}
+
+.danmaku-container {
+  max-height: 400px;
+  overflow-y: auto;
+  border-radius: 10px;
+  background: rgba(248, 249, 250, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.danmaku-list {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.danmaku-item {
+  display: flex;
+  gap: 12px;
+  padding: 15px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  animation: slideInUp 0.3s ease;
+}
+
+.danmaku-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  border-color: rgba(255, 109, 0, 0.2);
+}
+
+.danmaku-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #f0f0f0;
+}
+
+.danmaku-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.danmaku-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.danmaku-user {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ff6d00;
+}
+
+.danmaku-text {
+  font-size: 14px;
+  color: #212529;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.danmaku-time {
+  font-size: 12px;
+  color: rgba(33, 37, 41, 0.5);
+  align-self: flex-start;
+}
+
+.no-danmaku {
+  text-align: center;
+  padding: 40px 20px;
+  color: rgba(33, 37, 41, 0.5);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* 弹幕滚动条样式 */
+.danmaku-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.danmaku-container::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+}
+
+.danmaku-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 109, 0, 0.3);
+  border-radius: 3px;
+  transition: background 0.3s ease;
+}
+
+.danmaku-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 109, 0, 0.5);
+}
+
+/* 弹幕进入动画 */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 全屏模式下隐藏弹幕输入区域 */
+.player-container.fullscreen .danmaku-input-section {
+  display: none;
 }
 </style>
