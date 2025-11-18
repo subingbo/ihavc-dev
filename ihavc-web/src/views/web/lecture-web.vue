@@ -217,6 +217,18 @@
                 <span class="value">{{ lecture.deadline }}</span>
               </div>
             </div>
+
+            <!-- 高校用户专用：报名咨询会按钮 -->
+            <div v-if="isUniversityUser()" class="lecture-actions">
+              <button
+                class="registration-btn"
+                :class="{ 'disabled': isRegistrationClosed(lecture) }"
+                :disabled="isRegistrationClosed(lecture)"
+                @click="handleRegistrationClick(lecture, $event)"
+              >
+                {{ getRegistrationButtonText(lecture) }}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -636,6 +648,71 @@ const isUniversityUser = () => {
   return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
 }
 
+// 检查宣讲会是否已结束（基于截止时间）
+const isLectureEnded = (lecture) => {
+  if (lecture.status === '已结束') {
+    return true
+  }
+
+  // 检查截止时间是否已过
+  if (lecture.deadline) {
+    try {
+      // 更准确的日期解析：处理中文日期格式 "2024年3月14日 18:00"
+      let dateStr = lecture.deadline
+        .replace(/年/g, '-')
+        .replace(/月/g, '-')
+        .replace(/日/, '')
+        .trim()
+
+      const deadline = new Date(dateStr)
+      const now = new Date()
+
+      // 检查是否是有效日期
+      if (isNaN(deadline.getTime())) {
+        console.warn('无效的截止日期格式:', lecture.deadline)
+        return false
+      }
+
+      return deadline < now
+    } catch (error) {
+      console.error('日期解析错误:', error)
+      return false
+    }
+  }
+
+  return false
+}
+
+// 检查报名是否已截止
+const isRegistrationClosed = (lecture) => {
+  // 如果活动已结束，不能报名
+  if (lecture.status === '已结束') {
+    return true
+  }
+
+  // 如果活动已经开始，不能报名
+  if (lecture.status === '进入') {
+    return true
+  }
+
+  // 只有状态为"报名中"时才能报名
+  return lecture.status !== '报名中'
+}
+
+// 获取报名按钮文本
+const getRegistrationButtonText = (lecture) => {
+  switch (lecture.status) {
+    case '报名中':
+      return '报名咨询会'
+    case '进入':
+      return '活动进行中'
+    case '已结束':
+      return '报名已截止'
+    default:
+      return '报名咨询会'
+  }
+}
+
 // 获取宣讲会按钮文本
 const getLectureButtonText = (lecture) => {
   if (!isUniversityUser()) {
@@ -665,29 +742,29 @@ const getLectureButtonText = (lecture) => {
   }
 }
 
-// 处理宣讲会卡片点击
+// 处理宣讲会卡片点击（普通用户和高校用户的参加按钮）
 const handleLectureClick = (lecture) => {
-  if (!isUniversityUser()) {
-    // 非高校用户直接跳转到详情页
-    goToLectureDetail(lecture)
-  } else {
-    // 高校用户根据状态处理
-    if (lecture.status === '报名中') {
-      // 跳转到高校管理页面的中学宣讲模块
-      router.push({
-        name: 'UniversityManage',
-        query: { tab: 'lecture' }
-      }).catch(err => {
-        console.error('跳转失败:', err)
-      })
-    } else if (lecture.status === '进入') {
-      // 跳转到详情页
-      goToLectureDetail(lecture)
-    } else {
-      // 已结束状态，跳转到详情页
-      goToLectureDetail(lecture)
-    }
+  // 直接跳转到详情页
+  goToLectureDetail(lecture)
+}
+
+// 处理高校用户报名按钮点击
+const handleRegistrationClick = (lecture, event) => {
+  event.stopPropagation() // 阻止事件冒泡，避免触发卡片点击
+
+  if (isRegistrationClosed(lecture)) {
+    ElMessage.warning('该宣讲活动已结束，无法报名')
+    return
   }
+
+  // 跳转到高校管理页面的中学宣讲模块
+  router.push({
+    name: 'UniversityProfile',
+    query: { tab: 'lecture', action: 'register', lectureId: lecture.id }
+  }).catch(err => {
+    console.error('跳转失败:', err)
+    ElMessage.error('跳转失败，请稍后重试')
+  })
 }
 
 // 跳转到宣讲管理页面
@@ -1016,6 +1093,49 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 高校用户专用：宣讲会操作区域 */
+.lecture-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #F0F0F0;
+  display: flex;
+  justify-content: center;
+}
+
+.registration-btn {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(255, 120, 0, 0.3);
+}
+
+.registration-btn:hover:not(.disabled) {
+  background: linear-gradient(135deg, #FF9D4D, #FFB87D);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 120, 0, 0.4);
+}
+
+.registration-btn.disabled {
+  background: #F5F5F5;
+  color: #999999;
+  cursor: not-allowed;
+  box-shadow: none;
+  border: 1px solid #D9D9D9;
+}
+
+.registration-btn.disabled:hover {
+  transform: none;
+  box-shadow: none;
 }
 
 /* 分页区域 */
