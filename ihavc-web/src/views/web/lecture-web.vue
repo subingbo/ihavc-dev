@@ -255,7 +255,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
-import { listLecture } from '@/api/system/lecture'
+import { listLecture } from '@/api/public/lecture'
 
 const router = useRouter()
 

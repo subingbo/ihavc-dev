@@ -17,15 +17,24 @@ const service = axios.create({
 })
 
 // request拦截器
-service.interceptors.request.use(config => {
-  // 开放接口不需要token，不添加Authorization头
-  // 注意：可以通过config.headers.isToken = true来强制携带token（如果需要的话）
-  const isToken = (config.headers || {}).isToken === true
+service.interceptors.request.use(async config => {
+  // 开放接口默认不需要token，但是如果有token也会携带
+  // 注意：可以通过config.headers.isToken = false来强制不携带token
 
-  // 如果明确要求携带token，则检查并添加
-  if (isToken && getToken()) {
-    const { getToken } = await import('@/utils/auth')
-    config.headers['Authorization'] = 'Bearer ' + getToken()
+  const isNoToken = (config.headers || {}).isToken === false
+
+  // 如果没有明确禁止携带token，则检查并添加
+  if (!isNoToken) {
+    try {
+      const { getToken } = await import('@/utils/auth')
+      const token = getToken()
+      if (token) {
+        config.headers['Authorization'] = 'Bearer ' + token
+      }
+    } catch (error) {
+      // 如果获取token失败，继续请求但不携带token
+      console.log('获取token失败，继续请求')
+    }
   }
 
   // get请求映射params参数
@@ -45,7 +54,7 @@ service.interceptors.request.use(config => {
 // 响应拦截器
 service.interceptors.response.use(res => {
     // 未设置状态码则默认成功状态
-    const code = res.data.code || 200
+    const code = res.data.code || 0
     // 获取错误信息
     const msg = errorCode[code] || res.data.msg || errorCode['default']
     // 二进制数据则直接返回
@@ -62,7 +71,7 @@ service.interceptors.response.use(res => {
     } else if (code === 601) {
       ElMessage({ message: msg, type: 'warning' })
       return Promise.reject(new Error(msg))
-    } else if (code !== 200) {
+    } else if (code !== 0) {
       ElNotification.error({ title: msg })
       return Promise.reject('error')
     } else {
@@ -85,7 +94,7 @@ service.interceptors.response.use(res => {
 )
 
 // 通用下载方法
-export function download(url, params, filename, config) {
+export async function download(url, params, filename, config) {
   const { ElLoading } = await import('element-plus')
   const { saveAs } = await import('file-saver')
 

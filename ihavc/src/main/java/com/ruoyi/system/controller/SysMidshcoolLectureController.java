@@ -42,7 +42,7 @@ public class SysMidshcoolLectureController extends BaseController
      * 查询中学在线咨询会信息列表
      */
     @ApiOperation("查询中学在线咨询会信息列表")
-    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysMidshcoolLecture sysMidshcoolLecture)
     {
