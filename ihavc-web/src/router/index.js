@@ -169,7 +169,7 @@ export const constantRoutes = [
         meta: {
           title: '高校资料',
           requiresAuth: true,
-          allowedRoles: ['university', 'college']
+          allowedRoles: ['university', 'college', 'temp']
         }
       },{
         path: 'school-profile',

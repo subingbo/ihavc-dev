@@ -1,0 +1,32 @@
+{
+  "code": 200,
+  "msg": "操作成功",
+  "token": "mock-token-temp-user-99999",
+  "user": {
+    "userId": 9999,
+    "userName": "temp_user",
+    "nickName": "临时访客",
+    "email": "temp@example.com",
+    "phone": "13800000000",
+    "avatar": "/uploads/avatar/2024/12/07/temp_user_avatar.jpg",
+    "gender": "0",
+    "status": "0",
+    "createTime": "2024-12-07 11:00:00",
+    "lastLoginTime": "2024-12-07 11:00:00"
+  },
+  "roles": ["ROLE_TEMP"],
+  "permissions": [
+    "system:user:view",
+    "system:user:profile",
+    "university:profile:view",
+    "university:openday:view",
+    "university:lecture:view",
+    "university:booth:view",
+    "content:view",
+    "content:comment"
+  ],
+  "userType": "temp",
+  "isTemporary": true,
+  "isDefaultModifyPwd": false,
+  "isPasswordExpired": false
+}
