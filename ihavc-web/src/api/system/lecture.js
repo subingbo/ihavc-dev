@@ -1,0 +1,52 @@
+import request from '@/utils/request'
+
+// 查询中学在线咨询会信息列表
+export function listLecture(query) {
+  return request({
+    url: '/system/lecture/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询中学在线咨询会信息列表
+export function getMidschoolLectureInfo() {
+  return request({
+    url: '/system/lecture/getMidschoolLectureInfo',
+    method: 'get',
+  })
+}
+
+// 查询中学在线咨询会信息详细
+export function getLecture(id) {
+  return request({
+    url: '/system/lecture/' + id,
+    method: 'get'
+  })
+}
+
+// 新增中学在线咨询会信息
+export function addLecture(data) {
+  return request({
+    url: '/system/lecture',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改中学在线咨询会信息
+export function updateLecture(data) {
+  return request({
+    url: '/system/lecture',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除中学在线咨询会信息
+export function delLecture(id) {
+  return request({
+    url: '/system/lecture/' + id,
+    method: 'delete'
+  })
+}
