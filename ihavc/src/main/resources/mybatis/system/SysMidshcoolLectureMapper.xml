@@ -28,14 +28,60 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="schoolName != null  and schoolName != ''"> and schoolName like concat('%', #{schoolName}, '%')</if>
             <if test="schoolLogo != null  and schoolLogo != ''"> and schoolLogo = #{schoolLogo}</if>
             <if test="lectureTheme != null  and lectureTheme != ''"> and lectureTheme = #{lectureTheme}</if>
-            <if test="startTime != null "> and startTime = #{startTime}</if>
-            <if test="endTime != null "> and endTime = #{endTime}</if>
+            <if test="startTime != null ">
+                and DATE_FORMAT(startTime, '%Y-%m-%d %H:%i') = DATE_FORMAT(#{startTime}, '%Y-%m-%d %H:%i')
+            </if>
+            <if test="endTime != null ">
+                and DATE_FORMAT(endTime, '%Y-%m-%d %H:%i') = DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i')
+            </if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="city != null  and city != ''"> and city = #{city}</if>
             <if test="schoolType != null  and schoolType != ''"> and schoolType = #{schoolType}</if>
             <if test="nature != null  and nature != ''"> and nature = #{nature}</if>
             <if test="level != null  and level != ''"> and level = #{level}</if>
         </where>
+    </select>
+
+    <!-- 按分钟时间查询 -->
+    <select id="selectSysMidshcoolLectureByMinuteTime" parameterType="String" resultMap="SysMidshcoolLectureResult">
+        <include refid="selectSysMidshcoolLectureVo"/>
+        where DATE_FORMAT(startTime, '%Y-%m-%d %H:%i') = #{minuteTime}
+        order by startTime desc
+    </select>
+
+    <!-- 按时间范围查询（精确到分钟） -->
+    <select id="selectSysMidshcoolLectureByTimeRange" parameterType="SysMidshcoolLecture" resultMap="SysMidshcoolLectureResult">
+        <include refid="selectSysMidshcoolLectureVo"/>
+        <where>
+            <if test="startTime != null">
+                and DATE_FORMAT(startTime, '%Y-%m-%d %H:%i') >= DATE_FORMAT(#{startTime}, '%Y-%m-%d %H:%i')
+            </if>
+            <if test="endTime != null">
+                and DATE_FORMAT(endTime, '%Y-%m-%d %H:%i') <![CDATA[<=]]> DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i')
+            </if>
+        </where>
+        order by startTime asc
+    </select>
+
+    <!-- 查询当前分钟的讲座 -->
+    <select id="selectSysMidshcoolLectureByCurrentMinute" resultMap="SysMidshcoolLectureResult">
+        <include refid="selectSysMidshcoolLectureVo"/>
+        where DATE_FORMAT(startTime, '%Y-%m-%d %H:%i') = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i')
+        order by startTime desc
+    </select>
+
+    <!-- 按开始时间查询 -->
+    <select id="selectSysMidshcoolLectureByStartTime" parameterType="String" resultMap="SysMidshcoolLectureResult">
+        <include refid="selectSysMidshcoolLectureVo"/>
+        where DATE_FORMAT(startTime, '%Y-%m-%d %H:%i') = #{startTime}
+        order by startTime desc
+    </select>
+
+    <!-- 按结束时间查询 -->
+    <select id="selectSysMidshcoolLectureByEndTime" parameterType="String" resultMap="SysMidshcoolLectureResult">
+        <include refid="selectSysMidshcoolLectureVo"/>
+        where DATE_FORMAT(endTime, '%Y-%m-%d %H:%i') = #{endTime}
+        order by startTime desc
     </select>
     
     <select id="selectSysMidshcoolLectureById" parameterType="Long" resultMap="SysMidshcoolLectureResult">
@@ -61,8 +107,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="schoolName != null and schoolName != ''">#{schoolName},</if>
             <if test="schoolLogo != null">#{schoolLogo},</if>
             <if test="lectureTheme != null and lectureTheme != ''">#{lectureTheme},</if>
-            <if test="startTime != null">#{startTime},</if>
-            <if test="endTime != null">#{endTime},</if>
+            <if test="startTime != null">DATE_FORMAT(#{startTime}, '%Y-%m-%d %H:%i:00'),</if>
+            <if test="endTime != null">DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="status != null">#{status},</if>
             <if test="city != null and city != ''">#{city},</if>
             <if test="schoolType != null and schoolType != ''">#{schoolType},</if>
@@ -77,8 +123,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="schoolName != null and schoolName != ''">schoolName = #{schoolName},</if>
             <if test="schoolLogo != null">schoolLogo = #{schoolLogo},</if>
             <if test="lectureTheme != null and lectureTheme != ''">lectureTheme = #{lectureTheme},</if>
-            <if test="startTime != null">startTime = #{startTime},</if>
-            <if test="endTime != null">endTime = #{endTime},</if>
+            <if test="startTime != null">startTime = DATE_FORMAT(#{startTime}, '%Y-%m-%d %H:%i:00'),</if>
+            <if test="endTime != null">endTime = DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="status != null">status = #{status},</if>
             <if test="city != null and city != ''">city = #{city},</if>
             <if test="schoolType != null and schoolType != ''">schoolType = #{schoolType},</if>
