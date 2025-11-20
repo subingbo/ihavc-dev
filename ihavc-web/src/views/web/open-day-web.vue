@@ -53,22 +53,22 @@
                 <span class="label">举办时间:</span>
                 <span class="value">{{ openDay.date }} {{ openDay.time }}</span>
               </div>
-              <div class="detail-item">
+              <!-- <div class="detail-item">
                 <span class="label">举办地点:</span>
                 <span class="value">{{ openDay.location }}</span>
-              </div>
-              <div class="detail-item">
+              </div> -->
+              <!-- <div class="detail-item">
                 <span class="label">面向对象:</span>
                 <span class="value">{{ openDay.targetAudience }}</span>
-              </div>
+              </div> -->
               <div class="detail-item">
                 <span class="label">报名截止:</span>
                 <span class="value">{{ openDay.deadline }}</span>
               </div>
-              <div class="detail-item">
+              <!-- <div class="detail-item">
                 <span class="label">活动容量:</span>
                 <span class="value">{{ openDay.registeredCount }}/{{ openDay.capacity }}</span>
-              </div>
+              </div> -->
             </div>
 
             <div class="open-day-highlights">

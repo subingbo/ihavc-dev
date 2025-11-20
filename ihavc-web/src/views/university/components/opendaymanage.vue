@@ -7,6 +7,7 @@
           type="primary"
           :icon="Plus"
           @click="showCreateDialog = true"
+          v-hasPermi="['university:openday:create']"
         >
           创建开放日
         </el-button>
@@ -63,13 +64,13 @@
               </el-button>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item :command="{ action: 'edit', data: openDay }">
+                  <el-dropdown-item :command="{ action: 'edit', data: openDay }" v-hasPermi="['university:openday:edit']">
                     <el-icon><Edit /></el-icon>编辑活动
                   </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'colleges', data: openDay }">
+                  <el-dropdown-item :command="{ action: 'manageCollege', data: openDay }" v-hasPermi="['university:openday:edit']">
                     <el-icon><OfficeBuilding /></el-icon>管理学院
                   </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'delete', data: openDay }" divided>
+                  <el-dropdown-item :command="{ action: 'delete', data: openDay }" v-hasPermi="['university:openday:delete']">
                     <el-icon><Delete /></el-icon>删除活动
                   </el-dropdown-item>
                 </el-dropdown-menu>
@@ -105,6 +106,7 @@
                   type="text"
                   @click="assignPerson(college)"
                   v-if="!college.personInCharge"
+                  v-hasPermi="['university:openday:edit']"
                 >
                   指派负责人
                 </el-button>
@@ -113,6 +115,7 @@
                   type="text"
                   @click="editPerson(college)"
                   v-if="college.personInCharge"
+                  v-hasPermi="['university:openday:edit']"
                 >
                   编辑负责人
                 </el-button>
@@ -120,6 +123,7 @@
                   size="small"
                   type="danger"
                   @click="removeCollege(openDay, college)"
+                  v-hasPermi="['university:openday:delete']"
                 >
                   删除
                 </el-button>
@@ -131,6 +135,7 @@
             @click="openAddCollegeDialog(openDay)"
             :icon="Plus"
             class="add-college-btn"
+            v-hasPermi="['university:openday:edit']"
           >
             添加学院
           </el-button>
@@ -149,9 +154,9 @@
       description="暂无开放日活动"
       :image-size="200"
     >
-      <el-button type="primary" @click="showCreateDialog = true">
-        创建第一个开放日
-      </el-button>
+      <el-button type="primary" @click="showCreateDialog = true" v-hasPermi="['university:openday:create']">
+          创建开放日
+        </el-button>
     </el-empty>
 
     <!-- 创建/编辑开放日对话框 -->

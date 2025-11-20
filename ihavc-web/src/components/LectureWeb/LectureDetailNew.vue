@@ -67,25 +67,62 @@
             </span>
           </div>
         </div>
-
         </div>
 
       <!-- 宣讲安排卡片 -->
       <div class="lecture-card">
-<!--        <h2 class="card-title">宣讲安排</h2>-->
+        <h2 class="card-title">宣讲安排</h2>
 
-<!--        &lt;!&ndash; 搜索框 &ndash;&gt;-->
-<!--        <div class="search-section">-->
-<!--          <el-input-->
-<!--            v-model="searchKeyword"-->
-<!--            placeholder="搜索高校名称或宣讲主题"-->
-<!--            prefix-icon="Search"-->
-<!--            class="search-input"-->
-<!--            @keyup.enter="handleSearch"-->
-<!--          />-->
-<!--        </div>-->
+        <!-- 筛选条件 -->
+        <div class="filter-section">
+          <div class="filter-row">
+            <div class="filter-group">
+              <span class="filter-label">日期筛选:</span>
+              <el-select
+                v-model="selectedDate"
+                placeholder="选择日期"
+                class="filter-select"
+                @change="filterByDate"
+              >
+                <el-option
+                  v-for="date in availableDates"
+                  :key="date.value"
+                  :label="date.label"
+                  :value="date.value"
+                />
+              </el-select>
+            </div>
 
-  
+            <div class="filter-group">
+              <span class="filter-label">时间段:</span>
+              <el-select
+                v-model="selectedTimeSlot"
+                placeholder="选择时间段"
+                class="filter-select"
+                @change="filterByTimeSlot"
+              >
+                <el-option
+                  v-for="slot in timeSlots"
+                  :key="slot.value"
+                  :label="slot.label"
+                  :value="slot.value"
+                />
+              </el-select>
+            </div>
+          </div>
+
+          <!-- 搜索框 -->
+          <div class="search-section">
+            <el-input
+              v-model="searchKeyword"
+              placeholder="搜索高校名称或宣讲主题"
+              prefix-icon="Search"
+              class="search-input"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+        </div>
+
         <!-- 宣讲列表 -->
         <div class="lecture-list">
           <div
@@ -138,13 +175,6 @@
                   <el-icon><VideoPlay /></el-icon>
                   <span>进入宣讲</span>
                 </button>
-<!--                <button-->
-<!--                  class="register-btn"-->
-<!--                  :class="{ registered: lecture.isRegistered }"-->
-<!--                  @click="handleRegister(lecture)"-->
-<!--                >-->
-<!--                  {{ lecture.isRegistered ? '已报名' : '进入' }}-->
-<!--                </button>-->
               </div>
             </div>
           </div>
@@ -154,7 +184,7 @@
         <div v-if="displayedLectures.length === 0" class="empty-state">
           <el-icon class="empty-icon"><Calendar /></el-icon>
           <p class="empty-text">
-            {{ searchKeyword ? `未找到包含"${searchKeyword}"的宣讲` : '暂无在线视频宣讲' }}
+            {{ searchKeyword ? `未找到包含"${searchKeyword}"的宣讲` : '暂无符合条件的宣讲' }}
           </p>
         </div>
       </div>
@@ -176,7 +206,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Warning, VideoPlay, ChatDotRound } from '@element-plus/icons-vue'
+import { Warning, VideoPlay, ChatDotRound, Search, Star, Link, LocationInformation, Position, User, Calendar } from '@element-plus/icons-vue'
 
 // 接收路由参数和JSON数据
 const props = defineProps({
@@ -198,8 +228,10 @@ const currentSlide = ref(0)
 const autoPlayInterval = ref(null)
 const loading = ref(true)
 const searchKeyword = ref('')
+const selectedDate = ref('全部')
+const selectedTimeSlot = ref('全部')
 
-// 模拟学校数据库
+// 模拟学校数据库 - 这里我已经增加了多个宣讲场次
 const schoolsDatabase = ref([
   {
     id: 1,
@@ -235,7 +267,7 @@ const schoolsDatabase = ref([
         universityName: '清华大学',
         universityLogo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
         title: '清华大学招生政策与专业介绍',
-        time: '2024年3月15日 14:00-16:00',
+        time: '2024年3月15日 09:00-11:00',
         speaker: '清华大学招生办主任',
         description: '详细介绍清华大学2024年招生计划、录取分数线、专业设置等重要信息，欢迎家长和学生参加。',
         status: '即将开始',
@@ -243,86 +275,91 @@ const schoolsDatabase = ref([
         day: '15',
         month: '3月',
         queueCount: 28,
-        isRegistered: false
+        isRegistered: false,
+        timeSlot: 'morning'
       },
       {
         id: 2,
         universityName: '北京大学',
         universityLogo: 'https://static-data.gaokao.cn/upload/logo/1002.jpg',
         title: '北京大学优势学科与校园生活',
-        time: '2024年3月18日 19:00-20:30',
+        time: '2024年3月15日 19:00-20:30',
         speaker: '北京大学招生组',
         description: '重点介绍北京大学数学、物理、化学等优势学科的教学特色和竞赛成果，展示丰富多彩的校园生活。',
         status: '报名中',
         statusClass: 'registering',
-        day: '18',
+        day: '15',
         month: '3月',
         queueCount: 15,
-        isRegistered: true
+        isRegistered: true,
+        timeSlot: 'evening'
       },
       {
         id: 3,
         universityName: '复旦大学',
         universityLogo: 'https://static-data.gaokao.cn/upload/logo/1003.jpg',
         title: '复旦大学医学院专业介绍',
-        time: '2024年3月22日 14:00-15:30',
+        time: '2024年3月16日 10:00-11:30',
         speaker: '复旦大学医学院教授',
         description: '介绍复旦大学医学专业设置、培养模式、就业前景等，为有志于医学事业的学生提供指导。',
         status: '报名中',
         statusClass: 'registering',
-        day: '22',
+        day: '16',
         month: '3月',
         queueCount: 8,
-        isRegistered: false
-      }
-    ],
-    chatLectures: [
+        isRegistered: false,
+        timeSlot: 'morning'
+      },
       {
         id: 4,
         universityName: '浙江大学',
         universityLogo: 'https://static-data.gaokao.cn/upload/logo/1004.jpg',
-        title: '浙江大学工科专业发展前景',
-        time: '2024年3月16日 15:00-16:00',
-        speaker: '浙江大学工程学院副院长',
-        description: '在线答疑，介绍浙江大学工科专业的学科优势、就业方向、国际交流机会等。',
+        title: '浙江大学工科专业介绍',
+        time: '2024年3月16日 20:00-21:00',
+        speaker: '浙江大学工程学院教授',
+        description: '介绍浙江大学工科专业的学科优势、实验设施、就业方向等，为工科学生提供专业指导。',
         status: '报名中',
         statusClass: 'registering',
         day: '16',
         month: '3月',
-        queueCount: 12,
-        isRegistered: false
+        queueCount: 22,
+        isRegistered: false,
+        timeSlot: 'evening'
       },
       {
         id: 5,
         universityName: '上海交通大学',
         universityLogo: 'https://static-data.gaokao.cn/upload/logo/1005.jpg',
         title: '上海交通大学国际项目介绍',
-        time: '2024年3月19日 19:00-20:00',
+        time: '2024年3月17日 15:00-16:30',
         speaker: '上海交通大学国际合作处',
         description: '介绍上海交大与海外名校的合作项目、交换生计划、双学位项目等国际交流机会。',
         status: '即将开始',
         statusClass: 'upcoming',
-        day: '19',
+        day: '17',
         month: '3月',
-        queueCount: 21,
-        isRegistered: false
+        queueCount: 31,
+        isRegistered: false,
+        timeSlot: 'afternoon'
       },
       {
         id: 6,
         universityName: '南京大学',
         universityLogo: 'https://static-data.gaokao.cn/upload/logo/1006.jpg',
         title: '南京大学人文社科专业咨询',
-        time: '2024年3月23日 14:00-15:00',
+        time: '2024年3月17日 21:00-22:00',
         speaker: '南京大学文学院院长',
         description: '在线咨询南京大学文学、历史、哲学等专业设置、课程安排、考研就业等信息。',
         status: '报名中',
         statusClass: 'registering',
-        day: '23',
+        day: '17',
         month: '3月',
-        queueCount: 6,
-        isRegistered: true
+        queueCount: 12,
+        isRegistered: true,
+        timeSlot: 'evening'
       }
-    ]
+    ],
+    chatLectures: []
   },
   {
     id: 2,
@@ -358,15 +395,16 @@ const schoolsDatabase = ref([
         universityName: '中山大学',
         universityLogo: 'https://static-data.gaokao.cn/upload/logo/1007.jpg',
         title: '中山大学医学专业优势介绍',
-        time: '2024年3月17日 15:30-17:00',
+        time: '2024年3月18日 14:00-15:30',
         speaker: '中山大学医学院副院长',
         description: '介绍中山大学临床医学、口腔医学等专业特色、教学资源、就业前景等。',
         status: '报名中',
         statusClass: 'registering',
-        day: '17',
+        day: '18',
         month: '3月',
         queueCount: 18,
-        isRegistered: false
+        isRegistered: false,
+        timeSlot: 'afternoon'
       },
       {
         id: 8,
@@ -381,10 +419,41 @@ const schoolsDatabase = ref([
         day: '20',
         month: '3月',
         queueCount: 33,
-        isRegistered: false
+        isRegistered: false,
+        timeSlot: 'afternoon'
       }
     ],
-    chatLectures: [
+    chatLectures: []
+  },
+  {
+    id: 3,
+    name: '广州市第二中学',
+    location: '广东广州',
+    type: '公办',
+    level: '省重点',
+    category: '完全中学',
+    foundedYear: '1930年',
+    studentCount: '3500+',
+    address: '广州市越秀区应元路21号',
+    website: 'http://www.gd2zx.cn',
+    phone: '020-83347247',
+    email: 'gd2zx@gz.gov.cn',
+    tags: ['广东省重点中学', '广州市重点中学', '百年名校', '省一级学校'],
+    carouselSlides: [
+      {
+        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+        title: '广州二中校门'
+      },
+      {
+        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+        title: '教学楼'
+      },
+      {
+        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+        title: '图书馆'
+      }
+    ],
+    videoLectures: [
       {
         id: 9,
         universityName: '西安交通大学',
@@ -398,36 +467,38 @@ const schoolsDatabase = ref([
         day: '24',
         month: '3月',
         queueCount: 9,
-        isRegistered: false
+        isRegistered: false,
+        timeSlot: 'evening'
       }
-    ]
+    ],
+    chatLectures: []
   },
   {
-    id: 3,
-    name: '佛山市南海中学',
-    location: '广东佛山',
+    id: 4,
+    name: '广州市执信中学',
+    location: '广东广州',
     type: '公办',
     level: '省重点',
     category: '完全中学',
-    foundedYear: '1913年',
-    studentCount: '3500+',
-    address: '佛山市南海区桂城街道天佑四路',
-    website: 'http://www.nhzx.net',
-    phone: '0757-86228522',
-    email: 'nhzx@nanhai.gov.cn',
-    tags: ['广东省重点中学', '佛山市重点中学', '百年名校', '省一级学校'],
+    foundedYear: '1921年',
+    studentCount: '4500+',
+    address: '广州市越秀区执信南路152号',
+    website: 'http://www.zhixin.net.cn',
+    phone: '020-87767455',
+    email: 'zhixin@gz.gov.cn',
+    tags: ['广东省重点中学', '广州市重点中学', '百年名校', '国家级示范性高中'],
     carouselSlides: [
       {
         image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '南海中学正门'
+        title: '执信中学校门'
       },
       {
         image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '图书馆'
+        title: '教学楼'
       },
       {
         image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '体育馆'
+        title: '实验室'
       }
     ],
     videoLectures: [
@@ -444,71 +515,11 @@ const schoolsDatabase = ref([
         day: '25',
         month: '3月',
         queueCount: 24,
-        isRegistered: false
+        isRegistered: false,
+        timeSlot: 'afternoon'
       }
     ],
     chatLectures: []
-  },
-  {
-    id: 4,
-    name: '顺德一中',
-    location: '广东佛山',
-    type: '公办',
-    level: '省重点',
-    category: '完全中学',
-    foundedYear: '1911年',
-    studentCount: '4500+',
-    address: '佛山市顺德区大良街道南国东路',
-    website: 'http://www.sdyz.net',
-    phone: '0757-22911538',
-    email: 'sdyz@shunde.gov.cn',
-    tags: ['广东省重点中学', '佛山市重点中学', '百年名校', '国家级示范性高中'],
-    carouselSlides: [
-      {
-        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '顺德一中校园'
-      },
-      {
-        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '教学楼'
-      },
-      {
-        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '实验室'
-      }
-    ],
-    videoLectures: [
-      {
-        id: 11,
-        universityName: '武汉大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1011.jpg',
-        title: '武汉大学法学专业介绍',
-        time: '2024年3月18日 14:30-16:00',
-        speaker: '武汉大学法学院教授',
-        description: '介绍武汉大学法学院的师资力量、课程设置、就业前景等。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '18',
-        month: '3月',
-        isRegistered: false
-      }
-    ],
-    chatLectures: [
-      {
-        id: 12,
-        universityName: '华中科技大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1012.jpg',
-        title: '华中科技大学机械工程专业咨询',
-        time: '2024年3月26日 15:00-16:00',
-        speaker: '华中科技大学机械学院',
-        description: '在线咨询机械工程专业课程、实验室、就业方向等信息。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '26',
-        month: '3月',
-        isRegistered: false
-      }
-    ]
   },
   {
     id: 5,
@@ -540,9 +551,9 @@ const schoolsDatabase = ref([
     ],
     videoLectures: [
       {
-        id: 13,
+        id: 11,
         universityName: '北京航空航天大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1013.jpg',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1011.jpg',
         title: '北航航空航天工程专业介绍',
         time: '2024年3月19日 15:00-17:00',
         speaker: '北航工程学院院长',
@@ -552,12 +563,13 @@ const schoolsDatabase = ref([
         day: '19',
         month: '3月',
         queueCount: 37,
-        isRegistered: false
+        isRegistered: false,
+        timeSlot: 'afternoon'
       },
       {
-        id: 14,
+        id: 12,
         universityName: '北京理工大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1014.jpg',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1012.jpg',
         title: '北理工人工智能与计算机科学',
         time: '2024年3月27日 14:00-16:00',
         speaker: '北理工计算机学院教授',
@@ -567,14 +579,45 @@ const schoolsDatabase = ref([
         day: '27',
         month: '3月',
         queueCount: 45,
-        isRegistered: true
+        isRegistered: true,
+        timeSlot: 'afternoon'
       }
     ],
-    chatLectures: [
+    chatLectures: []
+  },
+  {
+    id: 6,
+    name: '广东省实验中学',
+    location: '广东广州',
+    type: '公办',
+    level: '省重点',
+    category: '完全中学',
+    foundedYear: '1872年',
+    studentCount: '6000+',
+    address: '广州市荔湾区中山四路51号',
+    website: 'http://www.gdsyzx.edu.cn',
+    phone: '020-83361168',
+    email: 'gdsyzx@gd.gov.cn',
+    tags: ['广东省重点中学', '广州市重点中学', '百年名校', '国家级示范性高中'],
+    carouselSlides: [
       {
-        id: 15,
+        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+        title: '省实中学校门'
+      },
+      {
+        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+        title: '教学楼'
+      },
+      {
+        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
+        title: '体育馆'
+      }
+    ],
+    videoLectures: [
+      {
+        id: 13,
         universityName: '东南大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1015.jpg',
+        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1013.jpg',
         title: '东南大学建筑学专业答疑',
         time: '2024年3月28日 16:00-17:00',
         speaker: '东南大学建筑学院',
@@ -584,9 +627,11 @@ const schoolsDatabase = ref([
         day: '28',
         month: '3月',
         queueCount: 11,
-        isRegistered: false
+        isRegistered: false,
+        timeSlot: 'afternoon'
       }
-    ]
+    ],
+    chatLectures: []
   }
 ])
 
@@ -647,20 +692,71 @@ const currentSchoolData = computed(() => {
 // 获取学校标签
 const schoolTags = computed(() => currentSchoolData.value.tags || [])
 
-// 计算属性
-const carouselStyle = computed(() => {
-  return {
-    transform: `translateX(-${currentSlide.value * 100}%)`
-  }
+// 筛选选项
+const availableDates = computed(() => {
+  const lectures = currentSchoolData.value.videoLectures || []
+  const dates = new Set(['全部'])
+
+  lectures.forEach(lecture => {
+    if (lecture.day && lecture.month) {
+      dates.add(`${lecture.month}${lecture.day}日`)
+    }
+  })
+
+  return Array.from(dates).map(date => ({
+    value: date,
+    label: date
+  }))
 })
 
+const timeSlots = ref([
+  { value: '全部', label: '全部' },
+  { value: 'morning', label: '上午 (6:00-12:00)' },
+  { value: 'afternoon', label: '下午 (12:00-18:00)' },
+  { value: 'evening', label: '晚上 (18:00-24:00)' }
+])
+
 const displayedLectures = computed(() => {
-  const lectures = currentSchoolData.value.videoLectures || []
+  let lectures = currentSchoolData.value.videoLectures || []
+
+  // 日期筛选
+  if (selectedDate.value !== '全部') {
+    lectures = lectures.filter(lecture => {
+      if (lecture.day && lecture.month) {
+        return `${lecture.month}${lecture.day}日` === selectedDate.value
+      }
+      return false
+    })
+  }
+
+  // 时间段筛选
+  if (selectedTimeSlot.value !== '全部') {
+    lectures = lectures.filter(lecture => {
+      if (lecture.timeSlot) {
+        return lecture.timeSlot === selectedTimeSlot.value
+      }
+
+      // 如果没有timeSlot字段，根据时间判断
+      const timeStr = lecture.time.split(' ')[1] || ''
+      const hour = parseInt(timeStr.split(':')[0]) || 0
+
+      switch (selectedTimeSlot.value) {
+        case 'morning':
+          return hour >= 6 && hour < 12
+        case 'afternoon':
+          return hour >= 12 && hour < 18
+        case 'evening':
+          return hour >= 18 || hour < 6
+        default:
+          return true
+      }
+    })
+  }
 
   // 搜索筛选
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    return lectures.filter(lecture =>
+    lectures = lectures.filter(lecture =>
       lecture.universityName.toLowerCase().includes(keyword) ||
       lecture.title.toLowerCase().includes(keyword)
     )
@@ -682,10 +778,25 @@ const nextLectureTime = computed(() => {
   return '暂无'
 })
 
+// 计算属性
+const carouselStyle = computed(() => {
+  return {
+    transform: `translateX(-${currentSlide.value * 100}%)`
+  }
+})
+
 // 方法
 const toggleFavorite = () => {
   isFavorite.value = !isFavorite.value
   ElMessage.success(isFavorite.value ? '已关注' : '已取消关注')
+}
+
+const filterByDate = (date) => {
+  selectedDate.value = date
+}
+
+const filterByTimeSlot = (timeSlot) => {
+  selectedTimeSlot.value = timeSlot
 }
 
 const handleSearch = () => {
@@ -695,7 +806,6 @@ const handleSearch = () => {
 const handleWebsite = () => {
   window.open(currentSchoolData.value.website, '_blank')
 }
-
 
 const handleRegister = (lecture) => {
   if (lecture.isRegistered) {
@@ -742,7 +852,6 @@ const goToLive = (lecture) => {
     }
   })
 }
-
 
 const startAutoPlay = () => {
   autoPlayInterval.value = setInterval(() => {
@@ -985,218 +1094,6 @@ onUnmounted(() => {
   border-radius: 9999px;
 }
 
-/* 主要内容区域 */
-.main-content {
-  padding: 0 24px 24px;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-}
-
-@media (min-width: 768px) {
-  .main-content {
-    grid-template-columns: 2fr 1fr;
-  }
-}
-
-/* 轮播图区域 */
-.carousel-section {
-  position: relative;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.carousel-container {
-  position: relative;
-  border-radius: 8px;
-  overflow: hidden;
-  height: 256px;
-}
-
-.carousel-inner {
-  display: flex;
-  height: 100%;
-  transition: transform 0.5s ease-in-out;
-}
-
-.carousel-item {
-  flex: 0 0 100%;
-  position: relative;
-}
-
-.carousel-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.slide-label {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  padding: 6px 12px;
-  background-color: rgba(0, 0, 0, 0.5);
-  color: white;
-  font-size: 14px;
-  border-radius: 9999px;
-}
-
-.carousel-button {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background-color: rgba(0, 0, 0, 0.5);
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.carousel-button:hover {
-  background-color: rgba(0, 0, 0, 0.75);
-}
-
-.carousel-button.prev {
-  left: 8px;
-}
-
-.carousel-button.next {
-  right: 8px;
-}
-
-.carousel-indicators {
-  position: absolute;
-  bottom: 16px;
-  right: 16px;
-  display: flex;
-  gap: 8px;
-}
-
-.indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: white;
-  opacity: 0.5;
-  cursor: pointer;
-  transition: opacity 0.3s ease;
-}
-
-.indicator.active {
-  opacity: 1;
-}
-
-/* 信息区域 */
-.info-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.lecture-stats {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.stat-card {
-  padding: 16px;
-  background-color: #F7FAFC;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-size: 14px;
-  color: #718096;
-  margin-bottom: 8px;
-}
-
-.stat-label {
-  font-size: 12px;
-}
-
-.stat-value {
-  font-size: 18px;
-  font-weight: bold;
-  color: #1A202C;
-  margin: 0;
-}
-
-/* 信息卡片 */
-.info-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.info-card {
-  padding: 12px;
-  background-color: #F7FAFC;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.info-card.full-width {
-  grid-column: 1 / -1;
-}
-
-.card-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-size: 14px;
-  color: #718096;
-}
-
-.card-label {
-  font-size: 12px;
-}
-
-.card-value {
-  font-size: 16px;
-  font-weight: bold;
-  color: #1A202C;
-  margin: 8px 0 0;
-}
-
-/* 联系信息 */
-.contact-section {
-  padding: 0 24px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 14px;
-  color: #718096;
-}
-
-.contact-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.website-links a {
-  color: #4299E1;
-  text-decoration: none;
-}
-
-.website-links a:hover {
-  text-decoration: underline;
-}
-
 /* 宣讲卡片 */
 .lecture-card {
   background-color: #FFFFFF;
@@ -1213,50 +1110,57 @@ onUnmounted(() => {
   margin: 0 0 24px 0;
 }
 
+/* 筛选条件 */
+.filter-section {
+  margin-bottom: 24px;
+  padding: 16px;
+  /* background-color: #F8F9FA; */
+  border-radius: 8px;
+  /* border: 1px solid #E9ECEF; */
+}
+
+.filter-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+  flex: 1;
+}
+
+.filter-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  min-width: 80px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.filter-select {
+  flex: 1;
+  min-width: 150px;
+}
+
 /* 搜索框样式 */
 .search-section {
-  margin-bottom: 20px;
+  max-width: 400px;
 }
 
 .search-input {
-  max-width: 100%;
-}
-
-/* 选项卡 */
-.tabs-section {
-  margin-bottom: 24px;
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid #E2E8F0;
-}
-
-.tab-btn {
-  padding: 12px 24px;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: #718096;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.tab-btn:hover {
-  color: #4A5568;
-}
-
-.tab-btn.active {
-  color: #FF7800;
-  border-bottom-color: #FF7800;
+  width: 100%;
 }
 
 /* 宣讲列表 */
 .lecture-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 20px;
 }
 
@@ -1267,7 +1171,7 @@ onUnmounted(() => {
   padding: 20px;
   background-color: #F7FAFC;
   border-radius: 8px;
-  border-top: 4px solid transparent;
+  border-top: 4px solid #FF7800;
   transition: all 0.2s ease;
   height: 100%;
 }
@@ -1277,12 +1181,6 @@ onUnmounted(() => {
   transform: translateY(-4px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
 }
-
-.lecture-item {
-  border-top-color: #FF7800;
-}
-
-
 
 /* 宣讲内容 */
 .lecture-content {
@@ -1452,75 +1350,6 @@ onUnmounted(() => {
   transform: translateY(0);
 }
 
-.chat-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: linear-gradient(135deg, #1890FF, #40A9FF);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.chat-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: left 0.5s;
-}
-
-.chat-btn:hover::before {
-  left: 100%;
-}
-
-.chat-btn:hover {
-  background: linear-gradient(135deg, #096DD9, #1890FF);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
-}
-
-.chat-btn:active {
-  transform: translateY(0);
-}
-
-.register-btn {
-  flex: 1;
-  padding: 8px 12px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(255, 120, 0, 0.3);
-}
-
-.register-btn:hover:not(.registered) {
-  background: linear-gradient(135deg, #FF6600, #FF8800);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(255, 120, 0, 0.4);
-}
-
-.register-btn.registered {
-  background: linear-gradient(135deg, #52C41A, #73D13D);
-  cursor: not-allowed;
-  box-shadow: 0 2px 4px rgba(82, 196, 26, 0.3);
-}
-
 /* 空状态 */
 .empty-state {
   text-align: center;
@@ -1539,14 +1368,38 @@ onUnmounted(() => {
   margin: 0;
 }
 
-/* 响应式设计 */
-@media (max-width: 1200px) {
-  .lecture-list {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-  }
+/* 错误状态 */
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  min-height: 400px;
 }
 
+.error-icon {
+  font-size: 64px;
+  color: #FF7800;
+  margin-bottom: 20px;
+}
+
+.error-container h2 {
+  color: #333333;
+  margin: 0 0 12px 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.error-container p {
+  color: #666666;
+  margin: 0 0 24px 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* 响应式设计 */
 @media (max-width: 768px) {
   .header-content {
     flex-direction: column;
@@ -1565,14 +1418,6 @@ onUnmounted(() => {
   .title-section {
     flex-direction: column;
     gap: 8px;
-  }
-
-  .info-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .carousel-container {
-    height: 200px;
   }
 
   .lecture-list {
@@ -1596,8 +1441,18 @@ onUnmounted(() => {
     gap: 8px;
   }
 
-  .lecture-details {
-    align-items: center;
+  .filter-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .filter-group {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .filter-select {
+    min-width: auto;
   }
 }
 
@@ -1638,40 +1493,157 @@ onUnmounted(() => {
     font-size: 10px;
   }
 
-  .register-btn {
+  .live-btn {
     font-size: 11px;
     padding: 6px 10px;
   }
+
+  .filter-option {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
 }
 
-/* 错误状态 */
-.error-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  text-align: center;
-  min-height: 400px;
+/* Element Plus 组件样式优化 */
+:deep(.el-input__wrapper) {
+  border-radius: 8px;
+  border: 1px solid #E9ECEF;
+  transition: all 0.3s ease;
 }
 
-.error-icon {
-  font-size: 64px;
+:deep(.el-input__wrapper:hover) {
+  border-color: #FF7800;
+}
+
+:deep(.el-input__wrapper.is-focus) {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1);
+}
+
+:deep(.el-input__inner) {
+  font-size: 13px;
+  color: #495057;
+}
+
+:deep(.el-input__inner::placeholder) {
+  color: #ADB5BD;
+}
+
+/* El-select 组件样式优化 */
+:deep(.el-select) {
+  --el-select-input-focus-border-color: #FF7800;
+  --el-select-input-font-size: 13px;
+}
+
+:deep(.el-select .el-input__wrapper) {
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid #E9ECEF;
+  transition: all 0.3s ease;
+}
+
+:deep(.el-select .el-input__wrapper:hover) {
+  border-color: #FF7800;
+}
+
+:deep(.el-select .el-input.is-focus .el-input__wrapper) {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1);
+}
+
+/* 修改选中状态时的边框颜色 - 多种选择器确保覆盖 */
+:deep(.el-select .el-input__wrapper.is-focus) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+:deep(.el-select:focus .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+:deep(.el-select.is-focus .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+/* 覆盖Element Plus的CSS变量 */
+:deep(.el-select:hover .el-input__wrapper) {
+  border-color: #FF7800 !important;
+}
+
+:deep(.el-select:focus-within .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+:deep(.el-select-dropdown__item) {
+  font-size: 13px;
+  padding: 0 12px;
+  height: 36px;
+  line-height: 36px;
+}
+
+:deep(.el-select-dropdown__item:hover) {
+  background-color: #FFF8F0;
   color: #FF7800;
-  margin-bottom: 20px;
 }
 
-.error-container h2 {
-  color: #333333;
-  margin: 0 0 12px 0;
-  font-size: 24px;
-  font-weight: 600;
+:deep(.el-select-dropdown__item.selected) {
+  background-color: #FF7800;
+  color: #FFFFFF;
 }
 
-.error-container p {
-  color: #666666;
-  margin: 0 0 24px 0;
-  font-size: 16px;
-  line-height: 1.5;
+:deep(.el-tag) {
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* 全局覆盖Element Plus的蓝色边框 - 强制最高优先级 */
+:deep(.el-select .el-input__wrapper),
+:deep(.el-select .el-input.is-focus .el-input__wrapper),
+:deep(.el-select .el-input__wrapper.is-focus),
+:deep(.el-select:focus .el-input__wrapper),
+:deep(.el-select.is-focus .el-input__wrapper),
+:deep(.el-select:focus-within .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+  outline: none !important;
+}
+
+/* 确保所有状态的边框都是橙色 */
+.lecture-detail .el-select .el-input__wrapper {
+  border-color: #FF7800 !important;
+}
+
+.lecture-detail .el-select:hover .el-input__wrapper {
+  border-color: #FF7800 !important;
+}
+
+.lecture-detail .el-select.is-focus .el-input__wrapper,
+.lecture-detail .el-select:focus .el-input__wrapper,
+.lecture-detail .el-select:focus-within .el-input__wrapper {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+  outline: none !important;
+}
+</style>
+
+<style>
+/* 全局样式覆盖 - 不使用scoped */
+.lecture-detail .el-select .el-input__wrapper {
+  --el-input-focus-border-color: #FF7800 !important;
+  --el-input-hover-border-color: #FF7800 !important;
+}
+
+.lecture-detail .el-select.is-focus .el-input__wrapper {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+.lecture-detail .el-select:focus-visible .el-input__wrapper {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+  outline: none !important;
 }
 </style>

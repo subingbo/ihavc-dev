@@ -15,6 +15,17 @@ public class SysCollege extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
+    public Long getUniversity_id() {
+        return university_id;
+    }
+
+    public void setUniversity_id(Long university_id) {
+        this.university_id = university_id;
+    }
+
+    /** 院校id */
+    private Long university_id;
+
     /** 学院id */
     private Long collegeId;
 

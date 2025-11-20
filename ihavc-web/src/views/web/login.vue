@@ -230,6 +230,47 @@
               </el-form>
             </el-tab-pane>
 
+            <el-tab-pane label="通行证登录" name="passcode">
+              <el-form
+                  ref="passcodeLoginFormRef"
+                  :model="passcodeLoginForm"
+                  :rules="passcodeRules"
+                  class="login-form"
+                  @submit.prevent="handlePasscodeLogin"
+              >
+                <!-- 通行证代码 -->
+                <div class="form-item">
+                  <el-input
+                      v-model="passcodeLoginForm.passcode"
+                      placeholder="请输入通行证代码"
+                      prefix-icon="Key"
+                      clearable
+                      @keyup.enter="handlePasscodeLogin"
+                  />
+                </div>
+
+                <!-- 登录按钮 -->
+                <div class="form-item">
+                  <el-button
+                      type="primary"
+                      class="login-btn"
+                      :loading="loading"
+                      @click="handlePasscodeLogin"
+                  >
+                    验证通行证
+                  </el-button>
+                </div>
+
+                <!-- 通行证说明 -->
+                <div class="passcode-info">
+                  <p class="info-text">
+                    <el-icon><InfoFilled /></el-icon>
+                    通行证由学校管理人员发放，用于高校开放日临时登录
+                  </p>
+                </div>
+              </el-form>
+            </el-tab-pane>
+
             <el-tab-pane label="第三方登录" name="thirdParty">
               <div class="third-party-content">
                 <div class="social-login">
@@ -263,6 +304,76 @@
         </div>
       </div>
     </div>
+
+    <!-- 通行证信息填写弹窗 -->
+    <el-dialog
+        v-model="showPasscodeInfoDialog"
+        title="完善信息"
+        width="500px"
+        :close-on-click-modal="false"
+        :close-on-press-escape="false"
+        :show-close="false"
+    >
+      <el-form
+          ref="passcodeInfoFormRef"
+          :model="passcodeInfoForm"
+          :rules="passcodeInfoRules"
+          label-width="100px"
+      >
+        <el-form-item label="所属学院" prop="college">
+          <el-input
+              v-model="passcodeInfoForm.college"
+              placeholder="请输入您所在的学院"
+              clearable
+          />
+        </el-form-item>
+        
+        <el-form-item label="负责专业" prop="major">
+          <el-input
+              v-model="passcodeInfoForm.major"
+              placeholder="请输入您负责的专业"
+              clearable
+          />
+        </el-form-item>
+        
+        <el-form-item label="手机号码" prop="phone">
+          <el-input
+              v-model="passcodeInfoForm.phone"
+              placeholder="请输入您的手机号码"
+              clearable
+          >
+            <template #prepend>+86</template>
+          </el-input>
+        </el-form-item>
+        
+        <el-form-item label="验证码" prop="verificationCode">
+          <el-input
+              v-model="passcodeInfoForm.verificationCode"
+              placeholder="请输入验证码"
+              clearable
+          >
+            <template #append>
+              <el-button
+                  :disabled="passcodeCountdown > 0"
+                  @click="handlePasscodeSendCode"
+                  class="code-btn"
+              >
+                {{ passcodeCountdown > 0 ? `${passcodeCountdown}秒后重试` : '获取验证码' }}
+              </el-button>
+            </template>
+          </el-input>
+        </el-form-item>
+      </el-form>
+      
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="handleCancelPasscodeInfo">取消</el-button>
+          <el-button type="primary" @click="handleSubmitPasscodeInfo" :loading="passcodeLoading">
+            确认提交
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -277,7 +388,9 @@ import {
   User,
   Lock,
   Iphone,
-  Message
+  Message,
+  Key,
+  InfoFilled
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -290,12 +403,16 @@ const activeLoginMethod = ref('password')
 // 表单引用
 const passwordLoginFormRef = ref()
 const smsLoginFormRef = ref()
+const passcodeLoginFormRef = ref()
+const passcodeInfoFormRef = ref()
 
 // 加载状态
 const loading = ref(false)
+const passcodeLoading = ref(false)
 
 // 倒计时
 const countdown = ref(0)
+const passcodeCountdown = ref(0)
 
 // 密码登录表单数据
 const passwordLoginForm = reactive({
@@ -311,6 +428,40 @@ const smsLoginForm = reactive({
   phone: '',
   code: '',
   identity: ''
+})
+
+// 通行证登录表单数据
+const passcodeLoginForm = reactive({
+  passcode: ''
+})
+
+// 通行证信息填写表单数据
+const passcodeInfoForm = reactive({
+  college: '',
+  major: '',
+  phone: '',
+  verificationCode: ''
+})
+
+// 通行证信息填写弹窗显示状态
+const showPasscodeInfoDialog = ref(false)
+
+// 通行证信息验证规则
+const passcodeInfoRules = reactive({
+  college: [
+    { required: true, message: '请输入所属学院', trigger: 'blur' }
+  ],
+  major: [
+    { required: true, message: '请输入负责专业', trigger: 'blur' }
+  ],
+  phone: [
+    { required: true, message: '请输入手机号码', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+  ],
+  verificationCode: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { pattern: /^\d{6}$/, message: '验证码为6位数字', trigger: 'blur' }
+  ]
 })
 
 // 密码登录验证规则
@@ -340,6 +491,14 @@ const smsRules = reactive({
   ],
   identity: [
     { required: true, message: '请选择登录身份', trigger: 'change' }
+  ]
+})
+
+// 通行证登录验证规则
+const passcodeRules = reactive({
+  passcode: [
+    { required: true, message: '请输入通行证代码', trigger: 'blur' },
+    { min: 6, max: 12, message: '通行证代码长度为6-12位', trigger: 'blur' }
   ]
 })
 
@@ -468,6 +627,151 @@ const handleWechatLogin = () => {
 // QQ登录处理
 const handleQQLogin = () => {
   ElMessage.info('QQ登录功能开发中...')
+}
+
+// 通行证登录处理
+const handlePasscodeLogin = async () => {
+  if (!passcodeLoginFormRef.value) return
+
+  try {
+    await passcodeLoginFormRef.value.validate()
+    loading.value = true
+
+    // 模拟通行证验证
+    console.log('通行证验证:', passcodeLoginForm.passcode)
+
+    // 验证通行证有效性
+    const isValidPasscode = await validatePasscode(passcodeLoginForm.passcode)
+    
+    if (isValidPasscode) {
+      // 通行证有效，显示信息填写弹窗
+      showPasscodeInfoForm()
+    } else {
+      ElMessage.error('通行证无效或已过期')
+    }
+
+  } catch (error) {
+    console.log('表单验证失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+// 验证通行证
+const validatePasscode = async (passcode) => {
+  // 模拟API调用验证通行证
+  // 这里应该调用后端API验证通行证的有效性
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      // 模拟验证逻辑：假设以"OPEN"开头的通行证有效
+      const isValid = passcode.startsWith('OPEN')
+      resolve(isValid)
+    }, 500)
+  })
+}
+
+// 显示通行证信息填写弹窗
+const showPasscodeInfoForm = () => {
+  // 重置表单数据
+  Object.assign(passcodeInfoForm, {
+    college: '',
+    major: '',
+    phone: '',
+    verificationCode: ''
+  })
+  
+  // 显示弹窗
+  showPasscodeInfoDialog.value = true
+}
+
+// 通行证信息发送验证码
+const handlePasscodeSendCode = async () => {
+  if (!passcodeInfoForm.phone) {
+    ElMessage.warning('请输入手机号码')
+    return
+  }
+
+  // 验证手机号格式
+  const phoneReg = /^1[3-9]\d{9}$/
+  if (!phoneReg.test(passcodeInfoForm.phone)) {
+    ElMessage.warning('请输入正确的手机号码')
+    return
+  }
+
+  // 开始倒计时
+  passcodeCountdown.value = 60
+  const timer = setInterval(() => {
+    passcodeCountdown.value--
+    if (passcodeCountdown.value <= 0) {
+      clearInterval(timer)
+    }
+  }, 1000)
+
+  // 模拟发送验证码
+  ElMessage.success('验证码已发送到您的手机')
+  console.log('发送验证码到:', passcodeInfoForm.phone)
+}
+
+// 取消通行证信息填写
+const handleCancelPasscodeInfo = () => {
+  showPasscodeInfoDialog.value = false
+  ElMessage.info('已取消通行证登录')
+}
+
+// 提交通行证信息
+const handleSubmitPasscodeInfo = async () => {
+  if (!passcodeInfoFormRef.value) return
+
+  try {
+    await passcodeInfoFormRef.value.validate()
+    passcodeLoading.value = true
+
+    // 模拟验证码验证
+    const isCodeValid = await verifyPasscodeVerificationCode(passcodeInfoForm.verificationCode)
+    
+    if (isCodeValid) {
+      // 创建临时用户数据（使用高校用户身份，但限制为只读权限）
+      const tempUserData = {
+        username: `temp_${Date.now()}`,
+        identity: 'university',
+        isTemporary: true,
+        college: passcodeInfoForm.college,
+        major: passcodeInfoForm.major,
+        phone: passcodeInfoForm.phone,
+        passcode: passcodeLoginForm.passcode
+      }
+
+      // 使用模拟store进行登录
+      await userStore.mockLogin(tempUserData)
+      
+      ElMessage.success('临时账号创建成功！欢迎参加高校开放日')
+      
+      // 关闭弹窗
+      showPasscodeInfoDialog.value = false
+      
+      // 跳转到高校资料页面的开放日管理（临时账号只能查看，不能操作）
+      router.push('/university-profile')
+    } else {
+      ElMessage.error('验证码错误，请重新输入')
+    }
+
+  } catch (error) {
+    console.log('表单验证失败:', error)
+  } finally {
+    passcodeLoading.value = false
+  }
+}
+
+// 验证通行证验证码
+const verifyPasscodeVerificationCode = async (code) => {
+  // 模拟API调用验证验证码
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      // 模拟验证逻辑：假设验证码为"123456"
+      const isValid = code === '123456'
+      resolve(isValid)
+    }, 500)
+  })
 }
 
 // 页面加载时检查记住的登录信息
@@ -737,6 +1041,29 @@ onMounted(() => {
   height: 18px;
   margin-right: 8px;
   vertical-align: middle;
+}
+
+/* 通行证信息 */
+.passcode-info {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #f0f9ff;
+  border-radius: 8px;
+  border: 1px solid #e1f5fe;
+}
+
+.info-text {
+  margin: 0;
+  font-size: 14px;
+  color: #0288d1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-text .el-icon {
+  color: #0288d1;
+  font-size: 16px;
 }
 
 /* 注册链接 */

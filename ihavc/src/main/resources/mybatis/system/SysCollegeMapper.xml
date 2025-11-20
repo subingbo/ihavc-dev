@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysCollegeMapper">
+    
+    <resultMap type="SysCollege" id="SysCollegeResult">
+        <result property="universityId"    column="university_id"    />
+        <result property="collegeId"    column="college_id"    />
+        <result property="collegeName"    column="college_name"    />
+        <result property="collegeEmail"    column="college_email"    />
+        <result property="collegePhone"    column="college_phone"    />
+        <result property="collegeAddress"    column="college_address"    />
+        <result property="collegeWebsite"    column="college_website"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSysCollegeVo">
+        select university_id, college_id, college_name, college_email, college_phone, college_address, college_website, create_by, create_time, update_by, update_time from sys_college
+    </sql>
+
+    <select id="selectSysCollegeList" parameterType="SysCollege" resultMap="SysCollegeResult">
+        <include refid="selectSysCollegeVo"/>
+        <where>  
+            <if test="universityId != null "> and university_id = #{universityId}</if>
+            <if test="collegeName != null  and collegeName != ''"> and college_name like concat('%', #{collegeName}, '%')</if>
+            <if test="collegeEmail != null  and collegeEmail != ''"> and college_email = #{collegeEmail}</if>
+            <if test="collegePhone != null  and collegePhone != ''"> and college_phone = #{collegePhone}</if>
+            <if test="collegeAddress != null  and collegeAddress != ''"> and college_address = #{collegeAddress}</if>
+            <if test="collegeWebsite != null  and collegeWebsite != ''"> and college_website = #{collegeWebsite}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysCollegeByCollegeId" parameterType="Long" resultMap="SysCollegeResult">
+        <include refid="selectSysCollegeVo"/>
+        where college_id = #{collegeId}
+    </select>
+
+    <insert id="insertSysCollege" parameterType="SysCollege">
+        insert into sys_college
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="universityId != null">university_id,</if>
+            <if test="collegeId != null">college_id,</if>
+            <if test="collegeName != null and collegeName != ''">college_name,</if>
+            <if test="collegeEmail != null">college_email,</if>
+            <if test="collegePhone != null">college_phone,</if>
+            <if test="collegeAddress != null">college_address,</if>
+            <if test="collegeWebsite != null">college_website,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="universityId != null">#{universityId},</if>
+            <if test="collegeId != null">#{collegeId},</if>
+            <if test="collegeName != null and collegeName != ''">#{collegeName},</if>
+            <if test="collegeEmail != null">#{collegeEmail},</if>
+            <if test="collegePhone != null">#{collegePhone},</if>
+            <if test="collegeAddress != null">#{collegeAddress},</if>
+            <if test="collegeWebsite != null">#{collegeWebsite},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysCollege" parameterType="SysCollege">
+        update sys_college
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="universityId != null">university_id = #{universityId},</if>
+            <if test="collegeName != null and collegeName != ''">college_name = #{collegeName},</if>
+            <if test="collegeEmail != null">college_email = #{collegeEmail},</if>
+            <if test="collegePhone != null">college_phone = #{collegePhone},</if>
+            <if test="collegeAddress != null">college_address = #{collegeAddress},</if>
+            <if test="collegeWebsite != null">college_website = #{collegeWebsite},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where college_id = #{collegeId}
+    </update>
+
+    <delete id="deleteSysCollegeByCollegeId" parameterType="Long">
+        delete from sys_college where college_id = #{collegeId}
+    </delete>
+
+    <delete id="deleteSysCollegeByCollegeIds" parameterType="String">
+        delete from sys_college where college_id in 
+        <foreach item="collegeId" collection="array" open="(" separator="," close=")">
+            #{collegeId}
+        </foreach>
+    </delete>
+</mapper>
