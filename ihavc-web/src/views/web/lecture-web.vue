@@ -559,9 +559,9 @@ const getStatusClass = (status) => {
 }
 
 // 检查用户是否为高校用户
-// const isUniversityUser = () => {
-//   return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
-// }
+const isUniversityUser = () => {
+  return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
+}
 
 // 检查宣讲会是否已结束（基于截止时间）
 const isLectureEnded = (lecture) => {
