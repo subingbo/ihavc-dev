@@ -42,14 +42,15 @@ const useMockUserStore = defineStore(
           [USER_TYPES.ORDINARY]: '普通用户',
           [USER_TYPES.UNIVERSITY]: '高校用户',
           [USER_TYPES.COLLEGE]: '高校学院用户',
-          [USER_TYPES.MIDDLE_SCHOOL]: '中学用户'
+          [USER_TYPES.MIDDLE_SCHOOL]: '中学用户',
+          [USER_TYPES.TEMP]: '临时访客'
         }
         return typeNames[state.userType] || '未知用户'
       },
 
       // 判断是否为高校相关用户
       isUniversityRelated: (state) => {
-        return state.userType === USER_TYPES.UNIVERSITY || state.userType === USER_TYPES.COLLEGE
+        return state.userType === USER_TYPES.UNIVERSITY || state.userType === USER_TYPES.COLLEGE || state.userType === USER_TYPES.TEMP
       },
 
       // 判断是否有管理权限
@@ -118,9 +119,19 @@ const useMockUserStore = defineStore(
         const username = userInfo.username.trim()
         const password = userInfo.password
         const identity = userInfo.identity
+        const isTemporary = userInfo.isTemporary || false
+        const tempInfo = {
+          passcode: userInfo.passcode,
+          college: userInfo.college,
+          major: userInfo.major,
+          phone: userInfo.phone
+        }
 
         return new Promise((resolve, reject) => {
-          mockLogin(username, password, identity).then(res => {
+          mockLogin(username, password, identity, {
+            isTemporary,
+            ...tempInfo
+          }).then(res => {
             // 设置token到Cookie
             setToken(res.token)
             this.token = res.token
@@ -177,6 +188,12 @@ const useMockUserStore = defineStore(
               case USER_TYPES.MIDDLE_SCHOOL:
                 if (schoolMessagesData && schoolMessagesData.messages) {
                   userMessages = schoolMessagesData.messages
+                }
+                break
+              case USER_TYPES.TEMP:
+                // 临时访客使用高校用户的消息数据（只读权限）
+                if (universityMessagesData && universityMessagesData.messages) {
+                  userMessages = universityMessagesData.messages
                 }
                 break
               default:
@@ -306,7 +323,8 @@ const useMockUserStore = defineStore(
           [USER_TYPES.ORDINARY]: '/profile',
           [USER_TYPES.UNIVERSITY]: '/university-profile',
           [USER_TYPES.COLLEGE]: '/college-profile',
-          [USER_TYPES.MIDDLE_SCHOOL]: '/school-profile'
+          [USER_TYPES.MIDDLE_SCHOOL]: '/school-profile',
+          [USER_TYPES.TEMP]: '/university-profile'
         }
 
         return homeRoutes[this.userType] || '/profile'
