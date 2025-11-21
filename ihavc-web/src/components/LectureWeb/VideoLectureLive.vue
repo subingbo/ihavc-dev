@@ -217,22 +217,18 @@
                     {{ getStatusText(teacher.status) }}
                   </div>
                 </div>
-                <div class="teacher-actions">
+                <div class="teacher-queue-section">
                   <button
-                    v-if="teacher.status === 'online'"
-                    class="action-btn chat-btn"
-                    @click.stop="startPrivateChat(teacher)"
-                    title="私聊"
-                  >
-                    <el-icon><ChatDotRound /></el-icon>
-                  </button>
-                  <button
-                    class="action-btn profile-btn"
-                    @click.stop="viewTeacherProfile(teacher)"
-                    title="查看资料"
+                    class="teacher-queue-btn"
+                    :class="{ 'in-queue': userQueues.has(teacher.id) }"
+                    @click.stop="toggleTeacherQueue(teacher)"
                   >
                     <el-icon><User /></el-icon>
+                    <span class="queue-text">排队</span>
                   </button>
+                  <div class="queue-count-display">
+                    {{ teacherQueues[teacher.id] || 0 }}人
+                  </div>
                 </div>
               </div>
             </div>
@@ -685,8 +681,40 @@
         </div>
       </div>
 
-      <!-- 右侧常见问题板块 -->
-      <div class="faq-sidebar">
+      <!-- 右侧边栏容器 -->
+      <div class="right-sidebar">
+        <!-- 主讲老师板块 -->
+        <div class="speaker-card">
+          <div class="speaker-header">
+            <h4>当前主讲老师</h4>
+          </div>
+          <div class="speaker-content" v-if="selectedTeacher">
+            <div class="speaker-compact">
+              <div class="speaker-avatar-small">
+                <el-avatar :size="48" :src="selectedTeacher.avatar">
+                  {{ selectedTeacher.name ? selectedTeacher.name.charAt(0) : '老' }}
+                </el-avatar>
+                <div class="speaker-status-small" :class="selectedTeacher.status"></div>
+              </div>
+              <div class="speaker-info-compact">
+                <div class="speaker-name-small">{{ selectedTeacher.name }}</div>
+                <div class="speaker-title-small">{{ selectedTeacher.title }}</div>
+                <div class="speaker-department-small">{{ selectedTeacher.department }}</div>
+              </div>
+              <div class="speaker-actions-compact">
+                <button class="action-btn-small" @click="toggleTeacherQueue(selectedTeacher)" title="排队">
+                  <el-icon><User /></el-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="no-speaker-compact" v-else>
+            <div class="no-speaker-text">请从左侧选择主讲老师</div>
+          </div>
+        </div>
+
+        <!-- 右侧常见问题板块 -->
+        <div class="faq-sidebar">
         <div class="faq-header">
           <h4>常见问题</h4>
           <div class="faq-subtitle">观众可能关心的问题</div>
@@ -709,6 +737,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -740,8 +769,6 @@ const danmuMessage = ref('')
 const danmuInput = ref(null)
 const viewerCount = ref(1285)
 const likeCount = ref(3421)
-const queueCount = ref(0)
-const isQueued = ref(false)
 const isFollowing = ref(false)
 const messageInput = ref('')
 const voiceMessageInput = ref('')
@@ -810,6 +837,7 @@ const lectureData = ref({
 
 // 动态生成聊天消息
 const chatMessages = ref([])
+const teacherChatRooms = ref({}) // 存储每个老师的聊天室内容
 const voiceChatMessages = ref([])
 const recommendedLectures = ref([])
 
@@ -825,6 +853,10 @@ const speakerData = ref({
 // 老师列表相关数据
 const onlineTeachers = ref([])
 const selectedTeacher = ref(null)
+
+// 排队相关数据
+const teacherQueues = ref({}) // 存储每个老师的排队人数
+const userQueues = ref(new Set()) // 存储用户参与的排队老师ID
 
 // 语音宣讲参与者
 const voiceParticipants = ref([])
@@ -878,15 +910,8 @@ const initializeData = () => {
   // 初始化排队人数
   queueCount.value = lectureInfo?.queueCount || Math.floor(Math.random() * 100) + 50
 
-  // 初始化聊天消息 - 只保留系统欢迎消息
-  chatMessages.value = [
-    {
-      id: 1,
-      type: 'system',
-      content: `欢迎来到${universityName}宣讲直播间！当前排队人数：${queueCount.value}人`,
-      time: Date.now()
-    }
-  ]
+  // 注意：聊天消息现在由老师聊天室管理，不再在这里初始化
+  // chatMessages.value = [] // 将在initializeTeacherData中初始化
 
   // 生成相关推荐宣讲
   const recommendations = []
@@ -940,6 +965,16 @@ const voiceStatusClass = computed(() => {
   }
 })
 
+// 当前主讲老师的排队状态
+const isQueued = computed(() => {
+  return selectedTeacher.value ? userQueues.value.has(selectedTeacher.value.id) : false
+})
+
+// 当前主讲老师的排队人数
+const queueCount = computed(() => {
+  return selectedTeacher.value ? (teacherQueues.value[selectedTeacher.value.id] || 0) : 0
+})
+
 // 方法
 const goBack = () => {
   router.go(-1)
@@ -968,29 +1003,20 @@ const startLive = () => {
 }
 
 const joinQueue = () => {
-  if (!isQueued.value && !isLive.value) {
-    isQueued.value = true
-    queueCount.value += 1
-    ElMessage.success('已加入排队，请等待进入直播间')
-    // 模拟排队处理
-    setTimeout(() => {
-      if (isQueued.value && Math.random() < 0.3) { // 30%概率被处理
-        isQueued.value = false
-        ElMessage.info('排队完成，可以进入直播间了')
-      }
-    }, Math.random() * 10000 + 5000) // 5-15秒随机等待
-  } else if (isLive.value) {
-    ElMessage.warning('直播间已开放，请直接进入')
-  } else if (isQueued.value) {
-    ElMessage.info('您已经在排队中')
+  // 这个函数现在调用当前主讲老师的排队功能
+  if (selectedTeacher.value) {
+    toggleTeacherQueue(selectedTeacher.value)
+  } else {
+    ElMessage.warning('请先选择主讲老师')
   }
 }
 
 const leaveQueue = () => {
-  if (isQueued.value) {
+  // 这个函数现在调用当前主讲老师的退出排队功能
+  if (selectedTeacher.value && isQueued.value) {
+    leaveTeacherQueue(selectedTeacher.value)
+    // 更新全局状态
     isQueued.value = false
-    queueCount.value = Math.max(0, queueCount.value - 1)
-    ElMessage.info('已退出排队')
   }
 }
 
@@ -1374,23 +1400,144 @@ const initializeTeacherData = () => {
       specialties: ['机械工程', '电子工程', '自动化']
     }
   ]
+
+  // 为每个老师初始化排队人数
+  onlineTeachers.value.forEach(teacher => {
+    teacherQueues.value[teacher.id] = Math.floor(Math.random() * 100) + 50
+  })
+
+  // 默认选择第一个在线老师作为主讲老师
+  const firstOnlineTeacher = onlineTeachers.value.find(teacher => teacher.status === 'online')
+  if (firstOnlineTeacher) {
+    selectedTeacher.value = firstOnlineTeacher
+    // 为默认选择的老师初始化聊天室
+    initializeTeacherChatRoom(firstOnlineTeacher)
+  }
 }
 
 // 老师列表相关方法
 const selectTeacher = (teacher) => {
+  const previousTeacher = selectedTeacher.value
   selectedTeacher.value = teacher
-  ElMessage.info(`已选择 ${teacher.name}`)
+
+  // 切换提示信息
+  ElMessage.success(`已切换至${teacher.name}老师的宣讲`)
+
+  // 保存当前聊天室内容（如果有的话）
+  if (previousTeacher && chatMessages.value.length > 0) {
+    teacherChatRooms.value[previousTeacher.id] = [...chatMessages.value]
+  }
+
+  // 切换到新老师的聊天室
+  if (teacherChatRooms.value[teacher.id]) {
+    // 如果该老师已有聊天室，加载之前的聊天内容
+    chatMessages.value = [...teacherChatRooms.value[teacher.id]]
+  } else {
+    // 如果该老师还没有聊天室，创建新的聊天室
+    initializeTeacherChatRoom(teacher)
+  }
+
+  // 添加切换系统消息
+  const systemMessage = {
+    id: Date.now(),
+    type: 'system',
+    content: `已切换至${teacher.name}老师的宣讲`,
+    time: Date.now()
+  }
+  chatMessages.value.push(systemMessage)
+
+  // 滚动到底部
+  nextTick(() => {
+    if (chatContainer.value) {
+      chatContainer.value.scrollTop = chatContainer.value.scrollHeight
+    }
+  })
 }
 
-const startPrivateChat = (teacher) => {
-  ElMessage.success(`开始与 ${teacher.name} 私聊`)
-  // 这里可以打开私聊窗口或跳转到私聊页面
+// 老师排队功能
+const toggleTeacherQueue = (teacher) => {
+  if (userQueues.value.has(teacher.id)) {
+    // 退出排队
+    leaveTeacherQueue(teacher)
+  } else {
+    // 加入排队
+    joinTeacherQueue(teacher)
+  }
 }
 
-const viewTeacherProfile = (teacher) => {
-  ElMessage.info(`查看 ${teacher.name} 的详细资料`)
-  // 这里可以显示老师详细资料弹窗或跳转到资料页面
+const joinTeacherQueue = (teacher) => {
+  userQueues.value.add(teacher.id)
+
+  // 初始化排队人数（如果还没有）
+  if (!teacherQueues.value[teacher.id]) {
+    teacherQueues.value[teacher.id] = Math.floor(Math.random() * 100) + 50
+  }
+
+  // 增加排队人数
+  teacherQueues.value[teacher.id] += 1
+
+  ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${teacherQueues.value[teacher.id]}人`)
+
+  // 添加系统消息到对应老师的聊天室
+  const queueMessage = {
+    id: Date.now(),
+    type: 'system',
+    content: `您已加入${teacher.name}老师的排队，当前排队第${teacherQueues.value[teacher.id]}位`,
+    time: Date.now()
+  }
+
+  // 如果当前正在该老师的聊天室，则添加消息
+  if (selectedTeacher.value?.id === teacher.id) {
+    chatMessages.value.push(queueMessage)
+  } else {
+    // 如果不在该老师的聊天室，保存到对应的聊天室
+    if (!teacherChatRooms.value[teacher.id]) {
+      teacherChatRooms.value[teacher.id] = []
+    }
+    teacherChatRooms.value[teacher.id].push(queueMessage)
+  }
 }
+
+const leaveTeacherQueue = (teacher) => {
+  userQueues.value.delete(teacher.id)
+
+  // 减少排队人数，最少为0
+  if (teacherQueues.value[teacher.id]) {
+    teacherQueues.value[teacher.id] = Math.max(0, teacherQueues.value[teacher.id] - 1)
+  }
+
+  ElMessage.info(`已退出${teacher.name}老师的排队`)
+
+  // 添加系统消息
+  const queueMessage = {
+    id: Date.now(),
+    type: 'system',
+    content: `您已退出${teacher.name}老师的排队`,
+    time: Date.now()
+  }
+
+  // 如果当前正在该老师的聊天室，则添加消息
+  if (selectedTeacher.value?.id === teacher.id) {
+    chatMessages.value.push(queueMessage)
+  } else {
+    // 如果不在该老师的聊天室，保存到对应的聊天室
+    if (teacherChatRooms.value[teacher.id]) {
+      teacherChatRooms.value[teacher.id].push(queueMessage)
+    }
+  }
+}
+
+// 私聊功能已移除，因为不再需要
+// const startPrivateChat = (teacher) => {
+//   ElMessage.success(`开始与 ${teacher.name} 私聊`)
+//   // 这里可以打开私聊窗口或跳转到私聊页面
+// }
+
+// 查看资料功能已移除，因为不再需要
+// const viewTeacherProfile = (teacher) => {
+//   ElMessage.info(`查看 ${teacher.name} 的详细资料`)
+//   // 这里可以显示老师详细资料弹窗或跳转到资料页面
+// }
 
 const getStatusText = (status) => {
   const statusMap = {
@@ -1399,6 +1546,33 @@ const getStatusText = (status) => {
     offline: '离线'
   }
   return statusMap[status] || '未知'
+}
+
+// 初始化老师的聊天室
+const initializeTeacherChatRoom = (teacher) => {
+  const universityName = lectureData.value.universityName || '未知大学'
+
+  // 为每个老师创建独特的欢迎消息
+  let welcomeMessage = ''
+  if (teacher.status === 'online') {
+    welcomeMessage = `欢迎来到${teacher.name}老师的宣讲聊天室！${teacher.name}老师（${teacher.title}）目前在线，可以为您解答关于${teacher.specialties?.join('、') || '专业'}的问题。`
+  } else if (teacher.status === 'busy') {
+    welcomeMessage = `欢迎来到${teacher.name}老师的宣讲聊天室！${teacher.name}老师当前忙碌，会尽快回复您的消息。您可以先了解${teacher.specialties?.join('、') || '专业'}相关内容。`
+  } else {
+    welcomeMessage = `欢迎来到${teacher.name}老师的宣讲聊天室！${teacher.name}老师当前离线，您可以先留言或了解${teacher.specialties?.join('、') || '专业'}相关内容。`
+  }
+
+  chatMessages.value = [
+    {
+      id: Date.now(),
+      type: 'system',
+      content: welcomeMessage,
+      time: Date.now()
+    }
+  ]
+
+  // 保存到老师的聊天室
+  teacherChatRooms.value[teacher.id] = [...chatMessages.value]
 }
 
 // 初始化在线对话宣讲数据
@@ -1483,9 +1657,11 @@ const startViewerCountSimulation = () => {
 const startQueueSimulation = () => {
   const interval = setInterval(() => {
     if (!isLive.value) {
-      // 随机有人加入或离开排队
-      const change = Math.floor(Math.random() * 3) - 1 // -1, 0, 1
-      queueCount.value = Math.max(0, queueCount.value + change)
+      // 为每个老师随机模拟排队人数变化
+      Object.keys(teacherQueues.value).forEach(teacherId => {
+        const change = Math.floor(Math.random() * 5) - 2 // -2, -1, 0, 1, 2
+        teacherQueues.value[teacherId] = Math.max(0, teacherQueues.value[teacherId] + change)
+      })
     }
   }, 8000) // 每8秒更新一次
 
@@ -3190,60 +3366,64 @@ onUnmounted(() => {
   background: #F5F5F5;
 }
 
-.teacher-actions {
+.teacher-queue-section {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.teacher-item:hover .teacher-actions {
-  opacity: 1;
-}
-
-.action-btn {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.teacher-queue-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
   transition: all 0.2s ease;
-  background: #F0F0F0;
+  background: #FF7800;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 60px;
+  justify-content: center;
+}
+
+.teacher-queue-btn:hover {
+  background: #e55a00;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+.teacher-queue-btn.in-queue {
+  background: #52C41A;
+}
+
+.teacher-queue-btn.in-queue:hover {
+  background: #389e0d;
+  box-shadow: 0 2px 8px rgba(82, 196, 26, 0.3);
+}
+
+.queue-text {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.queue-count-display {
+  font-size: 10px;
   color: #666;
+  font-weight: 600;
+  text-align: center;
+  padding: 2px 6px;
+  background: #F5F5F7;
+  border-radius: 8px;
+  min-width: 36px;
+  white-space: nowrap;
 }
 
-.action-btn:hover {
-  background: #E0E0E0;
-  color: #333;
-  transform: scale(1.1);
-}
-
-.chat-btn:hover {
-  background: #E6F7FF;
-  color: #1890FF;
-}
-
-.profile-btn:hover {
-  background: #F0F7FF;
-  color: #FF7800;
-}
-
-.teacher-item.active .teacher-actions {
-  opacity: 1;
-}
-
-.teacher-item.active .action-btn {
-  background: rgba(255, 120, 0, 0.1);
-  color: #FF7800;
-}
-
-.teacher-item.active .action-btn:hover {
-  background: rgba(255, 120, 0, 0.2);
-}
 
 .chat-section {
   flex: 1;
@@ -3645,14 +3825,161 @@ onUnmounted(() => {
   min-width: 0;
 }
 
+/* 右侧边栏容器 */
+.right-sidebar {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+/* 主讲老师板块样式 */
+.speaker-card {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  flex-shrink: 0;
+}
+
+.speaker-card .speaker-header {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.speaker-card .speaker-header h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.speaker-content {
+  display: flex;
+  align-items: center;
+}
+
+.speaker-compact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.speaker-avatar-small {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.speaker-status-small {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.speaker-status-small.online {
+  background: #52C41A;
+  animation: pulse-green 2s infinite;
+}
+
+.speaker-status-small.busy {
+  background: #FF9800;
+  animation: pulse-orange 2s infinite;
+}
+
+.speaker-status-small.offline {
+  background: #999;
+}
+
+.speaker-info-compact {
+  flex: 1;
+  min-width: 0;
+}
+
+.speaker-name-small {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.speaker-title-small {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.speaker-department-small {
+  font-size: 11px;
+  color: #999;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.speaker-actions-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.action-btn-small {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  background: #F0F0F0;
+  color: #666;
+}
+
+.action-btn-small:hover {
+  background: #E0E0E0;
+  color: #333;
+  transform: scale(1.1);
+}
+
+.action-btn-small:hover {
+  background: #FFF4E6;
+  color: #FF7800;
+}
+
+.no-speaker-compact {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.no-speaker-text {
+  color: #999;
+  font-size: 13px;
+  font-style: italic;
+}
+
 /* 右侧常见问题板块 */
 .faq-sidebar {
-  width: 320px;
   background: white;
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  flex-shrink: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 100%;
