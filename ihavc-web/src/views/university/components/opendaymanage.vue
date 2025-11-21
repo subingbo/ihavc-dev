@@ -7,7 +7,6 @@
           type="primary"
           :icon="Plus"
           @click="showCreateDialog = true"
-          v-hasPermi="['university:openday:create']"
         >
           创建开放日
         </el-button>
@@ -40,7 +39,7 @@
     <!-- 开放日列表 -->
     <div class="openday-list">
       <el-card
-        v-for="openDay in filteredOpenDays"
+        v-for="openDay in paginatedOpenDays"
         :key="openDay.id"
         class="openday-card"
         shadow="hover"
@@ -49,9 +48,9 @@
           <div class="openday-info">
             <h3 class="openday-title">{{ openDay.title }}</h3>
             <div class="openday-meta">
-              <el-tag :type="getStatusType(openDay.status)">
+              <span :class="['status-tag', getStatusType(openDay.status)]">
                 {{ getStatusText(openDay.status) }}
-              </el-tag>
+              </span>
               <span class="date-range">
                 {{ formatDate(openDay.startDate) }} - {{ formatDate(openDay.endDate) }}
               </span>
@@ -64,13 +63,25 @@
               </el-button>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item :command="{ action: 'edit', data: openDay }" v-hasPermi="['university:openday:edit']">
+                  <el-dropdown-item :command="{ action: 'edit', data: openDay }">
                     <el-icon><Edit /></el-icon>编辑活动
                   </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'manageCollege', data: openDay }" v-hasPermi="['university:openday:edit']">
+                  <el-dropdown-item :command="{ action: 'colleges', data: openDay }">
                     <el-icon><OfficeBuilding /></el-icon>管理学院
                   </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'delete', data: openDay }" v-hasPermi="['university:openday:delete']">
+                  <el-dropdown-item :command="{ action: 'view', data: openDay }">
+                    <el-icon><View /></el-icon>查看详情
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ action: 'copy', data: openDay }">
+                    <el-icon><CopyDocument /></el-icon>复制活动
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ action: 'export', data: openDay }">
+                    <el-icon><Download /></el-icon>导出数据
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ action: 'status', data: openDay }" divided>
+                    <el-icon><Switch /></el-icon>状态切换
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ action: 'delete', data: openDay }">
                     <el-icon><Delete /></el-icon>删除活动
                   </el-dropdown-item>
                 </el-dropdown-menu>
@@ -106,7 +117,6 @@
                   type="text"
                   @click="assignPerson(college)"
                   v-if="!college.personInCharge"
-                  v-hasPermi="['university:openday:edit']"
                 >
                   指派负责人
                 </el-button>
@@ -115,7 +125,6 @@
                   type="text"
                   @click="editPerson(college)"
                   v-if="college.personInCharge"
-                  v-hasPermi="['university:openday:edit']"
                 >
                   编辑负责人
                 </el-button>
@@ -123,7 +132,6 @@
                   size="small"
                   type="danger"
                   @click="removeCollege(openDay, college)"
-                  v-hasPermi="['university:openday:delete']"
                 >
                   删除
                 </el-button>
@@ -135,10 +143,39 @@
             @click="openAddCollegeDialog(openDay)"
             :icon="Plus"
             class="add-college-btn"
-            v-hasPermi="['university:openday:edit']"
           >
             添加学院
           </el-button>
+        </div>
+
+        <!-- 报名信息 -->
+        <div class="registration-info" v-if="openDay.capacity || openDay.registeredCount">
+          <div class="registration-item">
+            <span class="label">活动容量：</span>
+            <span class="value">{{ openDay.capacity || 0 }}人</span>
+          </div>
+          <div class="registration-item">
+            <span class="label">已报名：</span>
+            <span class="value">{{ openDay.registeredCount || 0 }}人</span>
+          </div>
+          <div class="registration-item">
+            <span class="label">剩余名额：</span>
+            <span class="value">{{ (openDay.capacity || 0) - (openDay.registeredCount || 0) }}人</span>
+          </div>
+        </div>
+
+        <!-- 活动亮点 -->
+        <div class="openday-highlights" v-if="openDay.highlights && openDay.highlights.length > 0">
+          <div class="highlights-title">活动亮点</div>
+          <div class="highlights-list">
+            <span
+              v-for="highlight in openDay.highlights"
+              :key="highlight"
+              class="highlight-tag"
+            >
+              {{ highlight }}
+            </span>
+          </div>
         </div>
 
         <!-- 活动描述 -->
@@ -148,15 +185,27 @@
       </el-card>
     </div>
 
+    <!-- 分页组件 -->
+    <div class="pagination-container" v-if="filteredOpenDays.length > 0">
+      <el-pagination
+        v-model:current-page="currentPage"
+        v-model:page-size="pageSize"
+        :page-sizes="[5, 10, 20, 50]"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        background
+      />
+    </div>
+
     <!-- 空状态 -->
     <el-empty
       v-if="filteredOpenDays.length === 0"
       description="暂无开放日活动"
       :image-size="200"
     >
-      <el-button type="primary" @click="showCreateDialog = true" v-hasPermi="['university:openday:create']">
-          创建开放日
-        </el-button>
+      <el-button type="primary" @click="showCreateDialog = true">
+        创建第一个开放日
+      </el-button>
     </el-empty>
 
     <!-- 创建/编辑开放日对话框 -->
@@ -222,12 +271,59 @@
           />
         </el-form-item>
 
+        <el-form-item label="活动容量" prop="capacity">
+          <el-input-number
+            v-model="form.capacity"
+            :min="10"
+            :max="10000"
+            :step="10"
+            style="width: 100%"
+          />
+        </el-form-item>
+
+        <el-form-item label="已报名人数" prop="registeredCount">
+          <el-input-number
+            v-model="form.registeredCount"
+            :min="0"
+            :max="form.capacity"
+            :step="1"
+            style="width: 100%"
+          />
+        </el-form-item>
+
         <el-form-item label="活动状态" prop="status">
           <el-select v-model="form.status" placeholder="请选择活动状态" style="width: 100%">
             <el-option label="即将开始" value="upcoming" />
             <el-option label="进行中" value="active" />
             <el-option label="已结束" value="ended" />
           </el-select>
+        </el-form-item>
+
+        <el-form-item label="活动亮点" prop="highlights">
+          <el-input
+            v-model="highlightInput"
+            placeholder="请输入活动亮点，按回车键添加"
+            @keyup.enter="addHighlight"
+            style="width: 100%; margin-bottom: 10px"
+          >
+            <template #append>
+              <el-button @click="addHighlight">添加</el-button>
+            </template>
+          </el-input>
+          <div class="highlights-preview">
+            <el-tag
+              v-for="(highlight, index) in form.highlights"
+              :key="index"
+              closable
+              @close="removeHighlight(index)"
+              style="margin-right: 8px; margin-bottom: 8px"
+            >
+              {{ highlight }}
+            </el-tag>
+            <span v-if="form.highlights.length === 0" class="highlight-placeholder">
+              暂无活动亮点
+            </span>
+          </div>
         </el-form-item>
       </el-form>
 
@@ -368,7 +464,8 @@
 import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check
+  Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
+  View, CopyDocument, Download, Switch
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -383,6 +480,9 @@ const mockUserStore = useMockUserStore()
 // 响应式数据
 const searchKeyword = ref('')
 const statusFilter = ref('')
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
 const showCreateDialog = ref(false)
 const showAddCollegeDialog = ref(false)
 const showAssignPersonDialog = ref(false)
@@ -395,6 +495,7 @@ const assigningPerson = ref(false)
 const loadingPersons = ref(false)
 const personSearchKeyword = ref('')
 const selectedPerson = ref(null)
+const highlightInput = ref('')
 const formRef = ref()
 
 // 开放日列表数据（模拟数据）
@@ -408,6 +509,13 @@ const openDays = ref([
     status: 'active',
     location: '全校范围',
     expectedVisitors: 5000,
+    highlights: [
+      '校园参观',
+      '专业介绍',
+      '招生政策解读',
+      '在校生经验分享',
+      '实验室开放'
+    ],
     colleges: [
       { id: 1, name: '信息科学技术学院', personInCharge: '张教授', phone: '010-82529666' },
       { id: 2, name: '光华管理学院', personInCharge: '李老师', phone: '010-82753266' },
@@ -424,6 +532,12 @@ const openDays = ref([
     status: 'upcoming',
     location: '英杰交流中心',
     expectedVisitors: 2000,
+    highlights: [
+      '导师见面会',
+      '科研项目展示',
+      '研究生培养方案',
+      '奖学金政策'
+    ],
     colleges: [
       { id: 1, name: '信息科学技术学院', personInCharge: '陈教授', phone: '010-82529688' },
       { id: 5, name: '数学科学学院', personInCharge: '刘教授', phone: '010-62751800' }
@@ -438,6 +552,12 @@ const openDays = ref([
     status: 'active',
     location: '全校范围',
     expectedVisitors: 2000,
+    highlights: [
+      '校园导览',
+      '专业咨询',
+      '学生社团展示',
+      '宿舍参观'
+    ],
     colleges: [
       { id: 1, name: '计算机科学与技术学院', personInCharge: '张教授', phone: '13800138001' },
       { id: 2, name: '外国语学院', personInCharge: '李老师', phone: '13800138002' },
@@ -453,6 +573,12 @@ const openDays = ref([
     status: 'upcoming',
     location: '科研楼',
     expectedVisitors: 500,
+    highlights: [
+      '实验室参观',
+      '导师交流',
+      '科研设备展示',
+      '研究生生活分享'
+    ],
     colleges: [
       { id: 1, name: '计算机科学与技术学院', personInCharge: '王教授', phone: '13800138003' }
     ]
@@ -498,7 +624,10 @@ const form = reactive({
   dateRange: [],
   location: '',
   expectedVisitors: 100,
-  status: 'upcoming'
+  capacity: 200,
+  registeredCount: 0,
+  status: 'upcoming',
+  highlights: []
 })
 
 const collegeForm = reactive({
@@ -527,6 +656,32 @@ const rules = {
   ],
   expectedVisitors: [
     { required: true, message: '请输入预计参观人数', trigger: 'blur' }
+  ],
+  capacity: [
+    { required: true, message: '请输入活动容量', trigger: 'blur' },
+    { 
+      validator: (rule, value, callback) => {
+        if (value < form.expectedVisitors) {
+          callback(new Error('活动容量不能小于预计参观人数'))
+        } else {
+          callback()
+        }
+      }, 
+      trigger: 'blur' 
+    }
+  ],
+  registeredCount: [
+    { required: true, message: '请输入已报名人数', trigger: 'blur' },
+    { 
+      validator: (rule, value, callback) => {
+        if (value > form.capacity) {
+          callback(new Error('已报名人数不能超过活动容量'))
+        } else {
+          callback()
+        }
+      }, 
+      trigger: 'blur' 
+    }
   ]
 }
 
@@ -547,7 +702,17 @@ const filteredOpenDays = computed(() => {
     filtered = filtered.filter(openDay => openDay.status === statusFilter.value)
   }
 
+  // 更新总数
+  total.value = filtered.length
+  
   return filtered
+})
+
+// 分页后的开放日列表
+const paginatedOpenDays = computed(() => {
+  const startIndex = (currentPage.value - 1) * pageSize.value
+  const endIndex = startIndex + pageSize.value
+  return filteredOpenDays.value.slice(startIndex, endIndex)
 })
 
 // 过滤后的负责人列表
@@ -566,11 +731,11 @@ const filteredPersons = computed(() => {
 // 方法
 const getStatusType = (status) => {
   const typeMap = {
-    'active': 'success',
-    'upcoming': 'warning',
-    'ended': 'info'
+    'active': 'status-active',
+    'upcoming': 'status-upcoming',
+    'ended': 'status-ended'
   }
-  return typeMap[status] || 'info'
+  return typeMap[status] || 'status-default'
 }
 
 const getStatusText = (status) => {
@@ -597,10 +762,141 @@ const handleCommand = (command) => {
     case 'colleges':
       manageColleges(data)
       break
+    case 'view':
+      viewOpenDay(data)
+      break
+    case 'copy':
+      copyOpenDay(data)
+      break
+    case 'export':
+      exportOpenDay(data)
+      break
+    case 'status':
+      toggleOpenDayStatus(data)
+      break
     case 'delete':
       deleteOpenDay(data)
       break
   }
+}
+
+const viewOpenDay = (openDay) => {
+  ElMessageBox.alert(
+    `<div style="max-height: 400px; overflow-y: auto;">
+      <h3 style="margin-bottom: 16px;">${openDay.title}</h3>
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="活动状态">
+          <span :class="['status-tag', getStatusType(openDay.status)]">
+            ${getStatusText(openDay.status)}
+          </span>
+        </el-descriptions-item>
+        <el-descriptions-item label="活动时间">
+          ${formatDate(openDay.startDate)} - ${formatDate(openDay.endDate)}
+        </el-descriptions-item>
+        <el-descriptions-item label="活动地点">${openDay.location || '未设置'}</el-descriptions-item>
+        <el-descriptions-item label="预计参观人数">${openDay.expectedVisitors || 0}人</el-descriptions-item>
+        <el-descriptions-item label="活动容量">${openDay.capacity || 0}人</el-descriptions-item>
+        <el-descriptions-item label="已报名人数">${openDay.registeredCount || 0}人</el-descriptions-item>
+        <el-descriptions-item label="剩余名额">${(openDay.capacity || 0) - (openDay.registeredCount || 0)}人</el-descriptions-item>
+        <el-descriptions-item label="参与学院" :span="2">
+          ${openDay.colleges?.map(college => college.name).join('、') || '暂无学院'}
+        </el-descriptions-item>
+        <el-descriptions-item label="活动描述" :span="2">
+          ${openDay.description || '暂无描述'}
+        </el-descriptions-item>
+        <el-descriptions-item label="活动亮点" :span="2">
+          ${openDay.highlights?.length > 0 ? openDay.highlights.map(h => `<span class="highlight-tag">${h}</span>`).join('') : '暂无亮点'}
+        </el-descriptions-item>
+      </el-descriptions>
+    </div>`,
+    '活动详情',
+    {
+      dangerouslyUseHTMLString: true,
+      customClass: 'openday-detail-dialog',
+      confirmButtonText: '关闭'
+    }
+  )
+}
+
+const copyOpenDay = (openDay) => {
+  ElMessageBox.confirm(
+    `确定要复制开放日活动"${openDay.title}"吗？这将创建一个新的活动副本。`,
+    '确认复制',
+    {
+      confirmButtonText: '确定复制',
+      cancelButtonText: '取消',
+      type: 'info',
+    }
+  ).then(() => {
+    const newOpenDay = {
+      ...openDay,
+      id: Math.max(...openDays.value.map(item => item.id)) + 1,
+      title: `${openDay.title} - 副本`,
+      status: 'upcoming',
+      registeredCount: 0,
+      colleges: openDay.colleges?.map(college => ({
+        ...college,
+        personInCharge: null,
+        phone: null
+      })) || []
+    }
+    
+    openDays.value.unshift(newOpenDay)
+    ElMessage.success('开放日活动已复制')
+  }).catch(() => {
+    // 用户取消复制
+  })
+}
+
+const exportOpenDay = (openDay) => {
+  // 模拟导出功能
+  const exportData = {
+    活动标题: openDay.title,
+    活动状态: getStatusText(openDay.status),
+    活动时间: `${formatDate(openDay.startDate)} - ${formatDate(openDay.endDate)}`,
+    活动地点: openDay.location,
+    预计参观人数: openDay.expectedVisitors,
+    活动容量: openDay.capacity,
+    已报名人数: openDay.registeredCount,
+    剩余名额: (openDay.capacity || 0) - (openDay.registeredCount || 0),
+    参与学院: openDay.colleges?.map(college => college.name).join('、') || '无',
+    活动描述: openDay.description,
+    活动亮点: openDay.highlights?.join('、') || '无'
+  }
+  
+  // 这里可以添加实际的导出逻辑，比如生成Excel或CSV文件
+  console.log('导出数据:', exportData)
+  ElMessage.success('数据导出成功（控制台查看）')
+}
+
+const toggleOpenDayStatus = (openDay) => {
+  const statusOptions = {
+    'active': 'upcoming',
+    'upcoming': 'ended', 
+    'ended': 'active'
+  }
+  
+  const newStatus = statusOptions[openDay.status] || 'upcoming'
+  const statusText = {
+    'active': '进行中',
+    'upcoming': '即将开始',
+    'ended': '已结束'
+  }
+  
+  ElMessageBox.confirm(
+    `确定要将活动"${openDay.title}"的状态从"${statusText[openDay.status]}"切换到"${statusText[newStatus]}"吗？`,
+    '确认状态切换',
+    {
+      confirmButtonText: '确定切换',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    openDay.status = newStatus
+    ElMessage.success('活动状态已更新')
+  }).catch(() => {
+    // 用户取消状态切换
+  })
 }
 
 const editOpenDay = (openDay) => {
@@ -611,7 +907,10 @@ const editOpenDay = (openDay) => {
     dateRange: [openDay.startDate, openDay.endDate],
     location: openDay.location,
     expectedVisitors: openDay.expectedVisitors,
-    status: openDay.status
+    capacity: openDay.capacity || 200,
+    registeredCount: openDay.registeredCount || 0,
+    status: openDay.status,
+    highlights: openDay.highlights ? [...openDay.highlights] : []
   })
   showCreateDialog.value = true
 }
@@ -741,6 +1040,26 @@ const confirmAssignPerson = () => {
   }, 500)
 }
 
+// 活动亮点相关方法
+const addHighlight = () => {
+  if (!highlightInput.value.trim()) {
+    ElMessage.warning('请输入活动亮点内容')
+    return
+  }
+  
+  if (form.highlights.includes(highlightInput.value.trim())) {
+    ElMessage.warning('该活动亮点已存在')
+    return
+  }
+  
+  form.highlights.push(highlightInput.value.trim())
+  highlightInput.value = ''
+}
+
+const removeHighlight = (index) => {
+  form.highlights.splice(index, 1)
+}
+
 const submitForm = async () => {
   if (!formRef.value) return
 
@@ -763,7 +1082,10 @@ const submitForm = async () => {
           endDate: form.dateRange[1],
           location: form.location,
           expectedVisitors: form.expectedVisitors,
-          status: form.status
+          capacity: form.capacity,
+          registeredCount: form.registeredCount,
+          status: form.status,
+          highlights: [...form.highlights]
         }
       }
       ElMessage.success('开放日活动更新成功')
@@ -777,7 +1099,10 @@ const submitForm = async () => {
         endDate: form.dateRange[1],
         location: form.location,
         expectedVisitors: form.expectedVisitors,
+        capacity: form.capacity,
+        registeredCount: form.registeredCount,
         status: form.status,
+        highlights: [...form.highlights],
         universityId: mockUserStore.universityInfo?.universityId,
         colleges: []
       }
@@ -801,8 +1126,12 @@ const resetForm = () => {
     dateRange: [],
     location: '',
     expectedVisitors: 100,
-    status: 'upcoming'
+    capacity: 200,
+    registeredCount: 0,
+    status: 'upcoming',
+    highlights: []
   })
+  highlightInput.value = ''
   if (formRef.value) {
     formRef.value.resetFields()
   }
@@ -837,19 +1166,26 @@ const resetForm = () => {
 }
 
 .openday-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 1px solid #f0f0f0;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
 }
 
 .openday-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border-color: #ff7800;
 }
 
 .openday-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 20px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .openday-info {
@@ -857,30 +1193,52 @@ const resetForm = () => {
 }
 
 .openday-title {
-  margin: 0 0 8px 0;
+  margin: 0 0 12px 0;
   font-size: 18px;
-  font-weight: 600;
-  color: #2c3e50;
+  font-weight: 700;
+  color: #333333;
   line-height: 1.4;
 }
 
 .openday-meta {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .date-range {
   font-size: 14px;
-  color: #666;
+  color: #666666;
+  font-weight: 500;
 }
 
 .openday-actions {
   flex-shrink: 0;
 }
 
+.openday-actions .el-button {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  border: none;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+.openday-actions .el-button:hover {
+  background: linear-gradient(135deg, #E65C00, #FF7800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
+}
+
+.openday-actions .el-button:active {
+  transform: translateY(0);
+}
+
 .colleges-section {
-  margin-bottom: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .section-title {
@@ -888,26 +1246,32 @@ const resetForm = () => {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: #333;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .colleges-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .college-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  background: #f8f9fa;
+  padding: 16px;
+  background: #fafafa;
   border-radius: 8px;
-  border: 1px solid #e9ecef;
+  border: 1px solid #e8e8e8;
+  transition: all 0.3s ease;
+}
+
+.college-item:hover {
+  background: #f5f5f5;
+  border-color: #d9d9d9;
 }
 
 .college-avatar {
@@ -956,6 +1320,52 @@ const resetForm = () => {
   background: #f8f9fa;
   border-radius: 6px;
   border-left: 4px solid #409eff;
+}
+
+/* 分页样式 */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 20px 0;
+}
+
+/* 状态标签样式 */
+.status-tag {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.status-active {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+.status-upcoming {
+  background: linear-gradient(135deg, #4CAF50, #81C784);
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+.status-ended {
+  background-color: #F5F5F5;
+  color: #999999;
+  border: 1px solid #D9D9D9;
+}
+
+.status-default {
+  background-color: #FFF1F0;
+  color: #FF4D4F;
+  border: 1px solid #FFCCC7;
 }
 
 /* 负责人选择弹窗样式 */
@@ -1081,6 +1491,132 @@ const resetForm = () => {
     flex-direction: column;
     gap: 4px;
   }
+}
+
+/* 活动亮点样式 */
+.highlights-preview {
+  min-height: 60px;
+  padding: 12px;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  background-color: #fafafa;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.highlight-placeholder {
+  font-size: 14px;
+  color: #c0c4cc;
+  font-style: italic;
+}
+
+.highlights-preview .el-tag {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  box-shadow: 0 2px 4px rgba(255, 120, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.highlights-preview .el-tag:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 120, 0, 0.3);
+}
+
+.highlights-preview .el-tag .el-icon-close {
+  color: #FFFFFF;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.highlights-preview .el-tag .el-icon-close:hover {
+  color: #FFE0B2;
+}
+
+.openday-highlights {
+  margin: 12px 0;
+  padding: 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.highlights-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+}
+
+.highlights-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.highlight-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+  color: white;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 2px 4px rgba(255, 126, 95, 0.3);
+  transition: all 0.3s ease;
+}
+
+.highlight-tag:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 126, 95, 0.4);
+}
+
+/* 报名信息样式 */
+.registration-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.registration-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.registration-item .label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.registration-item .value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.registration-item:nth-child(1) .value {
+  color: #409eff;
+}
+
+.registration-item:nth-child(2) .value {
+  color: #67c23a;
+}
+
+.registration-item:nth-child(3) .value {
+  color: #e6a23c;
 }
 </style>
 
