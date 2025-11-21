@@ -3,7 +3,6 @@ package com.ruoyi.system.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
-import com.ruoyi.common.annotation.Anonymous;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,9 +27,10 @@ import com.ruoyi.common.core.page.TableDataInfo;
 /**
  * 中学在线咨询会信息Controller
  * 
- * @author ihavc
- * @date 2025-11-15
+ * @author ruoyi
+ * @date 2025-11-18
  */
+@Api(tags = "中学在线咨询会信息管理")
 @RestController
 @RequestMapping("/system/lecture")
 public class SysMidshcoolLectureController extends BaseController
@@ -42,7 +42,7 @@ public class SysMidshcoolLectureController extends BaseController
      * 查询中学在线咨询会信息列表
      */
     @ApiOperation("查询中学在线咨询会信息列表")
-    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysMidshcoolLecture sysMidshcoolLecture)
     {
@@ -113,19 +113,68 @@ public class SysMidshcoolLectureController extends BaseController
     }
 
     /**
-     * 查询中学在线咨询会所有信息
+     * 按分钟时间查询中学在线咨询会信息
      */
-    @ApiOperation("查询中学在线咨询会所有信息")
-    @GetMapping("/getMidschoolLectureInfo")
-    @Anonymous
-    public AjaxResult getMidSchoolLectureInfo()
+    @ApiOperation("按分钟时间查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/minute/{minuteTime}")
+    public TableDataInfo listByMinuteTime(@PathVariable String minuteTime)
     {
-        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureList(new SysMidshcoolLecture());
-        AjaxResult result = new AjaxResult();
-        return AjaxResult.success(list);
-//        result.put("res", list);
-//        return result;
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByMinuteTime(minuteTime);
+        return getDataTable(list);
     }
 
+    /**
+     * 按时间范围查询中学在线咨询会信息
+     */
+    @ApiOperation("按时间范围查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/timerange")
+    public TableDataInfo listByTimeRange(SysMidshcoolLecture sysMidshcoolLecture)
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByTimeRange(sysMidshcoolLecture);
+        return getDataTable(list);
+    }
+
+    /**
+     * 查询当前分钟的中学在线咨询会信息
+     */
+    @ApiOperation("查询当前分钟的中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/current")
+    public TableDataInfo listCurrentMinute()
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByCurrentMinute();
+        return getDataTable(list);
+    }
+
+    /**
+     * 按开始时间查询中学在线咨询会信息
+     */
+    @ApiOperation("按开始时间查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/start/{startTime}")
+    public TableDataInfo listByStartTime(@PathVariable String startTime)
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByStartTime(startTime);
+        return getDataTable(list);
+    }
+
+    /**
+     * 按结束时间查询中学在线咨询会信息
+     */
+    @ApiOperation("按结束时间查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/end/{endTime}")
+    public TableDataInfo listByEndTime(@PathVariable String endTime)
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByEndTime(endTime);
+        return getDataTable(list);
+    }
 
 }

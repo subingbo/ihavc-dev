@@ -151,10 +151,10 @@
                 </span>
               </div>
               <div class="lecture-details">
-                <div class="detail-item">
+                <!-- <div class="detail-item">
                   <el-icon><Position /></el-icon>
                   <span>在线视频宣讲</span>
-                </div>
+                </div> -->
                 <div class="detail-item">
                   <el-icon><User /></el-icon>
                   <span>主讲人：{{ lecture.speaker }}</span>
