@@ -362,8 +362,8 @@ const isMyOpenDay = (openDay) => {
 // 跳转到开放日管理页面
 const goToOpenDayManage = () => {
     router.push({
-        name: 'UniversityManage',
-        query: { tab: 'openday' }
+        name: 'UniversityProfile',
+        query: { activeMenu: 'openday' }
     }).catch(err => {
         console.error('跳转失败:', err)
     })
