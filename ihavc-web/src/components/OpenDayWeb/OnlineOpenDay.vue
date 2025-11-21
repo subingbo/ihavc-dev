@@ -242,10 +242,10 @@
             <el-icon><Calendar /></el-icon>
             <span>开放时间：{{ collegeData.openDayTime || '周末全天' }}</span>
           </div>
-          <div class="detail-item">
+          <!-- <div class="detail-item">
             <el-icon><LocationInformation /></el-icon>
             <span>地点：{{ collegeData.location || '线上开放日' }}</span>
-          </div>
+          </div> -->
           <div class="detail-item">
             <el-icon><User /></el-icon>
             <span>联系人：{{ collegeData.contact || '招生办' }}</span>

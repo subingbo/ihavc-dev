@@ -42,7 +42,7 @@ public class SysMidshcoolLectureController extends BaseController
      * 查询中学在线咨询会信息列表
      */
     @ApiOperation("查询中学在线咨询会信息列表")
-    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysMidshcoolLecture sysMidshcoolLecture)
     {
@@ -111,4 +111,70 @@ public class SysMidshcoolLectureController extends BaseController
     {
         return toAjax(sysMidshcoolLectureService.deleteSysMidshcoolLectureByIds(ids));
     }
+
+    /**
+     * 按分钟时间查询中学在线咨询会信息
+     */
+    @ApiOperation("按分钟时间查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/minute/{minuteTime}")
+    public TableDataInfo listByMinuteTime(@PathVariable String minuteTime)
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByMinuteTime(minuteTime);
+        return getDataTable(list);
+    }
+
+    /**
+     * 按时间范围查询中学在线咨询会信息
+     */
+    @ApiOperation("按时间范围查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/timerange")
+    public TableDataInfo listByTimeRange(SysMidshcoolLecture sysMidshcoolLecture)
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByTimeRange(sysMidshcoolLecture);
+        return getDataTable(list);
+    }
+
+    /**
+     * 查询当前分钟的中学在线咨询会信息
+     */
+    @ApiOperation("查询当前分钟的中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/current")
+    public TableDataInfo listCurrentMinute()
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByCurrentMinute();
+        return getDataTable(list);
+    }
+
+    /**
+     * 按开始时间查询中学在线咨询会信息
+     */
+    @ApiOperation("按开始时间查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/start/{startTime}")
+    public TableDataInfo listByStartTime(@PathVariable String startTime)
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByStartTime(startTime);
+        return getDataTable(list);
+    }
+
+    /**
+     * 按结束时间查询中学在线咨询会信息
+     */
+    @ApiOperation("按结束时间查询中学在线咨询会信息")
+    @PreAuthorize("@ss.hasPermi('system:lecture:list')")
+    @GetMapping("/end/{endTime}")
+    public TableDataInfo listByEndTime(@PathVariable String endTime)
+    {
+        startPage();
+        List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByEndTime(endTime);
+        return getDataTable(list);
+    }
+
 }

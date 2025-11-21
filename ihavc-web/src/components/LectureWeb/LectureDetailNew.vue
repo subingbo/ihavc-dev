@@ -75,35 +75,39 @@
 
         <!-- 筛选条件 -->
         <div class="filter-section">
-          <div class="filter-group">
-            <span class="filter-label">日期筛选:</span>
-            <div class="filter-options">
-              <a
-                v-for="date in availableDates"
-                :key="date.value"
-                class="filter-option"
-                :class="{ active: selectedDate === date.value }"
-                href="#"
-                @click.prevent="filterByDate(date.value)"
+          <div class="filter-row">
+            <div class="filter-group">
+              <span class="filter-label">日期筛选:</span>
+              <el-select
+                v-model="selectedDate"
+                placeholder="选择日期"
+                class="filter-select"
+                @change="filterByDate"
               >
-                {{ date.label }}
-              </a>
+                <el-option
+                  v-for="date in availableDates"
+                  :key="date.value"
+                  :label="date.label"
+                  :value="date.value"
+                />
+              </el-select>
             </div>
-          </div>
 
-          <div class="filter-group">
-            <span class="filter-label">时间段:</span>
-            <div class="filter-options">
-              <a
-                v-for="slot in timeSlots"
-                :key="slot.value"
-                class="filter-option"
-                :class="{ active: selectedTimeSlot === slot.value }"
-                href="#"
-                @click.prevent="filterByTimeSlot(slot.value)"
+            <div class="filter-group">
+              <span class="filter-label">时间段:</span>
+              <el-select
+                v-model="selectedTimeSlot"
+                placeholder="选择时间段"
+                class="filter-select"
+                @change="filterByTimeSlot"
               >
-                {{ slot.label }}
-              </a>
+                <el-option
+                  v-for="slot in timeSlots"
+                  :key="slot.value"
+                  :label="slot.label"
+                  :value="slot.value"
+                />
+              </el-select>
             </div>
           </div>
 
@@ -147,10 +151,10 @@
                 </span>
               </div>
               <div class="lecture-details">
-                <div class="detail-item">
+                <!-- <div class="detail-item">
                   <el-icon><Position /></el-icon>
                   <span>在线视频宣讲</span>
-                </div>
+                </div> -->
                 <div class="detail-item">
                   <el-icon><User /></el-icon>
                   <span>主讲人：{{ lecture.speaker }}</span>
@@ -1115,15 +1119,19 @@ onUnmounted(() => {
   /* border: 1px solid #E9ECEF; */
 }
 
-.filter-group {
+.filter-row {
   display: flex;
-  align-items: flex-start;
+  gap: 24px;
   margin-bottom: 16px;
-  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.filter-group:last-child {
-  margin-bottom: 0;
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+  flex: 1;
 }
 
 .filter-label {
@@ -1132,38 +1140,12 @@ onUnmounted(() => {
   color: #495057;
   min-width: 80px;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.filter-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.filter-select {
   flex: 1;
-}
-
-.filter-option {
-  display: inline-block;
-  padding: 6px 12px;
-  font-size: 13px;
-  color: #495057;
-  text-decoration: none;
-  border: 1px solid #DEE2E6;
-  border-radius: 8px;
-  background-color: #FFFFFF;
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-.filter-option:hover {
-  border-color: #FF7800;
-  color: #FF7800;
-  background-color: #FFF8F0;
-}
-
-.filter-option.active {
-  background-color: #FF7800;
-  color: #FFFFFF;
-  border-color: #FF7800;
+  min-width: 150px;
 }
 
 /* 搜索框样式 */
@@ -1459,17 +1441,18 @@ onUnmounted(() => {
     gap: 8px;
   }
 
-  .filter-group {
+  .filter-row {
     flex-direction: column;
-    gap: 8px;
+    gap: 16px;
   }
 
-  .filter-label {
+  .filter-group {
     min-width: auto;
+    width: 100%;
   }
 
-  .filter-options {
-    width: 100%;
+  .filter-select {
+    min-width: auto;
   }
 }
 
@@ -1544,5 +1527,123 @@ onUnmounted(() => {
 
 :deep(.el-input__inner::placeholder) {
   color: #ADB5BD;
+}
+
+/* El-select 组件样式优化 */
+:deep(.el-select) {
+  --el-select-input-focus-border-color: #FF7800;
+  --el-select-input-font-size: 13px;
+}
+
+:deep(.el-select .el-input__wrapper) {
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid #E9ECEF;
+  transition: all 0.3s ease;
+}
+
+:deep(.el-select .el-input__wrapper:hover) {
+  border-color: #FF7800;
+}
+
+:deep(.el-select .el-input.is-focus .el-input__wrapper) {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1);
+}
+
+/* 修改选中状态时的边框颜色 - 多种选择器确保覆盖 */
+:deep(.el-select .el-input__wrapper.is-focus) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+:deep(.el-select:focus .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+:deep(.el-select.is-focus .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+/* 覆盖Element Plus的CSS变量 */
+:deep(.el-select:hover .el-input__wrapper) {
+  border-color: #FF7800 !important;
+}
+
+:deep(.el-select:focus-within .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+:deep(.el-select-dropdown__item) {
+  font-size: 13px;
+  padding: 0 12px;
+  height: 36px;
+  line-height: 36px;
+}
+
+:deep(.el-select-dropdown__item:hover) {
+  background-color: #FFF8F0;
+  color: #FF7800;
+}
+
+:deep(.el-select-dropdown__item.selected) {
+  background-color: #FF7800;
+  color: #FFFFFF;
+}
+
+:deep(.el-tag) {
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* 全局覆盖Element Plus的蓝色边框 - 强制最高优先级 */
+:deep(.el-select .el-input__wrapper),
+:deep(.el-select .el-input.is-focus .el-input__wrapper),
+:deep(.el-select .el-input__wrapper.is-focus),
+:deep(.el-select:focus .el-input__wrapper),
+:deep(.el-select.is-focus .el-input__wrapper),
+:deep(.el-select:focus-within .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+  outline: none !important;
+}
+
+/* 确保所有状态的边框都是橙色 */
+.lecture-detail .el-select .el-input__wrapper {
+  border-color: #FF7800 !important;
+}
+
+.lecture-detail .el-select:hover .el-input__wrapper {
+  border-color: #FF7800 !important;
+}
+
+.lecture-detail .el-select.is-focus .el-input__wrapper,
+.lecture-detail .el-select:focus .el-input__wrapper,
+.lecture-detail .el-select:focus-within .el-input__wrapper {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+  outline: none !important;
+}
+</style>
+
+<style>
+/* 全局样式覆盖 - 不使用scoped */
+.lecture-detail .el-select .el-input__wrapper {
+  --el-input-focus-border-color: #FF7800 !important;
+  --el-input-hover-border-color: #FF7800 !important;
+}
+
+.lecture-detail .el-select.is-focus .el-input__wrapper {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+}
+
+.lecture-detail .el-select:focus-visible .el-input__wrapper {
+  border-color: #FF7800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1) !important;
+  outline: none !important;
 }
 </style>

@@ -255,7 +255,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
-import { listLecture } from '@/api/system/lecture'
+import { listLecture } from '@/api/public/lecture'
 
 const router = useRouter()
 
@@ -559,9 +559,9 @@ const getStatusClass = (status) => {
 }
 
 // 检查用户是否为高校用户
-// const isUniversityUser = () => {
-//   return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
-// }
+const isUniversityUser = () => {
+  return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
+}
 
 // 检查宣讲会是否已结束（基于截止时间）
 const isLectureEnded = (lecture) => {
