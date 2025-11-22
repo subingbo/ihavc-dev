@@ -48,7 +48,20 @@
               <!-- 查看模式 -->
               <div v-if="!isEditing" class="info-display">
                 <div class="school-overview">
-                  <div class="school-header">
+                  <!-- 学校标识展示区域 -->
+                  <div class="school-badge-section">
+                    <div class="school-badge-display">
+                      <div class="badge-preview">
+                        <div v-if="schoolInfo.badge" class="badge-image">
+                          <img :src="schoolInfo.badge" alt="学校标识" />
+                        </div>
+                        <div v-else class="badge-placeholder">
+                          <el-icon><School /></el-icon>
+                          <span>暂无学校标识</span>
+                        </div>
+                      </div>
+                    </div>
+                    
                     <div class="school-info-basic">
                       <h3 class="school-name">{{ schoolInfo.name || '未设置学校名称' }}</h3>
                       <div class="school-meta">
@@ -68,6 +81,27 @@
                     <div class="detail-section">
                       <h4 class="detail-title">
                         <el-icon><User /></el-icon>
+                        基本信息
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-item">
+                          <div class="detail-label">学校名称</div>
+                          <div class="detail-value">{{ schoolInfo.name || '未设置' }}</div>
+                        </div>
+                        <div class="detail-item">
+                          <div class="detail-label">学校代码</div>
+                          <div class="detail-value">{{ schoolInfo.code || '未设置' }}</div>
+                        </div>
+                        <div class="detail-item">
+                          <div class="detail-label">所在地区</div>
+                          <div class="detail-value">{{ schoolInfo.region || '未设置' }}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><Phone /></el-icon>
                         联系信息
                       </h4>
                       <div class="detail-content">
@@ -100,7 +134,7 @@
 
                     <div class="detail-section">
                       <h4 class="detail-title">
-                        <el-icon><ChatDotRound /></el-icon>
+                        <el-icon><Promotion /></el-icon>
                         毕业生情况
                       </h4>
                       <div class="detail-content">
@@ -116,6 +150,46 @@
               <!-- 编辑模式 -->
               <div v-if="isEditing" class="info-card">
                 <div class="info-form">
+                  <!-- 学校标识上传区域 -->
+                  <div class="badge-upload-section">
+                    <div class="upload-header">
+                      <h4 class="upload-title">学校标识</h4>
+                      <span class="upload-tip">建议尺寸：200×200px，支持 JPG、PNG 格式</span>
+                    </div>
+                    <div class="upload-content">
+                      <div class="upload-preview">
+                        <div v-if="schoolInfo.badge" class="badge-preview">
+                          <img :src="schoolInfo.badge" alt="学校标识" />
+                          <div class="badge-actions">
+                            <el-button type="danger" size="small" @click="handleDeleteBadge">
+                              <el-icon><Delete /></el-icon>
+                              删除
+                            </el-button>
+                          </div>
+                        </div>
+                        <div v-else class="upload-placeholder">
+                          <el-icon><School /></el-icon>
+                          <span>点击上传学校标识</span>
+                          <input
+                              ref="fileInput"
+                              type="file"
+                              accept="image/*"
+                              @change="handleFileSelect"
+                              style="display: none"
+                          />
+                          <el-button type="primary" @click="triggerUpload">
+                            <el-icon><Upload /></el-icon>
+                            选择图片
+                          </el-button>
+                        </div>
+                      </div>
+                      <div v-if="tempFile" class="file-info">
+                        <span class="file-name">{{ tempFile.name }}</span>
+                        <el-button type="primary" size="small" @click="submitUpload">上传</el-button>
+                      </div>
+                    </div>
+                  </div>
+
                   <div class="form-row">
                     <div class="form-group">
                       <label class="form-label">中学名称</label>
@@ -268,14 +342,16 @@
                   </div>
                   <div class="message-actions">
                     <div class="action-buttons" v-if="!message.read">
-                      <el-button
-                          type="primary"
-                          text
-                          size="small"
-                          @click="markAsRead(message.id)"
-                      >
-                        标记已读
-                      </el-button>
+                      <el-tooltip content="标记已读" placement="top">
+                        <el-button
+                            type="primary"
+                            text
+                            size="small"
+                            @click="markAsRead(message.id)"
+                        >
+                          <el-icon><Bell /></el-icon>
+                        </el-button>
+                      </el-tooltip>
                       <el-button
                           type="success"
                           size="small"
@@ -295,15 +371,30 @@
                         拒绝
                       </el-button>
                     </div>
-                    <el-button
-                        type="danger"
-                        text
-                        size="small"
-                        @click="deleteMessage(message.id)"
-                        class="delete-btn"
-                    >
-                      删除
-                    </el-button>
+                    <div class="hover-actions">
+                      <el-tooltip content="回复" placement="top">
+                        <el-button
+                            type="primary"
+                            text
+                            size="small"
+                            @click="openReplyDialog(message)"
+                            class="reply-btn"
+                        >
+                          <el-icon><ChatDotRound /></el-icon>
+                        </el-button>
+                      </el-tooltip>
+                      <el-tooltip content="删除" placement="top">
+                        <el-button
+                            type="danger"
+                            text
+                            size="small"
+                            @click="deleteMessage(message.id)"
+                            class="delete-btn"
+                        >
+                          <el-icon><CircleClose /></el-icon>
+                        </el-button>
+                      </el-tooltip>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -314,11 +405,50 @@
       </div>
     </div>
   </div>
+
+  <!-- 回复消息对话框 -->
+  <el-dialog
+    v-model="replyDialogVisible"
+    title="回复消息"
+    width="500px"
+    :before-close="cancelReply"
+  >
+    <div class="reply-dialog-content">
+      <div v-if="replyingMessage" class="original-message">
+        <h4>原消息：</h4>
+        <div class="message-preview">
+          <p><strong>标题：</strong>{{ replyingMessage.title }}</p>
+          <p><strong>内容：</strong>{{ replyingMessage.content }}</p>
+          <p><strong>时间：</strong>{{ replyingMessage.time }}</p>
+        </div>
+      </div>
+      
+      <div class="reply-input">
+        <el-input
+          v-model="replyContent"
+          type="textarea"
+          :rows="4"
+          placeholder="请输入回复内容..."
+          maxlength="500"
+          show-word-limit
+        />
+      </div>
+    </div>
+    
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="cancelReply">取消</el-button>
+        <el-button type="primary" @click="submitReply">
+          发送回复
+        </el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
 import {
   User,
   ChatDotRound,
@@ -327,7 +457,12 @@ import {
   Bell,
   CircleCheck,
   CircleClose,
-  Edit
+  Edit,
+  School,
+  Phone,
+  Promotion,
+  Upload,
+  Delete
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -339,6 +474,11 @@ const activeMenu = ref('profile')
 
 // 编辑状态
 const isEditing = ref(false)
+
+// 文件上传相关状态
+const tempFile = ref(null)
+const fileInput = ref(null)
+const originalInfo = ref({})
 
 // 备份中学信息，用于取消编辑时恢复
 const schoolInfoBackup = ref({})
@@ -352,6 +492,10 @@ const schoolInfo = reactive({ ...schoolProfileData.schoolInfo })
 // 消息数据 - 从用户存储获取
 const messages = computed(() => userStore.messages)
 
+// 回复相关状态
+const replyDialogVisible = ref(false)
+const replyContent = ref('')
+const replyingMessage = ref(null)
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
@@ -401,10 +545,35 @@ const clearAllMessages = () => {
   })
 }
 
+// 回复相关方法
+const openReplyDialog = (message) => {
+  replyingMessage.value = message
+  replyContent.value = ''
+  replyDialogVisible.value = true
+}
+
+const submitReply = () => {
+  if (!replyContent.value.trim()) {
+    ElMessage.warning('请输入回复内容')
+    return
+  }
+  
+  userStore.replyToMessage(replyingMessage.value.id, replyContent.value)
+  ElMessage.success('回复发送成功')
+  cancelReply()
+}
+
+const cancelReply = () => {
+  replyDialogVisible.value = false
+  replyContent.value = ''
+  replyingMessage.value = null
+}
+
 // 开始编辑
 const startEditing = () => {
   // 备份当前中学信息
   schoolInfoBackup.value = JSON.parse(JSON.stringify(schoolInfo))
+  originalInfo.value = JSON.parse(JSON.stringify(schoolInfo))
   isEditing.value = true
 }
 
@@ -412,20 +581,79 @@ const startEditing = () => {
 const cancelEditing = () => {
   // 恢复备份的中学信息
   Object.assign(schoolInfo, schoolInfoBackup.value)
+  tempFile.value = null
   isEditing.value = false
   ElMessage.info('已取消编辑')
 }
 
+// 保存资料
 const saveProfile = () => {
+  if (tempFile.value) {
+    ElMessage.warning('请先上传选中的图片')
+    return
+  }
+  
   localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
   isEditing.value = false
+  tempFile.value = null
   ElMessage.success('中学资料保存成功')
+}
+
+// 触发文件上传
+const triggerUpload = () => {
+  fileInput.value?.click()
+}
+
+// 处理文件选择
+const handleFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (file) {
+    if (file.size > 5 * 1024 * 1024) {
+      ElMessage.error('文件大小不能超过5MB')
+      return
+    }
+    if (!file.type.startsWith('image/')) {
+      ElMessage.error('请选择图片文件')
+      return
+    }
+    tempFile.value = file
+  }
+}
+
+// 提交上传
+const submitUpload = () => {
+  if (!tempFile.value) {
+    ElMessage.warning('请先选择图片')
+    return
+  }
+  
+  // 模拟上传过程
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    schoolInfo.badge = e.target.result
+    tempFile.value = null
+    ElMessage.success('学校标识上传成功')
+  }
+  reader.readAsDataURL(tempFile.value)
+}
+
+// 删除标识
+const handleDeleteBadge = () => {
+  ElMessageBox.confirm('确定要删除学校标识吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    schoolInfo.badge = ''
+    ElMessage.success('学校标识已删除')
+  })
 }
 
 const resetForm = () => {
   // 重置为备份数据
   if (Object.keys(schoolInfoBackup.value).length > 0) {
     Object.assign(schoolInfo, schoolInfoBackup.value)
+    tempFile.value = null
     ElMessage.info('已重置表单')
   }
 }
@@ -580,12 +808,62 @@ onMounted(() => {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
 }
 
-.school-header {
-  background: #f8f9fa;
-  color: #333333;
+/* 学校标识展示区域 */
+.school-badge-section {
+  display: flex;
+  align-items: center;
+  gap: 32px;
   padding: 32px;
-  text-align: center;
+  background: #f8f9fa;
   border-bottom: 1px solid #e5e5e5;
+}
+
+.school-badge-display {
+  flex-shrink: 0;
+}
+
+.badge-preview {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid #e5e5e5;
+}
+
+.badge-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badge-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border: 2px dashed #d9d9d9;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #999;
+  gap: 8px;
+}
+
+.badge-placeholder .el-icon {
+  font-size: 32px;
+  color: #ccc;
+}
+
+.badge-placeholder span {
+  font-size: 12px;
+  text-align: center;
+}
+
+.school-info-basic {
+  flex: 1;
 }
 
 .school-name {
@@ -597,7 +875,6 @@ onMounted(() => {
 
 .school-meta {
   display: flex;
-  justify-content: center;
   gap: 32px;
   flex-wrap: wrap;
 }
@@ -605,7 +882,6 @@ onMounted(() => {
 .meta-item {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 4px;
 }
 
@@ -694,6 +970,99 @@ onMounted(() => {
   background-color: #f0f7ff;
   border-left-color: #1890ff;
   font-style: italic;
+}
+
+/* 编辑模式样式 */
+.badge-upload-section {
+  margin-bottom: 32px;
+  padding: 24px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+}
+
+.upload-header {
+  margin-bottom: 16px;
+}
+
+.upload-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 8px 0;
+}
+
+.upload-tip {
+  font-size: 12px;
+  color: #999;
+}
+
+.upload-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.upload-preview {
+  flex-shrink: 0;
+}
+
+.upload-preview .badge-preview {
+  width: 120px;
+  height: 120px;
+  margin-bottom: 12px;
+}
+
+.badge-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border: 2px dashed #d9d9d9;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #999;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-placeholder:hover {
+  border-color: #FF7800;
+  color: #FF7800;
+}
+
+.upload-placeholder .el-icon {
+  font-size: 32px;
+}
+
+.upload-placeholder span {
+  font-size: 12px;
+  text-align: center;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+}
+
+.file-name {
+  font-size: 14px;
+  color: #333;
+  flex: 1;
 }
 
 .form-row {
@@ -1149,6 +1518,67 @@ onMounted(() => {
   .section-title {
     font-size: 20px;
   }
+}
 
-  }
+/* 回复对话框样式 */
+.reply-dialog-content {
+  padding: 0 8px;
+}
+
+.original-message {
+  margin-bottom: 20px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #FF7800;
+}
+
+.original-message h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.message-preview p {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.message-preview strong {
+  color: #666;
+  min-width: 50px;
+  display: inline-block;
+}
+
+.reply-input {
+  margin-top: 16px;
+}
+
+.reply-input :deep(.el-textarea__inner) {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* 消息操作区域样式 */
+.hover-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.hover-actions .el-button {
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.hover-actions .el-button:hover {
+  opacity: 1;
+}
 </style>

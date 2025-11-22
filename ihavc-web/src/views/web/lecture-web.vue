@@ -1,11 +1,11 @@
 <template>
   <div class="lecture-page">
     <!-- 页面标题 -->
-<!--    <div class="page-header">-->
-<!--      <div class="container">-->
-<!--        <h1 class="page-title">中学在线宣讲会</h1>-->
-<!--      </div>-->
-<!--    </div>-->
+    <!--    <div class="page-header">-->
+    <!--      <div class="container">-->
+    <!--        <h1 class="page-title">中学在线宣讲会</h1>-->
+    <!--      </div>-->
+    <!--    </div>-->
 
     <!-- 主要内容 -->
     <div class="container">
@@ -139,21 +139,21 @@
             <div class="filter-options">
               <div class="date-range-picker">
                 <el-date-picker
-                  v-model="startTime"
-                  type="datetime"
-                  placeholder="开始时间"
-                  format="YYYY-MM-DD HH:mm"
-                  value-format="YYYY-MM-DD HH:mm:ss"
-                  class="date-picker"
+                    v-model="startTime"
+                    type="datetime"
+                    placeholder="开始时间"
+                    format="YYYY-MM-DD HH:mm"
+                    value-format="YYYY-MM-DD HH:mm:ss"
+                    class="date-picker"
                 />
                 <span class="date-separator">至</span>
                 <el-date-picker
-                  v-model="endTime"
-                  type="datetime"
-                  placeholder="结束时间"
-                  format="YYYY-MM-DD HH:mm"
-                  value-format="YYYY-MM-DD HH:mm:ss"
-                  class="date-picker"
+                    v-model="endTime"
+                    type="datetime"
+                    placeholder="结束时间"
+                    format="YYYY-MM-DD HH:mm"
+                    value-format="YYYY-MM-DD HH:mm:ss"
+                    class="date-picker"
                 />
               </div>
             </div>
@@ -181,10 +181,10 @@
       <div class="lecture-content">
         <div class="lecture-list">
           <div
-            v-for="lecture in filteredLectureList"
-            :key="lecture.id"
-            class="lecture-card"
-            @click="handleLectureClick(lecture)"
+              v-for="lecture in filteredLectureList"
+              :key="lecture.id"
+              class="lecture-card"
+              @click="handleLectureClick(lecture)"
           >
             <div class="lecture-header">
               <img class="school-logo" :src="lecture.schoolLogo" :alt="lecture.schoolName" />
@@ -200,18 +200,18 @@
             </div>
 
             <div class="lecture-details">
-<!--              <div class="detail-item">-->
-<!--                <span class="label">举办形式:</span>-->
-<!--                <span class="value">{{ lecture.format }}</span>-->
-<!--              </div>-->
+              <!--              <div class="detail-item">-->
+              <!--                <span class="label">举办形式:</span>-->
+              <!--                <span class="value">{{ lecture.format }}</span>-->
+              <!--              </div>-->
               <div class="detail-item">
                 <span class="label">举办时间:</span>
                 <span class="value">{{ lecture.lectureTime }}</span>
               </div>
-<!--              <div class="detail-item">-->
-<!--                <span class="label">参加宣讲高校:</span>-->
-<!--                <span class="value">3所</span>-->
-<!--              </div>-->
+              <!--              <div class="detail-item">-->
+              <!--                <span class="label">参加宣讲高校:</span>-->
+              <!--                <span class="value">3所</span>-->
+              <!--              </div>-->
               <div class="detail-item">
                 <span class="label">报名截止:</span>
                 <span class="value">{{ lecture.deadline }}</span>
@@ -221,10 +221,10 @@
             <!-- 高校用户专用：报名咨询会按钮 -->
             <div v-if="isUniversityUser()" class="lecture-actions">
               <button
-                class="registration-btn"
-                :class="{ 'disabled': isRegistrationClosed(lecture) }"
-                :disabled="isRegistrationClosed(lecture)"
-                @click="handleRegistrationClick(lecture, $event)"
+                  class="registration-btn"
+                  :class="{ 'disabled': isRegistrationClosed(lecture) }"
+                  :disabled="isRegistrationClosed(lecture)"
+                  @click="handleRegistrationClick(lecture, $event)"
               >
                 {{ getRegistrationButtonText(lecture) }}
               </button>
@@ -235,13 +235,13 @@
         <!-- 分页 -->
         <div class="pagination-section">
           <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="totalCount"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              :total="totalCount"
+              layout="total, sizes, prev, pager, next, jumper"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
           />
         </div>
       </div>
@@ -255,7 +255,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
-import { listLecture } from '@/api/system/lecture'
+import { listLecture } from '@/api/public/lecture'
 
 const router = useRouter()
 
@@ -418,8 +418,8 @@ const filteredLectureList = computed(() => {
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
     result = result.filter(item =>
-      item.schoolName.toLowerCase().includes(keyword) ||
-      item.lectureTheme.toLowerCase().includes(keyword)
+        item.schoolName.toLowerCase().includes(keyword) ||
+        item.lectureTheme.toLowerCase().includes(keyword)
     )
   }
 
@@ -559,9 +559,9 @@ const getStatusClass = (status) => {
 }
 
 // 检查用户是否为高校用户
-// const isUniversityUser = () => {
-//   return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
-// }
+const isUniversityUser = () => {
+  return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
+}
 
 // 检查宣讲会是否已结束（基于截止时间）
 const isLectureEnded = (lecture) => {
@@ -574,10 +574,10 @@ const isLectureEnded = (lecture) => {
     try {
       // 更准确的日期解析：处理中文日期格式 "2024年3月14日 18:00"
       let dateStr = lecture.deadline
-        .replace(/年/g, '-')
-        .replace(/月/g, '-')
-        .replace(/日/, '')
-        .trim()
+          .replace(/年/g, '-')
+          .replace(/月/g, '-')
+          .replace(/日/, '')
+          .trim()
 
       const deadline = new Date(dateStr)
       const now = new Date()

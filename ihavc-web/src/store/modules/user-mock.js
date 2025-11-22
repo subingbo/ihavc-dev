@@ -64,6 +64,22 @@ const useMockUserStore = defineStore(
           return 0
         }
         return state.messages.filter(msg => !msg.read).length
+      },
+
+      // 获取重要消息数量
+      importantMessageCount: (state) => {
+        if (!state.messages || !Array.isArray(state.messages)) {
+          return 0
+        }
+        return state.messages.filter(msg => msg.important).length
+      },
+
+      // 获取总消息数量
+      totalMessageCount: (state) => {
+        if (!state.messages || !Array.isArray(state.messages)) {
+          return 0
+        }
+        return state.messages.length
       }
     },
     actions: {
@@ -374,6 +390,105 @@ const useMockUserStore = defineStore(
           msg.read = true;
         });
         this.unreadMessageCount = 0;
+      },
+
+      // 标记消息为未读
+      markMessageAsUnread(messageId) {
+        if (!this.messages) return;
+        
+        const message = this.messages.find(msg => msg.id === messageId);
+        if (message && message.read) {
+          message.read = false;
+          this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+        }
+      },
+
+      // 标记所有消息为未读
+      markAllMessagesAsUnread() {
+        if (!this.messages) return;
+        
+        this.messages.forEach(msg => {
+          msg.read = false;
+        });
+        this.unreadMessageCount = this.messages.length;
+      },
+
+      // 切换消息重要标记
+      toggleMessageImportant(messageId) {
+        if (!this.messages) return;
+        
+        const message = this.messages.find(msg => msg.id === messageId);
+        if (message) {
+          message.important = !message.important;
+        }
+      },
+
+      // 批量标记消息为已读
+      batchMarkMessagesAsRead(messageIds) {
+        if (!this.messages || !Array.isArray(messageIds)) return;
+        
+        messageIds.forEach(id => {
+          const message = this.messages.find(msg => msg.id === id);
+          if (message && !message.read) {
+            message.read = true;
+          }
+        });
+        this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+      },
+
+      // 批量标记消息为未读
+      batchMarkMessagesAsUnread(messageIds) {
+        if (!this.messages || !Array.isArray(messageIds)) return;
+        
+        messageIds.forEach(id => {
+          const message = this.messages.find(msg => msg.id === id);
+          if (message && message.read) {
+            message.read = false;
+          }
+        });
+        this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+      },
+
+      // 批量切换消息重要标记
+      batchToggleMessageImportant(messageIds) {
+        if (!this.messages || !Array.isArray(messageIds)) return;
+        
+        messageIds.forEach(id => {
+          const message = this.messages.find(msg => msg.id === id);
+          if (message) {
+            message.important = !message.important;
+          }
+        });
+      },
+
+      // 批量删除消息
+      batchDeleteMessages(messageIds) {
+        if (!this.messages || !Array.isArray(messageIds)) return;
+        
+        this.messages = this.messages.filter(msg => !messageIds.includes(msg.id));
+        this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+      },
+
+      // 批准消息
+      approveMessage(messageId) {
+        if (!this.messages) return;
+        
+        const message = this.messages.find(msg => msg.id === messageId);
+        if (message) {
+          message.approved = true;
+          message.status = 'approved';
+        }
+      },
+
+      // 拒绝消息
+      rejectMessage(messageId) {
+        if (!this.messages) return;
+        
+        const message = this.messages.find(msg => msg.id === messageId);
+        if (message) {
+          message.approved = false;
+          message.status = 'rejected';
+        }
       },
 
       // 删除消息
