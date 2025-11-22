@@ -15,10 +15,10 @@
       <!-- 直播页面标题 -->
       <div class="live-page-title">
         <div class="title-content">
-          <div class="back-button" @click="goBack">
+          <!-- <div class="back-button" @click="goBack">
             <el-icon><ArrowLeft /></el-icon>
             <span>返回宣讲详情</span>
-          </div>
+          </div> -->
           <div class="title-info">
             <h1 class="page-title">{{ lectureData.title }}</h1>
             <!-- <span class="subtitle">{{ lectureData.universityName }}</span> -->

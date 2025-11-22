@@ -7,9 +7,126 @@
     </div>
 
     <!-- 主要内容 -->
-    <div v-else-if="currentSchoolData.name" class="container">
-      <!-- 学校信息卡片 -->
-      <div class="school-card">
+    <div v-else-if="currentSchoolData.name" class="main-container">
+      <!-- 左侧场次安排侧边栏 -->
+      <div class="left-sidebar">
+        <div class="schedule-section">
+          <div class="schedule-header">
+            <h3>咨询会安排</h3>
+          </div>
+
+          <!-- 正在进行 -->
+          <div v-if="groupedSessions.ongoing?.length > 0" class="schedule-group">
+            <div class="group-header">
+              <h4>🔴 正在进行</h4>
+              <span class="group-count">({{ groupedSessions.ongoing.length }})</span>
+            </div>
+            <div class="schedule-cards">
+              <div
+                v-for="session in groupedSessions.ongoing"
+                :key="session.sessionId"
+                class="schedule-card"
+                :class="{
+                  'current': session.sessionId === currentSession?.sessionId
+                }"
+                @click="switchToSession(session)"
+              >
+                <div class="card-content">
+                  <h4 class="session-title">{{ session.title }}</h4>
+                  <div class="session-meta">
+                    <div class="session-time">
+                      <el-icon><Clock /></el-icon>
+                      <span>{{ session.time }}</span>
+                    </div>
+                    <div class="session-description">
+                      {{ session.description }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 即将开始 -->
+          <div v-if="groupedSessions.upcoming?.length > 0" class="schedule-group">
+            <div class="group-header">
+              <h4>🟡 即将开始</h4>
+              <span class="group-count">({{ groupedSessions.upcoming.length }})</span>
+            </div>
+            <div class="schedule-cards">
+              <div
+                v-for="session in groupedSessions.upcoming"
+                :key="session.sessionId"
+                class="schedule-card"
+                :class="{
+                  'current': session.sessionId === currentSession?.sessionId
+                }"
+                @click="switchToSession(session)"
+              >
+                <div class="card-content">
+                  <h4 class="session-title">{{ session.title }}</h4>
+                  <div class="session-meta">
+                    <div class="session-time">
+                      <el-icon><Clock /></el-icon>
+                      <span>{{ session.time }}</span>
+                    </div>
+                    <div class="session-description">
+                      {{ session.description }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 已结束 -->
+          <div v-if="groupedSessions.finished?.length > 0" class="schedule-group">
+            <div class="group-header">
+              <h4>🟢 已结束</h4>
+              <span class="group-count">({{ groupedSessions.finished.length }})</span>
+            </div>
+            <div class="schedule-cards">
+              <div
+                v-for="session in groupedSessions.finished"
+                :key="session.sessionId"
+                class="schedule-card"
+                :class="{
+                  'current': session.sessionId === currentSession?.sessionId
+                }"
+                @click="switchToSession(session)"
+              >
+                <div class="card-content">
+                  <h4 class="session-title">{{ session.title }}</h4>
+                  <div class="session-meta">
+                    <div class="session-time">
+                      <el-icon><Clock /></el-icon>
+                      <span>{{ session.time }}</span>
+                    </div>
+                    <div class="session-description">
+                      {{ session.description }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 显示全部按钮 -->
+          <div v-if="currentSession" class="show-all-section">
+            <button
+              class="show-all-btn"
+              @click="switchToSession(null)"
+            >
+              显示全部场次
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧主要内容区 -->
+      <div class="right-section">
+        <!-- 学校信息卡片 -->
+        <div class="school-card">
         <!-- 头部信息 -->
         <div class="school-header">
           <div class="header-content">
@@ -159,6 +276,10 @@
                   <el-icon><User /></el-icon>
                   <span>主讲人：{{ lecture.speaker }}</span>
                 </div>
+                <div class="detail-item" v-if="lecture.boothNumber">
+                  <el-icon><Position /></el-icon>
+                  <span>摊位号：{{ lecture.boothNumber }}</span>
+                </div>
                 <div class="detail-item queue-item" v-if="lecture.queueCount > 0">
                   <el-icon><User /></el-icon>
                   <span class="queue-info">{{ lecture.queueCount }} 人排队</span>
@@ -188,6 +309,7 @@
           </p>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- 错误状态 -->
@@ -204,6 +326,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { Clock, View } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Warning, VideoPlay, ChatDotRound, Search, Star, Link, LocationInformation, Position, User, Calendar } from '@element-plus/icons-vue'
@@ -230,6 +353,8 @@ const loading = ref(true)
 const searchKeyword = ref('')
 const selectedDate = ref('全部')
 const selectedTimeSlot = ref('全部')
+const selectedSession = ref(null)
+const currentSession = ref(null)
 
 // 模拟学校数据库 - 这里我已经增加了多个宣讲场次
 const schoolsDatabase = ref([
@@ -261,103 +386,115 @@ const schoolsDatabase = ref([
         title: '体育场'
       }
     ],
-    videoLectures: [
+    consultationSessions: [
       {
-        id: 1,
-        universityName: '清华大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
-        title: '清华大学招生政策与专业介绍',
-        time: '2024年3月15日 09:00-11:00',
-        speaker: '清华大学招生办主任',
-        description: '详细介绍清华大学2024年招生计划、录取分数线、专业设置等重要信息，欢迎家长和学生参加。',
-        status: '即将开始',
-        statusClass: 'upcoming',
-        day: '15',
-        month: '3月',
-        queueCount: 28,
-        isRegistered: false,
-        timeSlot: 'morning'
+        sessionId: 'session_1',
+        title: '第一场：综合类院校专场',
+        time: '2024年3月15日 09:00-12:00',
+        status: '已结束',
+        description: '综合类高校招生政策解读',
+        universities: [
+          {
+            id: 1,
+            universityName: '清华大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
+            title: '清华大学招生政策与专业介绍',
+            time: '09:00-10:00',
+            speaker: '清华大学招生办主任',
+            description: '详细介绍清华大学2024年招生计划、录取分数线、专业设置等重要信息，欢迎家长和学生参加。',
+            status: '已结束',
+            statusClass: 'finished',
+            queueCount: 128,
+            boothNumber: 'A1'
+          },
+          {
+            id: 2,
+            universityName: '北京大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1002.jpg',
+            title: '北京大学优势学科与校园生活',
+            time: '10:30-11:30',
+            speaker: '北京大学招生组',
+            description: '重点介绍北京大学数学、物理、化学等优势学科的教学特色和竞赛成果，展示丰富多彩的校园生活。',
+            status: '已结束',
+            statusClass: 'finished',
+            queueCount: 95,
+            boothNumber: 'A2'
+          }
+        ]
       },
       {
-        id: 2,
-        universityName: '北京大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1002.jpg',
-        title: '北京大学优势学科与校园生活',
-        time: '2024年3月15日 19:00-20:30',
-        speaker: '北京大学招生组',
-        description: '重点介绍北京大学数学、物理、化学等优势学科的教学特色和竞赛成果，展示丰富多彩的校园生活。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '15',
-        month: '3月',
-        queueCount: 15,
-        isRegistered: true,
-        timeSlot: 'evening'
+        sessionId: 'session_2',
+        title: '第二场：理工类院校专场',
+        time: '2024年3月15日 14:00-17:00',
+        status: '已结束',
+        description: '理工科专业优势介绍',
+        universities: [
+          {
+            id: 3,
+            universityName: '复旦大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1003.jpg',
+            title: '复旦大学医学院专业介绍',
+            time: '14:00-15:00',
+            speaker: '复旦大学医学院教授',
+            description: '介绍复旦大学医学专业设置、培养模式、就业前景等，为有志于医学事业的学生提供指导。',
+            status: '已结束',
+            statusClass: 'finished',
+            queueCount: 78,
+            boothNumber: 'B1'
+          },
+          {
+            id: 4,
+            universityName: '浙江大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1004.jpg',
+            title: '浙江大学工科专业介绍',
+            time: '15:30-16:30',
+            speaker: '浙江大学工程学院教授',
+            description: '介绍浙江大学工科专业的学科优势、实验设施、就业方向等，为工科学生提供专业指导。',
+            status: '已结束',
+            statusClass: 'finished',
+            queueCount: 112,
+            boothNumber: 'B2'
+          }
+        ]
       },
       {
-        id: 3,
-        universityName: '复旦大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1003.jpg',
-        title: '复旦大学医学院专业介绍',
-        time: '2024年3月16日 10:00-11:30',
-        speaker: '复旦大学医学院教授',
-        description: '介绍复旦大学医学专业设置、培养模式、就业前景等，为有志于医学事业的学生提供指导。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '16',
-        month: '3月',
-        queueCount: 8,
-        isRegistered: false,
-        timeSlot: 'morning'
-      },
-      {
-        id: 4,
-        universityName: '浙江大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1004.jpg',
-        title: '浙江大学工科专业介绍',
-        time: '2024年3月16日 20:00-21:00',
-        speaker: '浙江大学工程学院教授',
-        description: '介绍浙江大学工科专业的学科优势、实验设施、就业方向等，为工科学生提供专业指导。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '16',
-        month: '3月',
-        queueCount: 22,
-        isRegistered: false,
-        timeSlot: 'evening'
-      },
-      {
-        id: 5,
-        universityName: '上海交通大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1005.jpg',
-        title: '上海交通大学国际项目介绍',
-        time: '2024年3月17日 15:00-16:30',
-        speaker: '上海交通大学国际合作处',
-        description: '介绍上海交大与海外名校的合作项目、交换生计划、双学位项目等国际交流机会。',
-        status: '即将开始',
-        statusClass: 'upcoming',
-        day: '17',
-        month: '3月',
-        queueCount: 31,
-        isRegistered: false,
-        timeSlot: 'afternoon'
-      },
-      {
-        id: 6,
-        universityName: '南京大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1006.jpg',
-        title: '南京大学人文社科专业咨询',
-        time: '2024年3月17日 21:00-22:00',
-        speaker: '南京大学文学院院长',
-        description: '在线咨询南京大学文学、历史、哲学等专业设置、课程安排、考研就业等信息。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '17',
-        month: '3月',
-        queueCount: 12,
-        isRegistered: true,
-        timeSlot: 'evening'
+        sessionId: 'session_3',
+        title: '第三场：国内外合作项目专场',
+        time: '2024年3月16日 09:00-12:00',
+        status: '正在进行',
+        description: '国际合作项目与交流机会介绍',
+        universities: [
+          {
+            id: 5,
+            universityName: '上海交通大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1005.jpg',
+            title: '上海交通大学国际项目介绍',
+            time: '09:00-10:30',
+            speaker: '上海交通大学国际合作处',
+            description: '介绍上海交大与海外名校的合作项目、交换生计划、双学位项目等国际交流机会。',
+            status: '咨询中',
+            statusClass: 'consulting',
+            queueCount: 31,
+            boothNumber: 'C1'
+          },
+          {
+            id: 6,
+            universityName: '南京大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1006.jpg',
+            title: '南京大学人文社科专业咨询',
+            time: '10:45-12:00',
+            speaker: '南京大学文学院院长',
+            description: '在线咨询南京大学文学、历史、哲学等专业设置、课程安排、考研就业等信息。',
+            status: '即将开始',
+            statusClass: 'upcoming',
+            queueCount: 12,
+            boothNumber: 'C2'
+          }
+        ]
       }
+    ],
+    videoLectures: [
+      // 保持原有数据作为兼容
     ],
     chatLectures: []
   },
@@ -389,39 +526,67 @@ const schoolsDatabase = ref([
         title: '运动场'
       }
     ],
-    videoLectures: [
+    consultationSessions: [
       {
-        id: 7,
-        universityName: '中山大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1007.jpg',
-        title: '中山大学医学专业优势介绍',
-        time: '2024年3月18日 14:00-15:30',
-        speaker: '中山大学医学院副院长',
-        description: '介绍中山大学临床医学、口腔医学等专业特色、教学资源、就业前景等。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '18',
-        month: '3月',
-        queueCount: 18,
-        isRegistered: false,
-        timeSlot: 'afternoon'
+        sessionId: 'session_4',
+        title: '第一场：珠三角地区高校专场',
+        time: '2024年3月18日 14:00-17:00',
+        status: '已结束',
+        description: '珠三角地区重点高校招生介绍',
+        universities: [
+          {
+            id: 7,
+            universityName: '中山大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1007.jpg',
+            title: '中山大学医学专业优势介绍',
+            time: '14:00-15:30',
+            speaker: '中山大学医学院副院长',
+            description: '介绍中山大学临床医学、口腔医学等专业特色、教学资源、就业前景等。',
+            status: '已结束',
+            statusClass: 'finished',
+            queueCount: 88,
+            boothNumber: 'A1'
+          },
+          {
+            id: 8,
+            universityName: '华南理工大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1008.jpg',
+            title: '华南理工大学工科创新实验班',
+            time: '15:30-17:00',
+            speaker: '华南理工大学教务处',
+            description: '介绍华南理工大学的工科实验班培养模式、创新项目、学科竞赛成绩等。',
+            status: '已结束',
+            statusClass: 'finished',
+            queueCount: 63,
+            boothNumber: 'A2'
+          }
+        ]
       },
       {
-        id: 8,
-        universityName: '华南理工大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1008.jpg',
-        title: '华南理工大学工科创新实验班',
-        time: '2024年3月20日 16:00-17:30',
-        speaker: '华南理工大学教务处',
-        description: '介绍华南理工大学的工科实验班培养模式、创新项目、学科竞赛成绩等。',
-        status: '即将开始',
-        statusClass: 'upcoming',
-        day: '20',
-        month: '3月',
-        queueCount: 33,
-        isRegistered: false,
-        timeSlot: 'afternoon'
+        sessionId: 'session_5',
+        title: '第二场：创新项目展示专场',
+        time: '2024年3月19日 09:00-12:00',
+        status: '正在进行',
+        description: '高校创新创业项目展示',
+        universities: [
+          {
+            id: 9,
+            universityName: '暨南大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1009.jpg',
+            title: '暨南大学创新创业项目',
+            time: '09:00-10:30',
+            speaker: '暨南大学创新创业学院',
+            description: '介绍暨南大学的学生创新创业项目、孵化平台和成功案例。',
+            status: '咨询中',
+            statusClass: 'consulting',
+            queueCount: 45,
+            boothNumber: 'B1'
+          }
+        ]
       }
+    ],
+    videoLectures: [
+      // 保持原有数据作为兼容
     ],
     chatLectures: []
   },
@@ -453,23 +618,45 @@ const schoolsDatabase = ref([
         title: '图书馆'
       }
     ],
-    videoLectures: [
+    consultationSessions: [
       {
-        id: 9,
-        universityName: '西安交通大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1009.jpg',
-        title: '西安交通大学能源动力专业答疑',
-        time: '2024年3月24日 19:00-20:00',
-        speaker: '西安交通大学能源学院教授',
-        description: '在线解答能源与动力工程专业的课程设置、研究方向、就业去向等问题。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '24',
-        month: '3月',
-        queueCount: 9,
-        isRegistered: false,
-        timeSlot: 'evening'
+        sessionId: 'session_6',
+        title: '第一场：西部地区高校专场',
+        time: '2024年3月24日 14:00-17:00',
+        status: '即将开始',
+        description: '西部地区重点高校招生咨询',
+        universities: [
+          {
+            id: 9,
+            universityName: '西安交通大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1009.jpg',
+            title: '西安交通大学能源动力专业答疑',
+            time: '14:00-15:30',
+            speaker: '西安交通大学能源学院教授',
+            description: '在线解答能源与动力工程专业的课程设置、研究方向、就业去向等问题。',
+            status: '即将开始',
+            statusClass: 'upcoming',
+            queueCount: 9,
+            boothNumber: 'A1'
+          },
+          {
+            id: 10,
+            universityName: '西北工业大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1010.jpg',
+            title: '西北工业大学航空航天专业',
+            time: '15:30-17:00',
+            speaker: '西北工业大学航天学院',
+            description: '介绍航空航天工程专业特色和就业前景。',
+            status: '即将开始',
+            statusClass: 'upcoming',
+            queueCount: 15,
+            boothNumber: 'A2'
+          }
+        ]
       }
+    ],
+    videoLectures: [
+      // 保持原有数据作为兼容
     ],
     chatLectures: []
   },
@@ -501,23 +688,32 @@ const schoolsDatabase = ref([
         title: '实验室'
       }
     ],
-    videoLectures: [
+    consultationSessions: [
       {
-        id: 10,
-        universityName: '同济大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1010.jpg',
-        title: '同济大学建筑城市规划专业',
-        time: '2024年3月25日 16:00-17:30',
-        speaker: '同济大学建筑学院教授',
-        description: '介绍同济大学建筑学、城乡规划等专业的教学特色和实践项目。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '25',
-        month: '3月',
-        queueCount: 24,
-        isRegistered: false,
-        timeSlot: 'afternoon'
+        sessionId: 'session_7',
+        title: '第一场：建筑类高校专场',
+        time: '2024年3月25日 14:00-17:00',
+        status: '即将开始',
+        description: '建筑规划类专业优势介绍',
+        universities: [
+          {
+            id: 10,
+            universityName: '同济大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1010.jpg',
+            title: '同济大学建筑城市规划专业',
+            time: '14:00-15:30',
+            speaker: '同济大学建筑学院教授',
+            description: '介绍同济大学建筑学、城乡规划等专业的教学特色和实践项目。',
+            status: '即将开始',
+            statusClass: 'upcoming',
+            queueCount: 24,
+            boothNumber: 'A1'
+          }
+        ]
       }
+    ],
+    videoLectures: [
+      // 保持原有数据作为兼容
     ],
     chatLectures: []
   },
@@ -549,39 +745,45 @@ const schoolsDatabase = ref([
         title: '图书馆'
       }
     ],
-    videoLectures: [
+    consultationSessions: [
       {
-        id: 11,
-        universityName: '北京航空航天大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1011.jpg',
-        title: '北航航空航天工程专业介绍',
-        time: '2024年3月19日 15:00-17:00',
-        speaker: '北航工程学院院长',
-        description: '介绍航空航天工程专业的课程设置、实验设施、就业前景等。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '19',
-        month: '3月',
-        queueCount: 37,
-        isRegistered: false,
-        timeSlot: 'afternoon'
-      },
-      {
-        id: 12,
-        universityName: '北京理工大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1012.jpg',
-        title: '北理工人工智能与计算机科学',
-        time: '2024年3月27日 14:00-16:00',
-        speaker: '北理工计算机学院教授',
-        description: '介绍人工智能、计算机科学等专业的学科优势和研究方向。',
-        status: '即将开始',
-        statusClass: 'upcoming',
-        day: '27',
-        month: '3月',
-        queueCount: 45,
-        isRegistered: true,
-        timeSlot: 'afternoon'
+        sessionId: 'session_8',
+        title: '第一场：北京地区高校专场',
+        time: '2024年3月19日 14:00-17:00',
+        status: '正在进行',
+        description: '北京地区重点高校招生咨询',
+        universities: [
+          {
+            id: 11,
+            universityName: '北京航空航天大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1011.jpg',
+            title: '北航航空航天工程专业介绍',
+            time: '14:00-15:30',
+            speaker: '北航工程学院院长',
+            description: '介绍航空航天工程专业的课程设置、实验设施、就业前景等。',
+            status: '咨询中',
+            statusClass: 'consulting',
+            queueCount: 37,
+            boothNumber: 'A1'
+          },
+          {
+            id: 12,
+            universityName: '北京理工大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1012.jpg',
+            title: '北理工人工智能与计算机科学',
+            time: '15:30-17:00',
+            speaker: '北理工计算机学院教授',
+            description: '介绍人工智能、计算机科学等专业的学科优势和研究方向。',
+            status: '即将开始',
+            statusClass: 'upcoming',
+            queueCount: 45,
+            boothNumber: 'A2'
+          }
+        ]
       }
+    ],
+    videoLectures: [
+      // 保持原有数据作为兼容
     ],
     chatLectures: []
   },
@@ -613,23 +815,45 @@ const schoolsDatabase = ref([
         title: '体育馆'
       }
     ],
-    videoLectures: [
+    consultationSessions: [
       {
-        id: 13,
-        universityName: '东南大学',
-        universityLogo: 'https://static-data.gaokao.cn/upload/logo/1013.jpg',
-        title: '东南大学建筑学专业答疑',
-        time: '2024年3月28日 16:00-17:00',
-        speaker: '东南大学建筑学院',
-        description: '在线解答建筑学专业课程设置、培养方案、就业方向等问题。',
-        status: '报名中',
-        statusClass: 'registering',
-        day: '28',
-        month: '3月',
-        queueCount: 11,
-        isRegistered: false,
-        timeSlot: 'afternoon'
+        sessionId: 'session_9',
+        title: '第一场：长三角地区高校专场',
+        time: '2024年3月28日 14:00-17:00',
+        status: '即将开始',
+        description: '长三角地区重点高校招生咨询',
+        universities: [
+          {
+            id: 13,
+            universityName: '东南大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1013.jpg',
+            title: '东南大学建筑学专业答疑',
+            time: '14:00-15:30',
+            speaker: '东南大学建筑学院',
+            description: '在线解答建筑学专业课程设置、培养方案、就业方向等问题。',
+            status: '即将开始',
+            statusClass: 'upcoming',
+            queueCount: 11,
+            boothNumber: 'A1'
+          },
+          {
+            id: 14,
+            universityName: '南京理工大学',
+            universityLogo: 'https://static-data.gaokao.cn/upload/logo/1014.jpg',
+            title: '南京理工大学工程类专业介绍',
+            time: '15:30-17:00',
+            speaker: '南京理工大学工程学院',
+            description: '介绍工科类专业设置和就业前景。',
+            status: '即将开始',
+            statusClass: 'upcoming',
+            queueCount: 8,
+            boothNumber: 'A2'
+          }
+        ]
       }
+    ],
+    videoLectures: [
+      // 保持原有数据作为兼容
     ],
     chatLectures: []
   }
@@ -650,6 +874,7 @@ const currentSchoolData = computed(() => {
         category: data.category || '',
         tags: data.tags || [],
         carouselSlides: data.carouselSlides || [],
+        consultationSessions: data.lectures.consultationSessions || [],
         videoLectures: data.lectures.videoLectures || [],
         chatLectures: data.lectures.chatLectures || [],
         website: data.website || ''
@@ -664,6 +889,7 @@ const currentSchoolData = computed(() => {
       category: data.category || '',
       tags: data.tags || [],
       carouselSlides: data.carouselSlides || [],
+      consultationSessions: data.consultationSessions || [],
       videoLectures: data.videoLectures || [],
       chatLectures: data.chatLectures || [],
       website: data.website || ''
@@ -683,6 +909,7 @@ const currentSchoolData = computed(() => {
     category: '',
     tags: [],
     carouselSlides: [],
+    consultationSessions: [],
     videoLectures: [],
     chatLectures: [],
     website: ''
@@ -691,6 +918,53 @@ const currentSchoolData = computed(() => {
 
 // 获取学校标签
 const schoolTags = computed(() => currentSchoolData.value.tags || [])
+
+// 场次分组计算属性
+const groupedSessions = computed(() => {
+  const sessions = currentSchoolData.value.consultationSessions || []
+
+  const groups = {
+    ongoing: [],    // 正在进行
+    upcoming: [],   // 即将开始
+    finished: []    // 已结束
+  }
+
+  sessions.forEach(session => {
+    switch (session.status) {
+      case '正在进行':
+        groups.ongoing.push(session)
+        break
+      case '即将开始':
+        groups.upcoming.push(session)
+        break
+      case '已结束':
+        groups.finished.push(session)
+        break
+    }
+  })
+
+  return groups
+})
+
+// 获取当前选中场次的高校列表
+const currentSessionUniversities = computed(() => {
+  if (!selectedSession.value) {
+    // 如果没有选中场次，显示所有场次的高校
+    const allUniversities = []
+    const sessions = currentSchoolData.value.consultationSessions || []
+    sessions.forEach(session => {
+      if (session.universities) {
+        allUniversities.push(...session.universities)
+      }
+    })
+    return allUniversities
+  }
+
+  const session = (currentSchoolData.value.consultationSessions || [])
+    .find(s => s.sessionId === selectedSession.value)
+
+  return session ? session.universities : []
+})
 
 // 筛选选项
 const availableDates = computed(() => {
@@ -717,10 +991,13 @@ const timeSlots = ref([
 ])
 
 const displayedLectures = computed(() => {
-  let lectures = currentSchoolData.value.videoLectures || []
+  // 优先使用场次的高校列表，如果没有场次数据则回退到原有的videoLectures
+  let lectures = currentSessionUniversities.value.length > 0
+    ? currentSessionUniversities.value
+    : currentSchoolData.value.videoLectures || []
 
-  // 日期筛选
-  if (selectedDate.value !== '全部') {
+  // 日期筛选（主要针对原有videoLectures）
+  if (selectedDate.value !== '全部' && currentSessionUniversities.value.length === 0) {
     lectures = lectures.filter(lecture => {
       if (lecture.day && lecture.month) {
         return `${lecture.month}${lecture.day}日` === selectedDate.value
@@ -729,8 +1006,8 @@ const displayedLectures = computed(() => {
     })
   }
 
-  // 时间段筛选
-  if (selectedTimeSlot.value !== '全部') {
+  // 时间段筛选（主要针对原有videoLectures）
+  if (selectedTimeSlot.value !== '全部' && currentSessionUniversities.value.length === 0) {
     lectures = lectures.filter(lecture => {
       if (lecture.timeSlot) {
         return lecture.timeSlot === selectedTimeSlot.value
@@ -801,6 +1078,13 @@ const filterByTimeSlot = (timeSlot) => {
 
 const handleSearch = () => {
   // 搜索逻辑在计算属性中处理
+}
+
+// 切换到指定场次
+const switchToSession = (session) => {
+  selectedSession.value = session.sessionId
+  currentSession.value = session
+  console.log('切换到场次:', session.title)
 }
 
 const handleWebsite = () => {
@@ -910,6 +1194,222 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
+#app .main-container {
+  margin-left: 0;
+}
+
+/* 主容器布局 */
+.main-container {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+@media (max-width: 1024px) {
+  .main-container {
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 8px;
+  }
+
+  .left-sidebar {
+    order: 2;
+  }
+
+  .right-section {
+    order: 1;
+  }
+}
+
+/* 左侧边栏 */
+.left-sidebar {
+  position: sticky;
+  top: 20px;
+  height: fit-content;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .left-sidebar {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+/* 场次安排区域 */
+.schedule-section {
+  background-color: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.schedule-header {
+  padding: 20px;
+  border-bottom: 1px solid #F0F0F0;
+  background: linear-gradient(135deg, #FF7800, #FF9500);
+  color: white;
+}
+
+.schedule-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 场次组 */
+.schedule-group {
+  margin-bottom: 16px;
+}
+
+.schedule-group:last-child {
+  margin-bottom: 0;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px 16px;
+  background-color: #FAFAFA;
+}
+
+.group-header h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.group-count {
+  font-size: 12px;
+  color: #666666;
+  background-color: #F0F0F0;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+/* 场次卡片 */
+.schedule-cards {
+  padding: 8px;
+}
+
+.schedule-card {
+  background-color: #F8F9FA;
+  border: 1px solid #E9ECEF;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+}
+
+.schedule-card:hover {
+  background-color: #FFF8F0;
+  border-color: #FF7800;
+  transform: translateX(2px);
+}
+
+.schedule-card.current {
+  background-color: #FFF8F0;
+  border-color: #FF7800;
+  border-left-color: #FF7800;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.15);
+}
+
+.schedule-card:last-child {
+  margin-bottom: 0;
+}
+
+.session-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333333;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.session-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.session-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #666666;
+}
+
+.session-time .el-icon {
+  font-size: 14px;
+  color: #FF7800;
+}
+
+.session-description {
+  font-size: 11px;
+  color: #888888;
+  line-height: 1.3;
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 显示全部按钮 */
+.show-all-section {
+  padding: 16px;
+  border-top: 1px solid #F0F0F0;
+}
+
+.show-all-btn {
+  width: 100%;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #FF7800, #FF9500);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.show-all-btn:hover {
+  background: linear-gradient(135deg, #FF9500, #FFB800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.3);
+}
+
+/* 右侧内容区 */
+.right-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 /* 加载状态 */
 .loading-container {
   display: flex;
@@ -933,24 +1433,6 @@ onUnmounted(() => {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-@media (min-width: 640px) {
-  .container {
-    padding: 24px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container {
-    padding: 32px;
-  }
 }
 
 /* 学校卡片 */
@@ -1257,6 +1739,11 @@ onUnmounted(() => {
 .lecture-status.registering {
   background-color: #E6F7E6;
   color: #52C41A;
+}
+
+.lecture-status.consulting {
+  background-color: #FFF4E6;
+  color: #FF7800;
 }
 
 .lecture-status.finished {
