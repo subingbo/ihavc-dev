@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@/utils/publicRequest'
 
 // 查询宣讲会列表
 export function listLecture(query) {

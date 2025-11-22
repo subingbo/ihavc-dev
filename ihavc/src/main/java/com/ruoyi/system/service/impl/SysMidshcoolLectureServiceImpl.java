@@ -90,4 +90,64 @@ public class SysMidshcoolLectureServiceImpl implements ISysMidshcoolLectureServi
     {
         return sysMidshcoolLectureMapper.deleteSysMidshcoolLectureById(id);
     }
+
+    /**
+     * 按分钟时间查询中学在线咨询会信息
+     *
+     * @param minuteTime 分钟时间字符串（格式：yyyy-MM-dd HH:mm）
+     * @return 中学在线咨询会信息集合
+     */
+    @Override
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByMinuteTime(String minuteTime)
+    {
+        return sysMidshcoolLectureMapper.selectSysMidshcoolLectureByMinuteTime(minuteTime);
+    }
+
+    /**
+     * 按时间范围查询中学在线咨询会信息（精确到分钟）
+     *
+     * @param sysMidshcoolLecture 包含开始时间和结束时间的查询对象
+     * @return 中学在线咨询会信息集合
+     */
+    @Override
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByTimeRange(SysMidshcoolLecture sysMidshcoolLecture)
+    {
+        return sysMidshcoolLectureMapper.selectSysMidshcoolLectureByTimeRange(sysMidshcoolLecture);
+    }
+
+    /**
+     * 查询当前分钟的中学在线咨询会信息
+     *
+     * @return 中学在线咨询会信息集合
+     */
+    @Override
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByCurrentMinute()
+    {
+        return sysMidshcoolLectureMapper.selectSysMidshcoolLectureByCurrentMinute();
+    }
+
+    /**
+     * 按开始时间查询中学在线咨询会信息（精确到分钟）
+     *
+     * @param startTime 开始时间
+     * @return 中学在线咨询会信息集合
+     */
+    @Override
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByStartTime(String startTime)
+    {
+        return sysMidshcoolLectureMapper.selectSysMidshcoolLectureByStartTime(startTime);
+    }
+
+    /**
+     * 按结束时间查询中学在线咨询会信息（精确到分钟）
+     *
+     * @param endTime 结束时间
+     * @return 中学在线咨询会信息集合
+     */
+    @Override
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByEndTime(String endTime)
+    {
+        return sysMidshcoolLectureMapper.selectSysMidshcoolLectureByEndTime(endTime);
+    }
+
 }

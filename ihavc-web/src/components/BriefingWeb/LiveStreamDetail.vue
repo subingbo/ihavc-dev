@@ -11,7 +11,7 @@
       <div class="left-sidebar">
         <div class="schedule-section">
           <div class="schedule-header">
-            <h3>直播安排</h3>
+            <!-- <h3>直播安排</h3> -->
             <div class="institution-info">
               <img :src="streamData.logo" :alt="streamData.institution" class="institution-logo">
               <span class="institution-name">{{ streamData.institution }}</span>

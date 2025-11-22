@@ -58,4 +58,43 @@ public interface ISysMidshcoolLectureService
      * @return 结果
      */
     public int deleteSysMidshcoolLectureById(Long id);
+
+    /**
+     * 按分钟时间查询中学在线咨询会信息
+     *
+     * @param minuteTime 分钟时间字符串（格式：yyyy-MM-dd HH:mm）
+     * @return 中学在线咨询会信息集合
+     */
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByMinuteTime(String minuteTime);
+
+    /**
+     * 按时间范围查询中学在线咨询会信息（精确到分钟）
+     *
+     * @param sysMidshcoolLecture 包含开始时间和结束时间的查询对象
+     * @return 中学在线咨询会信息集合
+     */
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByTimeRange(SysMidshcoolLecture sysMidshcoolLecture);
+
+    /**
+     * 查询当前分钟的中学在线咨询会信息
+     *
+     * @return 中学在线咨询会信息集合
+     */
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByCurrentMinute();
+
+    /**
+     * 按开始时间查询中学在线咨询会信息（精确到分钟）
+     *
+     * @param startTime 开始时间
+     * @return 中学在线咨询会信息集合
+     */
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByStartTime(String startTime);
+
+    /**
+     * 按结束时间查询中学在线咨询会信息（精确到分钟）
+     *
+     * @param endTime 结束时间
+     * @return 中学在线咨询会信息集合
+     */
+    public List<SysMidshcoolLecture> selectSysMidshcoolLectureByEndTime(String endTime);
 }

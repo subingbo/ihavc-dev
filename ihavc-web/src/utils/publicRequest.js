@@ -17,15 +17,24 @@ const service = axios.create({
 })
 
 // request拦截器
-service.interceptors.request.use(config => {
-  // 开放接口不需要token，不添加Authorization头
-  // 注意：可以通过config.headers.isToken = true来强制携带token（如果需要的话）
-  const isToken = (config.headers || {}).isToken === true
+service.interceptors.request.use(async config => {
+  // 开放接口默认不需要token，但是如果有token也会携带
+  // 注意：可以通过config.headers.isToken = false来强制不携带token
 
-  // 如果明确要求携带token，则检查并添加
-  if (isToken && getToken()) {
-    const { getToken } = await import('@/utils/auth')
-    config.headers['Authorization'] = 'Bearer ' + getToken()
+  const isNoToken = (config.headers || {}).isToken === false
+
+  // 如果没有明确禁止携带token，则检查并添加
+  if (!isNoToken) {
+    try {
+      const { getToken } = await import('@/utils/auth')
+      const token = getToken()
+      if (token) {
+        config.headers['Authorization'] = 'Bearer ' + token
+      }
+    } catch (error) {
+      // 如果获取token失败，继续请求但不携带token
+      console.log('获取token失败，继续请求')
+    }
   }
 
   // get请求映射params参数
@@ -44,31 +53,34 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
-    // 未设置状态码则默认成功状态
-    const code = res.data.code || 200
-    // 获取错误信息
-    const msg = errorCode[code] || res.data.msg || errorCode['default']
-    // 二进制数据则直接返回
-    if (res.request.responseType ===  'blob' || res.request.responseType ===  'arraybuffer') {
-      return res.data
-    }
-    if (code === 401) {
-      // 对于开放接口，401错误不应该触发重新登录逻辑
-      ElMessage({ message: '接口访问权限受限', type: 'error' })
-      return Promise.reject('接口访问权限受限')
-    } else if (code === 500) {
-      ElMessage({ message: msg, type: 'error' })
-      return Promise.reject(new Error(msg))
-    } else if (code === 601) {
-      ElMessage({ message: msg, type: 'warning' })
-      return Promise.reject(new Error(msg))
-    } else if (code !== 200) {
-      ElNotification.error({ title: msg })
-      return Promise.reject('error')
-    } else {
-      return  Promise.resolve(res.data)
-    }
-  },
+  // 未设置状态码则默认成功状态
+  // console.log(res);
+
+  const code = res.data.code || 0
+  // console.log(code);
+  // 获取错误信息
+  const msg = errorCode[code] || res.data.msg || errorCode['default']
+  // 二进制数据则直接返回
+  if (res.request.responseType === 'blob' || res.request.responseType === 'arraybuffer') {
+    return res.data
+  }
+  if (code === 401) {
+    // 对于开放接口，401错误不应该触发重新登录逻辑
+    ElMessage({ message: '接口访问权限受限', type: 'error' })
+    return Promise.reject(res)
+  } else if (code === 500) {
+    ElMessage({ message: msg, type: 'error' })
+    return Promise.reject(res)
+  } else if (code === 601) {
+    ElMessage({ message: msg, type: 'warning' })
+    return Promise.reject(res)
+  } else if (code !== 200) {
+    ElNotification.error({ title: msg })
+    return Promise.reject('error')
+  } else {
+    return Promise.resolve(res.data)
+  }
+},
   error => {
     console.log('err' + error)
     let { message } = error
@@ -85,7 +97,7 @@ service.interceptors.response.use(res => {
 )
 
 // 通用下载方法
-export function download(url, params, filename, config) {
+export async function download(url, params, filename, config) {
   const { ElLoading } = await import('element-plus')
   const { saveAs } = await import('file-saver')
 
