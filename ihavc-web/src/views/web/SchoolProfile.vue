@@ -48,20 +48,7 @@
               <!-- 查看模式 -->
               <div v-if="!isEditing" class="info-display">
                 <div class="school-overview">
-                  <!-- 学校标识展示区域 -->
-                  <div class="school-badge-section">
-                    <div class="school-badge-display">
-                      <div class="badge-preview">
-                        <div v-if="schoolInfo.badge" class="badge-image">
-                          <img :src="schoolInfo.badge" alt="学校标识" />
-                        </div>
-                        <div v-else class="badge-placeholder">
-                          <el-icon><School /></el-icon>
-                          <span>暂无学校标识</span>
-                        </div>
-                      </div>
-                    </div>
-                    
+                  <div class="school-header">
                     <div class="school-info-basic">
                       <h3 class="school-name">{{ schoolInfo.name || '未设置学校名称' }}</h3>
                       <div class="school-meta">
@@ -81,27 +68,6 @@
                     <div class="detail-section">
                       <h4 class="detail-title">
                         <el-icon><User /></el-icon>
-                        基本信息
-                      </h4>
-                      <div class="detail-content">
-                        <div class="detail-item">
-                          <div class="detail-label">学校名称</div>
-                          <div class="detail-value">{{ schoolInfo.name || '未设置' }}</div>
-                        </div>
-                        <div class="detail-item">
-                          <div class="detail-label">学校代码</div>
-                          <div class="detail-value">{{ schoolInfo.code || '未设置' }}</div>
-                        </div>
-                        <div class="detail-item">
-                          <div class="detail-label">所在地区</div>
-                          <div class="detail-value">{{ schoolInfo.region || '未设置' }}</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="detail-section">
-                      <h4 class="detail-title">
-                        <el-icon><Phone /></el-icon>
                         联系信息
                       </h4>
                       <div class="detail-content">
@@ -134,7 +100,7 @@
 
                     <div class="detail-section">
                       <h4 class="detail-title">
-                        <el-icon><Promotion /></el-icon>
+                        <el-icon><ChatDotRound /></el-icon>
                         毕业生情况
                       </h4>
                       <div class="detail-content">
@@ -150,46 +116,6 @@
               <!-- 编辑模式 -->
               <div v-if="isEditing" class="info-card">
                 <div class="info-form">
-                  <!-- 学校标识上传区域 -->
-                  <div class="badge-upload-section">
-                    <div class="upload-header">
-                      <h4 class="upload-title">学校标识</h4>
-                      <span class="upload-tip">建议尺寸：200×200px，支持 JPG、PNG 格式</span>
-                    </div>
-                    <div class="upload-content">
-                      <div class="upload-preview">
-                        <div v-if="schoolInfo.badge" class="badge-preview">
-                          <img :src="schoolInfo.badge" alt="学校标识" />
-                          <div class="badge-actions">
-                            <el-button type="danger" size="small" @click="handleDeleteBadge">
-                              <el-icon><Delete /></el-icon>
-                              删除
-                            </el-button>
-                          </div>
-                        </div>
-                        <div v-else class="upload-placeholder">
-                          <el-icon><School /></el-icon>
-                          <span>点击上传学校标识</span>
-                          <input
-                              ref="fileInput"
-                              type="file"
-                              accept="image/*"
-                              @change="handleFileSelect"
-                              style="display: none"
-                          />
-                          <el-button type="primary" @click="triggerUpload">
-                            <el-icon><Upload /></el-icon>
-                            选择图片
-                          </el-button>
-                        </div>
-                      </div>
-                      <div v-if="tempFile" class="file-info">
-                        <span class="file-name">{{ tempFile.name }}</span>
-                        <el-button type="primary" size="small" @click="submitUpload">上传</el-button>
-                      </div>
-                    </div>
-                  </div>
-
                   <div class="form-row">
                     <div class="form-group">
                       <label class="form-label">中学名称</label>
@@ -283,22 +209,51 @@
               <div class="messages-header">
                 <h2 class="section-title">我的消息</h2>
                 <div class="messages-actions">
-                  <el-button
-                      type="primary"
-                      text
-                      @click="markAllAsRead"
-                      :disabled="unreadCount === 0"
-                  >
-                    全部标记为已读
-                  </el-button>
-                  <el-button
-                      type="danger"
-                      text
-                      @click="clearAllMessages"
-                      :disabled="messages.length === 0"
-                  >
-                    清空消息
-                  </el-button>
+                  <!-- 批量操作按钮 -->
+                  <div class="batch-actions" v-if="selectedMessages.length > 0">
+                    <el-button type="primary" @click="batchMarkAsRead">
+                      标记已读
+                    </el-button>
+                    <el-button type="info" @click="batchMarkAsUnread">
+                      标记未读
+                    </el-button>
+                    <el-button type="warning" @click="batchToggleImportant">
+                      {{ getBatchImportantText }}
+                    </el-button>
+                    <el-button type="danger" @click="batchDeleteMessages">
+                      批量删除
+                    </el-button>
+                    <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
+                    <el-button text @click="clearSelection">取消选择</el-button>
+                  </div>
+
+                  <!-- 单个操作按钮 -->
+                  <div v-else class="single-actions">
+                    <el-button
+                        type="primary"
+                        text
+                        @click="markAllAsRead"
+                        :disabled="unreadCount === 0"
+                    >
+                      全部标记为已读
+                    </el-button>
+                    <el-button
+                        type="info"
+                        text
+                        @click="markAllAsUnread"
+                        :disabled="messages.length === unreadCount"
+                    >
+                      全部标记为未读
+                    </el-button>
+                    <el-button
+                        type="danger"
+                        text
+                        @click="clearAllMessages"
+                        :disabled="messages.length === 0"
+                    >
+                      清空消息
+                    </el-button>
+                  </div>
                 </div>
               </div>
 
@@ -306,6 +261,10 @@
                 <div class="stat-item">
                   <span class="stat-label">未读消息</span>
                   <span class="stat-value unread">{{ unreadCount }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">重要消息</span>
+                  <span class="stat-value important">{{ importantCount }}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">总消息数</span>
@@ -318,81 +277,132 @@
                   <el-icon><ChatDotRound /></el-icon>
                   <p>暂无消息通知</p>
                 </div>
+
                 <div
                     v-else
                     v-for="message in messages"
                     :key="message.id"
                     class="message-item"
-                    :class="{ unread: !message.read, [message.type]: true }"
+                    :class="{
+                    read: message.read,
+                    unread: !message.read,
+                    [message.type]: true,
+                    important: message.important,
+                    selected: selectedMessages.includes(message.id)
+                  }"
                 >
+                  <!-- 选择框 -->
+                  <div class="message-checkbox">
+                    <el-checkbox
+                        v-model="selectedMessages"
+                        :label="message.id"
+                        @click.stop
+                    />
+                  </div>
+
                   <div class="message-icon">
                     <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
                     <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
                     <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
+                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
                     <el-icon v-else><Bell /></el-icon>
                   </div>
-                  <div class="message-content">
+
+                  <div class="message-content" @click="toggleMessageSelect(message.id)">
                     <div class="message-header">
-                      <span class="message-title">{{ message.title }}</span>
+                      <div class="message-title-wrapper">
+                        <!-- 重要标记 -->
+                        <el-icon
+                            v-if="message.important"
+                            class="important-icon"
+                            @click.stop="toggleImportant(message.id)"
+                        >
+                          <Star />
+                        </el-icon>
+                        <el-icon
+                            v-else
+                            class="not-important-icon"
+                            @click.stop="toggleImportant(message.id)"
+                        >
+                          <Star />
+                        </el-icon>
+                        <span class="message-title">{{ message.title }}</span>
+                      </div>
                       <span class="message-time">{{ message.time }}</span>
                     </div>
                     <div class="message-body">
                       {{ message.content }}
                     </div>
                   </div>
+
+                  <!-- 操作按钮区域 - 悬停时显示 -->
                   <div class="message-actions">
-                    <div class="action-buttons" v-if="!message.read">
-                      <el-tooltip content="标记已读" placement="top">
-                        <el-button
-                            type="primary"
-                            text
-                            size="small"
-                            @click="markAsRead(message.id)"
-                        >
-                          <el-icon><Bell /></el-icon>
-                        </el-button>
-                      </el-tooltip>
+                    <!-- 单个消息操作按钮 -->
+                    <div class="action-buttons">
                       <el-button
+                          v-if="!message.read"
                           type="success"
                           size="small"
-                          @click="approveMessage(message.id)"
-                          class="approve-btn"
+                          @click="markAsRead(message.id)"
+                          class="read-btn"
                       >
-                        <el-icon><CircleCheck /></el-icon>
-                        通过
+                        标记已读
                       </el-button>
                       <el-button
-                          type="danger"
+                          v-else
+                          type="info"
                           size="small"
-                          @click="rejectMessage(message.id)"
-                          class="reject-btn"
+                          @click="markAsUnread(message.id)"
+                          class="unread-btn"
                       >
-                        <el-icon><CircleClose /></el-icon>
-                        拒绝
+                        标记未读
                       </el-button>
+
+                      <div v-if="!message.read && (message.type === 'reservation' || message.type === 'lecture')" class="review-buttons">
+                        <el-button
+                            type="success"
+                            size="small"
+                            @click="approveMessage(message.id)"
+                            class="approve-btn"
+                        >
+                          通过
+                        </el-button>
+                        <el-button
+                            type="danger"
+                            size="small"
+                            @click="rejectMessage(message.id)"
+                            class="reject-btn"
+                        >
+                          拒绝
+                        </el-button>
+                      </div>
                     </div>
-                    <div class="hover-actions">
-                      <el-tooltip content="回复" placement="top">
+
+                    <!-- 回复按钮 - 悬停显示 -->
+                    <div class="reply-action">
+                      <el-tooltip content="回复消息" placement="top">
                         <el-button
                             type="primary"
                             text
                             size="small"
                             @click="openReplyDialog(message)"
                             class="reply-btn"
-                        >
-                          <el-icon><ChatDotRound /></el-icon>
-                        </el-button>
+                            :icon="ChatDotRound"
+                        />
                       </el-tooltip>
-                      <el-tooltip content="删除" placement="top">
+                    </div>
+
+                    <!-- 删除按钮 - 悬停显示 -->
+                    <div class="delete-action">
+                      <el-tooltip content="删除消息" placement="top">
                         <el-button
                             type="danger"
                             text
                             size="small"
                             @click="deleteMessage(message.id)"
                             class="delete-btn"
-                        >
-                          <el-icon><CircleClose /></el-icon>
-                        </el-button>
+                            :icon="Delete"
+                        />
                       </el-tooltip>
                     </div>
                   </div>
@@ -400,55 +410,49 @@
               </div>
             </div>
 
+            <!-- 回复对话框 -->
+            <el-dialog
+                v-model="replyDialogVisible"
+                title="回复消息"
+                width="500px"
+                :before-close="cancelReply"
+            >
+              <div class="reply-dialog">
+                <div class="original-message">
+                  <h4>原消息：</h4>
+                  <p>{{ currentReplyMessage?.content }}</p>
+                </div>
+                <div class="reply-input">
+                  <el-input
+                      v-model="replyContent"
+                      type="textarea"
+                      :rows="4"
+                      placeholder="请输入回复内容..."
+                      maxlength="500"
+                      show-word-limit
+                  />
+                </div>
+              </div>
+              <template #footer>
+                <span class="dialog-footer">
+                  <el-button @click="cancelReply">取消</el-button>
+                  <el-button type="primary" @click="submitReply">
+                    发送回复
+                  </el-button>
+                </span>
+              </template>
+            </el-dialog>
+
             </div>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- 回复消息对话框 -->
-  <el-dialog
-    v-model="replyDialogVisible"
-    title="回复消息"
-    width="500px"
-    :before-close="cancelReply"
-  >
-    <div class="reply-dialog-content">
-      <div v-if="replyingMessage" class="original-message">
-        <h4>原消息：</h4>
-        <div class="message-preview">
-          <p><strong>标题：</strong>{{ replyingMessage.title }}</p>
-          <p><strong>内容：</strong>{{ replyingMessage.content }}</p>
-          <p><strong>时间：</strong>{{ replyingMessage.time }}</p>
-        </div>
-      </div>
-      
-      <div class="reply-input">
-        <el-input
-          v-model="replyContent"
-          type="textarea"
-          :rows="4"
-          placeholder="请输入回复内容..."
-          maxlength="500"
-          show-word-limit
-        />
-      </div>
-    </div>
-    
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="cancelReply">取消</el-button>
-        <el-button type="primary" @click="submitReply">
-          发送回复
-        </el-button>
-      </span>
-    </template>
-  </el-dialog>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
   ChatDotRound,
@@ -458,10 +462,9 @@ import {
   CircleCheck,
   CircleClose,
   Edit,
-  School,
-  Phone,
-  Promotion,
-  Upload,
+  VideoCamera,
+  Microphone,
+  Star,
   Delete
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
@@ -475,11 +478,6 @@ const activeMenu = ref('profile')
 // 编辑状态
 const isEditing = ref(false)
 
-// 文件上传相关状态
-const tempFile = ref(null)
-const fileInput = ref(null)
-const originalInfo = ref({})
-
 // 备份中学信息，用于取消编辑时恢复
 const schoolInfoBackup = ref({})
 
@@ -492,35 +490,58 @@ const schoolInfo = reactive({ ...schoolProfileData.schoolInfo })
 // 消息数据 - 从用户存储获取
 const messages = computed(() => userStore.messages)
 
-// 回复相关状态
+// 消息相关状态变量
+const selectedMessages = ref([])
 const replyDialogVisible = ref(false)
+const currentReplyMessage = ref(null)
 const replyContent = ref('')
-const replyingMessage = ref(null)
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
 
+// 重要消息统计
+const importantCount = computed(() => {
+  return messages.value.filter(msg => msg.important).length
+})
+
+// 批量操作按钮文本动态计算
+const getBatchImportantText = computed(() => {
+  const selectedImportantCount = messages.value
+    .filter(msg => selectedMessages.value.includes(msg.id) && msg.important)
+    .length
+  
+  if (selectedImportantCount === 0) {
+    return '标记为重要'
+  } else if (selectedImportantCount === selectedMessages.value.length) {
+    return '取消重要标记'
+  } else {
+    return '切换重要标记'
+  }
+})
+
 
 
 // 消息处理方法
-const approveMessage = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已通过')
-}
 
-const rejectMessage = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已拒绝')
-}
-
+// 单个消息操作方法
 const markAsRead = (messageId) => {
   userStore.markMessageAsRead(messageId)
   ElMessage.success('消息已标记为已读')
 }
 
+const markAsUnread = (messageId) => {
+  userStore.markMessageAsUnread(messageId)
+  ElMessage.success('消息已标记为未读')
+}
+
 const markAllAsRead = () => {
   userStore.markAllMessagesAsRead()
   ElMessage.success('所有消息已标记为已读')
+}
+
+const markAllAsUnread = () => {
+  userStore.markAllMessagesAsUnread()
+  ElMessage.success('所有消息已标记为未读')
 }
 
 const deleteMessage = (messageId) => {
@@ -545,9 +566,91 @@ const clearAllMessages = () => {
   })
 }
 
+// 批量操作方法
+const toggleMessageSelect = (messageId) => {
+  const index = selectedMessages.value.indexOf(messageId)
+  if (index > -1) {
+    selectedMessages.value.splice(index, 1)
+  } else {
+    selectedMessages.value.push(messageId)
+  }
+}
+
+const clearSelection = () => {
+  selectedMessages.value = []
+}
+
+const batchMarkAsRead = () => {
+  selectedMessages.value.forEach(messageId => {
+    userStore.markMessageAsRead(messageId)
+  })
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
+  clearSelection()
+}
+
+const batchMarkAsUnread = () => {
+  selectedMessages.value.forEach(messageId => {
+    userStore.markMessageAsUnread(messageId)
+  })
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
+  clearSelection()
+}
+
+const batchToggleImportant = () => {
+  const selectedImportantCount = messages.value
+    .filter(msg => selectedMessages.value.includes(msg.id) && msg.important)
+    .length
+  
+  const shouldMarkImportant = selectedImportantCount === 0
+  
+  selectedMessages.value.forEach(messageId => {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      userStore.toggleMessageImportant(messageId)
+    }
+  })
+  
+  ElMessage.success(`已${shouldMarkImportant ? '标记' : '取消'} ${selectedMessages.value.length} 条消息为重要`)
+  clearSelection()
+}
+
+const batchDeleteMessages = () => {
+  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    selectedMessages.value.forEach(messageId => {
+      userStore.deleteMessage(messageId)
+    })
+    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
+    clearSelection()
+  })
+}
+
+// 重要标记切换方法
+const toggleImportant = (messageId) => {
+  userStore.toggleMessageImportant(messageId)
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    ElMessage.success(`消息已${message.important ? '标记' : '取消'}为重要`)
+  }
+}
+
+// 宣讲相关操作方法
+const approveMessage = (messageId) => {
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('申请已通过')
+}
+
+const rejectMessage = (messageId) => {
+  userStore.markMessageAsRead(messageId)
+  ElMessage.success('申请已拒绝')
+}
+
 // 回复相关方法
 const openReplyDialog = (message) => {
-  replyingMessage.value = message
+  currentReplyMessage.value = message
   replyContent.value = ''
   replyDialogVisible.value = true
 }
@@ -558,22 +661,23 @@ const submitReply = () => {
     return
   }
   
-  userStore.replyToMessage(replyingMessage.value.id, replyContent.value)
+  // 模拟回复发送
   ElMessage.success('回复发送成功')
-  cancelReply()
+  replyDialogVisible.value = false
+  replyContent.value = ''
+  currentReplyMessage.value = null
 }
 
 const cancelReply = () => {
   replyDialogVisible.value = false
   replyContent.value = ''
-  replyingMessage.value = null
+  currentReplyMessage.value = null
 }
 
 // 开始编辑
 const startEditing = () => {
   // 备份当前中学信息
   schoolInfoBackup.value = JSON.parse(JSON.stringify(schoolInfo))
-  originalInfo.value = JSON.parse(JSON.stringify(schoolInfo))
   isEditing.value = true
 }
 
@@ -581,79 +685,20 @@ const startEditing = () => {
 const cancelEditing = () => {
   // 恢复备份的中学信息
   Object.assign(schoolInfo, schoolInfoBackup.value)
-  tempFile.value = null
   isEditing.value = false
   ElMessage.info('已取消编辑')
 }
 
-// 保存资料
 const saveProfile = () => {
-  if (tempFile.value) {
-    ElMessage.warning('请先上传选中的图片')
-    return
-  }
-  
   localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
   isEditing.value = false
-  tempFile.value = null
   ElMessage.success('中学资料保存成功')
-}
-
-// 触发文件上传
-const triggerUpload = () => {
-  fileInput.value?.click()
-}
-
-// 处理文件选择
-const handleFileSelect = (event) => {
-  const file = event.target.files[0]
-  if (file) {
-    if (file.size > 5 * 1024 * 1024) {
-      ElMessage.error('文件大小不能超过5MB')
-      return
-    }
-    if (!file.type.startsWith('image/')) {
-      ElMessage.error('请选择图片文件')
-      return
-    }
-    tempFile.value = file
-  }
-}
-
-// 提交上传
-const submitUpload = () => {
-  if (!tempFile.value) {
-    ElMessage.warning('请先选择图片')
-    return
-  }
-  
-  // 模拟上传过程
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    schoolInfo.badge = e.target.result
-    tempFile.value = null
-    ElMessage.success('学校标识上传成功')
-  }
-  reader.readAsDataURL(tempFile.value)
-}
-
-// 删除标识
-const handleDeleteBadge = () => {
-  ElMessageBox.confirm('确定要删除学校标识吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    schoolInfo.badge = ''
-    ElMessage.success('学校标识已删除')
-  })
 }
 
 const resetForm = () => {
   // 重置为备份数据
   if (Object.keys(schoolInfoBackup.value).length > 0) {
     Object.assign(schoolInfo, schoolInfoBackup.value)
-    tempFile.value = null
     ElMessage.info('已重置表单')
   }
 }
@@ -808,62 +853,12 @@ onMounted(() => {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
 }
 
-/* 学校标识展示区域 */
-.school-badge-section {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  padding: 32px;
+.school-header {
   background: #f8f9fa;
-  border-bottom: 1px solid #e5e5e5;
-}
-
-.school-badge-display {
-  flex-shrink: 0;
-}
-
-.badge-preview {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  border: 2px solid #e5e5e5;
-}
-
-.badge-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.badge-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 120px;
-  height: 120px;
-  border: 2px dashed #d9d9d9;
-  border-radius: 12px;
-  background: #fafafa;
-  color: #999;
-  gap: 8px;
-}
-
-.badge-placeholder .el-icon {
-  font-size: 32px;
-  color: #ccc;
-}
-
-.badge-placeholder span {
-  font-size: 12px;
+  color: #333333;
+  padding: 32px;
   text-align: center;
-}
-
-.school-info-basic {
-  flex: 1;
+  border-bottom: 1px solid #e5e5e5;
 }
 
 .school-name {
@@ -875,6 +870,7 @@ onMounted(() => {
 
 .school-meta {
   display: flex;
+  justify-content: center;
   gap: 32px;
   flex-wrap: wrap;
 }
@@ -882,6 +878,7 @@ onMounted(() => {
 .meta-item {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 4px;
 }
 
@@ -972,99 +969,6 @@ onMounted(() => {
   font-style: italic;
 }
 
-/* 编辑模式样式 */
-.badge-upload-section {
-  margin-bottom: 32px;
-  padding: 24px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e5e5e5;
-}
-
-.upload-header {
-  margin-bottom: 16px;
-}
-
-.upload-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin: 0 0 8px 0;
-}
-
-.upload-tip {
-  font-size: 12px;
-  color: #999;
-}
-
-.upload-content {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-}
-
-.upload-preview {
-  flex-shrink: 0;
-}
-
-.upload-preview .badge-preview {
-  width: 120px;
-  height: 120px;
-  margin-bottom: 12px;
-}
-
-.badge-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 8px;
-}
-
-.upload-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 120px;
-  height: 120px;
-  border: 2px dashed #d9d9d9;
-  border-radius: 12px;
-  background: #fafafa;
-  color: #999;
-  gap: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.upload-placeholder:hover {
-  border-color: #FF7800;
-  color: #FF7800;
-}
-
-.upload-placeholder .el-icon {
-  font-size: 32px;
-}
-
-.upload-placeholder span {
-  font-size: 12px;
-  text-align: center;
-}
-
-.file-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 6px;
-}
-
-.file-name {
-  font-size: 14px;
-  color: #333;
-  flex: 1;
-}
-
 .form-row {
   display: flex;
   gap: 24px;
@@ -1101,6 +1005,28 @@ onMounted(() => {
 }
 
 .messages-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 批量操作按钮区域 */
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: #f0f7ff;
+  border: 1px solid #1890ff;
+  border-radius: 8px;
+}
+
+.batch-actions .selected-count {
+  font-size: 14px;
+  color: #1890ff;
+  font-weight: 500;
+}
+
+.single-actions {
   display: flex;
   gap: 12px;
 }
@@ -1168,6 +1094,10 @@ onMounted(() => {
   color: #67C23A;
 }
 
+.stat-value.important {
+  color: #FF7800;
+}
+
 /* 消息列表 */
 .messages-list {
   display: flex;
@@ -1185,11 +1115,37 @@ onMounted(() => {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border-left: 4px solid #e5e7eb;
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .message-item:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   transform: translateY(-1px);
+}
+
+/* 消息选择框 */
+.message-checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* 消息项状态样式 */
+.message-item.selected {
+  background-color: #f0f7ff;
+  border-color: #1890ff;
+}
+
+.message-item.important {
+  border-left-color: #FF7800;
+}
+
+.message-item.selected.important {
+  background-color: #fff7e6;
+  border-color: #FF7800;
 }
 
 .message-item.unread {
@@ -1207,6 +1163,10 @@ onMounted(() => {
 
 .message-item.contact {
   border-left-color: #722ed1;
+}
+
+.message-item.lecture {
+  border-left-color: #13c2c2;
 }
 
 .message-item.cooperation {
@@ -1246,6 +1206,7 @@ onMounted(() => {
 .message-content {
   flex: 1;
   min-width: 0;
+  cursor: pointer;
 }
 
 .message-header {
@@ -1253,6 +1214,35 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
+}
+
+/* 消息标题区域 */
+.message-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 重要标记图标 */
+.important-icon {
+  color: #FF7800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.important-icon:hover {
+  transform: scale(1.2);
+}
+
+.not-important-icon {
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.not-important-icon:hover {
+  color: #FF7800;
+  transform: scale(1.2);
 }
 
 .message-title {
@@ -1283,11 +1273,38 @@ onMounted(() => {
   gap: 8px;
   flex-shrink: 0;
   align-items: flex-end;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.message-item:hover .message-actions {
+  opacity: 1;
 }
 
 .action-buttons {
   display: flex;
   gap: 8px;
+}
+
+/* 回复按钮样式 */
+.reply-action {
+  margin-top: 4px;
+}
+
+.reply-btn {
+  background-color: #1890ff;
+  border-color: #1890ff;
+  color: white;
+}
+
+.reply-btn:hover {
+  background-color: #40a9ff;
+  border-color: #40a9ff;
+}
+
+/* 删除按钮样式 */
+.delete-action {
+  margin-top: 4px;
 }
 
 .approve-btn {
@@ -1331,6 +1348,38 @@ onMounted(() => {
 .empty-state p {
   margin: 0;
   font-size: 16px;
+}
+
+/* 回复对话框样式 */
+.reply-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.original-message h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.original-message p {
+  margin: 0;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.reply-input {
+  margin-top: 8px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 
@@ -1518,67 +1567,6 @@ onMounted(() => {
   .section-title {
     font-size: 20px;
   }
-}
 
-/* 回复对话框样式 */
-.reply-dialog-content {
-  padding: 0 8px;
-}
-
-.original-message {
-  margin-bottom: 20px;
-  padding: 16px;
-  background-color: #f8f9fa;
-  border-radius: 6px;
-  border-left: 4px solid #FF7800;
-}
-
-.original-message h4 {
-  margin: 0 0 12px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #333;
-}
-
-.message-preview p {
-  margin: 4px 0;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.message-preview strong {
-  color: #666;
-  min-width: 50px;
-  display: inline-block;
-}
-
-.reply-input {
-  margin-top: 16px;
-}
-
-.reply-input :deep(.el-textarea__inner) {
-  resize: vertical;
-  min-height: 100px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-/* 消息操作区域样式 */
-.hover-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.hover-actions .el-button {
-  opacity: 0.7;
-  transition: opacity 0.3s ease;
-}
-
-.hover-actions .el-button:hover {
-  opacity: 1;
-}
+  }
 </style>

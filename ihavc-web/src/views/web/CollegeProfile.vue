@@ -48,282 +48,121 @@
           <div class="content-area">
             <!-- 学院资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
-              <div class="section-header">
-                <h2 class="section-title">学院资料</h2>
-                <el-button
-                    v-if="!isEditing"
-                    type="primary"
-                    @click="startEditing"
-                    class="edit-btn"
-                >
-                  <el-icon><Edit /></el-icon>
-                  编辑资料
-                </el-button>
-              </div>
-
-              <!-- 查看模式 -->
-              <div v-if="!isEditing" class="info-display">
-                <div class="college-overview">
-                  <!-- 学院标识展示 -->
-                  <div class="college-header">
-                    <div class="college-logo-section">
-                      <div class="logo-container">
-                        <img
-                            v-if="collegeInfo.logo"
-                            :src="collegeInfo.logo"
-                            alt="学院标识"
-                            class="college-logo"
-                        />
-                        <div v-else class="logo-placeholder">
-                          <el-icon><School /></el-icon>
-                          <span>暂无标识</span>
-                        </div>
-                      </div>
+              <h2 class="section-title">学院资料</h2>
+              <div class="info-card">
+                <div class="info-form">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">学院名称</label>
+                      <el-input
+                          v-model="collegeInfo.name"
+                          placeholder="请输入学院名称"
+                          clearable
+                      />
                     </div>
-                    <div class="college-title-section">
-                      <h3 class="college-name">{{ collegeInfo.name || '未设置学院名称' }}</h3>
-                      <div class="college-meta">
-                        <div class="meta-tag" v-if="collegeInfo.parentUniversity">
-                          {{ collegeInfo.parentUniversity }}
-                        </div>
-                        <div class="meta-tag" v-if="collegeInfo.region">
-                          {{ collegeInfo.region }}
-                        </div>
-                        <div class="meta-tag" v-if="collegeInfo.studentCount">
-                          学生: {{ collegeInfo.studentCount }}人
-                        </div>
-                      </div>
+                    <div class="form-group">
+                      <label class="form-label">学院代码</label>
+                      <el-input
+                          v-model="collegeInfo.code"
+                          placeholder="请输入学院代码"
+                          clearable
+                      />
                     </div>
                   </div>
-
-                  <div class="college-details">
-                    <div class="detail-section">
-                      <h4 class="detail-title">
-                        <el-icon><InfoFilled /></el-icon>
-                        基本信息
-                      </h4>
-                      <div class="detail-content">
-                        <div class="detail-grid">
-                          <div class="detail-item">
-                            <div class="detail-label">学院代码</div>
-                            <div class="detail-value">{{ collegeInfo.code || '未设置' }}</div>
-                          </div>
-                          <div class="detail-item">
-                            <div class="detail-label">所属大学</div>
-                            <div class="detail-value">{{ collegeInfo.parentUniversity || '未设置' }}</div>
-                          </div>
-                          <div class="detail-item">
-                            <div class="detail-label">学生人数</div>
-                            <div class="detail-value">{{ collegeInfo.studentCount || '未设置' }}</div>
-                          </div>
-                          <div class="detail-item">
-                            <div class="detail-label">教职工人数</div>
-                            <div class="detail-value">{{ collegeInfo.facultyCount || '未设置' }}</div>
-                          </div>
-                        </div>
-                      </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">所属大学</label>
+                      <el-input
+                          v-model="collegeInfo.parentUniversity"
+                          placeholder="请输入所属大学"
+                          clearable
+                      />
                     </div>
-
-                    <div class="detail-section">
-                      <h4 class="detail-title">
-                        <el-icon><Phone /></el-icon>
-                        联系信息
-                      </h4>
-                      <div class="detail-content">
-                        <div class="detail-grid">
-                          <div class="detail-item">
-                            <div class="detail-label">联系人</div>
-                            <div class="detail-value">{{ collegeInfo.contactPerson || '未设置' }}</div>
-                          </div>
-                          <div class="detail-item">
-                            <div class="detail-label">联系电话</div>
-                            <div class="detail-value">{{ collegeInfo.phone || '未设置' }}</div>
-                          </div>
-                          <div class="detail-item">
-                            <div class="detail-label">邮箱</div>
-                            <div class="detail-value">{{ collegeInfo.email || '未设置' }}</div>
-                          </div>
-                          <div class="detail-item">
-                            <div class="detail-label">所在地区</div>
-                            <div class="detail-value">{{ collegeInfo.region || '未设置' }}</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="detail-section">
-                      <h4 class="detail-title">
-                        <el-icon><ChatDotRound /></el-icon>
-                        学院简介
-                      </h4>
-                      <div class="detail-content">
-                        <div class="detail-text description-text">
-                          {{ collegeInfo.description || '暂无学院简介...' }}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="detail-section">
-                      <h4 class="detail-title">
-                        <el-icon><Promotion /></el-icon>
-                        特色专业
-                      </h4>
-                      <div class="detail-content">
-                        <div class="detail-text specialties-text">
-                          {{ collegeInfo.specialties || '暂无特色专业信息...' }}
-                        </div>
-                      </div>
+                    <div class="form-group">
+                      <label class="form-label">联系人</label>
+                      <el-input
+                          v-model="collegeInfo.contactPerson"
+                          placeholder="请输入联系人姓名"
+                          clearable
+                      />
                     </div>
                   </div>
-                </div>
-              </div>
-
-              <!-- 编辑模式 -->
-              <div v-if="isEditing" class="info-edit-form">
-                <!-- 学院标识上传区域 -->
-                <div class="badge-upload-section">
-                  <label class="form-label">学院标识</label>
-                  <div class="avatar-uploader" @click="triggerUpload">
-                    <!-- 优先显示预览图，然后才是已上传的logo -->
-                    <img v-if="collegeInfo.previewLogo" :src="collegeInfo.previewLogo" class="avatar" />
-                    <img v-else-if="collegeInfo.logo" :src="collegeInfo.logo" class="avatar" />
-                    <div v-else class="avatar-uploader-icon">
-                      <el-icon><Plus /></el-icon>
-                      <div>点击上传标识</div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">联系电话</label>
+                      <el-input
+                          v-model="collegeInfo.phone"
+                          placeholder="请输入联系电话"
+                          clearable
+                      />
                     </div>
-                    <input
-                        type="file"
-                        ref="fileInput"
-                        @change="handleFileSelect"
-                        accept=".jpg,.jpeg,.png,.gif"
-                        style="display: none"
-                    />
-                  </div>
-                  <div class="badge-actions">
-                    <el-button type="primary" @click="triggerUpload">选择图片</el-button>
-                    <el-button type="success" @click="submitUpload" :disabled="!tempFile">上传标识</el-button>
-                    <el-button type="danger" @click="handleDeleteBadge" v-if="collegeInfo.logo">删除标识</el-button>
-                    <div v-if="tempFile" class="file-info" style="color: #67c23a;">
-                      已选择: {{ tempFile.name }} ({{ (tempFile.size / 1024).toFixed(1) }}KB)
+                    <div class="form-group">
+                      <label class="form-label">邮箱</label>
+                      <el-input
+                          v-model="collegeInfo.email"
+                          placeholder="请输入邮箱"
+                          clearable
+                      />
                     </div>
                   </div>
-                </div>
-
-                <div class="info-card">
-                  <div class="info-form">
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">学院名称</label>
-                        <el-input
-                            v-model="collegeInfo.name"
-                            placeholder="请输入学院名称"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label">学院代码</label>
-                        <el-input
-                            v-model="collegeInfo.code"
-                            placeholder="请输入学院代码"
-                            clearable
-                        />
-                      </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">所在地区</label>
+                      <el-input
+                          v-model="collegeInfo.region"
+                          placeholder="请输入所在地区"
+                          clearable
+                      />
                     </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">所属大学</label>
-                        <el-input
-                            v-model="collegeInfo.parentUniversity"
-                            placeholder="请输入所属大学"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label">联系人</label>
-                        <el-input
-                            v-model="collegeInfo.contactPerson"
-                            placeholder="请输入联系人姓名"
-                            clearable
-                        />
-                      </div>
+                    <div class="form-group">
+                      <label class="form-label">学生人数</label>
+                      <el-input
+                          v-model="collegeInfo.studentCount"
+                          placeholder="请输入学生人数"
+                          clearable
+                      />
                     </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">联系电话</label>
-                        <el-input
-                            v-model="collegeInfo.phone"
-                            placeholder="请输入联系电话"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label">邮箱</label>
-                        <el-input
-                            v-model="collegeInfo.email"
-                            placeholder="请输入邮箱"
-                            clearable
-                        />
-                      </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">教职工人数</label>
+                      <el-input
+                          v-model="collegeInfo.facultyCount"
+                          placeholder="请输入教职工人数"
+                          clearable
+                      />
                     </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">所在地区</label>
-                        <el-input
-                            v-model="collegeInfo.region"
-                            placeholder="请输入所在地区"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label">学生人数</label>
-                        <el-input
-                            v-model="collegeInfo.studentCount"
-                            placeholder="请输入学生人数"
-                            clearable
-                        />
-                      </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group full-width">
+                      <label class="form-label">学院简介</label>
+                      <el-input
+                          v-model="collegeInfo.description"
+                          type="textarea"
+                          :rows="4"
+                          placeholder="请输入学院简介"
+                          maxlength="500"
+                          show-word-limit
+                      />
                     </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">教职工人数</label>
-                        <el-input
-                            v-model="collegeInfo.facultyCount"
-                            placeholder="请输入教职工人数"
-                            clearable
-                        />
-                      </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group full-width">
+                      <label class="form-label">特色专业</label>
+                      <el-input
+                          v-model="collegeInfo.specialties"
+                          type="textarea"
+                          :rows="3"
+                          placeholder="请输入特色专业，用逗号分隔"
+                          maxlength="200"
+                          show-word-limit
+                      />
                     </div>
-                    <div class="form-row">
-                      <div class="form-group full-width">
-                        <label class="form-label">学院简介</label>
-                        <el-input
-                            v-model="collegeInfo.description"
-                            type="textarea"
-                            :rows="4"
-                            placeholder="请输入学院简介"
-                            maxlength="500"
-                            show-word-limit
-                        />
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-group full-width">
-                        <label class="form-label">特色专业</label>
-                        <el-input
-                            v-model="collegeInfo.specialties"
-                            type="textarea"
-                            :rows="3"
-                            placeholder="请输入特色专业，用逗号分隔"
-                            maxlength="200"
-                            show-word-limit
-                        />
-                      </div>
-                    </div>
-                    <div class="form-actions">
-                      <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                      <el-button @click="cancelEditing">取消编辑</el-button>
-                      <el-button type="warning" @click="submitForApproval">提交大学审核</el-button>
-                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <el-button type="primary" @click="saveProfile">保存修改</el-button>
+                    <el-button @click="resetForm">重置</el-button>
+                    <el-button type="warning" @click="submitForApproval">提交大学审核</el-button>
                   </div>
                 </div>
               </div>
@@ -335,7 +174,7 @@
                 <h2 class="section-title">我的消息</h2>
                 <div class="messages-actions">
                   <!-- 批量操作按钮 -->
-                  <div class="batch-actions" v-if="selectedMessages.size > 0">
+                  <div class="batch-actions" v-if="selectedMessages.length > 0">
                     <el-button type="primary" @click="batchMarkAsRead">
                       标记已读
                     </el-button>
@@ -343,12 +182,12 @@
                       标记未读
                     </el-button>
                     <el-button type="warning" @click="batchToggleImportant">
-                      切换重要标记
+                      {{ getBatchImportantText }}
                     </el-button>
                     <el-button type="danger" @click="batchDeleteMessages">
                       批量删除
                     </el-button>
-                    <span class="selected-count">{{ batchActionText }}</span>
+                    <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
                     <el-button text @click="clearSelection">取消选择</el-button>
                   </div>
 
@@ -413,14 +252,14 @@
                     unread: !message.read,
                     [message.type]: true,
                     important: message.important,
-                    selected: selectedMessages.has(message.id)
+                    selected: selectedMessages.includes(message.id)
                   }"
                 >
                   <!-- 选择框 -->
                   <div class="message-checkbox">
                     <el-checkbox
-                        :model-value="selectedMessages.has(message.id)"
-                        @change="toggleMessageSelect(message.id)"
+                        v-model="selectedMessages"
+                        :label="message.id"
                         @click.stop
                     />
                   </div>
@@ -633,6 +472,39 @@
               </div>
             </div>
 
+            <!-- 回复对话框 -->
+            <el-dialog
+                v-model="replyDialogVisible"
+                title="回复消息"
+                width="500px"
+                :before-close="cancelReply"
+            >
+              <div class="reply-dialog">
+                <div class="original-message">
+                  <h4>原消息：</h4>
+                  <p>{{ currentReplyMessage?.content }}</p>
+                </div>
+                <div class="reply-input">
+                  <el-input
+                      v-model="replyContent"
+                      type="textarea"
+                      :rows="4"
+                      placeholder="请输入回复内容..."
+                      maxlength="500"
+                      show-word-limit
+                  />
+                </div>
+              </div>
+              <template #footer>
+                <span class="dialog-footer">
+                  <el-button @click="cancelReply">取消</el-button>
+                  <el-button type="primary" @click="submitReply">
+                    发送回复
+                  </el-button>
+                </span>
+              </template>
+            </el-dialog>
+
             <!-- 我的宣讲 -->
             <div v-if="activeMenu === 'lectures'" class="lectures-section">
               <h2 class="section-title">我的宣讲</h2>
@@ -696,50 +568,11 @@
         </div>
       </div>
     </div>
-
-    <!-- 回复消息对话框 -->
-    <el-dialog
-      v-model="replyDialogVisible"
-      title="回复消息"
-      width="500px"
-      :before-close="cancelReply"
-    >
-      <div class="reply-dialog-content">
-        <div v-if="replyingMessage" class="original-message">
-          <h4>原消息：</h4>
-          <div class="message-preview">
-            <p><strong>标题：</strong>{{ replyingMessage.title }}</p>
-            <p><strong>内容：</strong>{{ replyingMessage.content }}</p>
-            <p><strong>时间：</strong>{{ replyingMessage.time }}</p>
-          </div>
-        </div>
-        
-        <div class="reply-input">
-          <el-input
-            v-model="replyContent"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入回复内容..."
-            maxlength="500"
-            show-word-limit
-          />
-        </div>
-      </div>
-      
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="cancelReply">取消</el-button>
-          <el-button type="primary" @click="submitReply">
-            发送回复
-          </el-button>
-        </span>
-      </template>
-    </el-dialog>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
   ChatDotRound,
@@ -750,12 +583,8 @@ import {
   Bell,
   Plus,
   View,
-  Delete,
-  Edit,
-  School,
-  Phone,
-  Promotion,
-  Star
+  Star,
+  Delete
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -773,12 +602,6 @@ const userStore = useMockUserStore()
 // 学院信息 - 从JSON文件导入初始数据
 const collegeInfo = reactive({ ...collegeProfileData.collegeInfo })
 
-// 编辑模式相关状态
-const isEditing = ref(false)
-const tempFile = ref(null)
-const fileInput = ref(null)
-const originalInfo = ref({})
-
 // 消息数据 - 从用户存储获取
 const messages = computed(() => userStore.messages)
 
@@ -788,22 +611,32 @@ const booths = ref([...collegeBoothData.booths])
 // 宣讲数据 - 从JSON文件导入
 const lectures = ref([...collegeLectureData.lectures])
 
-// 回复相关状态
+// 消息相关状态变量
+const selectedMessages = ref([])
 const replyDialogVisible = ref(false)
+const currentReplyMessage = ref(null)
 const replyContent = ref('')
-const replyingMessage = ref(null)
-
-// 消息选择相关状态
-const selectedMessages = ref(new Set())
-const isSelecting = ref(false)
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
-const importantCount = computed(() => userStore.importantMessageCount)
-const totalMessageCount = computed(() => userStore.totalMessageCount)
 
-const batchActionText = computed(() => {
-  return `已选择 ${selectedMessages.value.size} 条消息`
+const importantCount = computed(() => {
+  return messages.value.filter(message => message.important).length
+})
+
+const getBatchImportantText = computed(() => {
+  const selectedImportantCount = messages.value
+    .filter(message => selectedMessages.value.includes(message.id) && message.important)
+    .length
+  const totalSelected = selectedMessages.value.length
+  
+  if (selectedImportantCount === 0) {
+    return '标记为重要'
+  } else if (selectedImportantCount === totalSelected) {
+    return '取消重要标记'
+  } else {
+    return '切换重要标记'
+  }
 })
 
 const approvedBoothsCount = computed(() => {
@@ -885,10 +718,15 @@ const deleteBooth = (id) => {
   })
 }
 
-// 其他方法
+// 消息操作方法
 const markAsRead = (messageId) => {
   userStore.markMessageAsRead(messageId)
   ElMessage.success('消息已标记为已读')
+}
+
+const markAsUnread = (messageId) => {
+  userStore.markMessageAsUnread(messageId)
+  ElMessage.success('消息已标记为未读')
 }
 
 const markAllAsRead = () => {
@@ -923,93 +761,106 @@ const clearAllMessages = () => {
   })
 }
 
-// 消息选择相关方法
+// 批量操作方法
 const toggleMessageSelect = (messageId) => {
-  if (selectedMessages.value.has(messageId)) {
-    selectedMessages.value.delete(messageId)
+  const index = selectedMessages.value.indexOf(messageId)
+  if (index > -1) {
+    selectedMessages.value.splice(index, 1)
   } else {
-    selectedMessages.value.add(messageId)
+    selectedMessages.value.push(messageId)
   }
 }
 
 const clearSelection = () => {
-  selectedMessages.value.clear()
-  isSelecting.value = false
+  selectedMessages.value = []
 }
 
 const batchMarkAsRead = () => {
-  if (selectedMessages.value.size === 0) {
-    ElMessage.warning('请先选择消息')
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请先选择要操作的消息')
     return
   }
   
-  userStore.batchMarkMessagesAsRead(Array.from(selectedMessages.value))
-  ElMessage.success(`已标记 ${selectedMessages.value.size} 条消息为已读`)
+  userStore.batchMarkMessagesAsRead(selectedMessages.value)
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
   clearSelection()
 }
 
 const batchMarkAsUnread = () => {
-  if (selectedMessages.value.size === 0) {
-    ElMessage.warning('请先选择消息')
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请先选择要操作的消息')
     return
   }
   
-  userStore.batchMarkMessagesAsUnread(Array.from(selectedMessages.value))
-  ElMessage.success(`已标记 ${selectedMessages.value.size} 条消息为未读`)
+  userStore.batchMarkMessagesAsUnread(selectedMessages.value)
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
   clearSelection()
 }
 
 const batchToggleImportant = () => {
-  if (selectedMessages.value.size === 0) {
-    ElMessage.warning('请先选择消息')
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请先选择要操作的消息')
     return
   }
   
-  userStore.batchToggleMessageImportant(Array.from(selectedMessages.value))
-  ElMessage.success(`已切换 ${selectedMessages.value.size} 条消息的重要标记`)
+  userStore.batchToggleMessagesImportant(selectedMessages.value)
+  ElMessage.success(`已切换 ${selectedMessages.value.length} 条消息的重要标记`)
   clearSelection()
 }
 
 const batchDeleteMessages = () => {
-  if (selectedMessages.value.size === 0) {
-    ElMessage.warning('请先选择消息')
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请先选择要删除的消息')
     return
   }
   
-  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.size} 条消息吗？`, '提示', {
+  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '警告', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    userStore.batchDeleteMessages(Array.from(selectedMessages.value))
-    ElMessage.success(`已删除 ${selectedMessages.value.size} 条消息`)
+    userStore.batchDeleteMessages(selectedMessages.value)
+    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
     clearSelection()
   })
 }
 
-// 单个消息操作方法
+// 单个消息重要标记切换
 const toggleImportant = (messageId) => {
   userStore.toggleMessageImportant(messageId)
+  const message = messages.value.find(m => m.id === messageId)
+  if (message) {
+    const action = message.important ? '取消重要标记' : '标记为重要'
+    ElMessage.success(`消息已${action}`)
+  }
 }
 
-const markAsUnread = (messageId) => {
-  userStore.markMessageAsUnread(messageId)
-  ElMessage.success('消息已标记为未读')
-}
-
+// 宣讲相关消息操作
 const approveMessage = (messageId) => {
-  userStore.approveMessage(messageId)
-  ElMessage.success('消息已批准')
+  ElMessageBox.confirm('确定要通过此申请吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    userStore.markMessageAsRead(messageId)
+    ElMessage.success('申请已通过')
+  })
 }
 
 const rejectMessage = (messageId) => {
-  userStore.rejectMessage(messageId)
-  ElMessage.success('消息已拒绝')
+  ElMessageBox.confirm('确定要拒绝此申请吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    userStore.markMessageAsRead(messageId)
+    ElMessage.success('申请已拒绝')
+  })
 }
 
 // 回复相关方法
 const openReplyDialog = (message) => {
-  replyingMessage.value = message
+  currentReplyMessage.value = message
   replyContent.value = ''
   replyDialogVisible.value = true
 }
@@ -1020,87 +871,19 @@ const submitReply = () => {
     return
   }
   
-  userStore.replyToMessage(replyingMessage.value.id, replyContent.value)
-  ElMessage.success('回复发送成功')
-  cancelReply()
+  ElMessage.success('回复已发送')
+  replyDialogVisible.value = false
+  replyContent.value = ''
 }
 
 const cancelReply = () => {
   replyDialogVisible.value = false
   replyContent.value = ''
-  replyingMessage.value = null
-}
-
-// 编辑模式相关方法
-const startEditing = () => {
-  isEditing.value = true
-  originalInfo.value = { ...collegeInfo }
-}
-
-const cancelEditing = () => {
-  isEditing.value = false
-  Object.assign(collegeInfo, originalInfo.value)
-  tempFile.value = null
-  if (collegeInfo.previewLogo) {
-    delete collegeInfo.previewLogo
-  }
 }
 
 const saveProfile = () => {
   localStorage.setItem('collegeInfo', JSON.stringify(collegeInfo))
   ElMessage.success('学院资料保存成功')
-  isEditing.value = false
-  tempFile.value = null
-}
-
-// 文件上传相关方法
-const triggerUpload = () => {
-  fileInput.value?.click()
-}
-
-const handleFileSelect = (event) => {
-  const file = event.target.files[0]
-  if (file) {
-    if (file.size > 5 * 1024 * 1024) {
-      ElMessage.error('文件大小不能超过5MB')
-      return
-    }
-    
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      collegeInfo.previewLogo = e.target.result
-    }
-    reader.readAsDataURL(file)
-    tempFile.value = file
-  }
-}
-
-const submitUpload = () => {
-  if (!tempFile.value) {
-    ElMessage.warning('请先选择图片')
-    return
-  }
-  
-  // 模拟上传过程
-  setTimeout(() => {
-    collegeInfo.logo = collegeInfo.previewLogo
-    tempFile.value = null
-    ElMessage.success('学院标识上传成功')
-  }, 1000)
-}
-
-const handleDeleteBadge = () => {
-  ElMessageBox.confirm('确定要删除学院标识吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    collegeInfo.logo = null
-    if (collegeInfo.previewLogo) {
-      delete collegeInfo.previewLogo
-    }
-    ElMessage.success('学院标识删除成功')
-  })
 }
 
 const resetForm = () => {
@@ -1495,12 +1278,139 @@ onMounted(() => {
   line-height: 1.5;
 }
 
-/* 消息操作 */
+/* 批量操作区域 */
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: #f0f7ff;
+  border-radius: 8px;
+  border: 1px solid #d1e9ff;
+}
+
+.single-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.selected-count {
+  font-size: 14px;
+  color: #1890ff;
+  font-weight: 500;
+  margin: 0 8px;
+}
+
+/* 消息选择框 */
+.message-checkbox {
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+}
+
+/* 消息项选中状态 */
+.message-item.selected {
+  background-color: #f0f7ff;
+  border-left-color: #1890ff;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+}
+
+.message-item.important {
+  background-color: #fff7e6;
+  border-left-color: #fa8c16;
+}
+
+.message-item.important.selected {
+  background-color: #fff1e6;
+  border-left-color: #fa541c;
+}
+
+/* 消息标题区域 */
+.message-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.important-icon {
+  color: #fa8c16;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.not-important-icon {
+  color: #d9d9d9;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.important-icon:hover {
+  color: #fa541c;
+}
+
+.not-important-icon:hover {
+  color: #bfbfbf;
+}
+
+/* 消息操作区域 */
 .message-actions {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
   flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.message-item:hover .message-actions {
+  opacity: 1;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.review-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.reply-action,
+.delete-action {
+  margin-left: 8px;
+}
+
+/* 回复对话框 */
+.reply-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.original-message h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.original-message p {
+  margin: 0;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.reply-input {
+  margin-top: 8px;
+}
+
+/* 重要消息统计 */
+.stat-value.important {
+  color: #fa8c16;
 }
 
 /* 空状态 */
@@ -1518,265 +1428,6 @@ onMounted(() => {
 .empty-state p {
   margin: 0;
   font-size: 16px;
-}
-
-/* 个人资料显示样式 - 与高校资料页面一致 */
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.edit-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.info-display {
-  max-width: 800px;
-}
-
-.college-overview {
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  padding: 24px;
-}
-
-.college-header {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-bottom: 32px;
-}
-
-.college-logo-section {
-  flex-shrink: 0;
-}
-
-.logo-container {
-  width: 120px;
-  height: 120px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #e5e7eb;
-}
-
-.college-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.logo-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #999;
-  gap: 8px;
-}
-
-.logo-placeholder .el-icon {
-  font-size: 32px;
-}
-
-.college-title-section {
-  flex: 1;
-}
-
-.college-name {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333;
-  margin: 0 0 16px 0;
-}
-
-.college-meta {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.meta-tag {
-  background-color: #e6f7ff;
-  color: #1890ff;
-  padding: 4px 12px;
-  border-radius: 16px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.college-details {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.detail-section {
-  background-color: white;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.detail-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 600;
-  color: #333;
-  margin: 0 0 16px 0;
-}
-
-.detail-title .el-icon {
-  color: #ff7800;
-}
-
-.detail-content {
-  margin-top: 16px;
-}
-
-.detail-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.detail-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.detail-label {
-  font-size: 14px;
-  color: #666;
-  font-weight: 500;
-}
-
-.detail-value {
-  font-size: 16px;
-  color: #333;
-  font-weight: 600;
-}
-
-.detail-text {
-  font-size: 16px;
-  line-height: 1.6;
-  color: #333;
-}
-
-.description-text,
-.specialties-text {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-/* 编辑模式样式 */
-.info-edit-form {
-  max-width: 800px;
-}
-
-.badge-upload-section {
-  background-color: white;
-  border-radius: 8px;
-  padding: 24px;
-  margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.avatar-uploader {
-  width: 120px;
-  height: 120px;
-  border: 2px dashed #d9d9d9;
-  border-radius: 8px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-
-.avatar-uploader:hover {
-  border-color: #409eff;
-}
-
-.avatar-uploader-icon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #8c939d;
-  gap: 8px;
-}
-
-.avatar-uploader-icon .el-icon {
-  font-size: 28px;
-}
-
-.avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.badge-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.file-info {
-  font-size: 14px;
-  margin-left: 12px;
-}
-
-/* 表单样式 */
-.info-card {
-  background-color: white;
-  border-radius: 8px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.form-row {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-
-.form-group {
-  flex: 1;
-}
-
-.form-group.full-width {
-  flex: 0 0 100%;
-}
-
-.form-label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #333333;
-}
-
-.form-actions {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid #E5E5E5;
-  display: flex;
-  gap: 12px;
 }
 
 /* 预约卡片 */
@@ -2054,52 +1705,5 @@ onMounted(() => {
   .section-title {
     font-size: 20px;
   }
-}
-
-/* 回复对话框样式 */
-.reply-dialog-content {
-  padding: 0 8px;
-}
-
-.original-message {
-  margin-bottom: 20px;
-  padding: 16px;
-  background-color: #f8f9fa;
-  border-radius: 6px;
-  border-left: 4px solid #FF7800;
-}
-
-.original-message h4 {
-  margin: 0 0 12px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #333;
-}
-
-.message-preview p {
-  margin: 4px 0;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.message-preview strong {
-  color: #666;
-  min-width: 50px;
-  display: inline-block;
-}
-
-.reply-input {
-  margin-top: 16px;
-}
-
-.reply-input :deep(.el-textarea__inner) {
-  resize: vertical;
-  min-height: 100px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
 }
 </style>
