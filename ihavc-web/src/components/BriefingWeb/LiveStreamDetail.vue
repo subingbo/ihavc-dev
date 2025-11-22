@@ -15,6 +15,14 @@
             <div class="institution-info">
               <img :src="streamData.logo" :alt="streamData.institution" class="institution-logo">
               <span class="institution-name">{{ streamData.institution }}</span>
+              <!-- 管理按钮 -->
+              <button
+                v-if="isMyLivestream()"
+                class="manage-livestream-btn compact"
+                @click="goToLivestreamManage"
+              >
+                管理直播
+              </button>
             </div>
           </div>
 
@@ -308,9 +316,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { FullScreen, Aim, Clock, View } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
 import streamsData from '../../data/streams.json'
+import useMockUserStore from '@/store/modules/user-mock'
 
 const route = useRoute()
 const router = useRouter()
+const mockUserStore = useMockUserStore()
 
 // 从路由参数获取直播信息
 const routeParam = computed(() => route.params.id.toString())
@@ -416,6 +426,72 @@ const relatedStreams = computed(() => {
       time: session.time
     }))
 })
+
+// 检查当前用户是否可以管理该直播间
+const isMyLivestream = () => {
+  if (!streamData.value) return false
+
+  // 调试信息
+  console.log('=== 管理权限调试信息 ===')
+  console.log('当前直播机构:', streamData.value.institution)
+  console.log('用户登录状态:', mockUserStore.isLoggedIn)
+  console.log('用户类型:', mockUserStore.userType)
+  console.log('是否高校相关用户:', mockUserStore.isUniversityRelated)
+  console.log('高校信息:', mockUserStore.universityInfo)
+  console.log('学院信息:', mockUserStore.collegeInfo)
+
+  // 检查用户是否已登录且是高校相关用户
+  if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+    console.log('❌ 用户未登录或不是高校相关用户')
+    return false
+  }
+
+  // 如果用户有高校信息，检查是否匹配
+  if (mockUserStore.universityInfo) {
+    // 尝试不同的字段名
+    const universityName = mockUserStore.universityInfo.universityName ||
+                          mockUserStore.universityInfo.name ||
+                          mockUserStore.universityInfo.schoolName
+
+    if (universityName) {
+      const isMatch = streamData.value.institution === universityName
+      console.log('高校匹配结果:', streamData.value.institution, '===', universityName, '?', isMatch)
+      if (isMatch) {
+        console.log('✅ 高校用户可以管理该直播间')
+        return true
+      }
+    }
+  }
+
+  // 如果用户有学院信息，检查是否匹配
+  if (mockUserStore.collegeInfo) {
+    const collegeName = mockUserStore.collegeInfo.collegeName ||
+                       mockUserStore.collegeInfo.name ||
+                       mockUserStore.collegeInfo.schoolName
+
+    if (collegeName) {
+      const isMatch = streamData.value.institution === collegeName
+      console.log('学院匹配结果:', streamData.value.institution, '===', collegeName, '?', isMatch)
+      if (isMatch) {
+        console.log('✅ 学院用户可以管理该直播间')
+        return true
+      }
+    }
+  }
+
+  console.log('❌ 权限检查失败，无法管理该直播间')
+  return false
+}
+
+// 跳转到直播管理页面
+const goToLivestreamManage = () => {
+  router.push({
+    name: 'UniversityManage',
+    query: { tab: 'livestream' }
+  }).catch(err => {
+    console.error('跳转失败:', err)
+  })
+}
 
 // 方法
 const joinStream = () => {
@@ -1034,6 +1110,47 @@ onMounted(() => {
   font-size: 14px;
 }
 
+
+.manage-livestream-btn {
+  background: linear-gradient(45deg, #ff6d00, #ff8f00);
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 109, 0, 0.4);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.manage-livestream-btn:hover {
+  background: linear-gradient(45deg, #e65100, #f57c00);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 109, 0, 0.6);
+}
+
+.manage-livestream-btn::before {
+  content: "⚙️";
+  font-size: 16px;
+}
+
+/* 紧凑版管理按钮样式 */
+.manage-livestream-btn.compact {
+  padding: 8px 16px;
+  font-size: 12px;
+  border-radius: 15px;
+  flex-shrink: 0;
+}
+
+.manage-livestream-btn.compact::before {
+  font-size: 14px;
+}
+
 /* 直播安排板块 */
 .schedule-section {
   background: rgba(255, 255, 255, 0.9);
@@ -1064,6 +1181,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
+  justify-content: space-between;
 }
 
 .institution-logo {
