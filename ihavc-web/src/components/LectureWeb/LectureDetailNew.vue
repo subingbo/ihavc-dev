@@ -188,10 +188,10 @@
 
       <!-- 宣讲安排卡片 -->
       <div class="lecture-card">
-        <h2 class="card-title">宣讲安排</h2>
+        <h2 class="card-title">咨询会安排</h2>
 
         <!-- 筛选条件 -->
-        <div class="filter-section">
+        <!-- <div class="filter-section">
           <div class="filter-row">
             <div class="filter-group">
               <span class="filter-label">日期筛选:</span>
@@ -227,8 +227,6 @@
               </el-select>
             </div>
           </div>
-
-          <!-- 搜索框 -->
           <div class="search-section">
             <el-input
               v-model="searchKeyword"
@@ -238,7 +236,7 @@
               @keyup.enter="handleSearch"
             />
           </div>
-        </div>
+        </div> -->
 
         <!-- 宣讲列表 -->
         <div class="lecture-list">
