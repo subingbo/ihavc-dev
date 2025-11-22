@@ -2,4 +2,4 @@
 
 spring:
   profiles:
-    active: test #使用application-test.yml中的配置，可更改为application-localhost.yml的配置，只需把test改为localhost
+    active: localhost #使用application-test.yml中的配置，可更改为application-localhost.yml的配置，只需把test改为localhost
