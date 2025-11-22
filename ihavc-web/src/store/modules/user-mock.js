@@ -393,6 +393,32 @@ const useMockUserStore = defineStore(
       // 获取未读消息数量
       getUnreadMessageCount() {
         return this.unreadMessageCount;
+      },
+
+      // 回复消息
+      replyToMessage(messageId, replyContent) {
+        if (!this.messages) return;
+        
+        const originalMessage = this.messages.find(msg => msg.id === messageId);
+        if (!originalMessage) return;
+        
+        // 创建回复消息
+        const replyMessage = {
+          id: Date.now() + Math.random(),
+          title: `回复：${originalMessage.title}`,
+          content: replyContent,
+          time: new Date().toLocaleString('zh-CN'),
+          type: 'reply',
+          read: false,
+          originalMessageId: messageId,
+          replyTo: originalMessage.title
+        };
+        
+        // 将回复消息添加到消息列表
+        this.messages.unshift(replyMessage);
+        this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
+        
+        return replyMessage;
       }
     }
   }

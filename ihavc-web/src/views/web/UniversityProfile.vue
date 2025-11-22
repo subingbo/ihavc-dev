@@ -29,7 +29,7 @@
                 @click="activeMenu = 'livestream'"
             >
               <el-icon><VideoCamera /></el-icon>
-              <span>直播间管理</span>
+              <span>直播管理</span>
             </div>
             <div
                 class="menu-item"
@@ -522,6 +522,20 @@
                       </div>
                     </div>
 
+                    <!-- 回复按钮 - 悬停显示 -->
+                    <div class="reply-action">
+                      <el-tooltip content="回复消息" placement="top">
+                        <el-button
+                            type="primary"
+                            text
+                            size="small"
+                            @click="openReplyDialog(message)"
+                            class="reply-btn"
+                            :icon="ChatDotRound"
+                        />
+                      </el-tooltip>
+                    </div>
+
                     <!-- 删除按钮 - 悬停显示 -->
                     <div class="delete-action">
                       <el-tooltip content="删除消息" placement="top">
@@ -563,6 +577,45 @@
         </div>
       </div>
     </div>
+
+    <!-- 回复消息对话框 -->
+    <el-dialog
+      v-model="replyDialogVisible"
+      title="回复消息"
+      width="500px"
+      :before-close="cancelReply"
+    >
+      <div class="reply-dialog-content">
+        <div v-if="replyingMessage" class="original-message">
+          <h4>原消息：</h4>
+          <div class="message-preview">
+            <p><strong>标题：</strong>{{ replyingMessage.title }}</p>
+            <p><strong>内容：</strong>{{ replyingMessage.content }}</p>
+            <p><strong>时间：</strong>{{ replyingMessage.time }}</p>
+          </div>
+        </div>
+        
+        <div class="reply-input">
+          <el-input
+            v-model="replyContent"
+            type="textarea"
+            :rows="4"
+            placeholder="请输入回复内容..."
+            maxlength="500"
+            show-word-limit
+          />
+        </div>
+      </div>
+      
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="cancelReply">取消</el-button>
+          <el-button type="primary" @click="submitReply">
+            发送回复
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -634,6 +687,11 @@ const lectures = ref([...universityLectureData.lectures])
 
 // 新增：选中的消息ID数组
 const selectedMessages = ref([])
+
+// 回复相关状态
+const replyDialogVisible = ref(false)
+const replyContent = ref('')
+const replyingMessage = ref(null)
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
@@ -796,6 +854,46 @@ const clearAllMessages = () => {
     selectedMessages.value = []
     ElMessage.success('所有消息已清空')
   })
+}
+
+// 回复相关方法
+const openReplyDialog = (message) => {
+  replyingMessage.value = message
+  replyContent.value = ''
+  replyDialogVisible.value = true
+}
+
+const submitReply = () => {
+  if (!replyContent.value.trim()) {
+    ElMessage.warning('请输入回复内容')
+    return
+  }
+  
+  if (!replyingMessage.value) {
+    ElMessage.error('回复消息不存在')
+    return
+  }
+  
+  try {
+    // 调用store中的回复方法
+    userStore.replyToMessage(replyingMessage.value.id, replyContent.value.trim())
+    
+    // 关闭对话框
+    replyDialogVisible.value = false
+    replyContent.value = ''
+    replyingMessage.value = null
+    
+    ElMessage.success('回复已发送')
+  } catch (error) {
+    console.error('回复失败:', error)
+    ElMessage.error('回复发送失败，请稍后重试')
+  }
+}
+
+const cancelReply = () => {
+  replyDialogVisible.value = false
+  replyContent.value = ''
+  replyingMessage.value = null
 }
 
 // 开始编辑
@@ -2087,6 +2185,70 @@ onMounted(() => {
 
   .section-title {
     font-size: 20px;
+  }
+}
+
+/* 回复功能样式 */
+.reply-action {
+  margin-left: 8px;
+}
+
+.reply-btn {
+  color: #409eff !important;
+}
+
+.reply-btn:hover {
+  color: #66b1ff !important;
+}
+
+/* 回复对话框样式 */
+.reply-dialog-content {
+  padding: 16px 0;
+}
+
+.original-message {
+  margin-bottom: 20px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #409eff;
+}
+
+.original-message h4 {
+  margin: 0 0 12px 0;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.message-preview p {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.message-preview strong {
+  color: #666;
+  min-width: 50px;
+  display: inline-block;
+}
+
+.reply-input {
+  margin-top: 16px;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .reply-action {
+    margin-left: 4px;
+  }
+  
+  .reply-dialog-content {
+    padding: 12px 0;
+  }
+  
+  .original-message {
+    padding: 12px;
   }
 }
 </style>

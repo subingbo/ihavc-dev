@@ -1,5 +1,7 @@
 <template>
   <div class="livestream-manage">
+    <!-- 页面标题 -->
+
     <!-- 操作工具栏 -->
     <div class="toolbar">
       <div class="toolbar-left">
@@ -15,7 +17,7 @@
         <el-input
           v-model="searchKeyword"
           placeholder="搜索直播"
-          style="width: 250px"
+          style="width: 300px"
           clearable
         >
           <template #prefix>
@@ -36,108 +38,133 @@
       </div>
     </div>
 
-    <!-- 直播间列表 -->
-    <div class="livestream-list">
+    <!-- 直播列表 -->
+    <el-card class="list-container">
       <el-table
         :data="filteredStreams"
         style="width: 100%"
-        :row-class-name="tableRowClassName"
         empty-text="暂无直播数据"
+        v-loading="loading"
+        :default-sort="{ prop: 'createTime', order: 'descending' }"
       >
-        <el-table-column label="直播间信息" min-width="300">
-          <template #default="scope">
-            <div class="stream-info-cell">
-              <div class="stream-cover">
-                <img
-                  :src="scope.row.coverImage || '/default-stream-cover.jpg'"
-                  :alt="scope.row.title"
-                  class="cover-image"
-                />
-                <div class="stream-status" :class="scope.row.status">
-                  {{ getStatusText(scope.row.status) }}
+        <el-table-column label="直播封面" width="120">
+          <template #default="{ row }">
+            <div class="cover-cell">
+              <img
+                :src="row.coverImage || '/default-stream-cover.jpg'"
+                :alt="row.title"
+                class="cover-image"
+              />
+            </div>
+          </template>
+        </el-table-column>
+        
+        <el-table-column label="直播信息" min-width="300">
+          <template #default="{ row }">
+            <div class="stream-info">
+              <div class="stream-title-row">
+                <h4 class="stream-title">{{ row.title }}</h4>
+                <el-tag 
+                  :type="getStatusTagType(row.status)" 
+                  size="small"
+                  class="status-tag"
+                >
+                  {{ getStatusText(row.status) }}
+                </el-tag>
+              </div>
+              <p class="stream-description">{{ row.description }}</p>
+              <div class="stream-meta">
+                <div class="meta-item">
+                  <el-icon><Calendar /></el-icon>
+                  <span>{{ formatDateTime(row.startTime) }}</span>
+                </div>
+                <div class="meta-item">
+                  <el-icon><User /></el-icon>
+                  <span>{{ row.viewerCount || 0 }} 观看</span>
+                </div>
+                <div class="meta-item">
+                  <el-icon><CollectionTag /></el-icon>
+                  <span>{{ getTypeText(row.type) }}</span>
                 </div>
               </div>
-              <div class="stream-details">
-                <h4 class="stream-title">{{ scope.row.title }}</h4>
-                <p class="stream-description">{{ scope.row.description }}</p>
-                <div class="stream-meta">
-                  <div class="meta-item">
-                    <el-icon><Calendar /></el-icon>
-                    <span>{{ formatDateTime(scope.row.startTime) }}</span>
-                  </div>
-                  <div class="meta-item">
-                    <el-icon><User /></el-icon>
-                    <span>{{ scope.row.viewerCount || 0 }} 观看</span>
-                  </div>
+              <!-- 负责人信息 -->
+              <div class="stream-manager" v-if="row.manager">
+                <div class="manager-info">
+                  <el-avatar :size="20">{{ row.manager.name.charAt(0) }}</el-avatar>
+                  <span class="manager-name">{{ row.manager.name }}</span>
+                  <el-tag size="small" type="info">{{ row.manager.position }}</el-tag>
                 </div>
               </div>
             </div>
           </template>
         </el-table-column>
         
-        <el-table-column label="直播类型" width="120">
-          <template #default="scope">
-            <el-tag :type="getTypeTagType(scope.row.type)">
-              {{ getTypeText(scope.row.type) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        
-        <el-table-column label="负责人" width="150">
-          <template #default="scope">
-            <div v-if="scope.row.manager" class="manager-info">
-              <el-avatar :size="24">{{ scope.row.manager.name.charAt(0) }}</el-avatar>
-              <span class="manager-name">{{ scope.row.manager.name }}</span>
+        <el-table-column label="状态" width="100" align="center">
+          <template #default="{ row }">
+            <div class="status-indicator" :class="row.status">
+              <div class="status-dot"></div>
+              <span>{{ getStatusText(row.status) }}</span>
             </div>
-            <span v-else class="no-manager">未指派</span>
           </template>
         </el-table-column>
         
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="scope">
-            <el-button-group size="small">
+        <el-table-column label="观看人数" width="120" align="center">
+          <template #default="{ row }">
+            <div class="viewer-count">
+              <span class="count-number">{{ row.viewerCount || 0 }}</span>
+              <span class="count-label">人</span>
+            </div>
+          </template>
+        </el-table-column>
+        
+        <el-table-column label="操作" width="200" align="center" fixed="right">
+          <template #default="{ row }">
+            <div class="stream-actions">
               <el-button
                 type="primary"
                 :icon="VideoPlay"
-                @click="enterLivestream(scope.row)"
-                v-if="scope.row.status === 'live'"
+                @click="enterLivestream(row)"
+                v-if="row.status === 'live'"
+                size="small"
               >
                 进入直播
               </el-button>
-              <el-button
-                type="success"
-                :icon="Edit"
-                @click="editStream(scope.row)"
-                v-hasPermi="['university:livestream:edit']"
-              >
-                编辑
-              </el-button>
-              <el-button
-                type="danger"
-                :icon="Delete"
-                @click="deleteStream(scope.row)"
-                v-hasPermi="['university:livestream:delete']"
-              >
-                删除
-              </el-button>
-            </el-button-group>
+              <div class="horizontal-buttons">
+                <el-button
+                  type="success"
+                  :icon="Edit"
+                  @click="editStream(row)"
+                  size="small"
+                >
+                  编辑
+                </el-button>
+                <el-button
+                  type="danger"
+                  :icon="Delete"
+                  @click="deleteStream(row)"
+                  size="small"
+                >
+                  删除
+                </el-button>
+              </div>
+            </div>
           </template>
         </el-table-column>
       </el-table>
-    </div>
+    </el-card>
 
     <!-- 空状态 -->
     <el-empty
-      v-if="filteredStreams.length === 0"
+      v-if="filteredStreams.length === 0 && !loading"
       description="暂无直播数据"
       :image-size="200"
     >
-      <el-button type="primary" @click="showCreateDialog = true" v-hasPermi="['university:livestream:create']">
+      <el-button type="primary" @click="showCreateDialog = true">
         创建第一个直播
       </el-button>
     </el-empty>
 
-    <!-- 创建/编辑直播间对话框 -->
+    <!-- 创建/编辑直播对话框 -->
     <el-dialog
       v-model="showCreateDialog"
       :title="editingStream ? '编辑直播' : '创建直播'"
@@ -327,7 +354,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, VideoPlay, Edit, Delete, Calendar, User,
-  OfficeBuilding, Phone, Message, Check
+  OfficeBuilding, Phone, Message, Check, CollectionTag
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -350,6 +377,7 @@ const submitting = ref(false)
 const formRef = ref()
 const managerSearchKeyword = ref('')
 const selectedManagerName = ref('')
+const loading = ref(false)
 
 // 直播间列表数据（模拟数据）
 const livestreams = ref([
@@ -361,7 +389,8 @@ const livestreams = ref([
     status: 'live',
     viewerCount: 23000,
     type: 'policy',
-    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg'
+    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
+    manager: { id: 1, name: '张教授', position: '招生办主任' }
   },
   {
     id: 2,
@@ -371,7 +400,8 @@ const livestreams = ref([
     status: 'upcoming',
     viewerCount: 0,
     type: 'major',
-    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg'
+    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
+    manager: { id: 2, name: '李老师', position: '宣传部部长' }
   },
   {
     id: 3,
@@ -381,7 +411,8 @@ const livestreams = ref([
     status: 'ended',
     viewerCount: 18000,
     type: 'campus',
-    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg'
+    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
+    manager: { id: 3, name: '王主任', position: '学生处处长' }
   }
 ])
 
@@ -472,6 +503,15 @@ const getStatusText = (status) => {
   return statusMap[status] || '未知'
 }
 
+const getStatusTagType = (status) => {
+  const typeMap = {
+    'live': 'danger',
+    'upcoming': 'warning',
+    'ended': 'info'
+  }
+  return typeMap[status] || 'info'
+}
+
 const getTypeText = (type) => {
   const typeMap = {
     'policy': '招生政策解读',
@@ -483,35 +523,13 @@ const getTypeText = (type) => {
   return typeMap[type] || '其他'
 }
 
-const getTypeTagType = (type) => {
-  const typeMap = {
-    'policy': 'primary',
-    'major': 'success',
-    'campus': 'warning',
-    'career': 'info',
-    'qa': 'danger'
-  }
-  return typeMap[type] || ''
-}
-
-const tableRowClassName = ({ row }) => {
-  if (row.status === 'live') {
-    return 'live-row'
-  } else if (row.status === 'upcoming') {
-    return 'upcoming-row'
-  } else if (row.status === 'ended') {
-    return 'ended-row'
-  }
-  return ''
-}
-
 const formatDateTime = (dateTime) => {
   if (!dateTime) return ''
   return new Date(dateTime).toLocaleString('zh-CN')
 }
 
 const enterLivestream = (stream) => {
-  ElMessage.success(`正在进入直播间：${stream.title}`)
+  ElMessage.success(`正在进入直播：${stream.title}`)
 
   // 根据用户学校信息找到对应的学校直播
   if (mockUserStore.universityInfo) {
@@ -594,7 +612,7 @@ const deleteStream = (stream) => {
     const index = livestreams.value.findIndex(item => item.id === stream.id)
     if (index > -1) {
       livestreams.value.splice(index, 1)
-      ElMessage.success('直播间已删除')
+      ElMessage.success('直播已删除')
     }
   }).catch(() => {
     // 用户取消删除
@@ -623,7 +641,7 @@ const submitForm = async () => {
     const manager = form.managerId ? availableManagers.value.find(m => m.id === form.managerId) : null
 
     if (editingStream.value) {
-      // 更新直播间
+      // 更新直播
       const index = livestreams.value.findIndex(item => item.id === editingStream.value.id)
       if (index > -1) {
         livestreams.value[index] = {
@@ -634,7 +652,7 @@ const submitForm = async () => {
       }
       ElMessage.success('直播更新成功')
     } else {
-      // 创建新直播间
+      // 创建新直播
       const newStream = {
         id: Date.now(),
         ...form,
@@ -683,20 +701,25 @@ onMounted(() => {
 <style scoped>
 .livestream-manage {
   min-height: 500px;
-  background: #f8f9fa;
-  padding: 20px;
 }
 
+/* 操作工具栏样式 */
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  padding: 20px;
-  background: linear-gradient(135deg, #fff5f0 0%, #ffffff 100%);
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #fff8f5 0%, #ffffff 100%);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border: 1px solid #ffe8d6;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border: 1px solid #f0f0f0;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .toolbar-right {
@@ -705,89 +728,114 @@ onMounted(() => {
   gap: 12px;
 }
 
-.livestream-list {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
-  border: 1px solid #f0f0f0;
-}
-
-.stream-info-cell {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 0;
-}
-
-.stream-cover {
-  position: relative;
-  width: 140px;
-  height: 90px;
-  overflow: hidden;
+.toolbar .el-button--primary {
+  background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
+  border: none;
   border-radius: 8px;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 10px 20px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.toolbar .el-button--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(255, 120, 0, 0.4);
+}
+
+/* 列表容器样式 */
+.list-container {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.list-container:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* 表格样式优化 */
+.el-table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.el-table::before {
+  display: none;
+}
+
+.el-table th {
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  color: #333;
+  font-weight: 600;
+  border-bottom: 2px solid #f0f0f0;
+  padding: 16px 12px;
+}
+
+.el-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #f8f8f8;
+  transition: background-color 0.2s ease;
+}
+
+.el-table tr:hover td {
+  background-color: #f8f9fa;
+}
+
+/* 封面图片样式优化 */
+.cover-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .cover-image {
-  width: 100%;
-  height: 100%;
+  width: 80px;
+  height: 60px;
+  border-radius: 8px;
   object-fit: cover;
-  transition: transform 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
 
-.stream-cover:hover .cover-image {
+.cover-image:hover {
   transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
-.stream-status {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  color: white;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(4px);
-  letter-spacing: 0.5px;
+/* 直播间信息样式优化 */
+.stream-info {
+  padding: 8px 0;
 }
 
-.stream-status.live {
-  background: linear-gradient(45deg, #ff4757, #ff6b81);
-  box-shadow: 0 2px 4px rgba(255, 107, 129, 0.3);
-}
-
-.stream-status.upcoming {
-  background: linear-gradient(45deg, #2e86de, #54a0ff);
-  box-shadow: 0 2px 4px rgba(84, 160, 255, 0.3);
-}
-
-.stream-status.ended {
-  background: linear-gradient(45deg, #57606f, #747d8c);
-  box-shadow: 0 2px 4px rgba(116, 125, 140, 0.3);
-}
-
-.stream-details {
-  flex: 1;
-  min-width: 0;
+.stream-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
 .stream-title {
-  margin: 0 0 6px 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: #2c3e50;
-  line-height: 1.3;
-  letter-spacing: -0.2px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.4;
+}
+
+.status-tag {
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 12px;
+  padding: 2px 8px;
 }
 
 .stream-description {
-  margin: 0 0 10px 0;
-  font-size: 13px;
-  color: #7f8c8d;
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #666;
   line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -797,255 +845,356 @@ onMounted(() => {
 
 .stream-meta {
   display: flex;
-  gap: 20px;
-  font-size: 12px;
-  color: #95a5a6;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .meta-item {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-weight: 500;
+  font-size: 13px;
+  color: #888;
 }
 
 .meta-item .el-icon {
   font-size: 14px;
-  color: #FF7800;
+  color: #999;
+}
+
+/* 状态指示器样式优化 */
+.status-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+.status-indicator:hover {
+  background: #e9ecef;
+  transform: translateY(-1px);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.status-indicator.live .status-dot {
+  background: linear-gradient(135deg, #f56c6c 0%, #ff7b7b 100%);
+}
+
+.status-indicator.upcoming .status-dot {
+  background: linear-gradient(135deg, #e6a23c 0%, #ffb347 100%);
+}
+
+.status-indicator.ended .status-dot {
+  background: linear-gradient(135deg, #909399 0%, #b8b8b8 100%);
+}
+
+.status-indicator span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #333;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 观看人数样式优化 */
+.viewer-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.viewer-count:hover {
+  background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+  transform: translateY(-1px);
+}
+
+.count-number {
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #333 0%, #666 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.count-label {
+  font-size: 12px;
+  color: #888;
+  font-weight: 500;
+}
+
+/* 操作按钮样式优化 */
+.stream-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+}
+
+.horizontal-buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.stream-actions .el-button {
+  flex: 1;
+  min-width: 60px;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.stream-actions .el-button--primary {
+  background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
+  box-shadow: 0 2px 6px rgba(255, 120, 0, 0.3);
+  min-width: 90px;
+  padding: 8px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.stream-actions .el-button--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
+}
+
+.stream-actions .el-button--success {
+  background: linear-gradient(135deg, #67C23A 0%, #85ce61 100%);
+  box-shadow: 0 2px 6px rgba(103, 194, 58, 0.3);
+}
+
+.stream-actions .el-button--success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.4);
+}
+
+.stream-actions .el-button--danger {
+  background: linear-gradient(135deg, #F56C6C 0%, #f78989 100%);
+  box-shadow: 0 2px 6px rgba(245, 108, 108, 0.3);
+}
+
+.stream-actions .el-button--danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 108, 108, 0.4);
+}
+
+/* 负责人信息样式优化 */
+.stream-manager {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .manager-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 8px 12px;
   background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.manager-info:hover {
+  background: #e9ecef;
+  transform: translateX(2px);
 }
 
 .manager-name {
   font-size: 13px;
-  color: #2c3e50;
-  font-weight: 600;
+  color: #333;
+  font-weight: 500;
 }
 
-.no-manager {
-  font-size: 13px;
-  color: #adb5bd;
-  font-style: italic;
-  padding: 8px 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px dashed #dee2e6;
+.manager-info .el-tag {
+  font-size: 11px;
+  border-radius: 10px;
+  padding: 1px 6px;
 }
 
-/* 表格行样式 */
-:deep(.live-row) {
-  background: linear-gradient(90deg, #fff0f0 0%, #ffffff 100%) !important;
-  border-left: 4px solid #ff4757;
+/* 状态标签样式优化 */
+.status-tag.el-tag--danger {
+  background: linear-gradient(135deg, #fff5f0 0%, #fff 100%);
+  border: 1px solid #FF7800;
+  color: #FF7800;
+  font-weight: 500;
 }
 
-:deep(.upcoming-row) {
-  background: linear-gradient(90deg, #f0f8ff 0%, #ffffff 100%) !important;
-  border-left: 4px solid #2e86de;
+.status-tag.el-tag--warning {
+  background: linear-gradient(135deg, #fdf6ec 0%, #fff 100%);
+  border: 1px solid #e6a23c;
+  color: #e6a23c;
+  font-weight: 500;
 }
 
-:deep(.ended-row) {
-  background: linear-gradient(90deg, #f8f9fa 0%, #ffffff 100%) !important;
-  border-left: 4px solid #57606f;
-}
-
-:deep(.el-table) {
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-:deep(.el-table__header) {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-}
-
-:deep(.el-table__header th) {
-  background: transparent !important;
-  color: #2c3e50;
-  font-weight: 700;
-  font-size: 14px;
-  border-bottom: 2px solid #dee2e6;
-}
-
-:deep(.el-table__row) {
-  transition: all 0.3s ease;
-  border-bottom: 1px solid #f1f3f4;
-}
-
-:deep(.el-table__row:hover) {
-  background: linear-gradient(90deg, #f8f9fa 0%, #ffffff 100%) !important;
-  transform: translateX(4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-:deep(.el-table__cell) {
-  padding: 16px 12px;
-  border: none;
-}
-
-/* 按钮样式优化 */
-:deep(.el-button-group .el-button) {
-  border-radius: 6px !important;
-  font-weight: 600;
-  transition: all 0.3s ease;
-}
-
-:deep(.el-button--primary) {
-  background: linear-gradient(45deg, #FF7800, #ff9337);
-  border: none;
-  box-shadow: 0 2px 6px rgba(255, 120, 0, 0.3);
-}
-
-:deep(.el-button--primary:hover) {
-  background: linear-gradient(45deg, #E65C00, #ff7b00);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
-}
-
-:deep(.el-button--success) {
-  background: linear-gradient(45deg, #10ac84, #1dd1a1);
-  border: none;
-  box-shadow: 0 2px 6px rgba(16, 172, 132, 0.3);
-}
-
-:deep(.el-button--danger) {
-  background: linear-gradient(45deg, #ee5a24, #ff9f43);
-  border: none;
-  box-shadow: 0 2px 6px rgba(238, 90, 36, 0.3);
-}
-
-/* 标签样式优化 */
-:deep(.el-tag) {
-  border: none;
-  font-weight: 600;
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 20px;
-}
-
-:deep(.el-tag--primary) {
-  background: linear-gradient(45deg, #2e86de, #54a0ff);
-  color: white;
-}
-
-:deep(.el-tag--success) {
-  background: linear-gradient(45deg, #10ac84, #1dd1a1);
-  color: white;
-}
-
-:deep(.el-tag--warning) {
-  background: linear-gradient(45deg, #ff9f43, #ffbe76);
-  color: white;
-}
-
-:deep(.el-tag--info) {
-  background: linear-gradient(45deg, #57606f, #747d8c);
-  color: white;
-}
-
-:deep(.el-tag--danger) {
-  background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
-  color: white;
-}
-
-/* 输入框和选择器样式优化 */
-:deep(.el-input__wrapper) {
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-:deep(.el-select .el-input__wrapper) {
-  border-radius: 8px;
+.status-tag.el-tag--info {
+  background: linear-gradient(135deg, #f4f4f5 0%, #fff 100%);
+  border: 1px solid #909399;
+  color: #909399;
+  font-weight: 500;
 }
 
 /* 空状态样式优化 */
-:deep(.el-empty) {
-  padding: 60px 0;
+.el-empty {
+  margin: 40px 0;
 }
 
-:deep(.el-empty__description) {
-  color: #6c757d;
+.el-empty__image {
+  width: 200px;
+  height: 200px;
+}
+
+.el-empty__description {
   font-size: 16px;
-  margin-top: 16px;
+  color: #666;
+  margin: 16px 0;
 }
 
-/* 响应式设计 */
+/* 加载状态样式 */
+.el-loading-mask {
+  border-radius: 12px;
+}
+
+/* 响应式设计优化 */
 @media (max-width: 768px) {
-  .livestream-manage {
-    padding: 12px;
-  }
-  
   .toolbar {
     flex-direction: column;
     gap: 16px;
     padding: 16px;
   }
-  
+
+  .toolbar-left,
   .toolbar-right {
     width: 100%;
-    justify-content: space-between;
   }
-  
-  .stream-info-cell {
+
+  .toolbar-right {
     flex-direction: column;
-    align-items: flex-start;
     gap: 12px;
   }
-  
-  .stream-cover {
-    width: 120px;
-    height: 80px;
+
+  .stream-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
-  
+
   .stream-meta {
     flex-direction: column;
     gap: 8px;
+    align-items: flex-start;
   }
-  
-  :deep(.el-table__cell) {
-    padding: 12px 8px;
-  }
-}
 
-/* 动画效果 */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+  .stream-actions {
+    flex-direction: column;
+    gap: 6px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-.livestream-list {
-  animation: fadeInUp 0.6s ease-out;
+  .stream-actions .el-button {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .cover-image {
+    width: 60px;
+    height: 45px;
+  }
+
+  .status-indicator,
+  .viewer-count {
+    padding: 6px;
+  }
+
+  .count-number {
+    font-size: 16px;
+  }
 }
 
 /* 滚动条样式优化 */
-:deep(.el-table__body-wrapper)::-webkit-scrollbar {
+.el-table__body-wrapper::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-track {
+.el-table__body-wrapper::-webkit-scrollbar-track {
   background: #f1f1f1;
   border-radius: 3px;
 }
 
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb {
+.el-table__body-wrapper::-webkit-scrollbar-thumb {
   background: #c1c1c1;
   border-radius: 3px;
 }
 
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb:hover {
+.el-table__body-wrapper::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
+}
+
+/* 动画效果增强 */
+.el-table tr {
+  transition: all 0.3s ease;
+}
+
+.el-table tr:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 渐变边框效果 */
+.list-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #FF7800, #FF9C33, #FF7800);
+  background-size: 200% 100%;
+  animation: gradientMove 3s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 </style>
 
