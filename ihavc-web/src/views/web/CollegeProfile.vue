@@ -1175,6 +1175,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
 }
 
 .message-item {
@@ -1187,6 +1188,8 @@ onMounted(() => {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border-left: 4px solid #e5e7eb;
   transition: all 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .message-item:hover {
@@ -1248,19 +1251,28 @@ onMounted(() => {
 .message-content {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 
 .message-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 8px;
+  gap: 12px;
 }
 
 .message-title {
   font-size: 16px;
   font-weight: 600;
   color: #333;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .message-item.unread .message-title {
@@ -1270,12 +1282,16 @@ onMounted(() => {
 .message-time {
   font-size: 12px;
   color: #999;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .message-body {
   font-size: 14px;
   color: #666;
   line-height: 1.5;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 
 /* 批量操作区域 */
@@ -1661,12 +1677,46 @@ onMounted(() => {
   .message-item {
     flex-direction: column;
     gap: 12px;
+    padding: 16px;
+  }
+
+  .message-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .message-title {
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  .message-time {
+    align-self: flex-end;
+  }
+
+  .message-checkbox {
+    align-self: flex-start;
+  }
+
+  .message-icon {
+    align-self: center;
   }
 
   .message-actions {
     flex-direction: row;
     width: 100%;
     justify-content: flex-end;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .action-buttons .el-button {
+    width: 100%;
   }
 
   .reservation-card,
