@@ -23,6 +23,14 @@
               <span>我的消息</span>
               <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount }}</span>
             </div>
+            <div
+                class="menu-item"
+                :class="{ active: activeMenu === 'stream-manage' }"
+                @click="navigateToStreamManage"
+            >
+              <el-icon><VideoCamera /></el-icon>
+              <span>直播管理</span>
+            </div>
             </div>
         </div>
 
@@ -443,6 +451,11 @@
               </template>
             </el-dialog>
 
+            <!-- 直播管理 -->
+            <div v-if="activeMenu === 'stream-manage'" class="stream-manage-section">
+              <SchoolStreamManage />
+            </div>
+
             </div>
         </div>
       </div>
@@ -465,9 +478,17 @@ import {
   VideoCamera,
   Microphone,
   Star,
-  Delete
+  Delete,
+  Plus,
+  RefreshRight,
+  Close,
+  Calendar,
+  View,
+  Location,
+  DataAnalysis
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
+import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 
 // 导入JSON数据
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
@@ -701,6 +722,143 @@ const resetForm = () => {
     Object.assign(schoolInfo, schoolInfoBackup.value)
     ElMessage.info('已重置表单')
   }
+}
+
+// 导航到直播管理页面
+const navigateToStreamManage = () => {
+  activeMenu.value = 'stream-manage'
+  // 这里可以添加路由跳转逻辑，如果需要跳转到独立页面
+  // router.push('/school-stream-manage')
+}
+
+// 直播管理相关状态
+const mockUserStore = useMockUserStore()
+const selectedStatus = ref('all')
+const streamStatusOptions = [
+  { label: '即将开始', value: 'upcoming' },
+  { label: '直播中', value: 'live' },
+  { label: '已完成', value: 'completed' }
+]
+
+// 模拟直播数据
+const mockStreams = ref([
+  {
+    id: 1,
+    title: '2024年春季招生宣讲会',
+    status: 'upcoming',
+    startTime: '2024-03-15 14:00',
+    speaker: '张校长',
+    duration: 120,
+    platform: '腾讯会议',
+    description: '详细介绍我校2024年春季招生政策、专业设置和校园环境',
+    thumbnail: '/stream1.jpg',
+    viewCount: 0
+  },
+  {
+    id: 2,
+    title: '校园开放日直播',
+    status: 'live',
+    startTime: '2024-03-10 09:00',
+    speaker: '李老师',
+    duration: 180,
+    platform: '抖音直播',
+    description: '实时展示校园环境、教学设施和学生活动',
+    thumbnail: '/stream2.jpg',
+    viewCount: 156
+  },
+  {
+    id: 3,
+    title: '2023年秋季招生总结',
+    status: 'completed',
+    startTime: '2023-12-20 10:00',
+    speaker: '王主任',
+    duration: 90,
+    platform: 'B站直播',
+    description: '回顾2023年秋季招生情况，分享成功经验',
+    thumbnail: '/stream3.jpg',
+    viewCount: 234
+  }
+])
+
+// 计算属性
+const filteredStreams = computed(() => {
+  if (selectedStatus.value === 'all') {
+    return mockStreams.value
+  }
+  return mockStreams.value.filter(stream => stream.status === selectedStatus.value)
+})
+
+const stats = computed(() => {
+  const upcoming = mockStreams.value.filter(s => s.status === 'upcoming').length
+  const live = mockStreams.value.filter(s => s.status === 'live').length
+  const completed = mockStreams.value.filter(s => s.status === 'completed').length
+  const total = mockStreams.value.length
+  
+  return { upcoming, live, completed, total }
+})
+
+const hasActiveFilters = computed(() => {
+  return selectedStatus.value !== 'all'
+})
+
+const activeFilters = computed(() => {
+  const filters = []
+  if (selectedStatus.value !== 'all') {
+    const statusOption = streamStatusOptions.find(opt => opt.value === selectedStatus.value)
+    if (statusOption) {
+      filters.push({
+        type: 'status',
+        value: selectedStatus.value,
+        text: `状态: ${statusOption.label}`
+      })
+    }
+  }
+  return filters
+})
+
+// 直播管理方法
+const filterByStatus = (status) => {
+  selectedStatus.value = status
+}
+
+const removeFilter = (type, value) => {
+  if (type === 'status') {
+    selectedStatus.value = 'all'
+  }
+}
+
+const clearAllFilters = () => {
+  selectedStatus.value = 'all'
+}
+
+const getStreamStatusText = (status) => {
+  const statusMap = {
+    upcoming: '即将开始',
+    live: '直播中',
+    completed: '已完成'
+  }
+  return statusMap[status] || status
+}
+
+const createStream = () => {
+  ElMessage.info('创建宣讲会功能正在开发中...')
+}
+
+const refreshStreams = () => {
+  ElMessage.success('直播列表已刷新')
+}
+
+const approveStream = (streamId) => {
+  ElMessage.success(`已通过直播ID: ${streamId}`)
+}
+
+const rejectStream = (streamId) => {
+  ElMessage.warning(`已拒绝直播ID: ${streamId}`)
+}
+
+// 创建新直播
+const createNewStream = () => {
+  ElMessage.info('创建新直播功能正在开发中...')
 }
 
 // 模拟数据加载
@@ -1103,6 +1261,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
 }
 
 .message-item {
@@ -1116,6 +1275,8 @@ onMounted(() => {
   border-left: 4px solid #e5e7eb;
   transition: all 0.3s ease;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .message-item:hover {
@@ -1207,13 +1368,17 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
   cursor: pointer;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 
 .message-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 8px;
+  gap: 12px;
 }
 
 /* 消息标题区域 */
@@ -1221,6 +1386,8 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1;
+  min-width: 0;
 }
 
 /* 重要标记图标 */
@@ -1249,6 +1416,11 @@ onMounted(() => {
   font-size: 16px;
   font-weight: 600;
   color: #333;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .message-item.unread .message-title {
@@ -1258,21 +1430,25 @@ onMounted(() => {
 .message-time {
   font-size: 12px;
   color: #999;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .message-body {
   font-size: 14px;
   color: #666;
   line-height: 1.5;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 
 /* 消息操作 */
 .message-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 8px;
   flex-shrink: 0;
-  align-items: flex-end;
+  align-items: center;
   opacity: 0;
   transition: all 0.3s ease;
 }
@@ -1283,12 +1459,15 @@ onMounted(() => {
 
 .action-buttons {
   display: flex;
+  flex-direction: row;
   gap: 8px;
+  align-items: center;
 }
 
-/* 回复按钮样式 */
-.reply-action {
-  margin-top: 4px;
+/* 回复按钮和删除按钮水平排列 */
+.reply-action,
+.delete-action {
+  margin-top: 0;
 }
 
 .reply-btn {
@@ -1300,11 +1479,6 @@ onMounted(() => {
 .reply-btn:hover {
   background-color: #40a9ff;
   border-color: #40a9ff;
-}
-
-/* 删除按钮样式 */
-.delete-action {
-  margin-top: 4px;
 }
 
 .approve-btn {
@@ -1541,6 +1715,30 @@ onMounted(() => {
   .message-item {
     flex-direction: column;
     gap: 12px;
+    padding: 16px;
+  }
+
+  .message-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .message-title {
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  .message-time {
+    align-self: flex-end;
+  }
+
+  .message-checkbox {
+    align-self: flex-start;
+  }
+
+  .message-icon {
+    align-self: center;
   }
 
   .message-actions {
@@ -1552,6 +1750,11 @@ onMounted(() => {
   .action-buttons {
     flex-direction: column;
     gap: 8px;
+    width: 100%;
+  }
+
+  .action-buttons .el-button {
+    width: 100%;
   }
 }
 
