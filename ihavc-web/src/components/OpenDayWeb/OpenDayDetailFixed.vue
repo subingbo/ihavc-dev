@@ -153,7 +153,7 @@
 
       <!-- 学院展示卡片 -->
       <div class="college-card">
-        <h2 class="card-title">学院展示</h2>
+        <!-- <h2 class="card-title">学院展示</h2> -->
 
         <!-- 搜索框 -->
         <div class="search-section">

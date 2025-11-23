@@ -274,10 +274,10 @@
                   <el-icon><User /></el-icon>
                   <span>主讲人：{{ lecture.speaker }}</span>
                 </div>
-                <div class="detail-item" v-if="lecture.boothNumber">
+                <!-- <div class="detail-item" v-if="lecture.boothNumber">
                   <el-icon><Position /></el-icon>
                   <span>摊位号：{{ lecture.boothNumber }}</span>
-                </div>
+                </div> -->
                 <div class="detail-item queue-item" v-if="lecture.queueCount > 0">
                   <el-icon><User /></el-icon>
                   <span class="queue-info">{{ lecture.queueCount }} 人排队</span>

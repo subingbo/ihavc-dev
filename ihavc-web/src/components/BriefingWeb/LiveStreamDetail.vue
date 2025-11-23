@@ -190,7 +190,7 @@
             <span class="institution-tag">{{ streamData.institution }}</span>
             <span class="stream-time">开播时间: {{ streamData.startTime }}</span>
           </div>
-          <div class="stream-stats">
+          <!-- <div class="stream-stats">
             <div class="stat-item">
               <span class="stat-number">{{ formatNumber(streamData.viewers) }}</span>
               <span class="stat-label">观看人数</span>
@@ -199,7 +199,7 @@
               <span class="stat-number">{{ formatNumber(streamData.likes || '12.3万') }}</span>
               <span class="stat-label">点赞数</span>
             </div>
-          </div>
+          </div> -->
 
           <!-- 直播介绍 -->
           <div class="stream-description">
