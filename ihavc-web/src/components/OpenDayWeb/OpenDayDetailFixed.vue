@@ -7,9 +7,89 @@
     </div>
 
     <!-- 主要内容 -->
-    <div v-if="currentUniversityData.name" class="container">
-      <!-- 高校信息卡片 -->
-      <div class="university-card">
+    <div v-if="currentUniversityData.name" class="main-container">
+      <!-- 左侧边栏 -->
+      <div class="left-sidebar">
+        <div class="schedule-section">
+          <h3 class="schedule-title">开放日场次</h3>
+
+          <!-- 正在进行的场次 -->
+          <div v-if="groupedSessions.ongoing.length > 0" class="session-group">
+            <h4 class="group-title">正在进行</h4>
+            <div
+              v-for="session in groupedSessions.ongoing"
+              :key="session.sessionId"
+              class="session-card ongoing"
+              @click="switchToSession(session)"
+            >
+              <div class="session-header">
+                <span class="session-status-badge status-ongoing">进行中</span>
+                <span class="session-time">{{ session.time }}</span>
+              </div>
+              <h5 class="session-title">{{ session.title }}</h5>
+              <p class="session-description">{{ session.description }}</p>
+              <div class="session-stats">
+                <span class="participants-count">{{ session.participants || 0 }} 人参加</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 即将开始的场次 -->
+          <div v-if="groupedSessions.upcoming.length > 0" class="session-group">
+            <h4 class="group-title">即将开始</h4>
+            <div
+              v-for="session in groupedSessions.upcoming"
+              :key="session.sessionId"
+              class="session-card upcoming"
+              @click="switchToSession(session)"
+            >
+              <div class="session-header">
+                <span class="session-status-badge status-upcoming">即将开始</span>
+                <span class="session-time">{{ session.time }}</span>
+              </div>
+              <h5 class="session-title">{{ session.title }}</h5>
+              <p class="session-description">{{ session.description }}</p>
+              <div class="session-stats">
+                <span class="participants-count">{{ session.participants || 0 }} 人预约</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 已结束的场次 -->
+          <div v-if="groupedSessions.finished.length > 0" class="session-group">
+            <h4 class="group-title">已结束</h4>
+            <div
+              v-for="session in groupedSessions.finished"
+              :key="session.sessionId"
+              class="session-card finished"
+              @click="switchToSession(session)"
+            >
+              <div class="session-header">
+                <span class="session-status-badge status-finished">已结束</span>
+                <span class="session-time">{{ session.time }}</span>
+              </div>
+              <h5 class="session-title">{{ session.title }}</h5>
+              <p class="session-description">{{ session.description }}</p>
+              <div class="session-stats">
+                <span class="participants-count">{{ session.participants || 0 }} 人参加</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 显示全部场次按钮 -->
+          <div v-if="selectedSession" class="show-all-sessions">
+            <button class="show-all-btn" @click="showAllSessions">
+              <el-icon><List /></el-icon>
+              <span>显示全部场次</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧主内容区域 -->
+      <div class="right-section">
+        <!-- 高校信息卡片 -->
+        <div class="university-card">
         <!-- 头部信息 -->
         <div class="university-header">
           <div class="header-content">
@@ -144,14 +224,15 @@
         <div v-if="displayedColleges.length === 0" class="empty-state">
           <el-icon class="empty-icon"><School /></el-icon>
           <p class="empty-text">
-            {{ searchKeyword ? `未找到包含"${searchKeyword}"的学院` : '暂无直播间信息' }}
+            {{ searchKeyword ? `未找到包含"${searchKeyword}"的学院` : '暂无开放日信息' }}
           </p>
         </div>
+      </div>
       </div>
     </div>
 
     <!-- 错误状态 -->
-    <div v-else class="error-container">
+    <div v-if="!loading && !currentUniversityData.name" class="error-container">
       <el-icon class="error-icon"><Warning /></el-icon>
       <h2>未找到高校信息</h2>
       <p>抱歉，我们无法找到ID为 {{ props.id }} 的高校信息。</p>
@@ -177,7 +258,8 @@ import {
   VideoPlay,
   ChatDotRound,
   Calendar,
-  Warning
+  Warning,
+  List
 } from '@element-plus/icons-vue'
 import lectureDataJson from '@/data/lectureData.json'
 
@@ -192,6 +274,7 @@ const props = defineProps({
   }
 })
 
+
 // 响应式数据
 const loading = ref(true)
 const searchKeyword = ref('')
@@ -200,6 +283,10 @@ const isFavorite = ref(false)
 // 当前高校数据
 const currentUniversityData = ref({})
 
+// 场次管理相关数据
+const selectedSession = ref(null)
+const currentSession = ref(null)
+
 // 从JSON获取高校数据
 const universities = computed(() => lectureDataJson.universities || [])
 
@@ -207,39 +294,78 @@ const universities = computed(() => lectureDataJson.universities || [])
 // 计算属性
 const universityTags = computed(() => currentUniversityData.value.tags || [])
 
-const displayedColleges = computed(() => {
-  if (!currentUniversityData.value.colleges) return []
+// 场次分组计算属性
+const groupedSessions = computed(() => {
+  const sessions = currentUniversityData.value.openDaySessions || currentUniversityData.value.openDays || []
+  const groups = {
+    ongoing: [],
+    upcoming: [],
+    finished: []
+  }
 
-  let colleges = currentUniversityData.value.colleges
+  sessions.forEach(session => {
+    switch (session.status) {
+      case '正在进行':
+        groups.ongoing.push(session)
+        break
+      case '即将开始':
+        groups.upcoming.push(session)
+        break
+      case '已结束':
+        groups.finished.push(session)
+        break
+    }
+  })
+
+  return groups
+})
+
+// 当前场次学院计算属性
+const currentSessionColleges = computed(() => {
+  if (!currentSession.value) {
+    // 如果没有选择场次，显示所有学院
+    return currentUniversityData.value.colleges || []
+  }
+
+  // 返回当前场次的学院列表
+  return currentSession.value.colleges || currentSession.value.participants || []
+})
+
+const displayedColleges = computed(() => {
+  const colleges = currentSessionColleges.value
+
+  if (!colleges) return []
+
+  let filteredColleges = colleges
 
   // 搜索过滤
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    colleges = colleges.filter(college =>
+    filteredColleges = filteredColleges.filter(college =>
       college.name.toLowerCase().includes(keyword) ||
       college.majorDirection.toLowerCase().includes(keyword) ||
       college.topMajors.toLowerCase().includes(keyword)
     )
   }
 
-  // 只显示有直播间的学院
-  colleges = colleges.filter(college => college.liveSessions && college.liveSessions.length > 0)
+  // 只显示有开放日活动的学院
+  filteredColleges = filteredColleges.filter(college =>
+    (college.openDaySessions && college.openDaySessions.length > 0) ||
+    (college.liveSessions && college.liveSessions.length > 0)
+  )
 
-  return colleges
+  return filteredColleges
 })
 
 // 方法
 const findUniversityById = (id) => {
-  console.log('查找高校ID:', id, '类型:', typeof id, '转换为数字:', parseInt(id))
   const targetId = parseInt(id)
 
   // 查找高校数据中的匹配项
   const university = universities.value.find(university => {
-    console.log('检查:', university.name, 'ID:', university.id, '是否匹配:', university.id === targetId)
-    return university.id === targetId && university.category === '综合性大学' // 只查找高校类别中的数据
+    return university.id === targetId
   })
 
-  console.log('查找结果:', university?.name || '未找到')
   return university
 }
 
@@ -262,7 +388,11 @@ const handleSearch = () => {
 }
 
 const getLiveSession = (college) => {
-  return college.liveSessions && college.liveSessions.length > 0 ? college.liveSessions[0] : null
+  // 优先查找开放日场次，如果没有则查找直播场次
+  return (
+    (college.openDaySessions && college.openDaySessions.length > 0 ? college.openDaySessions[0] : null) ||
+    (college.liveSessions && college.liveSessions.length > 0 ? college.liveSessions[0] : null)
+  )
 }
 
 const goToLive = (session) => {
@@ -278,6 +408,18 @@ const goToLive = (session) => {
       college: session.title
     }
   })
+}
+
+// 场次切换方法
+const switchToSession = (session) => {
+  selectedSession.value = session.sessionId
+  currentSession.value = session
+}
+
+// 显示所有场次
+const showAllSessions = () => {
+  selectedSession.value = null
+  currentSession.value = null
 }
 
 
@@ -306,10 +448,193 @@ onMounted(() => {
   padding: 24px 0;
 }
 
+/* 主容器布局 */
+.main-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 16px;
+}
+
+/* 左侧边栏样式 */
+.left-sidebar {
+  position: sticky;
+  top: 24px;
+  z-index: 10;
+}
+
+.schedule-section {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.schedule-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333333;
+  margin: 0 0 20px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.session-group {
+  margin-bottom: 24px;
+}
+
+.group-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #666666;
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.session-card {
+  background: #FAFAFA;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.session-card:hover {
+  border-color: #FF7800;
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.session-card.ongoing {
+  border-left: 4px solid #52C41A;
+  background: linear-gradient(to right, #F6FFED, #FAFAFA);
+}
+
+.session-card.upcoming {
+  border-left: 4px solid #FF7800;
+  background: linear-gradient(to right, #FFF7E6, #FAFAFA);
+}
+
+.session-card.finished {
+  border-left: 4px solid #D9D9D9;
+  background: #FAFAFA;
+}
+
+.session-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.session-status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-ongoing {
+  background: #F6FFED;
+  color: #52C41A;
+  border: 1px solid #B7EB8F;
+}
+
+.status-upcoming {
+  background: #FFF7E6;
+  color: #FF7800;
+  border: 1px solid #FFD591;
+}
+
+.status-finished {
+  background: #F5F5F5;
+  color: #999999;
+  border: 1px solid #D9D9D9;
+}
+
+.session-time {
+  font-size: 12px;
+  color: #999999;
+  font-weight: 500;
+}
+
+.session-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333333;
+  margin: 0 0 6px 0;
+  line-height: 1.3;
+}
+
+.session-description {
+  font-size: 12px;
+  color: #666666;
+  line-height: 1.4;
+  margin: 0 0 8px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.session-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.participants-count {
+  font-size: 11px;
+  color: #999999;
+}
+
+.show-all-sessions {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #F0F0F0;
+}
+
+.show-all-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.show-all-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.3);
+}
+
+/* 右侧主内容区域 */
+.right-section {
+  min-width: 0;
 }
 
 /* 加载状态 */
@@ -697,6 +1022,22 @@ onMounted(() => {
 }
 
 /* 响应式设计 */
+@media (max-width: 1200px) {
+  .main-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .left-sidebar {
+    position: static;
+    order: -1;
+  }
+
+  .schedule-section {
+    max-height: none;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 0 12px;
