@@ -227,7 +227,7 @@
                     <span class="queue-text">排队</span>
                   </button>
                   <div class="queue-count-display">
-                    {{ teacherQueues[teacher.id] || 0 }}人
+                    {{ getQueueDisplayText(teacher) }}
                   </div>
                 </div>
               </div>
@@ -855,8 +855,9 @@ const onlineTeachers = ref([])
 const selectedTeacher = ref(null)
 
 // 排队相关数据
-const teacherQueues = ref({}) // 存储每个老师的排队人数
+const teacherQueues = ref({}) // 存储每个老师的排队队列（用户ID数组）
 const userQueues = ref(new Set()) // 存储用户参与的排队老师ID
+const userQueuePositions = ref({}) // 存储用户在每个老师队列中的位置
 
 // 语音宣讲参与者
 const voiceParticipants = ref([])
@@ -1401,9 +1402,10 @@ const initializeTeacherData = () => {
     }
   ]
 
-  // 为每个老师初始化排队人数
+  // 为每个老师初始化排队队列
   onlineTeachers.value.forEach(teacher => {
-    teacherQueues.value[teacher.id] = Math.floor(Math.random() * 100) + 50
+    const queueSize = Math.floor(Math.random() * 100) + 50
+    teacherQueues.value[teacher.id] = Array.from({ length: queueSize }, (_, i) => `user_${i}`)
   })
 
   // 默认选择第一个在线老师作为主讲老师
@@ -1466,23 +1468,25 @@ const toggleTeacherQueue = (teacher) => {
 }
 
 const joinTeacherQueue = (teacher) => {
-  userQueues.value.add(teacher.id)
-
-  // 初始化排队人数（如果还没有）
+  // 初始化排队队列（如果还没有）
   if (!teacherQueues.value[teacher.id]) {
-    teacherQueues.value[teacher.id] = Math.floor(Math.random() * 100) + 50
+    teacherQueues.value[teacher.id] = []
   }
 
-  // 增加排队人数
-  teacherQueues.value[teacher.id] += 1
+  // 加入排队
+  userQueues.value.add(teacher.id)
+  teacherQueues.value[teacher.id].push('current_user') // 添加当前用户到队列末尾
+  const userPosition = teacherQueues.value[teacher.id].length
+  userQueuePositions.value[teacher.id] = userPosition
 
-  ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${teacherQueues.value[teacher.id]}人`)
+  const queueCount = teacherQueues.value[teacher.id].length
+  ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${queueCount}人`)
 
   // 添加系统消息到对应老师的聊天室
   const queueMessage = {
     id: Date.now(),
     type: 'system',
-    content: `您已加入${teacher.name}老师的排队，当前排队第${teacherQueues.value[teacher.id]}位`,
+    content: `您已加入${teacher.name}老师的排队，当前排队第${userPosition}位`,
     time: Date.now()
   }
 
@@ -1499,29 +1503,37 @@ const joinTeacherQueue = (teacher) => {
 }
 
 const leaveTeacherQueue = (teacher) => {
-  userQueues.value.delete(teacher.id)
+  if (userQueues.value.has(teacher.id)) {
+    userQueues.value.delete(teacher.id)
 
-  // 减少排队人数，最少为0
-  if (teacherQueues.value[teacher.id]) {
-    teacherQueues.value[teacher.id] = Math.max(0, teacherQueues.value[teacher.id] - 1)
-  }
+    // 从队列中移除当前用户
+    const queue = teacherQueues.value[teacher.id] || []
+    const userIndex = queue.indexOf('current_user')
+    if (userIndex > -1) {
+      queue.splice(userIndex, 1)
+    }
 
-  ElMessage.info(`已退出${teacher.name}老师的排队`)
+    // 清除用户位置记录
+    delete userQueuePositions.value[teacher.id]
 
-  // 添加系统消息
-  const queueMessage = {
-    id: Date.now(),
-    type: 'system',
-    content: `您已退出${teacher.name}老师的排队`,
-    time: Date.now()
-  }
+    ElMessage.success(`已退出${teacher.name}老师的排队`)
 
-  // 如果当前正在该老师的聊天室，则添加消息
-  if (selectedTeacher.value?.id === teacher.id) {
-    chatMessages.value.push(queueMessage)
-  } else {
-    // 如果不在该老师的聊天室，保存到对应的聊天室
-    if (teacherChatRooms.value[teacher.id]) {
+    // 添加系统消息
+    const queueMessage = {
+      id: Date.now(),
+      type: 'system',
+      content: `您已退出${teacher.name}老师的排队`,
+      time: Date.now()
+    }
+
+    // 如果当前正在该老师的聊天室，则添加消息
+    if (selectedTeacher.value?.id === teacher.id) {
+      chatMessages.value.push(queueMessage)
+    } else {
+      // 如果不在该老师的聊天室，保存到对应的聊天室
+      if (!teacherChatRooms.value[teacher.id]) {
+        teacherChatRooms.value[teacher.id] = []
+      }
       teacherChatRooms.value[teacher.id].push(queueMessage)
     }
   }
@@ -1546,6 +1558,23 @@ const getStatusText = (status) => {
     offline: '离线'
   }
   return statusMap[status] || '未知'
+}
+
+// 获取排队显示文本
+const getQueueDisplayText = (teacher) => {
+  const queue = teacherQueues.value[teacher.id] || []
+  const queueCount = queue.length
+  const isInQueue = userQueues.value.has(teacher.id)
+
+  if (isInQueue) {
+    // 用户已参与排队，显示前面还有多少人
+    const userPosition = userQueuePositions.value[teacher.id] || 1
+    const peopleAhead = userPosition - 1
+    return peopleAhead > 0 ? `前面还有${peopleAhead}人` : '即将轮到'
+  } else {
+    // 用户未参与排队，显示总排队人数
+    return `排队人数：${queueCount}人`
+  }
 }
 
 // 初始化老师的聊天室
@@ -1659,8 +1688,34 @@ const startQueueSimulation = () => {
     if (!isLive.value) {
       // 为每个老师随机模拟排队人数变化
       Object.keys(teacherQueues.value).forEach(teacherId => {
+        const queue = teacherQueues.value[teacherId] || []
         const change = Math.floor(Math.random() * 5) - 2 // -2, -1, 0, 1, 2
-        teacherQueues.value[teacherId] = Math.max(0, teacherQueues.value[teacherId] + change)
+
+        if (change > 0) {
+          // 添加模拟用户到队列
+          for (let i = 0; i < change; i++) {
+            queue.push(`sim_user_${Date.now()}_${i}`)
+          }
+        } else if (change < 0) {
+          // 从队列中移除模拟用户（保留当前用户）
+          const simUsers = queue.filter(user => user.startsWith('sim_user_'))
+          const removeCount = Math.min(Math.abs(change), simUsers.length)
+
+          for (let i = 0; i < removeCount; i++) {
+            const index = queue.indexOf(simUsers[i])
+            if (index > -1) {
+              queue.splice(index, 1)
+            }
+          }
+        }
+
+        // 更新用户位置信息
+        if (userQueues.value.has(teacherId)) {
+          const userIndex = queue.indexOf('current_user')
+          if (userIndex > -1) {
+            userQueuePositions.value[teacherId] = userIndex + 1
+          }
+        }
       })
     }
   }, 8000) // 每8秒更新一次
@@ -3982,7 +4037,7 @@ onUnmounted(() => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  /* min-height: 100%; */
   overflow-y: auto;
 }
 
