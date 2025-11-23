@@ -45,7 +45,7 @@
                 @click="activeMenu = 'lecture'"
             >
               <el-icon><Promotion /></el-icon>
-              <span>中学宣讲管理</span>
+              <span>中学在线咨询管理</span>
             </div>
           </div>
         </div>

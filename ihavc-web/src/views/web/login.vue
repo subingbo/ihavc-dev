@@ -309,7 +309,7 @@
     <el-dialog
         v-model="showPasscodeInfoDialog"
         title="完善信息"
-        width="500px"
+        width="600px"
         :close-on-click-modal="false"
         :close-on-press-escape="false"
         :show-close="false"
@@ -320,20 +320,52 @@
           :rules="passcodeInfoRules"
           label-width="100px"
       >
-        <el-form-item label="所属学院" prop="college">
+        <el-form-item label="学校名称" prop="schoolName">
           <el-input
-              v-model="passcodeInfoForm.college"
-              placeholder="请输入您所在的学院"
+              v-model="passcodeInfoForm.schoolName"
+              placeholder="请输入您所在的学校名称"
               clearable
           />
         </el-form-item>
         
-        <el-form-item label="负责专业" prop="major">
+        <el-form-item label="昵称" prop="nickname">
           <el-input
-              v-model="passcodeInfoForm.major"
-              placeholder="请输入您负责的专业"
+              v-model="passcodeInfoForm.nickname"
+              placeholder="请输入您的昵称"
               clearable
           />
+        </el-form-item>
+        
+        <el-form-item label="所属学院" prop="college">
+          <el-select
+              v-model="passcodeInfoForm.college"
+              placeholder="请选择所属学院"
+              clearable
+              filterable
+          >
+            <el-option
+                v-for="college in collegeOptions"
+                :key="college.value"
+                :label="college.label"
+                :value="college.value"
+            />
+          </el-select>
+        </el-form-item>
+        
+        <el-form-item label="负责专业" prop="major">
+          <el-select
+              v-model="passcodeInfoForm.major"
+              placeholder="请选择负责专业"
+              clearable
+              filterable
+          >
+            <el-option
+                v-for="major in majorOptions"
+                :key="major.value"
+                :label="major.label"
+                :value="major.value"
+            />
+          </el-select>
         </el-form-item>
         
         <el-form-item label="手机号码" prop="phone">
@@ -393,6 +425,7 @@ import {
   InfoFilled
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
+import lectureDataJson from '@/data/lectureData.json'
 
 const router = useRouter()
 const userStore = useMockUserStore()
@@ -437,6 +470,8 @@ const passcodeLoginForm = reactive({
 
 // 通行证信息填写表单数据
 const passcodeInfoForm = reactive({
+  schoolName: '',
+  nickname: '',
   college: '',
   major: '',
   phone: '',
@@ -446,13 +481,57 @@ const passcodeInfoForm = reactive({
 // 通行证信息填写弹窗显示状态
 const showPasscodeInfoDialog = ref(false)
 
+// 学院选项数据
+const collegeOptions = ref([
+  { label: '计算机科学与技术学院', value: 'computer_science' },
+  { label: '电子信息工程学院', value: 'electronic_engineering' },
+  { label: '机械工程学院', value: 'mechanical_engineering' },
+  { label: '材料科学与工程学院', value: 'materials_science' },
+  { label: '土木工程学院', value: 'civil_engineering' },
+  { label: '化学工程学院', value: 'chemical_engineering' },
+  { label: '经济管理学院', value: 'economics_management' },
+  { label: '法学院', value: 'law' },
+  { label: '文学院', value: 'literature' },
+  { label: '理学院', value: 'science' },
+  { label: '医学院', value: 'medical' },
+  { label: '艺术学院', value: 'art' }
+])
+
+// 专业选项数据
+const majorOptions = ref([
+  { label: '计算机科学与技术', value: 'computer_science' },
+  { label: '软件工程', value: 'software_engineering' },
+  { label: '人工智能', value: 'artificial_intelligence' },
+  { label: '数据科学与大数据技术', value: 'data_science' },
+  { label: '电子信息工程', value: 'electronic_information' },
+  { label: '通信工程', value: 'communication_engineering' },
+  { label: '自动化', value: 'automation' },
+  { label: '机械工程', value: 'mechanical_engineering' },
+  { label: '材料科学与工程', value: 'materials_science' },
+  { label: '土木工程', value: 'civil_engineering' },
+  { label: '化学工程与工艺', value: 'chemical_engineering' },
+  { label: '经济学', value: 'economics' },
+  { label: '工商管理', value: 'business_administration' },
+  { label: '法学', value: 'law' },
+  { label: '临床医学', value: 'clinical_medicine' },
+  { label: '护理学', value: 'nursing' }
+])
+
 // 通行证信息验证规则
 const passcodeInfoRules = reactive({
+  schoolName: [
+    { required: true, message: '请输入学校名称', trigger: 'blur' },
+    { min: 2, max: 50, message: '学校名称长度在 2 到 50 个字符', trigger: 'blur' }
+  ],
+  nickname: [
+    { required: true, message: '请输入昵称', trigger: 'blur' },
+    { min: 2, max: 20, message: '昵称长度在 2 到 20 个字符', trigger: 'blur' }
+  ],
   college: [
-    { required: true, message: '请输入所属学院', trigger: 'blur' }
+    { required: true, message: '请选择所属学院', trigger: 'change' }
   ],
   major: [
-    { required: true, message: '请输入负责专业', trigger: 'blur' }
+    { required: true, message: '请选择负责专业', trigger: 'change' }
   ],
   phone: [
     { required: true, message: '请输入手机号码', trigger: 'blur' },
@@ -674,6 +753,8 @@ const validatePasscode = async (passcode) => {
 const showPasscodeInfoForm = () => {
   // 重置表单数据
   Object.assign(passcodeInfoForm, {
+    schoolName: '',
+    nickname: '',
     college: '',
     major: '',
     phone: '',
@@ -735,6 +816,8 @@ const handleSubmitPasscodeInfo = async () => {
         username: `temp_${Date.now()}`,
         identity: 'university',
         isTemporary: true,
+        schoolName: passcodeInfoForm.schoolName,
+        nickname: passcodeInfoForm.nickname,
         college: passcodeInfoForm.college,
         major: passcodeInfoForm.major,
         phone: passcodeInfoForm.phone,
@@ -749,8 +832,17 @@ const handleSubmitPasscodeInfo = async () => {
       // 关闭弹窗
       showPasscodeInfoDialog.value = false
       
-      // 跳转到高校资料页面的开放日管理（临时账号只能查看，不能操作）
-      router.push('/university-profile')
+      // 根据学校名称查找对应的大学ID
+      const universityId = findUniversityIdByName(passcodeInfoForm.schoolName)
+      
+      if (universityId) {
+        // 跳转到对应学校的开放日详情页面
+        router.push(`/open-day/${universityId}`)
+      } else {
+        // 如果找不到对应的大学ID，跳转到开放日列表页面
+        ElMessage.warning(`未找到"${passcodeInfoForm.schoolName}"的开放日信息，已跳转到开放日列表`)
+        router.push('/open-day')
+      }
     } else {
       ElMessage.error('验证码错误，请重新输入')
     }
@@ -760,6 +852,26 @@ const handleSubmitPasscodeInfo = async () => {
   } finally {
     passcodeLoading.value = false
   }
+}
+
+// 根据学校名称查找大学ID
+const findUniversityIdByName = (universityName) => {
+  // 导入lectureData.json数据
+  const universities = lectureDataJson.universities || []
+  
+  // 精确匹配学校名称
+  const university = universities.find(u => u.name === universityName)
+  
+  if (university) {
+    return university.id
+  }
+  
+  // 如果精确匹配失败，尝试模糊匹配
+  const fuzzyMatch = universities.find(u => 
+    u.name.includes(universityName) || universityName.includes(u.name)
+  )
+  
+  return fuzzyMatch ? fuzzyMatch.id : null
 }
 
 // 验证通行证验证码

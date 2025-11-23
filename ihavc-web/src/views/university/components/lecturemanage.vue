@@ -8,13 +8,13 @@
           :icon="Plus"
           @click="showCreateDialog = true"
         >
-          创建宣讲活动
+          创建在线咨询活动
         </el-button>
       </div>
       <div class="toolbar-right">
         <el-input
           v-model="searchKeyword"
-          placeholder="搜索宣讲活动"
+          placeholder="搜索在线咨询活动"
           style="width: 250px"
           clearable
         >
@@ -22,6 +22,30 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
+        
+        <!-- 地区筛选 -->
+        <el-select
+          v-model="selectedCity"
+          placeholder="地区筛选"
+          style="width: 150px; margin-left: 10px"
+          clearable
+        >
+          <el-option label="全部" value="" />
+          <el-option v-for="city in guangdongCities" :key="city" :label="city" :value="city" />
+        </el-select>
+        
+        <!-- 学校类型筛选 -->
+        <el-select
+          v-model="selectedType"
+          placeholder="学校类型"
+          style="width: 150px; margin-left: 10px"
+          clearable
+        >
+          <el-option label="全部" value="" />
+          <el-option v-for="type in schoolTypes" :key="type" :label="type" :value="type" />
+        </el-select>
+        
+        <!-- 状态筛选 -->
         <el-select
           v-model="statusFilter"
           placeholder="状态筛选"
@@ -33,22 +57,25 @@
           <el-option label="已接受" value="accepted" />
           <el-option label="已拒绝" value="rejected" />
           <el-option label="已完成" value="completed" />
+          <el-option label="报名中" value="signing" />
+          <el-option label="进行中" value="ongoing" />
+          <el-option label="已结束" value="ended" />
         </el-select>
       </div>
     </div>
 
 
 
-    <!-- 我的宣讲活动 -->
-    <div class="section" v-if="acceptedLectures.length > 0">
+    <!-- 我的在线咨询活动 -->
+    <div class="section" v-if="filteredLectures.length > 0">
       <h3 class="section-title">
         <el-icon><Promotion /></el-icon>
-        我的宣讲活动
+        我的在线咨询活动 ({{ filteredLectures.length }})
       </h3>
 
       <div class="lecture-list">
         <el-card
-          v-for="lecture in acceptedLectures"
+          v-for="lecture in filteredLectures"
           :key="lecture.id"
           class="lecture-card"
           shadow="hover"
@@ -65,10 +92,14 @@
                 </div>
               </div>
               <div class="lecture-meta">
-                <el-tag type="success">已接受</el-tag>
+                <el-tag :type="getStatusType(lecture.status)">{{ getStatusText(lecture.status) }}</el-tag>
                 <span class="lecture-date">
                   <el-icon><Calendar /></el-icon>
                   {{ formatDateTime(lecture.lectureTime) }}
+                </span>
+                <span class="lecture-deadline" v-if="lecture.deadline">
+                  <el-icon><Clock /></el-icon>
+                  截止: {{ formatDateTime(lecture.deadline) }}
                 </span>
               </div>
             </div>
@@ -79,14 +110,23 @@
                 </el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
+                    <el-dropdown-item command="view">
+                      <el-icon><View /></el-icon>查看详情
+                    </el-dropdown-item>
                     <el-dropdown-item command="materials">
-                      <el-icon><Document /></el-icon>宣讲材料
+                      <el-icon><Document /></el-icon>咨询材料
                     </el-dropdown-item>
                     <el-dropdown-item command="person">
-                      <el-icon><User /></el-icon>宣讲负责人
+                      <el-icon><User /></el-icon>咨询负责人
                     </el-dropdown-item>
-                    <el-dropdown-item command="complete" divided>
-                      <el-icon><Check /></el-icon>完成宣讲
+                    <el-dropdown-item command="edit" divided>
+                      <el-icon><Edit /></el-icon>编辑活动
+                    </el-dropdown-item>
+                    <el-dropdown-item command="complete">
+                      <el-icon><Check /></el-icon>完成咨询
+                    </el-dropdown-item>
+                    <el-dropdown-item command="delete" divided>
+                      <el-icon><Delete /></el-icon>删除活动
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -94,9 +134,9 @@
             </div>
           </div>
 
-          <!-- 宣讲材料信息 -->
+          <!-- 咨询材料信息 -->
           <div class="materials-section" v-if="lecture.materials">
-            <div class="section-subtitle">宣讲材料</div>
+            <div class="section-subtitle">咨询材料</div>
             <div class="materials-list">
               <div
                 v-for="material in lecture.materials"
@@ -121,8 +161,8 @@
           </div>
 
           <!-- 负责人信息 -->
-          <div class="person-section" v-if="lecture.lecturer">
-            <div class="section-subtitle">宣讲负责人</div>
+      <div class="person-section" v-if="lecture.lecturer">
+        <div class="section-subtitle">咨询负责人</div>
             <div class="person-info">
               <el-avatar :size="32">{{ lecture.lecturer.name.charAt(0) }}</el-avatar>
               <div class="person-details">
@@ -146,14 +186,14 @@
     <!-- 空状态 -->
     <el-empty
       v-if="filteredInvitations.length === 0 && acceptedLectures.length === 0"
-      description="暂无宣讲活动"
+      description="暂无在线咨询活动"
       :image-size="200"
     />
 
-    <!-- 宣讲材料上传对话框 -->
+    <!-- 咨询材料上传对话框 -->
     <el-dialog
       v-model="showMaterialsDialog"
-      title="上传宣讲材料"
+      title="上传咨询材料"
       width="600px"
     >
       <el-upload
@@ -186,10 +226,10 @@
       </template>
     </el-dialog>
 
-    <!-- 指派宣讲负责人对话框 -->
+    <!-- 指派咨询负责人对话框 -->
     <el-dialog
       v-model="showLecturerDialog"
-      title="指派宣讲负责人"
+      title="指派咨询负责人"
       width="600px"
     >
       <div class="lecturer-selector">
@@ -197,7 +237,7 @@
         <div class="search-section">
           <el-input
             v-model="lecturerSearchKeyword"
-            placeholder="搜索宣讲负责人姓名"
+            placeholder="搜索咨询负责人姓名"
             clearable
             @input="handleLecturerSearch"
           >
@@ -279,8 +319,23 @@
 import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Plus, Search, Check, Close, Edit, View, Bell, Calendar,
-  More, ArrowDown, Document, User, Upload, UploadFilled
+  Promotion,
+  Search,
+  More,
+  Document,
+  User,
+  Check,
+  Calendar,
+  Plus,
+  ArrowDown,
+  View,
+  Edit,
+  Delete,
+  Clock,
+  Close,
+  Bell,
+  Upload,
+  UploadFilled
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -291,12 +346,12 @@ defineOptions({
 
 // 定义props
 const props = defineProps({
-  // 从消息系统获取的宣讲邀请数据
+  // 从消息系统获取的在线咨询邀请数据
   lectureMessages: {
     type: Array,
     default: () => []
   },
-  // 从宣讲数据文件获取的宣讲活动数据
+  // 从在线咨询数据文件获取的在线咨询活动数据
   lectureActivities: {
     type: Array,
     default: () => []
@@ -312,6 +367,8 @@ const mockUserStore = useMockUserStore()
 // 响应式数据
 const searchKeyword = ref('')
 const statusFilter = ref('')
+const selectedCity = ref('')
+const selectedType = ref('')
 const showMaterialsDialog = ref(false)
 const showLecturerDialog = ref(false)
 const currentLecture = ref(null)
@@ -322,12 +379,23 @@ const loadingLecturers = ref(false)
 const lecturerSearchKeyword = ref('')
 const selectedLecturer = ref(null)
 
-// 宣讲邀请数据 - 从消息系统获取
+// 筛选选项数据
+const guangdongCities = ref([
+  '广州', '深圳', '珠海', '汕头', '佛山', '韶关', '湛江', '肇庆',
+  '江门', '茂名', '惠州', '梅州', '汕尾', '河源', '阳江', '清远',
+  '东莞', '中山', '潮州', '揭阳', '云浮'
+])
+
+const schoolTypes = ref([
+  '普通高中', '完全中学', '初级中学', '九年一贯制', '十二年一贯制'
+])
+
+// 在线咨询邀请数据 - 从消息系统获取
 const lectureInvitations = computed(() => {
-  // 从消息系统中筛选出宣讲类型的消息
-  const lectureMessages = props.lectureMessages.filter(msg => msg.type === 'lecture')
+  // 从消息系统中筛选出在线咨询类型的消息
+  const lectureMessages = props.lectureMessages.filter(msg => msg.type === 'consultation')
   
-  // 将消息数据转换为宣讲邀请格式
+  // 将消息数据转换为在线咨询邀请格式
   return lectureMessages.map(msg => ({
     id: msg.id,
     schoolName: msg.lectureData?.schoolName || '未知学校',
@@ -343,7 +411,7 @@ const lectureInvitations = computed(() => {
   }))
 })
 
-// 宣讲负责人列表（模拟数据）
+// 咨询负责人列表（模拟数据）
 const allLecturers = ref([
   { id: 1, name: '张教授', employeeId: 'L001', position: '招生办主任', college: '招生办公室', phone: '010-82529666', email: 'zhang@university.edu.cn' },
   { id: 2, name: '李老师', employeeId: 'L002', position: '宣传部部长', college: '宣传部', phone: '010-82753266', email: 'li@university.edu.cn' },
@@ -368,12 +436,12 @@ const pendingLectures = computed(() => {
 })
 
 const acceptedLectures = computed(() => {
-  // 优先使用从props传入的宣讲活动数据
+  // 优先使用从props传入的在线咨询活动数据
   if (props.lectureActivities && props.lectureActivities.length > 0) {
     return props.lectureActivities
   }
   
-  // 如果没有传入宣讲活动数据，则从邀请数据中筛选已接受的宣讲
+  // 如果没有传入在线咨询活动数据，则从邀请数据中筛选已接受的在线咨询
   return lectureInvitations.value.filter(lecture => lecture.status === 'accepted')
 })
 
@@ -389,10 +457,51 @@ const filteredInvitations = computed(() => {
     )
   }
 
+  // 地区筛选
+  if (selectedCity.value) {
+    filtered = filtered.filter(lecture => lecture.city === selectedCity.value)
+  }
+
+  // 学校类型筛选
+  if (selectedType.value) {
+    filtered = filtered.filter(lecture => lecture.schoolType === selectedType.value)
+  }
+
   return filtered
 })
 
-// 过滤后的宣讲负责人列表
+// 筛选后的在线咨询活动列表（包含所有状态）
+const filteredLectures = computed(() => {
+  let filtered = acceptedLectures.value
+
+  // 关键词搜索
+  if (searchKeyword.value) {
+    filtered = filtered.filter(lecture =>
+      lecture.schoolName.includes(searchKeyword.value) ||
+      lecture.title.includes(searchKeyword.value) ||
+      lecture.description.includes(searchKeyword.value)
+    )
+  }
+
+  // 状态筛选
+  if (statusFilter.value) {
+    filtered = filtered.filter(lecture => lecture.status === statusFilter.value)
+  }
+
+  // 地区筛选
+  if (selectedCity.value) {
+    filtered = filtered.filter(lecture => lecture.city === selectedCity.value)
+  }
+
+  // 学校类型筛选
+  if (selectedType.value) {
+    filtered = filtered.filter(lecture => lecture.schoolType === selectedType.value)
+  }
+
+  return filtered
+})
+
+// 过滤后的咨询负责人列表
 const filteredLecturers = computed(() => {
   if (!lecturerSearchKeyword.value) {
     return allLecturers.value
@@ -412,7 +521,9 @@ const getStatusType = (status) => {
     'pending': 'warning',
     'accepted': 'success',
     'rejected': 'danger',
-    'completed': 'info'
+    'completed': 'info',
+    'in-progress': 'primary',
+    'cancelled': 'danger'
   }
   return typeMap[status] || 'info'
 }
@@ -422,7 +533,9 @@ const getStatusText = (status) => {
     'pending': '待处理',
     'accepted': '已接受',
     'rejected': '已拒绝',
-    'completed': '已完成'
+    'completed': '已完成',
+    'in-progress': '进行中',
+    'cancelled': '已取消'
   }
   return statusMap[status] || '未知'
 }
@@ -434,7 +547,7 @@ const formatDateTime = (dateTime) => {
 
 const acceptInvitation = (lecture) => {
   ElMessageBox.confirm(
-    `确定接受来自"${lecture.schoolName}"的宣讲邀请吗？`,
+    `确定接受来自"${lecture.schoolName}"的在线咨询邀请吗？`,
     '确认接受',
     {
       confirmButtonText: '确定接受',
@@ -442,9 +555,9 @@ const acceptInvitation = (lecture) => {
       type: 'success',
     }
   ).then(() => {
-    // 通过emit事件通知父组件处理宣讲接受
+    // 通过emit事件通知父组件处理在线咨询接受
     emit('accept-lecture', lecture.id)
-    ElMessage.success('宣讲邀请已接受，请准备相关材料和安排宣讲负责人')
+    ElMessage.success('在线咨询邀请已接受，请准备相关材料和安排咨询负责人')
   }).catch(() => {
     // 用户取消
   })
@@ -457,9 +570,9 @@ const rejectInvitation = (lecture) => {
     type: 'warning',
     inputPlaceholder: '请输入拒绝理由'
   }).then(({ value }) => {
-    // 通过emit事件通知父组件处理宣讲拒绝
+    // 通过emit事件通知父组件处理在线咨询拒绝
     emit('reject-lecture', lecture.id, value || '')
-    ElMessage.success('宣讲邀请已拒绝')
+    ElMessage.success('在线咨询邀请已拒绝')
   }).catch(() => {
     // 用户取消
   })
@@ -471,21 +584,30 @@ const manageLecture = (lecture) => {
 }
 
 const viewDetails = (lecture) => {
-  ElMessage.info(`查看宣讲详情：${lecture.title}`)
+  ElMessage.info(`查看在线咨询详情：${lecture.title}`)
 }
 
 const handleLectureCommand = (command, lecture) => {
   currentLecture.value = lecture
 
   switch (command) {
+    case 'view':
+      viewLectureDetails(lecture)
+      break
     case 'materials':
       uploadMaterials(lecture)
       break
     case 'person':
       changeLecturer(lecture)
       break
+    case 'edit':
+      editLecture(lecture)
+      break
     case 'complete':
       completeLecture(lecture)
+      break
+    case 'delete':
+      deleteLecture(lecture)
       break
   }
 }
@@ -521,7 +643,7 @@ const uploadMaterialsSubmit = () => {
     }
     currentLecture.value.materials.push(...materials)
 
-    ElMessage.success('宣讲材料上传成功')
+    ElMessage.success('咨询材料上传成功')
     showMaterialsDialog.value = false
     uploadingMaterials.value = false
   }, 1000)
@@ -539,7 +661,7 @@ const changeLecturer = (lecture) => {
   showLecturerDialog.value = true
 }
 
-// 宣讲负责人选择相关方法
+// 咨询负责人选择相关方法
 const handleLecturerSearch = () => {
   // 搜索功能已通过计算属性实现
 }
@@ -550,7 +672,7 @@ const selectLecturer = (lecturer) => {
 
 const assignLecturer = () => {
   if (!selectedLecturer.value) {
-    ElMessage.warning('请选择一个宣讲负责人')
+    ElMessage.warning('请选择一个咨询负责人')
     return
   }
 
@@ -563,7 +685,7 @@ const assignLecturer = () => {
       position: selectedLecturer.value.position
     }
 
-    ElMessage.success('宣讲负责人指派成功')
+    ElMessage.success('咨询负责人指派成功')
     showLecturerDialog.value = false
     assigningLecturer.value = false
     selectedLecturer.value = null
@@ -575,9 +697,66 @@ const downloadMaterial = (material) => {
   // 实际下载逻辑
 }
 
+const viewLectureDetails = (lecture) => {
+  ElMessageBox.alert(
+    `
+    <div style="max-width: 500px;">
+      <h3 style="margin-bottom: 20px; color: #409EFF;">在线咨询活动详情</h3>
+      <div style="display: grid; grid-template-columns: 100px 1fr; gap: 10px; margin-bottom: 15px;">
+        <strong>学校名称:</strong> <span>${lecture.schoolName}</span>
+        <strong>咨询标题:</strong> <span>${lecture.title}</span>
+        <strong>咨询时间:</strong> <span>${formatDateTime(lecture.lectureTime)}</span>
+        <strong>截止时间:</strong> <span>${lecture.deadline ? formatDateTime(lecture.deadline) : '无'}</span>
+        <strong>活动状态:</strong> <span>${getStatusText(lecture.status)}</span>
+        <strong>学校类型:</strong> <span>${lecture.schoolType || '未知'}</span>
+        <strong>所在城市:</strong> <span>${lecture.city || '未知'}</span>
+        <strong>咨询负责人:</strong> <span>${lecture.lecturer ? lecture.lecturer.name : '未指派'}</span>
+        <strong>联系电话:</strong> <span>${lecture.lecturer ? lecture.lecturer.phone : '未指派'}</span>
+      </div>
+      <div style="margin-top: 15px;">
+        <strong>活动描述:</strong>
+        <p style="margin-top: 5px; color: #666;">${lecture.description || '暂无描述'}</p>
+      </div>
+    </div>
+    `,
+    '在线咨询活动详情',
+    {
+      dangerouslyUseHTMLString: true,
+      confirmButtonText: '关闭',
+      customClass: 'lecture-details-dialog'
+    }
+  )
+}
+
+const editLecture = (lecture) => {
+  ElMessage.info(`编辑在线咨询活动：${lecture.title}`)
+  // 这里可以打开编辑对话框
+}
+
+const deleteLecture = (lecture) => {
+  ElMessageBox.confirm(
+    `确定要删除在线咨询活动"${lecture.title}"吗？此操作不可恢复。`,
+    '确认删除',
+    {
+      confirmButtonText: '确定删除',
+      cancelButtonText: '取消',
+      type: 'error',
+    }
+  ).then(() => {
+    // 从列表中删除在线咨询活动
+    const index = acceptedLectures.value.findIndex(l => l.id === lecture.id)
+    if (index > -1) {
+      acceptedLectures.value.splice(index, 1)
+    }
+    ElMessage.success('在线咨询活动已删除')
+  }).catch(() => {
+    // 用户取消
+  })
+}
+
 const completeLecture = (lecture) => {
   ElMessageBox.confirm(
-    `确定要将宣讲活动"${lecture.title}"标记为已完成吗？`,
+    `确定要将在线咨询活动"${lecture.title}"标记为已完成吗？`,
     '确认完成',
     {
       confirmButtonText: '确定完成',
@@ -586,7 +765,7 @@ const completeLecture = (lecture) => {
     }
   ).then(() => {
     lecture.status = 'completed'
-    ElMessage.success('宣讲活动已标记为完成')
+    ElMessage.success('在线咨询活动已标记为完成')
   }).catch(() => {
     // 用户取消
   })
@@ -791,7 +970,7 @@ const completeLecture = (lecture) => {
   width: 100%;
 }
 
-/* 宣讲负责人选择弹窗样式 */
+/* 咨询负责人选择弹窗样式 */
 .lecturer-selector {
   min-height: 400px;
 }
