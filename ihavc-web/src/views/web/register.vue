@@ -19,46 +19,11 @@
           <div class="form-item">
             <el-input
                 v-model="registerForm.username"
-                placeholder="请输入用户名"
+                placeholder="请输入邮箱或手机号作为账号名"
                 prefix-icon="User"
                 clearable
                 @keyup.enter="handleSubmit"
             />
-          </div>
-
-          <!-- 联系信息类型选择 -->
-          <div class="form-item">
-            <div class="contact-type-group">
-              <el-radio-group v-model="contactType">
-                <el-radio label="email">邮箱注册</el-radio>
-                <el-radio label="phone">手机注册</el-radio>
-              </el-radio-group>
-            </div>
-          </div>
-
-          <!-- 邮箱 -->
-          <div v-if="contactType === 'email'" class="form-item">
-            <el-input
-                v-model="registerForm.email"
-                type="email"
-                placeholder="请输入邮箱地址"
-                prefix-icon="Message"
-                clearable
-                @keyup.enter="handleSubmit"
-            />
-          </div>
-
-          <!-- 手机号 -->
-          <div v-else class="form-item">
-            <el-input
-                v-model="registerForm.phone"
-                placeholder="请输入手机号码"
-                prefix-icon="Iphone"
-                clearable
-                @keyup.enter="handleSubmit"
-            >
-              <template #prepend>+86</template>
-            </el-input>
           </div>
 
           <!-- 身份选择 - 下拉选择框 -->
@@ -119,45 +84,11 @@
             <template v-if="registerForm.identity === 'university'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.universityName"
+                    v-model="registerForm.organizationName"
                     placeholder="请输入高校名称"
                     prefix-icon="School"
                     clearable
                 />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.universityCode"
-                    placeholder="请输入高校代码"
-                    prefix-icon="Document"
-                    clearable
-                />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.universityAddress"
-                    placeholder="请输入高校地址"
-                    prefix-icon="Location"
-                    clearable
-                />
-              </div>
-              <div class="form-row">
-                <div class="form-item form-item-half">
-                  <el-input
-                      v-model="registerForm.contactPerson"
-                      placeholder="请输入联系人姓名"
-                      prefix-icon="User"
-                      clearable
-                  />
-                </div>
-                <div class="form-item form-item-half">
-                  <el-input
-                      v-model="registerForm.contactPhone"
-                      placeholder="请输入联系人电话"
-                      prefix-icon="Iphone"
-                      clearable
-                  />
-                </div>
               </div>
             </template>
 
@@ -165,33 +96,9 @@
             <template v-else-if="registerForm.identity === 'college'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.collegeName"
+                    v-model="registerForm.organizationName"
                     placeholder="请输入学院名称"
                     prefix-icon="OfficeBuilding"
-                    clearable
-                />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.universityName"
-                    placeholder="请输入所属高校名称"
-                    prefix-icon="School"
-                    clearable
-                />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.collegeCode"
-                    placeholder="请输入学院代码"
-                    prefix-icon="Document"
-                    clearable
-                />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.major"
-                    placeholder="请输入专业方向"
-                    prefix-icon="Collection"
                     clearable
                 />
               </div>
@@ -201,33 +108,9 @@
             <template v-else-if="registerForm.identity === 'school'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.schoolName"
+                    v-model="registerForm.organizationName"
                     placeholder="请输入中学名称"
                     prefix-icon="Reading"
-                    clearable
-                />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.schoolCode"
-                    placeholder="请输入学校代码"
-                    prefix-icon="Document"
-                    clearable
-                />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.schoolType"
-                    placeholder="请输入学校类型（如：普通高中、职业高中等）"
-                    prefix-icon="Help"
-                    clearable
-                />
-              </div>
-              <div class="form-item">
-                <el-input
-                    v-model="registerForm.schoolAddress"
-                    placeholder="请输入学校地址"
-                    prefix-icon="Location"
                     clearable
                 />
               </div>
@@ -310,7 +193,6 @@ import {
   OfficeBuilding,
   Reading,
   User,
-  Message,
   Document,
   Lock,
   Link,
@@ -329,31 +211,11 @@ const registerFormRef = ref()
 // 加载状态
 const loading = ref(false)
 
-// 联系信息类型
-const contactType = ref('email')
-
 // 表单数据
 const registerForm = reactive({
   username: '',
-  email: '',
-  phone: '',
   identity: '',
-  // 高校信息
-  universityName: '',
-  universityCode: '',
-  universityAddress: '',
-  contactPerson: '',
-  contactPhone: '',
-  // 学院信息
-  collegeName: '',
-  collegeCode: '',
-  major: '',
-  universityName: '',
-  // 中学信息
-  schoolName: '',
-  schoolCode: '',
-  schoolType: '',
-  schoolAddress: '',
+  organizationName: '',
   password: '',
   confirmPassword: ''
 })
@@ -387,25 +249,7 @@ onMounted(() => {
 // 身份变更处理
 const handleIdentityChange = (value) => {
   // 清空之前的组织信息
-  if (value !== 'university') {
-    registerForm.universityName = ''
-    registerForm.universityCode = ''
-    registerForm.universityAddress = ''
-    registerForm.contactPerson = ''
-    registerForm.contactPhone = ''
-  }
-  if (value !== 'college') {
-    registerForm.collegeName = ''
-    registerForm.collegeCode = ''
-    registerForm.major = ''
-    registerForm.universityName = ''
-  }
-  if (value !== 'school') {
-    registerForm.schoolName = ''
-    registerForm.schoolCode = ''
-    registerForm.schoolType = ''
-    registerForm.schoolAddress = ''
-  }
+  registerForm.organizationName = ''
 }
 
 // 计算身份对应的重定向路径
@@ -449,6 +293,17 @@ const validatePhone = (rule, value, callback) => {
     } else {
       callback()
     }
+  } else {
+    callback()
+  }
+}
+
+// 用户名验证器（支持邮箱和手机号）
+const validateUsername = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('请输入邮箱或手机号作为账号名'))
+  } else if (!/^([^\s@]+@[^\s@]+\.[^\s@]+|1[3-9]\d{9})$/.test(value)) {
+    callback(new Error('请输入正确的邮箱地址或手机号码'))
   } else {
     callback()
   }
@@ -530,38 +385,25 @@ const validateSchoolCode = (rule, value, callback) => {
   }
 }
 
+// 组织名称验证器
+const validateOrganizationName = (rule, value, callback) => {
+  if (registerForm.identity !== 'individual' && !value) {
+    callback(new Error('请输入学校名称'))
+  } else {
+    callback()
+  }
+}
+
 // 表单验证规则
 const rules = reactive({
   username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 2, max: 20, message: '用户名长度在 2 到 20 个字符', trigger: 'blur' }
-  ],
-  email: [
-    { validator: validateEmail, trigger: 'blur' }
-  ],
-  phone: [
-    { validator: validatePhone, trigger: 'blur' }
+    { required: true, validator: validateUsername, trigger: 'blur' }
   ],
   identity: [
     { required: true, message: '请选择身份', trigger: 'change' }
   ],
-  universityName: [
-    { validator: validateUniversityName, trigger: 'blur' }
-  ],
-  universityCode: [
-    { validator: validateUniversityCode, trigger: 'blur' }
-  ],
-  collegeName: [
-    { validator: validateCollegeName, trigger: 'blur' }
-  ],
-  collegeCode: [
-    { validator: validateCollegeCode, trigger: 'blur' }
-  ],
-  schoolName: [
-    { validator: validateSchoolName, trigger: 'blur' }
-  ],
-  schoolCode: [
-    { validator: validateSchoolCode, trigger: 'blur' }
+  organizationName: [
+    { validator: validateOrganizationName, trigger: 'blur' }
   ],
   password: [
     { required: true, validator: validatePassword, trigger: 'blur' }
@@ -614,29 +456,12 @@ const handleSubmit = async () => {
     const registerData = {
       username: registerForm.username,
       identity: registerForm.identity,
-      password: registerForm.password,
-      contactType: contactType.value,
-      ...(contactType.value === 'email' && { email: registerForm.email }),
-      ...(contactType.value === 'phone' && { phone: registerForm.phone })
+      password: registerForm.password
     }
 
     // 添加组织信息
-    if (registerForm.identity === 'university') {
-      registerData.universityName = registerForm.universityName
-      registerData.universityCode = registerForm.universityCode
-      registerData.universityAddress = registerForm.universityAddress
-      registerData.contactPerson = registerForm.contactPerson
-      registerData.contactPhone = registerForm.contactPhone
-    } else if (registerForm.identity === 'college') {
-      registerData.collegeName = registerForm.collegeName
-      registerData.universityName = registerForm.universityName
-      registerData.collegeCode = registerForm.collegeCode
-      registerData.major = registerForm.major
-    } else if (registerForm.identity === 'school') {
-      registerData.schoolName = registerForm.schoolName
-      registerData.schoolCode = registerForm.schoolCode
-      registerData.schoolType = registerForm.schoolType
-      registerData.schoolAddress = registerForm.schoolAddress
+    if (registerForm.identity !== 'individual') {
+      registerData.organizationName = registerForm.organizationName
     }
 
     console.log('注册信息:', registerData)
@@ -649,10 +474,14 @@ const handleSubmit = async () => {
       // 保存注册信息到本地存储
       const userInfo = {
         username: registerForm.username,
-        identity: registerForm.identity,
-        ...(contactType.value === 'email' && { email: registerForm.email }),
-        ...(contactType.value === 'phone' && { phone: registerForm.phone })
+        identity: registerForm.identity
       }
+      
+      // 如果是组织用户，保存组织名称
+      if (registerForm.identity !== 'individual') {
+        userInfo.organizationName = registerForm.organizationName
+      }
+      
       localStorage.setItem('userInfo', JSON.stringify(userInfo))
 
       // 根据身份跳转到不同的资料页面
@@ -724,29 +553,6 @@ const handleSubmit = async () => {
 
 .form-item {
   margin-bottom: 20px;
-}
-
-/* 联系信息类型选择 */
-.contact-type-group {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  gap: 40px;
-  margin-bottom: 10px;
-}
-
-:deep(.el-radio__label) {
-  font-size: 14px;
-  color: #666666;
-}
-
-:deep(.el-radio__input.is-checked .el-radio__inner) {
-  background-color: #FF7800;
-  border-color: #FF7800;
-}
-
-:deep(.el-radio__input.is-checked+.el-radio__label) {
-  color: #FF7800;
 }
 
 /* 表单行布局 */
@@ -906,10 +712,6 @@ const handleSubmit = async () => {
     font-size: 14px;
   }
 
-  .contact-type-group {
-    gap: 20px;
-  }
-
   .form-row {
     flex-direction: column;
     gap: 0;
@@ -929,11 +731,6 @@ const handleSubmit = async () => {
   .register-btn {
     height: 44px;
     font-size: 15px;
-  }
-
-  .contact-type-group {
-    flex-direction: column;
-    gap: 12px;
   }
 }
 
