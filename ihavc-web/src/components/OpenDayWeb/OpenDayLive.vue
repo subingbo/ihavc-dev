@@ -1,10 +1,10 @@
-<template>
+<template id="video-lecuture-live">
   <div class="live-container">
     <!-- 错误状态 -->
     <div v-if="!collegeInfo" class="error-container">
       <el-icon class="error-icon"><Warning /></el-icon>
-      <h2>未找到学院信息</h2>
-      <p>抱歉，我们无法找到ID为 {{ collegeId }} 的学院信息。</p>
+      <h2>未找到开放日信息</h2>
+      <p>抱歉，我们无法找到ID为 {{ collegeId }} 的开放日信息。</p>
       <el-button type="primary" @click="goBack">
         返回上一页
       </el-button>
@@ -15,670 +15,738 @@
       <!-- 直播页面标题 -->
       <div class="live-page-title">
         <div class="title-content">
-          <div class="back-button" @click="goBack">
-            <el-icon><ArrowLeft /></el-icon>
-            <span>返回开放日详情</span>
-          </div>
-          <div class="title-info" v-if="data">
-            <div class="university-info">
-              <img
-                class="university-logo"
-                :src="data.universityInfo.logo"
-                :alt="data.universityInfo.name + '校徽'"
-                @error="handleLogoError"
-              />
-              <div class="university-details">
-                <h1 class="page-title">{{ data.sessionInfo.title }}</h1>
-                <span class="subtitle">{{ data.universityInfo.name }} - {{ data.collegeInfo.name }}</span>
-              </div>
-            </div>
-            <span class="viewers">{{ data.sessionInfo.viewerCount || viewerCount }}人观看</span>
+          <div class="title-info">
+            <h1 class="page-title">{{ lectureData.title }}</h1>
           </div>
         </div>
       </div>
 
-      <!-- 功能选项卡 -->
-      <div class="live-main">
-        <!-- 选项卡导航 -->
-        <div class="mode-selection">
-          <div class="mode-tabs">
-            <button
-              class="tab-btn"
-              :class="{ active: activeMode === 'video' }"
-              @click="setActiveMode('video')"
-            >
-              <el-icon><VideoPlay /></el-icon>
-              <span>视频直播</span>
-            </button>
-            <button
-              class="tab-btn"
-              :class="{ active: activeMode === 'chat' }"
-              @click="setActiveMode('chat')"
-            >
-              <el-icon><ChatDotRound /></el-icon>
-              <span>在线聊天</span>
-            </button>
-            <button
-              class="tab-btn"
-              :class="{ active: activeMode === 'voice' }"
-              @click="setActiveMode('voice')"
-            >
-              <el-icon><Microphone /></el-icon>
-              <span>语音讲座</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 顶部内容区域：主内容 + FAQ -->
-        <div class="top-content-area">
-          <!-- 内容展示区域 -->
-          <div class="content-area">
-            <!-- 视频直播模式 -->
-            <div v-if="activeMode === 'video'" class="video-mode-new">
-              <!-- 视频播放区域 -->
-              <div class="video-player-section">
-                <div class="video-wrapper-new">
-                  <!-- 视频播放器 -->
-                  <div class="video-player-new" :class="{ 'live-active': isLive }">
-                    <!-- 视频背景 -->
-                    <div class="video-background-new" v-if="data">
-                      <img v-if="!isLive" :src="defaultCover" :alt="data.sessionInfo.title" />
-                      <div v-else class="live-background">
-                        <div class="live-overlay"></div>
-                      </div>
-                    </div>
-
-                    <!-- 播放控制 -->
-                    <div class="video-controls-new">
-                      <button v-if="!isLive && !isQueued" class="play-btn-new" @click="startLive">
-                        <div class="play-icon">
-                          <el-icon><VideoPlay /></el-icon>
-                        </div>
-                        <span>立即观看</span>
-                      </button>
-
-                      <button v-else-if="!isLive && isQueued" class="queue-btn-new" @click="leaveQueue">
-                        <div class="queue-content">
-                          <div class="queue-icon">
-                            <el-icon><User /></el-icon>
-                          </div>
-                          <div class="queue-text">
-                            <div class="queue-title">排队中...</div>
-                            <div class="queue-subtitle">前面还有 {{ queueCount }} 人</div>
-                          </div>
-                        </div>
-                        <div class="queue-actions">
-                          <button class="exit-queue-btn">退出排队</button>
-                        </div>
-                      </button>
-
-                      <div v-else class="live-indicator-new">
-                        <div class="live-dot-new"></div>
-                        <span>正在直播</span>
-                        <div class="live-controls">
-                          <button class="control-btn">
-                            <el-icon><Setting /></el-icon>
-                          </button>
-                          <button class="control-btn">
-                            <el-icon><FullScreen /></el-icon>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- 浮动信息 -->
-                    <div class="floating-info">
-                      <!-- 排队人数 -->
-                      <div class="info-badge queue-badge-new" v-if="!isLive && queueCount > 0">
-                        <el-icon><User /></el-icon>
-                        <span>{{ queueCount }} 人排队</span>
-                      </div>
-
-                      <!-- 观看人数 -->
-                      <div class="info-badge viewer-badge-new" v-if="isLive">
-                        <el-icon><View /></el-icon>
-                        <span>{{ formatNumber(viewerCount) }}</span>
-                      </div>
-
-                      <!-- 直播状态 -->
-                      <div class="live-status-badge" v-if="isLive">
-                        <div class="live-pulse"></div>
-                        <span>LIVE</span>
-                      </div>
-                    </div>
+      <!-- 顶部内容区域：主内容 + FAQ -->
+      <div class="top-content-area">
+        <!-- 主要内容区域 -->
+        <div class="live-main">
+          <!-- 视频宣讲内容 -->
+          <div v-if="activeTab === 'video'" class="tab-content video-content">
+            <!-- 视频播放区域 -->
+            <div class="video-section">
+              <div class="video-container">
+                <!-- 模拟视频播放器 -->
+                <div class="video-player" :class="{ 'live-active': isLive }">
+                  <!-- 视频背景或封面 -->
+                  <div class="video-background">
+                    <img v-if="!isLive" :src="lectureData.coverImage || defaultCover" :alt="lectureData.title" />
                   </div>
 
-                  <!-- 视频信息卡片 -->
-                  <div class="video-info-card" v-if="data">
-                    <div class="video-header-info">
-                      <h3 class="video-title">{{ data.sessionInfo.title }}</h3>
-                      <p class="video-desc">{{ data.sessionInfo.description }}</p>
-                    </div>
-
-                    <div class="video-stats-actions">
-                      <div class="stats-row">
-                        <div class="stat-item-new">
-                          <el-icon><View /></el-icon>
-                          <span>{{ formatNumber(data.sessionInfo.viewerCount || viewerCount) }}</span>
-                        </div>
-                        <div class="stat-item-new">
-                          <el-icon><Star /></el-icon>
-                          <span>{{ formatNumber(data.sessionInfo.likeCount || likeCount) }}</span>
-                        </div>
-                        <div class="stat-item-new">
-                          <el-icon><ChatDotRound /></el-icon>
-                          <span>{{ chatMessages.length }}</span>
-                        </div>
-                      </div>
-
-                      <div class="action-row">
-                        <button v-if="!isLive && !isQueued" class="primary-action-btn" @click="joinQueue">
-                          <el-icon><User /></el-icon>
-                          <span>加入排队</span>
-                          <span class="action-badge" v-if="queueCount > 0">{{ queueCount }}</span>
-                        </button>
-                        <button v-else-if="!isLive && isQueued" class="secondary-action-btn" @click="leaveQueue">
-                          <el-icon><Close /></el-icon>
-                          <span>退出排队</span>
-                        </button>
-                        <button v-else class="share-btn">
-                          <el-icon><Share /></el-icon>
-                          <span>分享</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 下方互动区域 -->
-              <div class="interaction-area-bottom">
-                <div class="interaction-grid">
-                  <!-- 排队状态卡片 -->
-                  <div class="queue-status-card" v-if="!isLive">
-                    <div class="card-header">
-                      <h4>排队状态</h4>
-                    </div>
-                    <div class="queue-progress">
-                      <div class="queue-circle">
-                        <div class="queue-number">{{ queueCount }}</div>
-                        <div class="queue-label">人排队中</div>
-                      </div>
-                      <div class="queue-timeline">
-                        <div class="timeline-item active">
-                          <div class="timeline-dot"></div>
-                          <span>等待中</span>
-                        </div>
-                        <div class="timeline-item">
-                          <div class="timeline-dot"></div>
-                          <span>即将开始</span>
-                        </div>
-                        <div class="timeline-item">
-                          <div class="timeline-dot"></div>
-                          <span>直播中</span>
-                        </div>
-                      </div>
-                    </div>
+                  <!-- 观看人数浮动显示 -->
+                  <div class="viewer-count" v-if="isLive">
+                    <el-icon><User /></el-icon>
+                    <span>{{ formatNumber(viewerCount) }}</span>
                   </div>
 
-                  <!-- 聊天互动区域 -->
-                  <div class="chat-card">
-                    <div class="card-header">
-                      <h4>实时互动</h4>
-                      <div class="header-stats">
-                        <div class="online-indicator-new"></div>
-                        <span>{{ onlineUserCount }}人在线</span>
-                      </div>
-                    </div>
-
-                    <div class="chat-messages-new" ref="chatMessagesRef">
-                      <div v-for="(message, index) in chatMessages" :key="index"
-                           class="chat-message-new"
-                           :class="{ 'system-message-new': message.type === 'system' }">
-                        <div v-if="message.type !== 'system'" class="message-avatar-new">
-                          <el-avatar :size="36" :src="message.avatar" />
-                        </div>
-                        <div class="message-content-new">
-                          <div v-if="message.type !== 'system'" class="message-meta">
-                            <span class="username-new">{{ message.username }}</span>
-                            <span class="timestamp-new">{{ formatTime(message.timestamp) }}</span>
-                          </div>
-                          <div class="message-text-new">{{ message.content }}</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="chat-input-new">
-                      <div class="input-wrapper">
-                        <el-input
-                          v-model="messageInput"
-                          type="textarea"
-                          :rows="2"
-                          placeholder="分享你的想法..."
-                          class="chat-input-field"
-                          @keyup.ctrl.enter="sendMessage"
-                          resize="none"
-                        />
-                        <button class="send-btn-new" @click="sendMessage" :disabled="!messageInput.trim()">
-                          <el-icon><Promotion /></el-icon>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 附加信息卡片（直播时显示其他信息） -->
-                  <div class="extra-info-card" v-if="isLive">
-                    <div class="card-header">
-                      <h4>直播信息</h4>
-                    </div>
-                    <div class="live-info-content">
-                      <div class="info-item">
-                        <span class="info-label">直播时长</span>
-                        <span class="info-value">32:15</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">网络状态</span>
-                        <span class="info-value status-good">良好</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">清晰度</span>
-                        <span class="info-value">超清</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="info-label">互动数</span>
-                        <span class="info-value">{{ chatMessages.length }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 在线聊天模式 -->
-            <div v-else-if="activeMode === 'chat'" class="chat-mode-new">
-              <!-- 头部状态区域 -->
-              <div class="chat-header-new">
-                <div class="session-info" v-if="data">
-                  <div class="session-university-info">
-                    <img
-                      class="session-university-logo"
-                      :src="data.universityInfo.logo"
-                      :alt="data.universityInfo.name + '校徽'"
-                      @error="handleLogoError"
-                    />
-                    <div class="session-details">
-                      <h2 class="session-title">{{ data.sessionInfo.title }}</h2>
-                      <div class="session-meta">
-                        <span class="university-name">{{ data.universityInfo.name }}</span>
-                        <span class="separator">•</span>
-                        <span class="college-name">{{ data.collegeInfo.name }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 排队状态 -->
-                <div class="queue-section" v-if="!isLive">
-                  <div class="queue-widget">
-                    <div class="queue-display-new">
-                      <div class="queue-icon-wrapper">
-                        <el-icon class="queue-icon-main"><User /></el-icon>
-                      </div>
-                      <div class="queue-details">
-                        <div class="queue-number-large">{{ queueCount }}</div>
-                        <div class="queue-status-text">人正在排队</div>
-                      </div>
-                    </div>
-                    <button v-if="!isQueued" class="join-queue-new" @click="joinQueue">
-                      <el-icon><User /></el-icon>
-                      <span>加入排队</span>
+                  <!-- 播放器控制按钮组 -->
+                  <div class="player-controls">
+                    <button class="control-btn microphone-btn" @click="toggleMicrophone" :class="{ active: isMicrophoneOn }">
+                      <el-icon><Microphone /></el-icon>
+                      <span>{{ isMicrophoneOn ? '关闭麦克风' : '开启麦克风' }}</span>
                     </button>
-                    <button v-else class="leave-queue-new" @click="leaveQueue">
-                      <el-icon><Close /></el-icon>
-                      <span>退出排队</span>
+                    <button class="control-btn camera-btn" @click="toggleCamera" :class="{ active: isCameraOn }">
+                      <el-icon><VideoCameraFilled /></el-icon>
+                      <span>{{ isCameraOn ? '关闭摄像头' : '开启摄像头' }}</span>
+                    </button>
+                    <button class="control-btn message-btn" @click="toggleMessageInput" :class="{ active: showMessagePopup }">
+                      <el-icon><ChatDotRound /></el-icon>
+                      <span>{{ showMessagePopup ? '取消发送' : '发送消息' }}</span>
+                    </button>
+                    <button class="control-btn fullscreen-btn" @click="toggleFullscreen">
+                      <el-icon><FullScreen /></el-icon>
+                      <span>全屏观看</span>
                     </button>
                   </div>
-                </div>
 
-                <!-- 在线状态 -->
-                <div class="online-status-new">
-                  <div class="status-indicators">
-                    <div class="indicator-item">
-                      <div class="online-dot"></div>
-                      <span>{{ onlineUserCount }} 人在线</span>
-                    </div>
-                    <div class="indicator-item" v-if="!isLive && queueCount > 0">
-                      <el-icon><User /></el-icon>
-                      <span>{{ queueCount }} 人排队</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 主要聊天区域 -->
-              <div class="chat-main-new">
-                <!-- 左侧用户列表 -->
-                <div class="users-sidebar">
-                  <div class="sidebar-header">
-                    <h3>在线用户</h3>
-                    <div class="user-count">{{ onlineUserList.filter(u => u.isOnline).length }} 人</div>
-                  </div>
-
-                  <div class="users-list-new">
-                    <div v-for="user in onlineUserList" :key="user.id"
-                         class="user-item-new"
-                         :class="{ 'online': user.isOnline, 'offline': !user.isOnline }">
-                      <div class="user-avatar-new">
-                        <el-avatar :size="40" :src="user.avatar">
-                          <el-icon><User /></el-icon>
-                        </el-avatar>
-                        <div class="status-dot" :class="{ 'active': user.isOnline }"></div>
-                      </div>
-                      <div class="user-details">
-                        <div class="user-name-new">{{ user.name }}</div>
-                        <div class="user-role-new">{{ user.role }}</div>
-                      </div>
-                      <div class="user-actions">
-                        <button class="action-icon">
-                          <el-icon><ChatDotRound /></el-icon>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 右侧聊天区域 -->
-                <div class="chat-content-new">
-                  <!-- 聊天头部 -->
-                  <div class="chat-room-header">
-                    <div class="room-title">
-                      <h3>聊天室</h3>
-                      <div class="room-tags">
-                        <span class="tag" v-if="isLive">
-                          <div class="live-dot-small"></div>
-                          直播中
-                        </span>
-                        <span class="tag queue-tag" v-else>
-                          排队中
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 消息列表 -->
-                  <div class="messages-container-new" ref="chatMessagesRef">
-                    <!-- 系统消息 -->
-                    <div v-for="message in chatMessages.filter(m => m.type === 'system')"
-                         :key="message.id"
-                         class="system-message-new">
-                      <div class="system-content">{{ message.content }}</div>
-                    </div>
-
-                    <!-- 用户消息 -->
-                    <div v-for="message in chatMessages.filter(m => m.type !== 'system')"
-                         :key="message.id"
-                         class="user-message-new">
-                      <div class="message-avatar-main">
-                        <el-avatar :size="42" :src="message.avatar">
-                          <el-icon><User /></el-icon>
-                        </el-avatar>
-                      </div>
-                      <div class="message-bubble">
-                        <div class="message-header-new">
-                          <span class="message-user">{{ message.username }}</span>
-                          <span class="message-time">{{ formatTime(message.timestamp) }}</span>
-                        </div>
-                        <div class="message-body">{{ message.content }}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 输入区域 -->
-                  <div class="chat-input-section">
-                    <div class="input-container-new">
-                      <div class="input-tools">
-                        <button class="tool-button">
-                          <el-icon><ChatDotRound /></el-icon>
-                        </button>
-                        <button class="tool-button">
-                          <el-icon><Microphone /></el-icon>
-                        </button>
-                      </div>
-                      <el-input
-                        v-model="messageInput"
-                        type="textarea"
-                        :rows="3"
-                        placeholder="输入消息，按 Ctrl+Enter 发送..."
-                        class="message-input-new"
-                        @keyup.ctrl.enter="sendMessage"
-                        resize="none"
+                  <!-- 弹幕发送输入框 -->
+                  <div v-if="showMessagePopup" class="message-popup">
+                    <div class="message-input-wrapper">
+                      <input
+                        v-model="danmuMessage"
+                        ref="danmuInput"
+                        class="danmu-input"
+                        placeholder="发送信息..."
+                        @keydown.enter="sendDanmu"
+                        @keydown.esc="hideMessageInput"
+                        maxlength="50"
                       />
-                      <button class="send-button-new" @click="sendMessage"
-                              :disabled="!messageInput.trim()">
-                        <el-icon><Promotion /></el-icon>
-                      </button>
+                      <div class="message-input-actions">
+                        <span class="char-count">{{ danmuMessage.length }}/50</span>
+                        <button class="danmu-send-btn" @click="sendDanmu" :disabled="!danmuMessage.trim()">
+                          发送
+                        </button>
+                      </div>
                     </div>
                   </div>
+                </div>
+
+                <!-- 清晰度选择面板 -->
+                <div v-if="showQualityPanel" class="quality-panel">
+                  <div class="quality-item" :class="{ active: selectedQuality === quality }"
+                       v-for="quality in qualities" :key="quality" @click="selectQuality(quality)">
+                    <span>{{ quality }}</span>
+                    <el-icon v-if="selectedQuality === quality"><Check /></el-icon>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 视频下方信息栏 -->
+              <div class="video-info-bar">
+                <div class="info-left">
+                  <h3 class="video-title">{{ lectureData.title }}</h3>
+                  <div class="video-meta">
+                    <span class="speaker">学院：{{ lectureData.collegeName }}</span>
+                    <span class="time">{{ lectureData.time }}</span>
+                  </div>
+                </div>
+                <div class="info-right">
+                  <button v-if="!isLive && !isQueued" class="queue-action-btn" @click="joinQueue">
+                    <el-icon><User /></el-icon>
+                    <span>加入排队</span>
+                    <span class="queue-badge" v-if="queueCount > 0">{{ queueCount }}</span>
+                  </button>
+                  <button v-else-if="!isLive && isQueued" class="queue-action-btn queued" @click="leaveQueue">
+                    <el-icon><User /></el-icon>
+                    <div class="queue-info">
+                      <span class="queue-status">排队中...</span>
+                      <span class="queue-position" v-if="queueCount > 0">前面还有{{ queueCount }}人</span>
+                    </div>
+                  </button>
                 </div>
               </div>
             </div>
 
-            <!-- 语音讲座模式 -->
-            <div v-else-if="activeMode === 'voice'" class="voice-mode">
-              <div class="voice-container">
-                <!-- 排队状态 -->
+            <!-- 互动区域 -->
+            <div class="interaction-section">
+              <!-- 老师列表 -->
+              <div class="teacher-list">
+                <div class="teacher-list-header">
+                  <h3>老师列表</h3>
+                  <div class="teacher-count">{{ onlineTeachers.length }} 人在线</div>
+                </div>
+                <div class="teacher-list-content">
+                  <div
+                    v-for="teacher in onlineTeachers"
+                    :key="teacher.id"
+                    class="teacher-item"
+                    :class="{ active: selectedTeacher?.id === teacher.id }"
+                    @click="selectTeacher(teacher)"
+                  >
+                    <div class="teacher-avatar">
+                      <el-avatar :size="40" :src="teacher.avatar">
+                        {{ teacher.name ? teacher.name.charAt(0) : '老' }}
+                      </el-avatar>
+                      <div class="teacher-status" :class="teacher.status"></div>
+                    </div>
+                    <div class="teacher-info">
+                      <div class="teacher-name">{{ teacher.name }}</div>
+                      <div class="teacher-title">{{ teacher.title }}</div>
+                      <div class="teacher-status-text" :class="teacher.status">
+                        {{ getStatusText(teacher.status) }}
+                      </div>
+                    </div>
+                    <div class="teacher-queue-section">
+                      <button
+                        class="teacher-queue-btn"
+                        :class="{ 'in-queue': userQueues.has(teacher.id) }"
+                        @click.stop="toggleTeacherQueue(teacher)"
+                      >
+                        <el-icon><User /></el-icon>
+                        <span class="queue-text">排队</span>
+                      </button>
+                      <div class="queue-count-display">
+                        {{ getQueueDisplayText(teacher) }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 聊天评论区 -->
+              <div class="chat-section">
+                <div class="chat-header">
+                  <h3>互动讨论</h3>
+                  <div class="chat-tools">
+                    <button class="tool-btn" @click="clearChat">
+                      <el-icon><Delete /></el-icon>
+                    </button>
+                    <button class="tool-btn" @click="toggleSettings">
+                      <el-icon><Setting /></el-icon>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 聊天消息列表 -->
+                <div class="chat-messages" ref="chatContainer">
+                  <div v-for="message in chatMessages" :key="message.id" class="chat-message" :class="message.type">
+                    <!-- 系统消息 -->
+                    <div v-if="message.type === 'system'" class="system-message">
+                      <span>{{ message.content }}</span>
+                    </div>
+
+                    <!-- 普通消息 -->
+                    <div v-else class="user-message">
+                      <div class="user-avatar">
+                        <img :src="message.avatar" :alt="message.username" />
+                      </div>
+                      <div class="message-content">
+                        <div class="user-info">
+                          <span class="username" :style="{ color: message.color }">{{ message.username }}</span>
+                          <span class="timestamp">{{ formatTime(message.time) }}</span>
+                        </div>
+                        <div class="message-text">{{ message.content }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 发送消息输入框 -->
+                <div class="chat-input-area">
+                  <div class="emoji-panel" v-if="showEmojiPanel">
+                    <div class="emoji-grid">
+                      <span v-for="emoji in emojis" :key="emoji" class="emoji-item"
+                            @click="insertEmoji(emoji)">{{ emoji }}</span>
+                    </div>
+                  </div>
+                  <div class="input-container">
+                    <button class="emoji-btn" @click="showEmojiPanel = !showEmojiPanel">
+                      <span>😊</span>
+                    </button>
+                    <input
+                      v-model="messageInput"
+                      @keyup.enter="sendMessage"
+                      placeholder="说点什么..."
+                      class="message-input"
+                      maxlength="200"
+                    />
+                    <button class="send-btn" :disabled="!messageInput.trim()" @click="sendMessage">
+                      <el-icon><Promotion /></el-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+
+          <!-- 在线对话宣讲内容 -->
+          <div v-else-if="activeTab === 'chat'" class="tab-content chat-content">
+            <div class="chat-lecture-main">
+              <!-- 左侧聊天区域 -->
+              <div class="chat-section">
+                <div class="chat-header">
+                  <h3>聊天室</h3>
+                  <div class="room-info">
+                    <span class="online-count">{{ onlineUsers.length }} 人在线</span>
+                    <span class="queue-count-chat" v-if="!isLive && queueCount > 0">
+                      <el-icon><User /></el-icon>
+                      {{ queueCount }} 人排队
+                    </span>
+                    <span class="lecture-status" :class="statusClass">
+                      {{ lectureData.status }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="chat-messages" ref="messagesContainer">
+                  <!-- 系统消息 -->
+                  <div class="system-message">
+                    <span>欢迎来到 {{ lectureData.collegeName }} - {{ lectureData.title }} 开放日聊天室</span>
+                  </div>
+
+                  <!-- 聊天消息列表 -->
+                  <div
+                    v-for="message in chatMessages"
+                    :key="message.id"
+                    class="message-item"
+                    :class="{ 'own-message': message.isOwn }"
+                  >
+                    <div class="message-avatar">
+                      <el-avatar :size="32" :src="message.avatar">
+                        {{ message.username ? message.username.charAt(0) : '用' }}
+                      </el-avatar>
+                    </div>
+                    <div class="message-content">
+                      <div class="message-header">
+                        <span class="username">{{ message.username }}</span>
+                        <span class="timestamp">{{ formatTime(message.time) }}</span>
+                      </div>
+                      <div class="message-text">{{ message.content }}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="input-section">
+                  <div class="input-container">
+                    <el-input
+                      v-model="messageInput"
+                      type="textarea"
+                      :rows="2"
+                      placeholder="输入消息..."
+                      @keydown.ctrl.enter="sendMessage"
+                      @keydown.meta.enter="sendMessage"
+                      maxlength="500"
+                      show-word-limit
+                    />
+                    <div class="input-actions">
+                      <el-button @click="showEmojiPanel = !showEmojiPanel" type="text">
+                        😊
+                      </el-button>
+                      <el-button
+                        @click="sendMessage"
+                        type="primary"
+                        :disabled="!messageInput.trim()"
+                      >
+                        发送 (Ctrl+Enter)
+                      </el-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右侧信息区域 -->
+              <div class="info-section">
+                <!-- 排队状态卡片 -->
                 <div class="queue-card" v-if="!isLive">
-                  <h4>收听状态</h4>
+                  <h4>排队状态</h4>
                   <div class="queue-status-info">
                     <div class="queue-display">
                       <el-icon><User /></el-icon>
                       <span class="queue-number">{{ queueCount }}</span>
-                      <span class="queue-label">人正在等待</span>
+                      <span class="queue-label">人正在排队</span>
                     </div>
+                    <div class="queue-divider"></div>
                     <button v-if="!isQueued" class="join-queue-btn" @click="joinQueue">
-                      加入收听队列
+                      加入排队
                     </button>
                     <button v-else class="leave-queue-btn" @click="leaveQueue">
-                      退出队列
+                      退出排队
                     </button>
                   </div>
                 </div>
 
-                <div class="audio-player">
-                  <audio
-                    ref="audioRef"
-                    :src="audioUrl"
-                    controls
-                    :autoplay="isLive"
-                    @play="handleAudioPlay"
-                    @pause="handleAudioPause"
-                  />
+                <!-- 主讲人信息 -->
+                <div class="speaker-card">
+                  <h4>主讲人信息</h4>
+                  <div class="speaker-info">
+                    <el-avatar :size="48" :src="speakerData.avatar">
+                      {{ speakerData.name ? speakerData.name.charAt(0) : '讲' }}
+                    </el-avatar>
+                    <div class="speaker-details">
+                      <div class="speaker-name">{{ speakerData.name }}</div>
+                      <div class="speaker-title">{{ speakerData.title }}</div>
+                      <div class="speaker-bio">{{ speakerData.bio }}</div>
+                    </div>
+                  </div>
                 </div>
-                <div class="voice-info">
-                  <h3>正在播放：{{ data ? data.sessionInfo.title : '开放日语音讲座' }}</h3>
-                  <div class="voice-stats">
-                    <span class="listeners">{{ onlineUserCount }} 人收听</span>
-                    <span class="duration">{{ formatDuration(currentTime) }} / {{ formatDuration(duration) }}</span>
+
+                <!-- 开放日介绍 -->
+                <div class="intro-card">
+                  <h4>开放日介绍</h4>
+                  <p>{{ lectureData.description }}</p>
+                </div>
+
+
+                <!-- 在线用户列表 -->
+                <div class="users-card">
+                  <h4>在线用户 ({{ onlineUsers.length }})</h4>
+                  <div class="users-list">
+                    <div
+                      v-for="user in onlineUsers"
+                      :key="user.id"
+                      class="user-item"
+                    >
+                      <el-avatar :size="24" :src="user.avatar">
+                        {{ user.name ? user.name.charAt(0) : '用' }}
+                      </el-avatar>
+                      <span class="user-name">{{ user.name }}</span>
+                      <el-tag v-if="user.role === 'speaker'" size="small" type="success">
+                        主讲人
+                      </el-tag>
+                      <el-tag v-else-if="user.role === 'assistant'" size="small" type="warning">
+                        助教
+                      </el-tag>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 语音宣讲内容 -->
+          <div v-else-if="activeTab === 'voice'" class="tab-content voice-content">
+            <div class="voice-blog-main">
+              <!-- 博客头部文章区域 -->
+              <div class="blog-article">
+                <!-- 文章标题区域 -->
+                <div class="article-header">
+                  <div class="university-badge">
+                    <img :src="lectureData.universityLogo" :alt="lectureData.collegeName" class="badge-logo" />
+                    <span class="badge-name">{{ lectureData.collegeName }}</span>
+                  </div>
+                  <h1 class="article-title">{{ lectureData.title }}</h1>
+                  <div class="article-meta">
+                    <div class="meta-item">
+                      <el-icon><User /></el-icon>
+                      <span>{{ lectureData.speaker }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <el-icon><Clock /></el-icon>
+                      <span>{{ lectureData.time }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <el-icon><View /></el-icon>
+                      <span>{{ Math.floor(Math.random() * 1000) + 500 }} 人已听</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 文章摘要 -->
+                <div class="article-excerpt">
+                  <p>{{ lectureData.description }}</p>
+                </div>
+
+                <!-- 音频播放器 -->
+                <div class="blog-audio-player">
+                  <div class="audio-player-container">
+                    <div class="audio-cover">
+                      <img :src="lectureData.universityLogo" :alt="lectureData.collegeName" />
+                    </div>
+                    <div class="audio-controls">
+                      <button class="audio-play-btn" @click="toggleVoicePlay" :class="{ playing: isVoicePlaying }">
+                        <el-icon><VideoPlay /></el-icon>
+                      </button>
+                      <div class="audio-progress">
+                        <div class="progress-bar">
+                          <div class="progress-fill" :style="{ width: voiceProgress + '%' }"></div>
+                        </div>
+                        <div class="time-display">
+                          <span>{{ formatVoiceTime(currentVoiceTime) }}</span>
+                          <span>{{ formatVoiceTime(totalVoiceTime) }}</span>
+                        </div>
+                      </div>
+                      <div class="audio-actions">
+                        <button class="action-btn" @click="toggleMute" :class="{ muted: isMuted }">
+                          <el-icon><Microphone /></el-icon>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 文章正文 -->
+                <div class="article-content">
+                  <h2>开放日内容概要</h2>
+                  <p>本次语音开放日将详细介绍{{ lectureData.collegeName }}的招生政策、专业设置、校园生活等重要信息。主讲人{{ lectureData.speaker }}将通过语音形式为大家带来全面的解读和指导。</p>
+
+                  <h3>主要内容包含：</h3>
+                  <ul>
+                    <li>学院概况与发展历史</li>
+                    <li>2025年招生计划与政策变化</li>
+                    <li>优势专业与学科介绍</li>
+                    <li>就业前景与发展方向</li>
+                    <li>校园文化与生活环境</li>
+                    <li>奖学金与资助政策</li>
+                  </ul>
+
+                  <p>通过本次语音开放日，您将全面了解学院的特色和优势，为您的志愿填报提供重要参考。欢迎在讨论区留言提问，我们将及时为您解答。</p>
+                </div>
+
+                <!-- 讨论区 -->
+                <div class="article-comments">
+                  <div class="comments-header">
+                    <h3>讨论区</h3>
+                    <div class="comments-count">{{ voiceChatMessages.length }} 条讨论</div>
+                  </div>
+
+                  <!-- 发表讨论 -->
+                  <div class="comment-form">
+                    <div class="comment-input-area">
+                      <el-avatar :size="40" class="user-avatar">
+                        {{ currentUser.name ? currentUser.name.charAt(0) : '用' }}
+                      </el-avatar>
+                      <div class="comment-input-container">
+                        <textarea
+                          v-model="voiceMessageInput"
+                          placeholder="分享您的想法..."
+                          class="comment-textarea"
+                          rows="3"
+                          maxlength="500"
+                        ></textarea>
+                        <div class="comment-actions">
+                          <button class="emoji-btn" @click="showVoiceEmojiPanel = !showVoiceEmojiPanel">
+                            <span>😊</span>
+                          </button>
+                          <button
+                            class="submit-comment-btn"
+                            :disabled="!voiceMessageInput.trim()"
+                            @click="sendVoiceMessage"
+                          >
+                            发表讨论
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 讨论列表 -->
+                  <div class="comments-list">
+                    <div v-for="message in voiceChatMessages" :key="message.id" class="comment-item" :class="message.type">
+                      <!-- 系统消息 -->
+                      <div v-if="message.type === 'system'" class="system-comment">
+                        <span>{{ message.content }}</span>
+                      </div>
+
+                      <!-- 用户讨论 -->
+                      <div v-else class="user-comment">
+                        <el-avatar :size="36" :src="message.avatar" class="comment-avatar">
+                          {{ message.username ? message.username.charAt(0) : '用' }}
+                        </el-avatar>
+                        <div class="comment-content">
+                          <div class="comment-header">
+                            <span class="comment-username" :style="{ color: message.color }">{{ message.username }}</span>
+                            <span class="comment-time">{{ formatTime(message.time) }}</span>
+                          </div>
+                          <div class="comment-text">{{ message.content }}</div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- 语音聊天 -->
-              <div class="voice-chat">
-                <div class="voice-chat-header">
-                  <h4>语音互动</h4>
-                  <div class="voice-chat-subtitle">参与讨论，提出问题</div>
-                </div>
-                <div class="voice-messages">
-                  <div
-                    v-for="message in voiceMessages"
-                    :key="message.id"
-                    class="voice-message"
-                  >
-                    <div class="message-header">
-                      <span class="user">{{ message.user }}</span>
-                      <span class="time">{{ message.time }}</span>
+              <!-- 侧边栏 -->
+              <div class="blog-sidebar">
+                <!-- 排队状态 -->
+                <div class="sidebar-card queue-card" v-if="!isLive">
+                  <div class="card-header">
+                    <h4>收听状态</h4>
+                  </div>
+                  <div class="card-content">
+                    <div class="queue-status-blog">
+                      <div class="queue-display-blog">
+                        <el-icon><User /></el-icon>
+                        <span class="queue-number">{{ queueCount }}</span>
+                        <span class="queue-label">人正在等待</span>
+                      </div>
+                      <button v-if="!isQueued" class="join-queue-btn" @click="joinQueue">
+                        加入收听队列
+                      </button>
+                      <button v-else class="leave-queue-btn" @click="leaveQueue">
+                        退出队列
+                      </button>
                     </div>
-                    <div class="message-content">{{ message.content }}</div>
                   </div>
                 </div>
-                <div class="voice-input">
-                  <el-input
-                    v-model="voiceMessageInput"
-                    placeholder="输入文字消息或点击录音..."
-                    @keyup.enter="sendVoiceMessage"
-                  >
-                    <template #append>
-                      <el-button
-                        :type="isRecording ? 'danger' : 'primary'"
-                        @click="toggleRecording"
-                      >
-                        <el-icon><Microphone /></el-icon>
-                        {{ isRecording ? '停止录音' : '录音' }}
-                      </el-button>
-                    </template>
-                  </el-input>
+
+                <!-- 开放日信息 -->
+                <div class="sidebar-card info-card">
+                  <div class="card-header">
+                    <h4>开放日信息</h4>
+                  </div>
+                  <div class="card-content">
+                    <div class="info-row">
+                      <span class="info-label">主讲人：</span>
+                      <span class="info-value">{{ lectureData.speaker }}</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">时长：</span>
+                      <span class="info-value">{{ formatVoiceTime(totalVoiceTime) }}</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">状态：</span>
+                      <span class="info-value status-badge" :class="voiceStatusClass">{{ voiceStatus }}</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">收听人数：</span>
+                      <span class="info-value">{{ Math.floor(Math.random() * 1000) + 500 }} 人</span>
+                    </div>
+                  </div>
+                </div>
+
+
+                <!-- 热门标签 -->
+                <div class="sidebar-card tags-card">
+                  <div class="card-header">
+                    <h4>相关标签</h4>
+                  </div>
+                  <div class="card-content">
+                    <div class="tags-list">
+                      <span class="tag">#高校招生</span>
+                      <span class="tag">#{{ lectureData.collegeName }}</span>
+                      <span class="tag">#志愿填报</span>
+                      <span class="tag">#专业介绍</span>
+                      <span class="tag">#校园生活</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 相关推荐 -->
+                <div class="sidebar-card recommendations-card">
+                  <div class="card-header">
+                    <h4>相关推荐</h4>
+                  </div>
+                  <div class="card-content">
+                    <div class="recommendation-list">
+                      <div v-for="rec in recommendedLectures" :key="rec.id" class="recommendation-item">
+                        <div class="rec-cover">
+                          <img :src="rec.coverImage" :alt="rec.title" />
+                        </div>
+                        <div class="rec-info">
+                          <h5>{{ rec.title }}</h5>
+                          <p>{{ rec.collegeName }}</p>
+                          <span class="rec-status" :class="rec.statusClass">{{ rec.status }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
+            </div>
+
+            </div>
+          </div>
+
+        <!-- 右侧边栏容器 -->
+        <div class="right-sidebar">
+          <!-- 主讲老师板块 -->
+          <div class="speaker-card">
+            <div class="speaker-header">
+              <h4>当前主讲老师</h4>
+            </div>
+            <div class="speaker-content" v-if="selectedTeacher">
+              <div class="speaker-compact">
+                <div class="speaker-avatar-small">
+                  <el-avatar :size="48" :src="selectedTeacher.avatar">
+                    {{ selectedTeacher.name ? selectedTeacher.name.charAt(0) : '老' }}
+                  </el-avatar>
+                  <div class="speaker-status-small" :class="selectedTeacher.status"></div>
+                </div>
+                <div class="speaker-info-compact">
+                  <div class="speaker-name-small">{{ selectedTeacher.name }}</div>
+                  <div class="speaker-title-small">{{ selectedTeacher.title }}</div>
+                  <div class="speaker-department-small">{{ selectedTeacher.department }}</div>
+                </div>
+                <div class="speaker-actions-compact">
+                  <button class="action-btn-small" @click="toggleTeacherQueue(selectedTeacher)" title="排队">
+                    <el-icon><User /></el-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="no-speaker-compact" v-else>
+              <div class="no-speaker-text">请从左侧选择主讲老师</div>
             </div>
           </div>
 
           <!-- 右侧常见问题板块 -->
           <div class="faq-sidebar">
-            <div class="faq-header">
-              <h4>常见问题</h4>
-              <div class="faq-subtitle">观众可能关心的问题</div>
-            </div>
-            <div class="faq-list">
-              <div
-                v-for="(faq, index) in faqList"
-                :key="index"
-                class="faq-item"
-                @click="toggleFaq(index)"
-              >
-                <div class="faq-question">
-                  <div class="question-text">{{ faq.question }}</div>
-                  <div class="question-icon" :class="{ expanded: faq.expanded }">
-                    <el-icon><ArrowDown /></el-icon>
-                  </div>
+          <div class="faq-header">
+            <h4>常见问题</h4>
+            <div class="faq-subtitle">观众可能关心的问题</div>
+          </div>
+          <div class="faq-list">
+            <div
+              v-for="(faq, index) in faqList"
+              :key="index"
+              class="faq-item"
+              @click="toggleFaq(index)"
+            >
+              <div class="faq-question">
+                <div class="question-text">{{ faq.question }}</div>
+                <div class="question-icon" :class="{ expanded: faq.expanded }">
+                  <el-icon><ArrowDown /></el-icon>
                 </div>
-                <div class="faq-answer" :class="{ expanded: faq.expanded }">
-                  {{ faq.answer }}
-                </div>
+              </div>
+              <div class="faq-answer" :class="{ expanded: faq.expanded }">
+                {{ faq.answer }}
               </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- 学院信息展示 -->
-      <div class="college-info-section">
-        <div class="container">
-          <div class="info-grid">
-            <div class="info-card" v-if="data">
-              <div class="info-icon">
-                <el-icon><School /></el-icon>
-              </div>
-              <div class="info-content">
-                <h4>学院名称</h4>
-                <p>{{ data.collegeInfo.name }}</p>
-              </div>
-            </div>
-
-            <div class="info-card" v-if="data">
-              <div class="info-icon">
-                <el-icon><User /></el-icon>
-              </div>
-              <div class="info-content">
-                <h4>院长</h4>
-                <p>{{ data.collegeInfo.dean }}</p>
-              </div>
-            </div>
-
-            <div class="info-card" v-if="data">
-              <div class="info-icon">
-                <el-icon><UserFilled /></el-icon>
-              </div>
-              <div class="info-content">
-                <h4>学生人数</h4>
-                <p>{{ data.collegeInfo.studentCount }}</p>
-              </div>
-            </div>
-
-            <div class="info-card" v-if="data">
-              <div class="info-icon">
-                <el-icon><Star /></el-icon>
-              </div>
-              <div class="info-content">
-                <h4>优势专业</h4>
-                <p>{{ data.collegeInfo.topMajors }}</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="description-card" v-if="data">
-            <h3>学院介绍</h3>
-            <p>{{ data.collegeInfo.fullDescription }}</p>
-          </div>
         </div>
       </div>
     </div>
-  </div>
+    </div>
+
+
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
-  ArrowLeft,
-  ArrowDown,
-  Warning,
-  VideoPlay,
-  ChatDotRound,
-  Microphone,
-  View,
-  Star,
-  School,
-  User,
-  UserFilled,
-  Setting,
-  FullScreen,
-  Close,
-  Share,
-  Promotion
+  ArrowLeft, VideoPlay, User, FullScreen, Check, ArrowDown,
+  Star, Share, Delete, Setting, Promotion, Close, Warning,
+  ChatDotRound, Microphone, Clock, View, VideoCameraFilled
 } from '@element-plus/icons-vue'
 import lectureDataJson from '@/data/lectureData.json'
 
 const router = useRouter()
 const route = useRoute()
 
-// Props
-const collegeId = computed(() => route.params.collegeId)
-
 // 响应式数据
-const activeMode = ref('video')
+const activeTab = ref('video')
 const isLive = ref(false)
-const viewerCount = ref(1234)
-const likeCount = ref(567)
-const onlineUserCount = ref(89)
-const queueCount = ref(0)
-const isQueued = ref(false)
+const isFullscreen = ref(false)
+const isMicrophoneOn = ref(false)
+const isCameraOn = ref(false)
+const showMessagePopup = ref(false)
+const danmuMessage = ref('')
+const danmuInput = ref(null)
+const viewerCount = ref(1285)
+const likeCount = ref(3421)
+const isFollowing = ref(false)
 const messageInput = ref('')
 const voiceMessageInput = ref('')
-const isRecording = ref(false)
-const currentTime = ref(0)
-const duration = ref(0)
-const chatMessagesRef = ref(null)
-const audioRef = ref(null)
+const showEmojiPanel = ref(false)
+const showVoiceEmojiPanel = ref(false)
+const showQualityPanel = ref(false)
+const selectedQuality = ref('超清')
+const chatContainer = ref(null)
+const messagesContainer = ref(null)
+const voiceChatContainer = ref(null)
 
-// 学院数据
-const collegeInfo = ref(null)
+// 语音宣讲相关
+const isVoicePlaying = ref(false)
+const isMuted = ref(false)
+const voiceProgress = ref(0)
+const currentVoiceTime = ref(0)
+const totalVoiceTime = ref(3600) // 1小时
+const voiceStatus = ref('未开始')
+
+// 清晰度选项
+const qualities = ['4K', '超清', '高清', '标清']
+
+// 表情符号
+const emojis = ['😊', '😂', '❤️', '👍', '🎉', '🔥', '💪', '🎓', '📚', '✨']
+
+// Props
+const collegeId = computed(() => route.params.collegeId)
 
 // 从JSON获取学院和直播数据
 const findCollegeAndSession = () => {
   for (const university of lectureDataJson.universities) {
     for (const college of university.colleges || []) {
+      for (const session of college.openDaySessions || []) {
+        if (session.id == collegeId.value) {
+          return {
+            collegeInfo: college,
+            sessionInfo: session,
+            universityInfo: university
+          }
+        }
+      }
+
+      // 也检查 liveSessions
       for (const session of college.liveSessions || []) {
         if (session.id == collegeId.value) {
           return {
@@ -688,6 +756,21 @@ const findCollegeAndSession = () => {
           }
         }
       }
+
+      // 备用方案：如果学院ID直接匹配
+      if (college.id == collegeId.value) {
+        return {
+          collegeInfo: college,
+          sessionInfo: {
+            id: college.id,
+            title: `${college.name}开放日`,
+            time: '即将开始',
+            speaker: college.dean,
+            status: '即将开始'
+          },
+          universityInfo: university
+        }
+      }
     }
   }
   return null
@@ -695,70 +778,172 @@ const findCollegeAndSession = () => {
 
 const data = ref(findCollegeAndSession())
 
-const defaultCover = 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg'
-const audioUrl = ref('https://example.com/college-intro.mp3')
-
-// 聊天消息
-const chatMessages = ref([])
-
-const voiceMessages = ref([
-  {
-    id: 1,
-    user: '主持人',
-    content: '欢迎来到我们的线上开放日活动，今天为大家介绍学院的各个专业情况。',
-    time: '14:00'
-  },
-  {
-    id: 2,
-    user: '招生老师',
-    content: '如果大家有任何问题，可以在聊天区留言，我们会及时回复。',
-    time: '14:02'
+// 学院数据
+const collegeInfo = computed(() => {
+  if (data.value) {
+    return data.value.collegeInfo
   }
-])
+  return null
+})
 
-const onlineUserList = ref([
-  { id: 1, name: '张同学', role: '高中生', isOnline: true },
-  { id: 2, name: '李教授', role: '教师', isOnline: true },
-  { id: 3, name: '王家长', role: '家长', isOnline: false },
-  { id: 4, name: '招生办', role: '官方', isOnline: true }
-])
+// 讲座数据
+const lectureData = ref({
+  id: collegeId.value,
+  title: data.value?.sessionInfo?.title || '未知开放日',
+  collegeName: data.value?.collegeInfo?.name || '未知学院',
+  universityLogo: data.value?.universityInfo?.logo || '',
+  speaker: data.value?.sessionInfo?.speaker || data.value?.collegeInfo?.dean || '未知主讲人',
+  description: data.value?.collegeInfo?.description || data.value?.collegeInfo?.fullDescription || '暂无描述',
+  time: data.value?.sessionInfo?.time || '',
+  coverImage: `https://via.placeholder.com/800x450/FF7800/FFFFFF?text=${data.value?.collegeInfo?.name || '开放日'}`,
+  status: data.value?.sessionInfo?.status || '未开始'
+})
+
+// 动态生成聊天消息
+const chatMessages = ref([])
+const teacherChatRooms = ref({}) // 存储每个老师的聊天室内容
+const voiceChatMessages = ref([])
+const recommendedLectures = ref([])
+
+// 在线对话宣讲相关数据
+const onlineUsers = ref([])
+const speakerData = ref({
+  name: '',
+  title: '',
+  bio: '',
+  avatar: ''
+})
+
+// 老师列表相关数据
+const onlineTeachers = ref([])
+const selectedTeacher = ref(null)
+
+// 排队相关数据
+const teacherQueues = ref({}) // 存储每个老师的排队队列（用户ID数组）
+const userQueues = ref(new Set()) // 存储用户参与的排队老师ID
+const userQueuePositions = ref({}) // 存储用户在每个老师队列中的位置
+
+// 语音宣讲参与者
+const voiceParticipants = ref([])
+
+// 当前用户信息
+const currentUser = ref({
+  name: '当前用户',
+  avatar: ''
+})
 
 // 常见问题数据
 const faqList = ref([
   {
-    question: '如何申请该学院的专业？',
-    answer: '可以通过高考志愿填报系统申请该学院的各个专业。建议关注学院官网的招生简章，了解各专业的具体录取要求和分数线。',
+    question: '如何报名参加这次开放日？',
+    answer: '本次开放日为线上形式，无需提前报名。您可以在开放日开始时直接进入直播间观看。如有特殊问题，可以在聊天区留言咨询。',
     expanded: false
   },
   {
-    question: '该学院的就业情况如何？',
-    answer: '学院毕业生就业率连续多年保持在95%以上，大部分学生都能在毕业前找到满意的工作。学院与多家知名企业建立了合作关系，为学生提供实习和就业机会。',
+    question: '开放日结束后有回放吗？',
+    answer: '是的，开放日结束后会提供回放视频。您可以在开放日页面查看往期录播，也可以关注我们的官方账号获取最新开放日信息。',
     expanded: false
   },
   {
-    question: '学院有哪些奖学金和助学金？',
-    answer: '学院设有国家奖学金、学院奖学金、企业赞助奖学金等多种类型的奖学金。同时为家庭经济困难的学生提供助学金和勤工俭学岗位，具体标准请咨询招生办。',
+    question: '如何与主讲人互动提问？',
+    answer: '您可以在聊天区输入问题，我们的工作人员会筛选问题并转达给主讲人。在Q&A环节，主讲人会优先回答热门问题。',
     expanded: false
   },
   {
-    question: '校园住宿条件怎么样？',
-    answer: '学院拥有现代化的学生公寓，4-6人/间，配备空调、独立卫浴、网络等基本设施。学校食堂提供多样化的餐饮选择，能够满足不同地区学生的口味需求。',
+    question: '开放日资料如何获取？',
+    answer: '开放日过程中展示的PPT和重要资料会在结束后分享。请关注聊天区的通知，我们会提供下载链接。',
     expanded: false
   },
   {
-    question: '如何联系学院的招生办公室？',
-    answer: '可以通过电话、邮件或直接访问学院招生办公室。招生办电话：010-12345678，邮箱：admission@university.edu.cn，地址：学院行政楼一楼。',
+    question: '如何了解更多招生信息？',
+    answer: '您可以访问学校官网的招生页面，或关注招生办公室的官方微信公众号。开放日结束后也会提供详细的招生咨询联系方式。',
     expanded: false
   }
 ])
 
-// 方法
-const setActiveMode = (mode) => {
-  activeMode.value = mode
+// 初始化聊天消息和推荐列表
+const initializeData = () => {
+  if (!data.value) {
+    chatMessages.value = []
+    recommendedLectures.value = []
+    return
+  }
+
+  // 确保基础数据存在
+  const collegeName = data.value?.collegeInfo?.name || '未知学院'
+
+  // 生成相关推荐开放日
+  const recommendations = []
+  const usedIds = new Set([collegeId.value])
+
+  // 从JSON中获取其他开放日作为推荐
+  for (const university of lectureDataJson.universities) {
+    for (const college of university.colleges || []) {
+      for (const session of college.openDaySessions || []) {
+        if (!usedIds.has(session.id) && recommendations.length < 3) {
+          recommendations.push({
+            id: session.id,
+            title: session.title,
+            collegeName: college.name,
+            coverImage: `https://via.placeholder.com/160x90/FF7800/FFFFFF?text=${college.name.slice(0, 2)}`,
+            status: session.status,
+            statusClass: session.statusClass
+          })
+          usedIds.add(session.id)
+        }
+      }
+    }
+  }
+
+  recommendedLectures.value = recommendations
 }
 
+// 默认封面图
+const defaultCover = 'https://via.placeholder.com/800x450/CCCCCC/666666?text=直播封面'
+
+// 计算属性
+const liveStatus = computed(() => isLive.value ? '直播中' : '未开始')
+const liveStatusClass = computed(() => isLive.value ? 'live' : 'offline')
+const statusClass = computed(() => {
+  switch (lectureData.value.status) {
+    case '直播中': return 'live'
+    case '即将开始': return 'upcoming'
+    case '已结束': return 'finished'
+    default: return 'offline'
+  }
+})
+const voiceStatusClass = computed(() => {
+  switch (voiceStatus.value) {
+    case '播放中': return 'live'
+    case '已暂停': return 'paused'
+    case '未开始': return 'offline'
+    default: return 'offline'
+  }
+})
+
+// 当前主讲老师的排队状态
+const isQueued = computed(() => {
+  return selectedTeacher.value ? userQueues.value.has(selectedTeacher.value.id) : false
+})
+
+// 当前主讲老师的排队人数
+const queueCount = computed(() => {
+  return selectedTeacher.value ? (teacherQueues.value[selectedTeacher.value.id] || 0) : 0
+})
+
+// 方法
 const goBack = () => {
-  router.back()
+  router.go(-1)
+}
+
+const setActiveTab = (tab) => {
+  activeTab.value = tab
+  // 切换tab时初始化对应的数据
+  if (tab === 'chat') {
+    initializeChatData()
+  } else if (tab === 'voice') {
+    initializeVoiceData()
+  }
 }
 
 const startLive = () => {
@@ -768,119 +953,194 @@ const startLive = () => {
     queueCount.value = Math.max(0, queueCount.value - 1)
     isQueued.value = false
   }
-  ElMessage.success('直播开始')
-  addSystemMessage('直播已开始，欢迎观看！')
+  ElMessage.success('开放日开始')
   // 模拟观看人数增长
   startViewerCountSimulation()
 }
 
 const joinQueue = () => {
-  if (!isQueued.value && !isLive.value) {
-    isQueued.value = true
-    queueCount.value += 1
-    ElMessage.success('已加入排队，请等待直播开始')
-    // 模拟排队处理
-    setTimeout(() => {
-      if (isQueued.value && Math.random() < 0.3) { // 30%概率被处理
-        isQueued.value = false
-        queueCount.value = Math.max(0, queueCount.value - 1)
-        ElMessage.info('排队完成，可以进入直播间了')
-      }
-    }, Math.random() * 10000 + 5000) // 5-15秒随机等待
-  } else if (isLive.value) {
-    ElMessage.warning('直播间已开放，请直接进入')
-  } else if (isQueued.value) {
-    ElMessage.info('您已经在排队中')
+  // 这个函数现在调用当前主讲老师的排队功能
+  if (selectedTeacher.value) {
+    toggleTeacherQueue(selectedTeacher.value)
+  } else {
+    ElMessage.warning('请先选择主讲老师')
   }
 }
 
 const leaveQueue = () => {
-  if (isQueued.value) {
+  // 这个函数现在调用当前主讲老师的退出排队功能
+  if (selectedTeacher.value && isQueued.value) {
+    leaveTeacherQueue(selectedTeacher.value)
+    // 更新全局状态
     isQueued.value = false
-    queueCount.value = Math.max(0, queueCount.value - 1)
-    ElMessage.info('已退出排队')
   }
+}
+
+const toggleFullscreen = () => {
+  const videoContainer = document.querySelector('.video-container')
+
+  if (!isFullscreen.value) {
+    // 进入全屏
+    if (videoContainer?.requestFullscreen) {
+      videoContainer.requestFullscreen()
+    } else if (videoContainer?.webkitRequestFullscreen) {
+      videoContainer.webkitRequestFullscreen()
+    } else if (videoContainer?.mozRequestFullScreen) {
+      videoContainer.mozRequestFullScreen()
+    } else if (videoContainer?.msRequestFullscreen) {
+      videoContainer.msRequestFullscreen()
+    }
+  } else {
+    // 退出全屏
+    if (document.exitFullscreen) {
+      document.exitFullscreen()
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen()
+    } else if (document.mozCancelFullScreen) {
+      document.mozCancelFullScreen()
+    } else if (document.msExitFullscreen) {
+      document.msExitFullscreen()
+    }
+  }
+}
+
+// 切换麦克风状态
+const toggleMicrophone = async () => {
+  try {
+    if (!isMicrophoneOn.value) {
+      // 请求麦克风权限
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      isMicrophoneOn.value = true
+      ElMessage.success('麦克风已开启')
+    } else {
+      // 关闭麦克风
+      isMicrophoneOn.value = false
+      ElMessage.info('麦克风已关闭')
+    }
+  } catch (error) {
+    console.error('麦克风操作失败:', error)
+    ElMessage.error('无法访问麦克风，请检查权限设置')
+  }
+}
+
+// 切换摄像头状态
+const toggleCamera = async () => {
+  try {
+    if (!isCameraOn.value) {
+      // 请求摄像头权限
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+      isCameraOn.value = true
+      ElMessage.success('摄像头已开启')
+    } else {
+      // 关闭摄像头
+      isCameraOn.value = false
+      ElMessage.info('摄像头已关闭')
+    }
+  } catch (error) {
+    console.error('摄像头操作失败:', error)
+    ElMessage.error('无法访问摄像头，请检查权限设置')
+  }
+}
+
+// 切换消息输入框显示
+const toggleMessageInput = () => {
+  showMessagePopup.value = !showMessagePopup.value
+  if (showMessagePopup.value) {
+    nextTick(() => {
+      danmuInput.value?.focus()
+      // 添加点击外部关闭的事件监听
+      document.addEventListener('click', handleClickOutside)
+    })
+  } else {
+    // 移除事件监听
+    document.removeEventListener('click', handleClickOutside)
+  }
+}
+
+// 处理点击外部关闭
+const handleClickOutside = (event) => {
+  const messagePopup = document.querySelector('.message-popup')
+  const messageBtn = document.querySelector('.message-btn')
+
+  if (messagePopup && !messagePopup.contains(event.target) &&
+      messageBtn && !messageBtn.contains(event.target)) {
+    hideMessageInput()
+  }
+}
+
+// 隐藏消息输入框
+const hideMessageInput = () => {
+  showMessagePopup.value = false
+  danmuMessage.value = ''
+  // 移除事件监听
+  document.removeEventListener('click', handleClickOutside)
+}
+
+// 发送弹幕消息
+const sendDanmu = () => {
+  const message = danmuMessage.value.trim()
+  if (!message) return
+
+  // 模拟添加到聊天区域
+  const newMessage = {
+    id: Date.now(),
+    type: 'user',
+    username: '我',
+    content: message,
+    avatar: '/default-avatar.png',
+    color: '#3B82F6',
+    time: new Date()
+  }
+
+  chatMessages.value.push(newMessage)
+
+  // 清空输入框并隐藏
+  hideMessageInput()
+  ElMessage.success('消息已发送')
+}
+
+const selectQuality = (quality) => {
+  selectedQuality.value = quality
+  showQualityPanel.value = false
+  ElMessage.success(`已切换到${quality}`)
 }
 
 const sendMessage = () => {
   if (!messageInput.value.trim()) return
 
   const message = {
-    username: '用户' + Math.floor(Math.random() * 1000),
-    content: messageInput.value.trim(),
-    timestamp: Date.now(),
-    avatar: `https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png`,
-    type: 'user'
+    id: Date.now(),
+    type: 'user',
+    username: '我',
+    avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=我',
+    content: messageInput.value,
+    color: '#2196F3',
+    time: Date.now()
   }
 
   chatMessages.value.push(message)
   messageInput.value = ''
-  scrollToBottom()
-}
+  showEmojiPanel.value = false
 
-const addSystemMessage = (content) => {
-  const message = {
-    content,
-    timestamp: Date.now(),
-    type: 'system'
-  }
-  chatMessages.value.push(message)
-  scrollToBottom()
-}
-
-const formatTime = (timestamp) => {
-  return new Date(timestamp).toLocaleTimeString('zh-CN', {
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-const scrollToBottom = () => {
+  // 滚动到底部
   nextTick(() => {
-    if (chatMessagesRef.value) {
-      chatMessagesRef.value.scrollTop = chatMessagesRef.value.scrollHeight
+    if (chatContainer.value) {
+      chatContainer.value.scrollTop = chatContainer.value.scrollHeight
     }
   })
 }
 
-const handleAudioPlay = () => {
-  console.log('音频开始播放')
+const insertEmoji = (emoji) => {
+  messageInput.value += emoji
 }
 
-const handleAudioPause = () => {
-  console.log('音频暂停')
+const clearChat = () => {
+  chatMessages.value = [chatMessages.value[0]] // 保留欢迎消息
+  ElMessage.success('已清空聊天记录')
 }
 
-const sendVoiceMessage = () => {
-  if (!voiceMessageInput.value.trim()) return
-
-  const newMessage = {
-    id: voiceMessages.value.length + 1,
-    user: '我',
-    content: voiceMessageInput.value,
-    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
-  }
-
-  voiceMessages.value.push(newMessage)
-  voiceMessageInput.value = ''
-
-  ElMessage.success('消息发送成功')
-}
-
-const toggleRecording = () => {
-  isRecording.value = !isRecording.value
-
-  if (isRecording.value) {
-    ElMessage.info('开始录音...')
-  } else {
-    ElMessage.success('录音结束，处理中...')
-  }
-}
-
-const formatDuration = (seconds) => {
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-  return `${mins}:${secs.toString().padStart(2, '0')}`
+const toggleSettings = () => {
+  ElMessage.info('设置功能开发中...')
 }
 
 // FAQ切换方法
@@ -888,42 +1148,404 @@ const toggleFaq = (index) => {
   faqList.value[index].expanded = !faqList.value[index].expanded
 }
 
-// 根据学院ID获取学院信息
-const findCollegeById = (id) => {
-  const result = findCollegeAndSession()
-  if (result) {
-    collegeInfo.value = {
-      id: result.collegeInfo.id,
-      name: result.collegeInfo.name,
-      university: result.universityInfo.name
+// 语音宣讲相关方法
+const toggleVoicePlay = () => {
+  isVoicePlaying.value = !isVoicePlaying.value
+  voiceStatus.value = isVoicePlaying.value ? '播放中' : '已暂停'
+  if (isVoicePlaying.value) {
+    startVoiceProgress()
+  } else {
+    stopVoiceProgress()
+  }
+  ElMessage.success(isVoicePlaying.value ? '开始播放' : '已暂停')
+}
+
+const toggleMute = () => {
+  isMuted.value = !isMuted.value
+  ElMessage.success(isMuted.value ? '已静音' : '已取消静音')
+}
+
+const sendVoiceMessage = () => {
+  if (!voiceMessageInput.value.trim()) return
+
+  const message = {
+    id: Date.now(),
+    type: 'user',
+    username: '我',
+    avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=我',
+    content: voiceMessageInput.value,
+    color: '#2196F3',
+    time: Date.now()
+  }
+
+  voiceChatMessages.value.push(message)
+  voiceMessageInput.value = ''
+  showVoiceEmojiPanel.value = false
+
+  nextTick(() => {
+    if (voiceChatContainer.value) {
+      voiceChatContainer.value.scrollTop = voiceChatContainer.value.scrollHeight
+    }
+  })
+}
+
+const formatVoiceTime = (seconds) => {
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const secs = Math.floor(seconds % 60)
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+}
+
+// 语音进度条模拟
+let voiceProgressInterval = null
+const startVoiceProgress = () => {
+  voiceProgressInterval = setInterval(() => {
+    if (currentVoiceTime.value < totalVoiceTime.value) {
+      currentVoiceTime.value += 1
+      voiceProgress.value = (currentVoiceTime.value / totalVoiceTime.value) * 100
+    } else {
+      stopVoiceProgress()
+      isVoicePlaying.value = false
+      voiceStatus.value = '已结束'
+    }
+  }, 1000)
+}
+
+const stopVoiceProgress = () => {
+  if (voiceProgressInterval) {
+    clearInterval(voiceProgressInterval)
+    voiceProgressInterval = null
+  }
+}
+
+// 初始化在线老师列表数据
+const initializeTeacherData = () => {
+  // 初始化老师列表
+  onlineTeachers.value = [
+    {
+      id: 1,
+      name: lectureData.value.speaker || '张教授',
+      title: '招生办主任',
+      status: 'online',
+      avatar: lectureData.value.universityLogo || 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=张',
+      department: '招生办公室',
+      specialties: ['招生政策', '专业咨询', '就业指导']
+    },
+    {
+      id: 2,
+      name: '李老师',
+      title: '副教授',
+      status: 'online',
+      avatar: 'https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=李',
+      department: '计算机科学系',
+      specialties: ['计算机科学', '人工智能', '软件开发']
+    },
+    {
+      id: 3,
+      name: '王教授',
+      title: '教授',
+      status: 'busy',
+      avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=王',
+      department: '经济管理学院',
+      specialties: ['经济学', '管理学', '金融']
+    },
+    {
+      id: 4,
+      name: '陈老师',
+      title: '讲师',
+      status: 'offline',
+      avatar: 'https://via.placeholder.com/40x40/FF9800/FFFFFF?text=陈',
+      department: '外国语学院',
+      specialties: ['英语', '翻译', '跨文化交际']
+    },
+    {
+      id: 5,
+      name: '刘教授',
+      title: '教授',
+      status: 'online',
+      avatar: 'https://via.placeholder.com/40x40/9C27B0/FFFFFF?text=刘',
+      department: '工程学院',
+      specialties: ['机械工程', '电子工程', '自动化']
+    }
+  ]
+
+  // 为每个老师初始化排队队列
+  onlineTeachers.value.forEach(teacher => {
+    const queueSize = Math.floor(Math.random() * 100) + 50
+    teacherQueues.value[teacher.id] = Array.from({ length: queueSize }, (_, i) => `user_${i}`)
+  })
+
+  // 默认选择第一个在线老师作为主讲老师
+  const firstOnlineTeacher = onlineTeachers.value.find(teacher => teacher.status === 'online')
+  if (firstOnlineTeacher) {
+    selectedTeacher.value = firstOnlineTeacher
+    // 为默认选择的老师初始化聊天室
+    initializeTeacherChatRoom(firstOnlineTeacher)
+  }
+}
+
+// 老师列表相关方法
+const selectTeacher = (teacher) => {
+  const previousTeacher = selectedTeacher.value
+  selectedTeacher.value = teacher
+
+  // 切换提示信息
+  ElMessage.success(`已切换至${teacher.name}老师的宣讲`)
+
+  // 保存当前聊天室内容（如果有的话）
+  if (previousTeacher && chatMessages.value.length > 0) {
+    teacherChatRooms.value[previousTeacher.id] = [...chatMessages.value]
+  }
+
+  // 切换到新老师的聊天室
+  if (teacherChatRooms.value[teacher.id]) {
+    // 如果该老师已有聊天室，加载之前的聊天内容
+    chatMessages.value = [...teacherChatRooms.value[teacher.id]]
+  } else {
+    // 如果该老师还没有聊天室，创建新的聊天室
+    initializeTeacherChatRoom(teacher)
+  }
+
+  // 添加切换系统消息
+  const systemMessage = {
+    id: Date.now(),
+    type: 'system',
+    content: `已切换至${teacher.name}老师的宣讲`,
+    time: Date.now()
+  }
+  chatMessages.value.push(systemMessage)
+
+  // 滚动到底部
+  nextTick(() => {
+    if (chatContainer.value) {
+      chatContainer.value.scrollTop = chatContainer.value.scrollHeight
+    }
+  })
+}
+
+// 老师排队功能
+const toggleTeacherQueue = (teacher) => {
+  if (userQueues.value.has(teacher.id)) {
+    // 退出排队
+    leaveTeacherQueue(teacher)
+  } else {
+    // 加入排队
+    joinTeacherQueue(teacher)
+  }
+}
+
+const joinTeacherQueue = (teacher) => {
+  // 初始化排队队列（如果还没有）
+  if (!teacherQueues.value[teacher.id]) {
+    teacherQueues.value[teacher.id] = []
+  }
+
+  // 加入排队
+  userQueues.value.add(teacher.id)
+  teacherQueues.value[teacher.id].push('current_user') // 添加当前用户到队列末尾
+  const userPosition = teacherQueues.value[teacher.id].length
+  userQueuePositions.value[teacher.id] = userPosition
+
+  const queueCount = teacherQueues.value[teacher.id].length
+  ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${queueCount}人`)
+
+  // 添加系统消息到对应老师的聊天室
+  const queueMessage = {
+    id: Date.now(),
+    type: 'system',
+    content: `您已加入${teacher.name}老师的排队，当前排队第${userPosition}位`,
+    time: Date.now()
+  }
+
+  // 如果当前正在该老师的聊天室，则添加消息
+  if (selectedTeacher.value?.id === teacher.id) {
+    chatMessages.value.push(queueMessage)
+  } else {
+    // 如果不在该老师的聊天室，保存到对应的聊天室
+    if (!teacherChatRooms.value[teacher.id]) {
+      teacherChatRooms.value[teacher.id] = []
+    }
+    teacherChatRooms.value[teacher.id].push(queueMessage)
+  }
+}
+
+const leaveTeacherQueue = (teacher) => {
+  if (userQueues.value.has(teacher.id)) {
+    userQueues.value.delete(teacher.id)
+
+    // 从队列中移除当前用户
+    const queue = teacherQueues.value[teacher.id] || []
+    const userIndex = queue.indexOf('current_user')
+    if (userIndex > -1) {
+      queue.splice(userIndex, 1)
+    }
+
+    // 清除用户位置记录
+    delete userQueuePositions.value[teacher.id]
+
+    ElMessage.success(`已退出${teacher.name}老师的排队`)
+
+    // 添加系统消息
+    const queueMessage = {
+      id: Date.now(),
+      type: 'system',
+      content: `您已退出${teacher.name}老师的排队`,
+      time: Date.now()
+    }
+
+    // 如果当前正在该老师的聊天室，则添加消息
+    if (selectedTeacher.value?.id === teacher.id) {
+      chatMessages.value.push(queueMessage)
+    } else {
+      // 如果不在该老师的聊天室，保存到对应的聊天室
+      if (!teacherChatRooms.value[teacher.id]) {
+        teacherChatRooms.value[teacher.id] = []
+      }
+      teacherChatRooms.value[teacher.id].push(queueMessage)
     }
   }
 }
 
-// 模拟数据更新
-const startViewerCountSimulation = () => {
-  const interval = setInterval(() => {
-    const change = Math.floor(Math.random() * 20) - 10
-    viewerCount.value = Math.max(100, viewerCount.value + change)
-  }, 5000)
+// 初始化老师聊天室
+const initializeTeacherChatRoom = (teacher) => {
+  const welcomeMessage = {
+    id: Date.now(),
+    type: 'system',
+    content: `欢迎来到${teacher.name}老师的宣讲室！${teacher.name}老师是${teacher.department}的${teacher.title}，擅长${teacher.specialties.join('、')}。`,
+    time: Date.now()
+  }
 
-  onUnmounted(() => clearInterval(interval))
+  chatMessages.value = [welcomeMessage]
 }
 
-// 模拟排队人数变化
-const startQueueSimulation = () => {
-  const interval = setInterval(() => {
-    if (!isLive.value) {
-      // 随机有人加入或离开排队
-      const change = Math.floor(Math.random() * 3) - 1 // -1, 0, 1
-      queueCount.value = Math.max(0, queueCount.value + change)
+// 获取状态文本
+const getStatusText = (status) => {
+  const statusMap = {
+    'online': '在线',
+    'busy': '忙碌',
+    'offline': '离线'
+  }
+  return statusMap[status] || '未知'
+}
+
+// 获取排队显示文本
+const getQueueDisplayText = (teacher) => {
+  const queue = teacherQueues.value[teacher.id] || []
+  const queueCount = queue.length
+  const isInQueue = userQueues.value.has(teacher.id)
+
+  if (isInQueue) {
+    // 用户已参与排队，显示前面还有多少人
+    const userPosition = userQueuePositions.value[teacher.id] || 1
+    const peopleAhead = userPosition - 1
+    return peopleAhead > 0 ? `前面还有${peopleAhead}人` : '即将轮到'
+  } else {
+    // 用户未参与排队，显示总排队人数
+    return `排队人数：${queueCount}人`
+  }
+}
+
+// 初始化聊天数据
+const initializeChatData = () => {
+  // 确保基础数据存在
+  const collegeName = lectureData.value.collegeName || '未知学院'
+
+  // 初始化在线用户
+  onlineUsers.value = [
+    {
+      id: 1,
+      name: lectureData.value.speaker || '主讲人',
+      avatar: lectureData.value.universityLogo || 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=主',
+      role: 'speaker'
+    },
+    {
+      id: 2,
+      name: '我',
+      avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=我',
+      role: 'user'
+    },
+    {
+      id: 3,
+      name: '助教小王',
+      avatar: 'https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=助',
+      role: 'assistant'
     }
-  }, 8000) // 每8秒更新一次
+  ]
 
-  onUnmounted(() => clearInterval(interval))
+  // 初始化聊天消息
+  chatMessages.value = [
+    {
+      id: 1,
+      type: 'system',
+      content: `欢迎来到${collegeName}开放日聊天室！`,
+      time: Date.now()
+    }
+  ]
+
+  // 初始化主讲人数据
+  speakerData.value = {
+    name: lectureData.value.speaker || '主讲人',
+    title: '招生办主任',
+    bio: lectureData.value.description || '负责讲解学院的招生政策、专业设置、校园生活等重要信息。',
+    avatar: lectureData.value.universityLogo || 'https://via.placeholder.com/48x48/FF7800/FFFFFF?text=主'
+  }
 }
 
-// 工具函数
+// 初始化语音数据
+const initializeVoiceData = () => {
+  // 确保基础数据存在
+  const collegeName = lectureData.value.collegeName || '未知学院'
+
+  // 初始化语音聊天消息
+  voiceChatMessages.value = [
+    {
+      id: 1,
+      type: 'system',
+      content: `欢迎来到${collegeName}语音开放日！`,
+      time: Date.now()
+    }
+  ]
+
+  // 初始化参与者
+  voiceParticipants.value = [
+    {
+      id: 1,
+      name: lectureData.value.speaker || '主讲人',
+      avatar: lectureData.value.universityLogo || 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=主',
+      role: 'speaker',
+      speaking: false,
+      muted: false
+    },
+    {
+      id: 2,
+      name: '我',
+      avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=我',
+      role: 'user',
+      speaking: false,
+      muted: isMuted.value
+    }
+  ]
+}
+
+// 模拟观看人数增长
+let viewerCountInterval = null
+const startViewerCountSimulation = () => {
+  viewerCountInterval = setInterval(() => {
+    if (isLive.value) {
+      const change = Math.floor(Math.random() * 20) - 5 // -5 到 15 的随机数
+      viewerCount.value = Math.max(100, viewerCount.value + change)
+    }
+  }, 3000)
+}
+
+const stopViewerCountSimulation = () => {
+  if (viewerCountInterval) {
+    clearInterval(viewerCountInterval)
+    viewerCountInterval = null
+  }
+}
+
+// 格式化数字
 const formatNumber = (num) => {
   if (num >= 10000) {
     return (num / 10000).toFixed(1) + 'w'
@@ -931,33 +1553,98 @@ const formatNumber = (num) => {
   return num.toString()
 }
 
-// 处理校徽加载错误
-const handleLogoError = (event) => {
-  // 设置默认校徽图片
-  event.target.src = 'https://static-data.gaokao.cn/upload/logo/default.jpg'
+// 格式化时间
+const formatTime = (timestamp) => {
+  const date = new Date(timestamp)
+  const hours = date.getHours().toString().padStart(2, '0')
+  const minutes = date.getMinutes().toString().padStart(2, '0')
+  return `${hours}:${minutes}`
+}
+
+// 初始化数据
+const initializeAllData = () => {
+  initializeData()
+  initializeTeacherData()
+  initializeChatData()
+}
+
+// 监听全屏状态变化
+const handleFullscreenChange = () => {
+  isFullscreen.value = !!(
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement
+  )
+}
+
+// 监听ESC键退出全屏
+const handleEscapeKey = (event) => {
+  if (event.key === 'Escape' && isFullscreen.value) {
+    // ESC键自动退出全屏，只需要清理状态
+    isFullscreen.value = false
+  }
 }
 
 // 生命周期
 onMounted(() => {
-  findCollegeById(collegeId.value)
+  initializeAllData()
 
-  // 初始化排队人数
-  queueCount.value = Math.floor(Math.random() * 100) + 50
+  // 添加全屏相关事件监听
+  document.addEventListener('fullscreenchange', handleFullscreenChange)
+  document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
+  document.addEventListener('mozfullscreenchange', handleFullscreenChange)
+  document.addEventListener('MSFullscreenChange', handleFullscreenChange)
+  document.addEventListener('keydown', handleEscapeKey)
+})
 
-  // 添加欢迎消息
-  if (data.value) {
-    addSystemMessage(`欢迎来到${data.value.universityInfo.name} ${data.value.collegeInfo.name}开放日直播间！当前排队人数：${queueCount.value}人`)
+onUnmounted(() => {
+  // 清理定时器
+  stopViewerCountSimulation()
+  stopVoiceProgress()
+
+  // 移除事件监听
+  document.removeEventListener('click', handleClickOutside)
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
+  document.removeEventListener('mozfullscreenchange', handleFullscreenChange)
+  document.removeEventListener('MSFullscreenChange', handleFullscreenChange)
+  document.removeEventListener('keydown', handleEscapeKey)
+})
+
+// 监听直播状态变化
+watch(isLive, (newValue) => {
+  if (newValue) {
+    startViewerCountSimulation()
+  } else {
+    stopViewerCountSimulation()
   }
-
-  // 启动排队人数模拟
-  startQueueSimulation()
 })
 </script>
 
 <style scoped>
-.live-container {
-  background-color: #F8F8F8;
-  min-height: 100vh;
+/* 顶部内容区域 */
+.top-content-area {
+  max-width: 1200px;
+  margin: 20px auto;
+  display: flex;
+  gap: 24px;
+}
+
+/* 主要内容区域 */
+.live-main {
+  flex: 3;
+  min-width: 0;
+}
+
+/* 右侧边栏容器 */
+.right-sidebar {
+  flex: 1;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex-shrink: 0;
 }
 
 /* 错误状态 */
@@ -1001,48 +1688,10 @@ onMounted(() => {
   padding: 0 20px;
 }
 
-.back-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.9);
-  cursor: pointer;
-  margin-bottom: 12px;
-  font-size: 14px;
-  transition: color 0.3s;
-}
-
-.back-button:hover {
-  color: white;
-}
-
 .title-info {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-}
-
-.university-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.university-logo {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  background: white;
-}
-
-.university-details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
 .page-title {
@@ -1051,1453 +1700,37 @@ onMounted(() => {
   margin: 0;
 }
 
-.subtitle {
-  font-size: 16px;
-  opacity: 0.9;
-}
-
-.viewers {
-  background: rgba(255, 255, 255, 0.2);
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  white-space: nowrap;
+/* 顶部内容区域 */
+.top-content-area {
+  max-width: 1200px;
+  margin: 20px auto;
 }
 
 /* 主要内容区域 */
 .live-main {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 0 20px;
+  display: grid;
+  gap: 24px;
+  margin-bottom: 40px;
 }
 
-/* 模式选择 */
-.mode-selection {
+/* 视频播放区域 */
+.video-section {
   background: white;
   border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 24px;
+  overflow: hidden;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-}
-
-.mode-tabs {
-  display: flex;
-  background: #F8F8F8;
-  border-radius: 8px;
-  padding: 4px;
-  gap: 4px;
-}
-
-.tab-btn {
-  flex: 1;
-  padding: 16px 24px;
-  border: none;
-  background: transparent;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #666666;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.tab-btn:hover {
-  color: #FF7800;
-}
-
-.tab-btn.active {
-  background: white;
-  color: #FF7800;
-  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.2);
-}
-
-.tab-btn .el-icon {
-  font-size: 20px;
-}
-
-/* 内容区域 */
-.content-area {
-  flex: 1;
-  background: linear-gradient(135deg, #f8f9fa, #ffffff);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-  min-height: 600px;
-}
-
-/* 视频直播新样式 */
-.video-mode-new {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  height: 100%;
-}
-
-.video-player-section {
-  flex-shrink: 0;
-}
-
-.video-wrapper-new {
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-}
-
-.interaction-area-bottom {
-  flex: 1;
-  min-height: 0;
-}
-
-.interaction-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 24px;
-  height: 100%;
-}
-
-.queue-status-card, .chat-card, .extra-info-card {
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.chat-card {
-  min-height: 400px;
-}
-
-.extra-info-card {
-  min-height: 200px;
-}
-
-.video-player-new {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16/9;
-  background: #000;
-  overflow: hidden;
-}
-
-.video-background-new {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.video-background-new img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.live-background {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.live-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.4) 100%);
-}
-
-.video-controls-new {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-}
-
-.play-btn-new {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 24px 48px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  border: none;
-  border-radius: 60px;
-  font-size: 18px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 8px 32px rgba(255, 120, 0, 0.4);
-}
-
-/* .play-btn-new:hover {
-  transform: translate(-50%, -50%) scale(1.05);
-  box-shadow: 0 12px 48px rgba(255, 120, 0, 0.6);
-} */
-
-.play-icon {
-  width: 64px;
-  height: 64px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-}
-
-.queue-btn-new {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 32px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  border: none;
-  border-radius: 20px;
-  cursor: pointer;
-  transition: all 0.4s ease;
-  min-width: 320px;
-  box-shadow: 0 8px 32px rgba(255, 120, 0, 0.3);
-}
-
-.queue-btn-new:hover {
-  transform: translate(-50%, -50%) scale(1.02);
-  box-shadow: 0 12px 48px rgba(255, 120, 0, 0.5);
-}
-
-.queue-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.queue-icon {
-  width: 48px;
-  height: 48px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-}
-
-.queue-title {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.queue-subtitle {
-  font-size: 13px;
-  opacity: 0.9;
-}
-
-.exit-queue-btn {
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 12px;
-  color: white;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.exit-queue-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.live-indicator-new {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 24px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 30px;
-  font-weight: 600;
-  color: #FF4D4F;
-  backdrop-filter: blur(10px);
-}
-
-.live-dot-new {
-  width: 12px;
-  height: 12px;
-  background: #FF4D4F;
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-.live-controls {
-  display: flex;
-  gap: 8px;
-}
-
-.play-btn-new
-
-.control-btn {
-  width: 32px;
-  height: 32px;
-  background: rgba(0, 0, 0, 0.1);
-  border: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.control-btn:hover {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.floating-info {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.info-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 600;
-  backdrop-filter: blur(10px);
-  pointer-events: auto;
-}
-
-.queue-badge-new {
-  background: rgba(255, 120, 0, 0.9);
-  color: white;
-}
-
-.viewer-badge-new {
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-}
-
-.live-status-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background: #FF4D4F;
-  color: white;
-  border-radius: 16px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.live-pulse {
-  width: 8px;
-  height: 8px;
-  background: white;
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-.video-info-card {
-  padding: 24px;
-  background: white;
-}
-
-.video-header-info {
-  margin-bottom: 20px;
-}
-
-.video-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin-bottom: 8px;
-  line-height: 1.3;
-}
-
-.video-desc {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-.video-stats-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-}
-
-.stats-row {
-  display: flex;
-  gap: 16px;
-}
-
-.stat-item-new {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  font-size: 13px;
-  color: #666;
-}
-
-.stat-item-new .el-icon {
-  font-size: 16px;
-  color: #FF7800;
-}
-
-.action-row {
-  display: flex;
-  gap: 12px;
-}
-
-.primary-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.primary-action-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(255, 120, 0, 0.3);
-}
-
-.action-badge {
-  background: rgba(255, 255, 255, 0.3);
-  padding: 2px 6px;
-  border-radius: 8px;
-  font-size: 11px;
-  margin-left: 4px;
-}
-
-.secondary-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.secondary-action-btn:hover {
-  background: #5a6268;
-  transform: translateY(-2px);
-}
-
-.share-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: #f8f9fa;
-  color: #666;
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.share-btn:hover {
-  background: #e9ecef;
-  color: #333;
-  border-color: #dee2e6;
-}
-
-/* 互动侧边栏 */
-.interaction-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.queue-status-card, .chat-card {
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.card-header {
-  padding: 20px;
-  border-bottom: 1px solid #f0f0f0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.card-header h4 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #1a1a1a;
-}
-
-.queue-progress {
-  padding: 24px;
-  text-align: center;
-}
-
-.queue-circle {
-  margin-bottom: 24px;
-}
-
-.queue-number {
-  font-size: 48px;
-  font-weight: 800;
-  color: #FF7800;
-  line-height: 1;
-  margin-bottom: 8px;
-}
-
-.queue-label {
-  font-size: 14px;
-  color: #666;
-}
-
-.queue-timeline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.timeline-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-}
-
-.timeline-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #e9ecef;
-  transition: all 0.3s ease;
-}
-
-.timeline-item.active .timeline-dot {
-  background: #FF7800;
-  box-shadow: 0 0 0 4px rgba(255, 120, 0, 0.2);
-}
-
-.timeline-item span {
-  font-size: 12px;
-  color: #666;
-}
-
-.timeline-item.active span {
-  color: #FF7800;
-  font-weight: 600;
-}
-
-.chat-messages-new {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px;
-  min-height: 200px;
-}
-
-/* 附加信息卡片样式 */
-.live-info-content {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.info-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-}
-
-.info-item:hover {
-  background: #e9ecef;
-  transform: translateX(4px);
-}
-
-.info-label {
-  font-size: 14px;
-  color: #666;
-  font-weight: 500;
-}
-
-.info-value {
-  font-size: 14px;
-  color: #333;
-  font-weight: 600;
-}
-
-.status-good {
-  color: #52C41A;
-  background: #F6FFED;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-
-.chat-message-new {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.message-avatar-new {
-  flex-shrink: 0;
-}
-
-.message-content-new {
-  flex: 1;
-  min-width: 0;
-}
-
-.message-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.username-new {
-  font-weight: 600;
-  color: #333;
-  font-size: 13px;
-}
-
-.timestamp-new {
-  font-size: 11px;
-  color: #999;
-}
-
-.message-text-new {
-  background: #f8f9fa;
-  padding: 10px 14px;
-  border-radius: 16px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #333;
-  word-wrap: break-word;
-}
-
-.system-message-new {
-  text-align: center;
-  margin: 16px 0;
-}
-
-.system-content {
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-  display: inline-block;
-}
-
-.chat-input-new {
-  padding: 16px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.input-wrapper {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.chat-input-field {
-  flex: 1;
-}
-
-.chat-input-field :deep(.el-textarea__inner) {
-  border-radius: 12px;
-  border: 2px solid #f0f0f0;
-  padding: 12px 16px;
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-
-.chat-input-field :deep(.el-textarea__inner):focus {
-  border-color: #FF7800;
-  box-shadow: 0 0 0 3px rgba(255, 120, 0, 0.1);
-}
-
-.send-btn-new {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.send-btn-new:hover:not(:disabled) {
-  transform: scale(1.1);
-  box-shadow: 0 4px 16px rgba(255, 120, 0, 0.4);
-}
-
-.send-btn-new:disabled {
-  background: #e9ecef;
-  cursor: not-allowed;
-}
-
-.header-stats {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #666;
-}
-
-.online-indicator-new {
-  width: 8px;
-  height: 8px;
-  background: #52C41A;
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-/* 在线聊天模式新样式 */
-.chat-mode-new {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  height: 100%;
-}
-
-.chat-header-new {
-  background: white;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.session-info {
-  margin-bottom: 20px;
-}
-
-.session-university-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.session-university-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #f0f0f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  background: white;
-}
-
-.session-details {
-  flex: 1;
-}
-
-.session-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin-bottom: 8px;
-}
-
-.session-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #666;
-  font-size: 14px;
-}
-
-.separator {
-  color: #ddd;
-}
-
-.queue-section {
-  margin-bottom: 20px;
-}
-
-.queue-widget {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 20px;
-  background: linear-gradient(135deg, #FFF4E6, #FFE8CC);
-  border-radius: 12px;
-  border: 1px solid #FFE4CC;
-}
-
-.queue-display-new {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.queue-icon-wrapper {
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.queue-icon-main {
-  font-size: 28px;
-}
-
-.queue-number-large {
-  font-size: 32px;
-  font-weight: 800;
-  color: #FF7800;
-  line-height: 1;
-}
-
-.queue-status-text {
-  font-size: 14px;
-  color: #666;
-  margin-top: 4px;
-}
-
-.join-queue-new, .leave-queue-new {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border: none;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.join-queue-new {
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-}
-
-.join-queue-new:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(255, 120, 0, 0.3);
-}
-
-.leave-queue-new {
-  background: #6c757d;
-  color: white;
-}
-
-.leave-queue-new:hover {
-  background: #5a6268;
-}
-
-.online-status-new {
-  display: flex;
-  justify-content: center;
-}
-
-.status-indicators {
-  display: flex;
-  gap: 20px;
-}
-
-.indicator-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: #f8f9fa;
-  border-radius: 20px;
-  font-size: 13px;
-  color: #666;
-}
-
-.online-dot {
-  width: 8px;
-  height: 8px;
-  background: #52C41A;
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-.chat-main-new {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 24px;
-  flex: 1;
-  min-height: 0;
-}
-
-.users-sidebar {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-}
-
-.sidebar-header {
-  padding: 20px;
-  border-bottom: 1px solid #f0f0f0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.sidebar-header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #1a1a1a;
-}
-
-.user-count {
-  background: #FF7800;
-  color: white;
-  padding: 4px 8px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.users-list-new {
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.user-item-new {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
-  border-bottom: 1px solid #f8f9fa;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.user-item-new:hover {
-  background: #f8f9fa;
-}
-
-.user-item-new.online {
-  border-left: 3px solid #52C41A;
-}
-
-.user-avatar-new {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.status-dot {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 12px;
-  height: 12px;
-  border: 2px solid white;
-  border-radius: 50%;
-  background: #ddd;
-}
-
-.status-dot.active {
-  background: #52C41A;
-}
-
-.user-details {
-  flex: 1;
-  min-width: 0;
-}
-
-.user-name-new {
-  font-weight: 600;
-  color: #333;
-  font-size: 14px;
-  margin-bottom: 2px;
-}
-
-.user-role-new {
-  font-size: 12px;
-  color: #999;
-}
-
-.user-actions {
-  flex-shrink: 0;
-}
-
-.action-icon {
-  width: 32px;
-  height: 32px;
-  background: #f8f9fa;
-  border: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: #666;
-}
-
-.action-icon:hover {
-  background: #e9ecef;
-  color: #FF7800;
-}
-
-.chat-content-new {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.chat-room-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.room-title h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: #1a1a1a;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.room-tags {
-  display: flex;
-  gap: 8px;
-}
-
-.tag {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.tag:first-child {
-  background: #FFF1F0;
-  color: #FF4D4F;
-}
-
-.queue-tag {
-  background: #FFF7E6;
-  color: #FF7800;
-}
-
-.live-dot-small {
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-.messages-container-new {
-  flex: 1;
-  padding: 24px;
-  overflow-y: auto;
-  background: #fafbfc;
-}
-
-.system-message-new {
-  text-align: center;
-  margin: 16px 0;
-}
-
-.system-content {
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-  display: inline-block;
-}
-
-.user-message-new {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.message-avatar-main {
-  flex-shrink: 0;
-}
-
-.message-bubble {
-  flex: 1;
-  min-width: 0;
-}
-
-.message-header-new {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.message-user {
-  font-weight: 600;
-  color: #333;
-  font-size: 14px;
-}
-
-.message-time {
-  font-size: 12px;
-  color: #999;
-}
-
-.message-body {
-  background: white;
-  padding: 12px 16px;
-  border-radius: 16px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #333;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  word-wrap: break-word;
-}
-
-.chat-input-section {
-  padding: 20px 24px;
-  border-top: 1px solid #f0f0f0;
-  background: white;
-}
-
-.input-container-new {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.input-tools {
-  display: flex;
-  gap: 8px;
-}
-
-.tool-button {
-  width: 36px;
-  height: 36px;
-  background: #f8f9fa;
-  border: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: #666;
-}
-
-.tool-button:hover {
-  background: #e9ecef;
-  color: #FF7800;
-}
-
-.message-input-new {
-  flex: 1;
-}
-
-.message-input-new :deep(.el-textarea__inner) {
-  border-radius: 12px;
-  border: 2px solid #f0f0f0;
-  padding: 12px 16px;
-  font-size: 14px;
-  transition: all 0.3s ease;
-  resize: none;
-}
-
-.message-input-new :deep(.el-textarea__inner):focus {
-  border-color: #FF7800;
-  box-shadow: 0 0 0 3px rgba(255, 120, 0, 0.1);
-}
-
-.send-button-new {
-  width: 44px;
-  height: 44px;
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 16px;
-}
-
-.send-button-new:hover:not(:disabled) {
-  transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(255, 120, 0, 0.4);
-}
-
-.send-button-new:disabled {
-  background: #e9ecef;
-  cursor: not-allowed;
-}
-
-/* 动画效果 */
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-/* 响应式设计更新 */
-@media (max-width: 1200px) {
-  .interaction-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .chat-main-new {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .users-sidebar {
-    order: 2;
-    max-height: 200px;
-  }
-
-  .users-list-new {
-    max-height: 160px;
-  }
-}
-
-@media (max-width: 768px) {
-  .content-area {
-    padding: 16px;
-  }
-
-  .video-stats-actions {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .status-indicators {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .session-title {
-    font-size: 20px;
-  }
-
-  .chat-input-section {
-    padding: 16px;
-  }
-
-  .input-container-new {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .input-tools {
-    justify-content: center;
-  }
-}
-
-/* 顶部内容区域布局 */
-.top-content-area {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 0 20px;
-}
-
-/* 右侧常见问题板块 */
-.faq-sidebar {
-  width: 320px;
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  flex-shrink: 0;
-  height: fit-content;
-  max-height: 600px;
-  overflow-y: auto;
-}
-
-.faq-sidebar .faq-header {
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #E5E5E5;
-}
-
-.faq-sidebar .faq-header h4 {
-  margin: 0 0 6px 0;
-  color: #333333;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.faq-sidebar .faq-subtitle {
-  color: #666666;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.faq-sidebar .faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.faq-sidebar .faq-item {
-  background: #FAFAFA;
-  border: 1px solid #E5E5E5;
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.faq-sidebar .faq-item:hover {
-  border-color: #FF7800;
-  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.1);
-}
-
-.faq-sidebar .faq-question {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  background: white;
-  transition: background 0.3s ease;
-}
-
-.faq-sidebar .faq-item:hover .faq-question {
-  background: #FFF9F5;
-}
-
-.faq-sidebar .question-text {
-  flex: 1;
-  color: #333333;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  margin-right: 10px;
-}
-
-.faq-sidebar .question-icon {
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #999999;
-  transition: transform 0.3s ease, color 0.3s ease;
-  flex-shrink: 0;
-}
-
-.faq-sidebar .question-icon.expanded {
-  transform: rotate(180deg);
-  color: #FF7800;
-}
-
-.faq-sidebar .faq-answer {
-  padding: 0 16px;
-  max-height: 0;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  background: white;
-  border-top: 1px solid transparent;
-}
-
-.faq-sidebar .faq-answer.expanded {
-  padding: 12px 16px 16px;
-  max-height: 250px;
-  border-top-color: #F0F0F0;
-  color: #666666;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-/* 视频模式 */
-.video-mode {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 24px;
 }
 
 .video-container {
-  background: white;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  position: relative;
 }
 
 .video-player {
   position: relative;
   width: 100%;
-  padding-bottom: 56.25%; /* 16:9 比例 */
+  aspect-ratio: 16/9;
   background: #000;
+  overflow: hidden;
 }
 
 .video-background {
@@ -2514,234 +1747,6 @@ onMounted(() => {
   object-fit: cover;
 }
 
-.video-controls {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-}
-
-.play-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 120, 0, 0.9);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 25px;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.play-button:hover {
-  background: rgba(255, 120, 0, 1);
-  transform: scale(1.05);
-}
-
-.live-indicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.95);
-  color: #FF4D4F;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-weight: 500;
-}
-
-.live-dot {
-  width: 8px;
-  height: 8px;
-  background: #FF4D4F;
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.5; }
-  100% { opacity: 1; }
-}
-
-/* 视频信息栏 */
-.video-info-bar {
-  padding: 16px;
-  border-top: 1px solid #F0F0F0;
-}
-
-.video-info h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 8px;
-}
-
-.video-description {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 12px;
-}
-
-.video-stats {
-  display: flex;
-  gap: 20px;
-}
-
-.video-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  color: #666;
-}
-
-.chat-panel {
-  background: #FAFAFA;
-  border-radius: 8px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  height: 400px;
-  flex-shrink: 0;
-}
-
-.chat-header {
-  padding: 16px;
-  border-bottom: 1px solid #F0F0F0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.chat-header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.online-users {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #52C41A;
-}
-
-.online-indicator {
-  width: 6px;
-  height: 6px;
-  background: #52C41A;
-  border-radius: 50%;
-}
-
-.chat-messages {
-  flex: 1;
-  padding: 16px;
-  overflow-y: auto;
-  max-height: 250px;
-}
-
-.chat-message {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.chat-message.system-message {
-  justify-content: center;
-}
-
-.chat-message.system-message .message-text {
-  background: #F0F0F0;
-  color: #666;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-}
-
-.message-content {
-  flex: 1;
-}
-
-.message-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.username {
-  font-weight: 500;
-  color: #333;
-  font-size: 12px;
-}
-
-.timestamp {
-  font-size: 11px;
-  color: #999;
-}
-
-.message-text {
-  background: #F4F4F4;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.4;
-  word-wrap: break-word;
-}
-
-/* 聊天输入区域 */
-.chat-input-area {
-  padding: 16px;
-  border-top: 1px solid #F0F0F0;
-}
-
-.input-container {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-}
-
-.message-input {
-  flex: 1;
-}
-
-.input-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.send-button {
-  background: #FF7800;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background 0.3s;
-  height: 32px;
-}
-
-.send-button:hover:not(:disabled) {
-  background: #E65C00;
-}
-
-.send-button:disabled {
-  background: #D9D9D9;
-  cursor: not-allowed;
-}
-
-/* 排队功能样式 */
 .queue-count {
   position: absolute;
   top: 20px;
@@ -2769,86 +1774,152 @@ onMounted(() => {
   color: white;
   border-radius: 16px;
   font-size: 12px;
+  font-weight: 600;
 }
 
-.queue-button {
+
+.player-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 12px;
-  padding: 20px 32px;
-  background: rgba(255, 120, 0, 0.9);
+}
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(0,0,0,0.6);
   color: white;
   border: none;
-  border-radius: 50px;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.queue-button:hover {
-  background: rgba(255, 120, 0, 1);
-  transform: scale(1.05);
-}
-
-.queue-info {
-  text-align: center;
-}
-
-.queue-text {
-  font-size: 18px;
-  font-weight: 600;
-  display: block;
-}
-
-.queue-position {
-  font-size: 14px;
-  opacity: 0.9;
-  display: block;
-}
-
-.leave-queue-btn {
-  margin-top: 8px;
-  padding: 6px 16px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 20px;
-  color: white;
   font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
 }
 
-.leave-queue-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+.control-btn:hover {
+  background: rgba(0,0,0,0.8);
+}
+
+.control-btn.active {
+  background: rgba(255, 120, 0, 0.8);
+}
+
+.message-popup {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  border-radius: 24px;
+  padding: 16px 20px;
+  min-width: 300px;
+}
+
+.message-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.danmu-input {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 16px;
+  padding: 10px 16px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+.danmu-input::placeholder {
+  color: rgba(255,255,255,0.6);
+}
+
+.message-input-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.char-count {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+
+.danmu-send-btn {
+  background: #FF7800;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 6px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.danmu-send-btn:hover:not(:disabled) {
+  background: #e55a00;
+}
+
+.danmu-send-btn:disabled {
+  background: #666;
+  cursor: not-allowed;
+}
+
+/* 视频信息栏 */
+.video-info-bar {
+  padding: 20px;
+  border-top: 1px solid #F0F0F0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-left {
+  flex: 1;
+}
+
+.video-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.video-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  color: #666;
+}
+
+.info-right {
+  display: flex;
+  gap: 12px;
 }
 
 .queue-action-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: #FF7800;
-  border: none;
-  border-radius: 20px;
+  gap: 8px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
   color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s;
-  position: relative;
-  font-weight: 500;
+  transition: all 0.3s ease;
 }
 
 .queue-action-btn:hover {
-  background: #e55a00;
-  transform: translateY(-1px);
-}
-
-.queue-action-btn.queued {
-  background: #999;
-}
-
-.queue-action-btn.queued:hover {
-  background: #666;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 120, 0, 0.3);
 }
 
 .queue-badge {
@@ -2856,113 +1927,168 @@ onMounted(() => {
   color: white;
   font-size: 12px;
   padding: 2px 6px;
-  border-radius: 10px;
-  margin-left: 4px;
-  font-weight: 600;
-}
-
-/* 在线聊天排队样式 */
-.queue-card {
-  background: white;
   border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  margin-bottom: 16px;
+  margin-left: 4px;
 }
 
-.queue-card h4 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin: 0 0 12px 0;
+.queue-action-btn.queued {
+  background: #999;
 }
 
-.queue-status-info {
+.queue-info {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.queue-display {
-  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 16px;
-  background: #FFF4E6;
-  border-radius: 8px;
-  border: 1px solid #FFE4CC;
+  gap: 2px;
 }
 
-.queue-number {
-  font-size: 24px;
-  font-weight: 700;
-  color: #FF7800;
-}
-
-.queue-label {
+.queue-status {
   font-size: 14px;
-  color: #666;
 }
 
-.queue-divider {
-  height: 1px;
-  background: #F0F0F0;
-  margin: 4px 0;
+.queue-position {
+  font-size: 12px;
+  opacity: 0.9;
 }
 
-.join-queue-btn,
-.leave-queue-btn {
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
+/* 互动区域 */
+.interaction-section {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
-.join-queue-btn {
-  background: #FF7800;
-  color: white;
-}
-
-.join-queue-btn:hover {
-  background: #e55a00;
-}
-
-.leave-queue-btn {
-  background: #999;
-  color: white;
-}
-
-.leave-queue-btn:hover {
-  background: #666;
-}
-
-.queue-count-chat {
+.teacher-list-header {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  background: #FFF4E6;
-  color: #FF7800;
+  margin-bottom: 20px;
+}
+
+.teacher-list-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.teacher-count {
+  background: #F0F8FF;
+  color: #4A90E2;
+  padding: 4px 12px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.room-info {
+.teacher-list-content {
   display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: center;
-  margin-bottom: 16px;
 }
 
-.online-count {
+.teacher-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.teacher-item:hover {
+  border-color: #FF7800;
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.15);
+}
+
+.teacher-item.available {
+  border-left: 4px solid #52C41A;
+}
+
+.teacher-item.in-queue {
+  border-left: 4px solid #FF7800;
+}
+
+.teacher-avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #D9D9D9;
+}
+
+.status-dot.active {
+  background: #52C41A;
+}
+
+.teacher-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 4px 0;
+}
+
+.teacher-title {
   font-size: 14px;
   color: #666;
+  margin: 0 0 2px 0;
+}
+
+.teacher-majors {
+  font-size: 12px;
+  color: #999;
+  margin: 0;
+}
+
+.teacher-status {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.queue-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.queue-number {
+  font-size: 20px;
+  font-weight: 700;
+  color: #FF7800;
+}
+
+.queue-text {
+  font-size: 12px;
+  color: #666;
+}
+
+.available-status {
+  padding: 6px 12px;
+  background: #F6FFED;
+  border-radius: 12px;
+}
+
+.status-text {
+  font-size: 12px;
+  color: #52C41A;
+  font-weight: 600;
 }
 
 /* 学院信息展示 */
@@ -3041,341 +2167,45 @@ onMounted(() => {
   line-height: 1.8;
 }
 
-/* 聊天模式 */
-.chat-mode {
-  display: flex;
-  gap: 24px;
-  height: 500px;
-}
-
-.chat-interface {
-  display: flex;
-  gap: 24px;
-  width: 100%;
-  height: 100%;
-}
-
-.online-users {
-  background: #FAFAFA;
-  border-radius: 8px;
-  padding: 16px;
-  width: 300px;
-  flex-shrink: 0;
-  overflow-y: auto;
-}
-
-.online-users h4 {
-  margin: 0 0 16px 0;
-  color: #333333;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.user-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.user-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: white;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.user-item:hover {
-  background: #F0F8FF;
-}
-
-.user-item.active {
-  border-left: 3px solid #52C41A;
-  background: #F6FFED;
-}
-
-.user-avatar {
-  width: 32px;
-  height: 32px;
-  background: #FF7800;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 14px;
-}
-
-.user-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.user-name {
-  display: block;
-  font-weight: 600;
-  font-size: 14px;
-  color: #333333;
-  margin-bottom: 2px;
-}
-
-.user-role {
-  display: block;
-  font-size: 12px;
-  color: #999999;
-}
-
-.user-status {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #D9D9D9;
-  flex-shrink: 0;
-}
-
-.user-status.online {
-  background: #52C41A;
-}
-
-.chat-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.chat-main .chat-messages {
-  flex: 1;
-  background: #FAFAFA;
-  border-radius: 8px;
-  padding: 16px;
-  overflow-y: auto;
-  margin-bottom: 16px;
-}
-
-.chat-main .chat-message {
-  margin-bottom: 16px;
-}
-
-.chat-main .chat-message:last-child {
-  margin-bottom: 0;
-}
-
-.chat-main .message-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.chat-main .message-header .user {
-  font-weight: 600;
-  color: #333333;
-  font-size: 14px;
-}
-
-.chat-main .message-header .role {
-  font-size: 12px;
-  color: #999999;
-  background: #F0F0F0;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.chat-main .message-content {
-  color: #666666;
-  line-height: 1.6;
-  font-size: 14px;
-  word-wrap: break-word;
-}
-
-/* 语音模式 */
-.voice-mode {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.voice-container {
-  background: #FAFAFA;
-  border-radius: 8px;
-  padding: 24px;
+.control-btn span {
   text-align: center;
+  white-space: nowrap;
 }
 
-.audio-player {
-  margin-bottom: 16px;
+/* 弹幕样式 */
+@keyframes danmu-scroll {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
 }
 
-.audio-player audio {
-  width: 100%;
-  max-width: 600px;
-}
-
-.voice-info h3 {
-  margin-bottom: 12px;
-  color: #333333;
-}
-
-.voice-stats {
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  font-size: 14px;
-  color: #666666;
-}
-
-.voice-chat {
-  background: #FAFAFA;
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.voice-chat-header {
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #E5E5E5;
-}
-
-.voice-chat-header h4 {
-  margin: 0 0 4px 0;
-  color: #333333;
+.danmu-item {
+  position: absolute;
   font-size: 16px;
   font-weight: 600;
-}
-
-.voice-chat-subtitle {
-  color: #666666;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.voice-messages {
-  height: 200px;
-  overflow-y: auto;
-  margin-bottom: 16px;
-}
-
-.voice-message {
-  margin-bottom: 12px;
-  padding: 8px 12px;
-  background: white;
-  border-radius: 6px;
-}
-
-.voice-message .message-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.voice-message .user {
-  font-weight: 600;
-  color: #333333;
-}
-
-.voice-message .time {
-  font-size: 12px;
-  color: #999999;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 10;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .live-main {
-    padding: 0 16px;
-  }
-
-  .mode-tabs {
-    flex-direction: column;
-  }
-
   .top-content-area {
     flex-direction: column;
-    gap: 16px;
-    padding: 0 16px;
   }
 
-  .faq-sidebar {
-    width: 100%;
-    max-height: 400px;
-    padding: 20px;
-  }
-
-  .faq-sidebar .faq-header h4 {
-    font-size: 16px;
-  }
-
-  .faq-sidebar .question-text {
-    font-size: 13px;
-  }
-
-  .faq-sidebar .faq-answer.expanded {
-    font-size: 12px;
-  }
-
-  .content-area {
-    padding: 20px;
-  }
-
-  .video-mode {
-    grid-template-columns: 1fr;
+  .live-main {
     gap: 16px;
   }
 
-  .chat-panel {
-    height: 300px;
-  }
-
-  .voice-chat {
-    max-height: 300px;
-  }
-
-  .chat-mode {
-    flex-direction: column;
-    height: auto;
-    gap: 16px;
-  }
-
-  .chat-interface {
+  .video-info-bar {
     flex-direction: column;
     gap: 16px;
-  }
-
-  .online-users {
-    width: 100%;
-    max-height: 200px;
-  }
-
-  .chat-messages {
-    max-height: 200px;
-  }
-
-  .title-info {
-    flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-  }
-
-  .university-info {
-    gap: 12px;
-  }
-
-  .university-logo {
-    width: 40px;
-    height: 40px;
-  }
-
-  .session-university-info {
-    gap: 12px;
-  }
-
-  .session-university-logo {
-    width: 40px;
-    height: 40px;
   }
 
   .info-grid {
@@ -3385,5 +2215,1689 @@ onMounted(() => {
   .college-info-section {
     padding: 20px 16px;
   }
+}
+
+/* 主要布局样式 */
+.live-container {
+  background-color: #F8F8F8;
+  min-height: 100vh;
+}
+
+/* 直播页面标题 */
+.live-page-title {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  color: white;
+  padding: 16px 24px;
+}
+
+.title-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.title-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Tab内容样式 */
+.tab-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 视频播放区域 */
+.video-section {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.video-container {
+  position: relative;
+}
+
+.video-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  overflow: hidden;
+}
+
+.video-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.viewer-count {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* 播放器控制按钮组 */
+.player-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+  background: rgba(0,0,0,0.8);
+}
+
+.control-btn.active {
+  background: rgba(255, 120, 0, 0.8);
+}
+
+/* 弹幕输入框 */
+.message-popup {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  border-radius: 24px;
+  padding: 16px 20px;
+  min-width: 300px;
+}
+
+.message-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.danmu-input {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 16px;
+  padding: 10px 16px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+.danmu-input::placeholder {
+  color: rgba(255,255,255,0.6);
+}
+
+.message-input-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.char-count {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+
+.danmu-send-btn {
+  background: #FF7800;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 6px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.danmu-send-btn:hover:not(:disabled) {
+  background: #e55a00;
+}
+
+.danmu-send-btn:disabled {
+  background: #666;
+  cursor: not-allowed;
+}
+
+/* 清晰度选择面板 */
+.quality-panel {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  z-index: 100;
+}
+
+.quality-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.quality-item:hover {
+  background: #F5F5F7;
+}
+
+.quality-item.active {
+  background: #FFF4E6;
+  color: #FF7800;
+}
+
+/* 视频信息栏 */
+.video-info-bar {
+  padding: 20px;
+  border-top: 1px solid #F0F0F0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-left {
+  flex: 1;
+}
+
+.video-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.video-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  color: #666;
+}
+
+.info-right {
+  display: flex;
+  gap: 12px;
+}
+
+.queue-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.queue-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 120, 0, 0.3);
+}
+
+.queue-badge {
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  margin-left: 4px;
+}
+
+.queue-action-btn.queued {
+  background: #999;
+}
+
+.queue-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.queue-status {
+  font-size: 14px;
+}
+
+.queue-position {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+/* 互动区域 */
+.interaction-section {
+  display: flex;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 老师列表样式 */
+.teacher-list {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  width: 280px;
+  flex-shrink: 0;
+}
+
+.teacher-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.teacher-list-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.teacher-count {
+  background: #F0F8FF;
+  color: #4A90E2;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.teacher-list-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.teacher-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.teacher-item:hover {
+  border-color: #FF7800;
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.15);
+}
+
+.teacher-item.active {
+  border-color: #FF7800;
+  background: #FFF4E6;
+}
+
+.teacher-avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.teacher-status {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.teacher-status.online {
+  background: #52C41A;
+}
+
+.teacher-status.busy {
+  background: #FF9800;
+}
+
+.teacher-status.offline {
+  background: #999;
+}
+
+.teacher-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.teacher-title {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.teacher-status-text {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.teacher-status-text.online {
+  color: #52C41A;
+}
+
+.teacher-status-text.busy {
+  color: #FF9800;
+}
+
+.teacher-status-text.offline {
+  color: #999;
+}
+
+.teacher-queue-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.teacher-queue-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #FF7800;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 60px;
+  justify-content: center;
+}
+
+.teacher-queue-btn:hover {
+  background: #e55a00;
+  transform: translateY(-1px);
+}
+
+.teacher-queue-btn.in-queue {
+  background: #52C41A;
+}
+
+.queue-count-display {
+  font-size: 10px;
+  color: #666;
+  font-weight: 600;
+  text-align: center;
+  padding: 2px 6px;
+  background: #F5F5F7;
+  border-radius: 8px;
+  min-width: 36px;
+  white-space: nowrap;
+}
+
+/* 聊天区域样式 */
+.chat-section {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  min-height: 400px;
+}
+
+.chat-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #F0F0F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chat-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.chat-tools {
+  display: flex;
+  gap: 8px;
+}
+
+.tool-btn {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.tool-btn:hover {
+  background: #F5F5F7;
+  color: #333;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 16px 20px;
+  overflow-y: auto;
+  max-height: 300px;
+}
+
+.chat-message {
+  margin-bottom: 12px;
+}
+
+.system-message {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.user-message {
+  display: flex;
+  gap: 8px;
+}
+
+.user-avatar img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.username {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.timestamp {
+  font-size: 11px;
+  color: #999;
+}
+
+.message-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+/* 聊天输入区域 */
+.chat-input-area {
+  padding: 16px 20px;
+  border-top: 1px solid #F0F0F0;
+}
+
+.emoji-panel {
+  margin-bottom: 8px;
+  padding: 8px;
+  background: #F8F8F8;
+  border-radius: 8px;
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+
+.emoji-item {
+  text-align: center;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.emoji-item:hover {
+  background: #E8E8E8;
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.emoji-btn {
+  width: 32px;
+  height: 32px;
+  background: #F5F5F7;
+  border: none;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.message-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #E5E5E5;
+  border-radius: 16px;
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.3s;
+}
+
+.message-input:focus {
+  border-color: #FF7800;
+}
+
+.send-btn {
+  width: 32px;
+  height: 32px;
+  background: #FF7800;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.send-btn:disabled {
+  background: #CCC;
+  cursor: not-allowed;
+}
+
+/* 右侧边栏样式 */
+.speaker-card, .faq-sidebar {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.speaker-header, .faq-header {
+  padding: 16px;
+  background: #FAFAFA;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.speaker-header h4, .faq-header h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 4px 0;
+}
+
+.faq-subtitle {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+.speaker-content {
+  padding: 16px;
+}
+
+.speaker-compact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.speaker-avatar-small {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.speaker-status-small {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.speaker-info-compact {
+  flex: 1;
+  min-width: 0;
+}
+
+.speaker-name-small {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+}
+
+.speaker-title-small {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.speaker-department-small {
+  font-size: 11px;
+  color: #999;
+}
+
+.speaker-actions-compact {
+  flex-shrink: 0;
+}
+
+.action-btn-small {
+  width: 32px;
+  height: 32px;
+  background: #FF7800;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.action-btn-small:hover {
+  background: #e55a00;
+  transform: scale(1.05);
+}
+
+.no-speaker-compact {
+  padding: 40px 20px;
+  text-align: center;
+  color: #999;
+  font-size: 14px;
+}
+
+.no-speaker-text {
+  color: #666;
+}
+
+/* FAQ样式 */
+.faq-list {
+  padding: 16px;
+}
+
+.faq-item {
+  border-bottom: 1px solid #F0F0F0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  transition: all 0.3s ease;
+}
+
+.faq-item:hover .faq-question {
+  color: #FF7800;
+}
+
+.question-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  flex: 1;
+  margin-right: 8px;
+}
+
+.question-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+  color: #999;
+}
+
+.question-icon.expanded {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.faq-answer.expanded {
+  max-height: 200px;
+  padding: 0 0 12px 0;
+}
+
+/* 在线对话宣讲样式 */
+.chat-lecture-main {
+  display: flex;
+  gap: 20px;
+  height: calc(100vh - 200px);
+}
+
+.chat-lecture-main .chat-section {
+  flex: 1;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-lecture-main .info-section {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.queue-card, .speaker-card, .intro-card, .users-card {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  /* box-shadow: 0 2px 8px rgba(0,0,0,0.08); */
+}
+
+.speaker-info {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.speaker-details {
+  flex: 1;
+}
+
+.speaker-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.speaker-title {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.speaker-bio {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.queue-card h4,
+.speaker-card h4,
+.intro-card h4,
+.users-card h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 12px 0;
+}
+
+/* 在线对话宣讲排队样式 */
+.queue-status-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.queue-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: #FFF4E6;
+  border-radius: 8px;
+  border: 1px solid #FFE4CC;
+}
+
+.queue-number {
+  font-size: 24px;
+  font-weight: 700;
+  color: #FF7800;
+}
+
+.queue-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.queue-divider {
+  height: 1px;
+  background: #F0F0F0;
+  margin: 4px 0;
+}
+
+.join-queue-btn,
+.leave-queue-btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.join-queue-btn {
+  background: #FF7800;
+  color: white;
+}
+
+.join-queue-btn:hover {
+  background: #e55a00;
+}
+
+.leave-queue-btn {
+  background: #999;
+  color: white;
+}
+
+.leave-queue-btn:hover {
+  background: #666;
+}
+
+.queue-count-chat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: #FFF4E6;
+  color: #FF7800;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.intro-card p {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.user-name {
+  flex: 1;
+  font-size: 14px;
+  color: #333;
+}
+
+.room-info {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.online-count {
+  font-size: 14px;
+  color: #666;
+}
+
+.lecture-status {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.lecture-status.live {
+  background: #FFF1F0;
+  color: #FF4D4F;
+}
+
+.lecture-status.upcoming {
+  background: #FFF7E6;
+  color: #FF7800;
+}
+
+.lecture-status.finished {
+  background: #F5F5F5;
+  color: #999;
+}
+
+.message-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.message-item.own-message {
+  flex-direction: row-reverse;
+}
+
+.message-item.own-message .message-content {
+  background: #E6F7FF;
+  border-radius: 8px 8px 0 8px;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.message-item .username {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+}
+
+.message-item .timestamp {
+  font-size: 11px;
+  color: #999;
+}
+
+.message-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.system-message {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 8px 0;
+  margin-bottom: 16px;
+}
+
+.input-section {
+  padding: 16px;
+  border-top: 1px solid #F0F0F0;
+}
+
+.input-section .input-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 语音宣讲样式 */
+.voice-blog-main {
+  display: flex;
+  gap: 20px;
+}
+
+.blog-article {
+  flex: 1;
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.article-header {
+  margin-bottom: 20px;
+}
+
+.university-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.badge-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.badge-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.article-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 16px 0;
+  line-height: 1.3;
+}
+
+.article-meta {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #666;
+}
+
+.article-excerpt {
+  background: #F8F8F8;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.article-excerpt p {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.blog-audio-player {
+  margin-bottom: 32px;
+}
+
+.audio-player-container {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  background: #F8F8F8;
+  border-radius: 8px;
+}
+
+.audio-cover {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.audio-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.audio-controls {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.audio-play-btn {
+  width: 48px;
+  height: 48px;
+  background: #FF7800;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.audio-play-btn:hover {
+  background: #e55a00;
+  transform: scale(1.05);
+}
+
+.audio-play-btn.playing {
+  background: #52C41A;
+}
+
+.audio-progress {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress-bar {
+  height: 4px;
+  background: #E0E0E0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #FF7800;
+  transition: width 0.3s ease;
+}
+
+.time-display {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #666;
+}
+
+.audio-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  background: #F5F5F7;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  background: #E0E0E0;
+}
+
+.action-btn.muted {
+  color: #999;
+}
+
+.article-content {
+  margin-bottom: 32px;
+}
+
+.article-content h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 16px 0;
+}
+
+.article-content p {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.6;
+  margin: 0 0 16px 0;
+}
+
+.article-content h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 12px 0;
+}
+
+.article-content ul {
+  margin: 0 0 16px 20px;
+}
+
+.article-content li {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.article-comments {
+  border-top: 1px solid #F0F0F0;
+  padding-top: 24px;
+}
+
+.comments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.comments-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.comments-count {
+  font-size: 14px;
+  color: #666;
+}
+
+.comment-form {
+  margin-bottom: 24px;
+}
+
+.comment-input-area {
+  display: flex;
+  gap: 12px;
+}
+
+.comment-input-container {
+  flex: 1;
+}
+
+.comment-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  resize: vertical;
+  font-size: 14px;
+  line-height: 1.4;
+  font-family: inherit;
+}
+
+.comment-textarea:focus {
+  outline: none;
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1);
+}
+
+.comment-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.submit-comment-btn {
+  padding: 8px 16px;
+  background: #FF7800;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.submit-comment-btn:hover:not(:disabled) {
+  background: #e55a00;
+}
+
+.submit-comment-btn:disabled {
+  background: #CCC;
+  cursor: not-allowed;
+}
+
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.comment-item {
+  display: flex;
+  gap: 12px;
+}
+
+.system-comment {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.user-comment {
+  display: flex;
+  gap: 12px;
+}
+
+.comment-avatar {
+  flex-shrink: 0;
+}
+
+.comment-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.comment-username {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+}
+
+.comment-time {
+  font-size: 11px;
+  color: #999;
+}
+
+.comment-text {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+/* 侧边栏 */
+.blog-sidebar {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 16px;
+  background: #FAFAFA;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.card-header h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.card-content {
+  padding: 16px;
+}
+
+/* 语音宣讲排队样式 */
+.queue-status-blog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.queue-display-blog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: #FFF4E6;
+  border-radius: 8px;
+  border: 1px solid #FFE4CC;
+}
+
+/* 开放日信息 */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.info-value {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.status-badge {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.status-badge.live {
+  background: #FFF1F0;
+  color: #FF4D4F;
+}
+
+.status-badge.paused {
+  background: #FFF7E6;
+  color: #FF7800;
+}
+
+.status-badge.offline {
+  background: #F5F5F5;
+  color: #999;
+}
+
+/* 热门标签 */
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 12px;
+  color: #FF7800;
+  background: #FFF4E6;
+  padding: 4px 8px;
+  border-radius: 12px;
+}
+
+/* 相关推荐 */
+.recommendation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recommendation-item {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.recommendation-item:last-child {
+  border-bottom: none;
+}
+
+.rec-cover {
+  width: 60px;
+  height: 40px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.rec-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rec-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-info h5 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+}
+
+.rec-info p {
+  font-size: 12px;
+  color: #666;
+  margin: 0 0 4px 0;
+}
+
+.rec-status {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.rec-status.live {
+  background: #FFF1F0;
+  color: #FF4D4F;
+}
+
+.rec-status.upcoming {
+  background: #FFF7E6;
+  color: #FF7800;
+}
+
+.rec-status.finished {
+  background: #F5F5F5;
+  color: #999;
+}
+
+/* 动画效果 */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 弹幕样式 */
+@keyframes danmu-scroll {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.danmu-item {
+  position: absolute;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 10;
 }
 </style>
