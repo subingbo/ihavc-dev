@@ -1,0 +1,59 @@
+{
+  "code": 200,
+  "msg": "操作成功",
+  "token": "mock-token-university-teacher-54321",
+  "user": {
+    "userId": 4001,
+    "userName": "university_teacher",
+    "nickName": "李教授",
+    "email": "li.professor@fudan.edu.cn",
+    "phone": "13845678901",
+    "avatar": "/uploads/avatar/2024/03/15/teacher_avatar.jpg",
+    "gender": "1",
+    "status": "0",
+    "createTime": "2024-03-15 08:45:00",
+    "lastLoginTime": "2024-12-07 16:20:00"
+  },
+  "roles": ["ROLE_UNIVERSITY_TEACHER"],
+  "permissions": [
+    "system:user:view",
+    "system:user:profile",
+    "university:lecture:view",
+    "university:lecture:create",
+    "university:lecture:edit",
+    "university:lecture:delete",
+    "university:booth:view",
+    "university:booth:manage",
+    "university:openday:view",
+    "university:openday:create",
+    "university:openday:edit",
+    "university:openday:delete",
+    "university:profile:edit",
+    "content:view",
+    "content:comment",
+    "content:manage"
+  ],
+  "userType": "university_teacher",
+  "universityInfo": {
+    "universityId": 1003,
+    "universityName": "复旦大学",
+    "universityCode": "10246",
+    "province": "上海市",
+    "city": "上海市",
+    "type": "综合类",
+    "level": "985",
+    "isVerified": true
+  },
+  "teacherInfo": {
+    "teacherId": 5001,
+    "title": "教授",
+    "department": "计算机科学学院",
+    "specialization": "人工智能、机器学习",
+    "office": "光华楼西主楼1508室",
+    "researchAreas": ["深度学习", "自然语言处理", "计算机视觉"],
+    "education": "博士",
+    "hireDate": "2010-09-01"
+  },
+  "isDefaultModifyPwd": false,
+  "isPasswordExpired": false
+}
