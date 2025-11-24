@@ -13,3 +13,9 @@ onMounted(() => {
   })
 })
 </script>
+
+<style>
+#app .main-container {
+  margin-left: 0;
+}
+</style>

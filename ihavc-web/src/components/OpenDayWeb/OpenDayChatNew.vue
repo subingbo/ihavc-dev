@@ -34,7 +34,7 @@
               </div>
               <div class="meta-item">
                 <el-icon><UserFilled /></el-icon>
-                <span>学生人数：{{ data.collegeInfo.studentCount }}</span>
+                <span>学生d人数：{{ data.collegeInfo.studentCount }}</span>
               </div>
               <div class="meta-item">
                 <el-icon><Star /></el-icon>

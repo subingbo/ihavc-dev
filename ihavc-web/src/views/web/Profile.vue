@@ -198,10 +198,56 @@
                 </div>
               </div>
 
+              <!-- 批量操作按钮区域 -->
+              <div v-if="isSelecting" class="batch-actions">
+                <div class="batch-info">
+                  <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
+                </div>
+                <div class="batch-buttons">
+                  <el-button
+                      type="primary"
+                      text
+                      @click="batchMarkAsRead"
+                      :disabled="selectedMessages.length === 0"
+                  >
+                    标记已读
+                  </el-button>
+                  <el-button
+                      type="primary"
+                      text
+                      @click="batchMarkAsUnread"
+                      :disabled="selectedMessages.length === 0"
+                  >
+                    标记未读
+                  </el-button>
+                  <el-button
+                      type="primary"
+                      text
+                      @click="batchToggleImportant"
+                      :disabled="selectedMessages.length === 0"
+                  >
+                    {{ getBatchImportantText }}
+                  </el-button>
+                  <el-button
+                      type="danger"
+                      text
+                      @click="batchDelete"
+                      :disabled="selectedMessages.length === 0"
+                  >
+                    批量删除
+                  </el-button>
+                  <el-button text @click="clearSelection">取消选择</el-button>
+                </div>
+              </div>
+
               <div class="messages-stats">
                 <div class="stat-item">
                   <span class="stat-label">未读消息</span>
                   <span class="stat-value unread">{{ unreadCount }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">重要消息</span>
+                  <span class="stat-value important">{{ importantCount }}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">总消息数</span>
@@ -219,8 +265,22 @@
                     v-for="message in messages"
                     :key="message.id"
                     class="message-item"
-                    :class="{ unread: !message.read, [message.type]: true }"
+                    :class="{ 
+                      unread: !message.read, 
+                      important: message.important,
+                      selected: selectedMessages.includes(message.id),
+                      [message.type]: true 
+                    }"
                 >
+                  <!-- 选择框 -->
+                  <div class="message-checkbox">
+                    <el-checkbox
+                        v-model="selectedMessages"
+                        :label="message.id"
+                        @change="toggleMessageSelect"
+                    />
+                  </div>
+                  
                   <div class="message-icon">
                     <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
                     <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
@@ -228,36 +288,126 @@
                     <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
                     <el-icon v-else><Bell /></el-icon>
                   </div>
-                  <div class="message-content">
+                  
+                  <div class="message-content" @click="markAsRead(message.id)">
                     <div class="message-header">
-                      <span class="message-title">{{ message.title }}</span>
+                      <div class="message-title-wrapper">
+                        <!-- 重要标记图标 -->
+                        <el-icon 
+                            v-if="message.important" 
+                            class="important-icon"
+                            @click.stop="toggleImportant(message.id)"
+                        >
+                          <Star />
+                        </el-icon>
+                        <el-icon 
+                            v-else 
+                            class="not-important-icon"
+                            @click.stop="toggleImportant(message.id)"
+                        >
+                          <Star />
+                        </el-icon>
+                        <span class="message-title">{{ message.title }}</span>
+                      </div>
                       <span class="message-time">{{ message.time }}</span>
                     </div>
                     <div class="message-body">
                       {{ message.content }}
                     </div>
                   </div>
+                  
                   <div class="message-actions">
-                    <el-button
-                        v-if="!message.read"
-                        type="primary"
-                        text
-                        size="small"
-                        @click="markAsRead(message.id)"
-                    >
-                      标记已读
-                    </el-button>
-                    <el-button
-                        type="danger"
-                        text
-                        size="small"
-                        @click="deleteMessage(message.id)"
-                    >
-                      删除
-                    </el-button>
+                    <div class="action-buttons">
+                      <el-button
+                          v-if="!message.read"
+                          type="primary"
+                          text
+                          size="small"
+                          @click="markAsRead(message.id)"
+                      >
+                        标记已读
+                      </el-button>
+                      <el-button
+                          v-else
+                          type="primary"
+                          text
+                          size="small"
+                          @click="markAsUnread(message.id)"
+                      >
+                        标记未读
+                      </el-button>
+                      
+                      <!-- 宣讲相关操作 -->
+                      <el-button
+                          v-if="message.type === 'lecture' && message.status === 'pending'"
+                          type="success"
+                          size="small"
+                          @click="approveMessage(message.id)"
+                      >
+                        通过
+                      </el-button>
+                      <el-button
+                          v-if="message.type === 'lecture' && message.status === 'pending'"
+                          type="danger"
+                          size="small"
+                          @click="rejectMessage(message.id)"
+                      >
+                        拒绝
+                      </el-button>
+                      
+                      <el-button
+                          type="danger"
+                          text
+                          size="small"
+                          @click="deleteMessage(message.id)"
+                      >
+                        删除
+                      </el-button>
+                    </div>
+                    
+                    <!-- 回复按钮 -->
+                    <div class="reply-action">
+                      <el-button
+                          v-if="message.type === 'contact'"
+                          class="reply-btn"
+                          size="small"
+                          @click="openReplyDialog(message)"
+                      >
+                        回复
+                      </el-button>
+                    </div>
                   </div>
                 </div>
               </div>
+              
+              <!-- 回复对话框 -->
+              <el-dialog
+                  v-model="replyDialogVisible"
+                  title="回复消息"
+                  width="500px"
+                  class="reply-dialog"
+              >
+                <div class="original-message">
+                  <h4>原消息内容：</h4>
+                  <p>{{ currentReplyMessage?.content }}</p>
+                </div>
+                <div class="reply-input">
+                  <el-input
+                      v-model="replyContent"
+                      type="textarea"
+                      :rows="4"
+                      placeholder="请输入回复内容"
+                      maxlength="500"
+                      show-word-limit
+                  />
+                </div>
+                <template #footer>
+                  <div class="dialog-footer">
+                    <el-button @click="cancelReply">取消</el-button>
+                    <el-button type="primary" @click="submitReply">发送回复</el-button>
+                  </div>
+                </template>
+              </el-dialog>
             </div>
 
             <!-- 直播预约 -->
@@ -360,7 +510,9 @@ import {
   School,
   InfoFilled,
   Bell,
-  Edit
+  Edit,
+  Star,
+  Delete
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -409,6 +561,26 @@ const unreadCount = computed(() => {
   return userStore.unreadMessageCount || 0
 })
 
+// 批量操作相关状态
+const selectedMessages = ref([])
+const isSelecting = computed(() => selectedMessages.value.length > 0)
+const replyDialogVisible = ref(false)
+const currentReplyMessage = ref(null)
+const replyContent = ref('')
+
+// 计算重要消息数量
+const importantCount = computed(() => {
+  return messages.value.filter(msg => msg.important).length
+})
+
+// 批量操作按钮文本
+const getBatchImportantText = computed(() => {
+  const selectedImportantCount = messages.value
+    .filter(msg => selectedMessages.value.includes(msg.id) && msg.important)
+    .length
+  return selectedImportantCount > 0 ? '取消重要标记' : '标记为重要'
+})
+
 // 标记单条消息为已读
 const markAsRead = (messageId) => {
   userStore.markMessageAsRead(messageId)
@@ -443,6 +615,141 @@ const clearAllMessages = () => {
     userStore.clearAllMessages()
     ElMessage.success('所有消息已清空')
   })
+}
+
+// 标记单条消息为未读
+const markAsUnread = (messageId) => {
+  userStore.markMessageAsUnread(messageId)
+  ElMessage.success('消息已标记为未读')
+}
+
+// 标记所有消息为未读
+const markAllAsUnread = () => {
+  userStore.markAllMessagesAsUnread()
+  ElMessage.success('所有消息已标记为未读')
+}
+
+// 切换消息选择状态
+const toggleMessageSelect = () => {
+  // 当有选中消息时，自动进入选择模式
+}
+
+// 清除选择
+const clearSelection = () => {
+  selectedMessages.value = []
+}
+
+// 批量标记已读
+const batchMarkAsRead = () => {
+  selectedMessages.value.forEach(id => {
+    userStore.markMessageAsRead(id)
+  })
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
+  clearSelection()
+}
+
+// 批量标记未读
+const batchMarkAsUnread = () => {
+  selectedMessages.value.forEach(id => {
+    userStore.markMessageAsUnread(id)
+  })
+  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
+  clearSelection()
+}
+
+// 批量切换重要标记
+const batchToggleImportant = () => {
+  const selectedImportantCount = messages.value
+    .filter(msg => selectedMessages.value.includes(msg.id) && msg.important)
+    .length
+  
+  const shouldMarkImportant = selectedImportantCount === 0
+  
+  selectedMessages.value.forEach(id => {
+    userStore.toggleMessageImportant(id)
+  })
+  
+  ElMessage.success(`已${shouldMarkImportant ? '标记' : '取消'} ${selectedMessages.value.length} 条消息为重要`)
+  clearSelection()
+}
+
+// 批量删除
+const batchDelete = () => {
+  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    selectedMessages.value.forEach(id => {
+      userStore.deleteMessage(id)
+    })
+    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
+    clearSelection()
+  })
+}
+
+// 切换重要标记
+const toggleImportant = (messageId) => {
+  userStore.toggleMessageImportant(messageId)
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    ElMessage.success(`已${message.important ? '取消' : '标记'}重要标记`)
+  }
+}
+
+// 通过宣讲
+const approveMessage = (messageId) => {
+  userStore.approveLecture(messageId)
+  ElMessage.success('宣讲已通过')
+}
+
+// 拒绝宣讲
+const rejectMessage = (messageId) => {
+  userStore.rejectLecture(messageId)
+  ElMessage.success('宣讲已拒绝')
+}
+
+// 打开回复对话框
+const openReplyDialog = (message) => {
+  currentReplyMessage.value = message
+  replyContent.value = ''
+  replyDialogVisible.value = true
+}
+
+// 提交回复
+const submitReply = async () => {
+  if (!replyContent.value.trim()) {
+    ElMessage.warning('请输入回复内容')
+    return
+  }
+  
+  try {
+    // 模拟API调用发送回复
+    // 在实际项目中，这里应该调用真实的API接口
+    // await api.sendReply({
+    //   messageId: currentReplyMessage.value.id,
+    //   content: replyContent.value.trim()
+    // })
+    
+    // 模拟发送回复到用户存储
+    if (currentReplyMessage.value) {
+      userStore.replyToMessage(currentReplyMessage.value.id, replyContent.value.trim())
+    }
+    
+    ElMessage.success('回复已发送')
+    replyDialogVisible.value = false
+    replyContent.value = ''
+    currentReplyMessage.value = null
+  } catch (error) {
+    console.error('发送回复失败:', error)
+    ElMessage.error('回复发送失败，请稍后重试')
+  }
+}
+
+// 取消回复
+const cancelReply = () => {
+  replyDialogVisible.value = false
+  replyContent.value = ''
 }
 
 // 开始编辑
@@ -815,17 +1122,124 @@ onMounted(() => {
   color: #C0C4CC !important;
 }
 
-/* 修改标记已读按钮的字体颜色为黑色 */
+/* 批量操作按钮区域 */
+.batch-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background-color: #f0f7ff;
+  border: 1px solid #1890ff;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.batch-info {
+  display: flex;
+  align-items: center;
+}
+
+.selected-count {
+  font-size: 14px;
+  color: #1890ff;
+  font-weight: 500;
+}
+
+.batch-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+/* 批量按钮样式 */
+.batch-buttons .el-button {
+  font-size: 14px;
+  padding: 8px 16px;
+}
+
+.batch-buttons .el-button--primary {
+  background-color: #1890ff;
+  border-color: #1890ff;
+}
+
+.batch-buttons .el-button--primary:hover {
+  background-color: #40a9ff;
+  border-color: #40a9ff;
+}
+
+.batch-buttons .el-button--warning {
+  background-color: #FF7800;
+  border-color: #FF7800;
+}
+
+.batch-buttons .el-button--warning:hover {
+  background-color: #ff9c33;
+  border-color: #ff9c33;
+}
+
+.batch-buttons .el-button--danger {
+  background-color: #ff4d4f;
+  border-color: #ff4d4f;
+}
+
+.batch-buttons .el-button--danger:hover {
+  background-color: #ff7875;
+  border-color: #ff7875;
+}
+
+/* 修改标记按钮的字体颜色为白色，确保在所有状态下都可见 */
 .message-actions :deep(.el-button--primary) {
-  color: #333333 !important;
+  color: #ffffff !important;
 }
 
 .message-actions :deep(.el-button--primary:hover) {
-  color: #000000 !important;
+  color: #ffffff !important;
 }
 
 .message-actions :deep(.el-button--primary.is-disabled) {
-  color: #C0C4CC !important;
+  color: #ffffff !important;
+  opacity: 0.6;
+}
+
+/* 确保批量操作按钮中的主要按钮也有正确的字体颜色 */
+.batch-buttons :deep(.el-button--primary) {
+  color: #ffffff !important;
+}
+
+.batch-buttons :deep(.el-button--primary:hover) {
+  color: #ffffff !important;
+}
+
+.batch-buttons :deep(.el-button--primary.is-disabled) {
+  color: #ffffff !important;
+  opacity: 0.6;
+}
+
+/* 确保批量操作按钮中的危险按钮也有正确的字体颜色 */
+.batch-buttons :deep(.el-button--danger) {
+  color: #ffffff !important;
+}
+
+.batch-buttons :deep(.el-button--danger:hover) {
+  color: #ffffff !important;
+}
+
+.batch-buttons :deep(.el-button--danger.is-disabled) {
+  color: #ffffff !important;
+  opacity: 0.6;
+}
+
+/* 确保消息操作区域中的危险按钮也有正确的字体颜色 */
+.message-actions :deep(.el-button--danger) {
+  color: #ffffff !important;
+}
+
+.message-actions :deep(.el-button--danger:hover) {
+  color: #ffffff !important;
+}
+
+.message-actions :deep(.el-button--danger.is-disabled) {
+  color: #ffffff !important;
+  opacity: 0.6;
 }
 /* 消息统计 */
 .messages-stats {
@@ -862,6 +1276,10 @@ onMounted(() => {
   color: #1890ff;
 }
 
+.stat-value.important {
+  color: #FF7800;
+}
+
 /* 消息列表 */
 .messages-list {
   display: flex;
@@ -877,8 +1295,10 @@ onMounted(() => {
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
   border-left: 4px solid #e5e7eb;
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .message-item:hover {
@@ -911,6 +1331,31 @@ onMounted(() => {
   border-left-color: #1890ff;
 }
 
+/* 消息选择框 */
+.message-checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* 消息项状态样式 */
+.message-item.selected {
+  background-color: #f0f7ff;
+  border-color: #1890ff;
+}
+
+.message-item.important {
+  border-color: #FF7800;
+}
+
+.message-item.selected.important {
+  background-color: #fff7e6;
+  border-color: #FF7800;
+}
+
 /* 消息图标 */
 .message-icon {
   display: flex;
@@ -940,6 +1385,7 @@ onMounted(() => {
 .message-content {
   flex: 1;
   min-width: 0;
+  cursor: pointer;
 }
 
 .message-header {
@@ -947,6 +1393,35 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
+}
+
+/* 消息标题区域 */
+.message-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 重要标记图标 */
+.important-icon {
+  color: #FF7800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.important-icon:hover {
+  transform: scale(1.2);
+}
+
+.not-important-icon {
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.not-important-icon:hover {
+  color: #FF7800;
+  transform: scale(1.2);
 }
 
 .message-title {
@@ -976,6 +1451,39 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  align-items: flex-end;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.message-item:hover .message-actions {
+  opacity: 1;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* 回复按钮样式 */
+.reply-action {
+  margin-top: 4px;
+}
+
+.reply-btn {
+  background-color: #1890ff;
+  border-color: #1890ff;
+  color: white;
+}
+
+.reply-btn:hover {
+  background-color: #40a9ff;
+  border-color: #40a9ff;
+}
+
+/* 删除按钮样式 */
+.delete-action {
+  margin-top: 4px;
 }
 
 /* 空状态 */
@@ -993,6 +1501,38 @@ onMounted(() => {
 .empty-state p {
   margin: 0;
   font-size: 16px;
+}
+
+/* 回复对话框样式 */
+.reply-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.original-message h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.original-message p {
+  margin: 0;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.reply-input {
+  margin-top: 8px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 /* 预约卡片 */

@@ -105,14 +105,6 @@
                         <div class="stream-detail-link" @click.stop="goToLiveDetail(stream.id)">
                             查看详情 >
                         </div>
-                        <!-- 管理直播按钮 -->
-                        <button
-                            v-if="isMyLivestream(stream)"
-                            class="manage-livestream-btn"
-                            @click.stop="goToLivestreamManage"
-                        >
-                            管理直播
-                        </button>
                     </div>
                 </div>
             </div>
