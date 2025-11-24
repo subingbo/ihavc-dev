@@ -124,6 +124,14 @@ export const constantRoutes = [
         props: true,
         meta: { title: '视频直播' }
       },
+      // 教师端视频直播管理页面
+      {
+        path: '/live-teacher/:lectureId',
+        name: 'VideoLiveTeacher',
+        component: () => import("@/components/LectureWeb/VideoLectureForTeacher.vue"),
+        props: true,
+        meta: { title: '教师直播管理' }
+      },
       // 聊天宣讲详情页
       {
         path: '/chat/:lectureId',

@@ -172,17 +172,10 @@
               </div>
             </div>
             <div class="info-right">
-              <button v-if="!isLive && !isQueued" class="queue-action-btn" @click="joinQueue">
-                <el-icon><User /></el-icon>
-                <span>加入排队</span>
-                <span class="queue-badge" v-if="queueCount > 0">{{ queueCount }}</span>
-              </button>
-              <button v-else-if="!isLive && isQueued" class="queue-action-btn queued" @click="leaveQueue">
-                <el-icon><User /></el-icon>
-                <div class="queue-info">
-                  <span class="queue-status">排队中...</span>
-                  <span class="queue-position" v-if="queueCount > 0">前面还有{{ queueCount }}人</span>
-                </div>
+              <button class="queue-action-btn next-btn" @click="nextStudent" :disabled="onlineStudents.length === 0">
+                <el-icon><ArrowRight /></el-icon>
+                <span>下一个学生</span>
+                <span class="queue-badge" v-if="onlineStudents.length > 1">{{ onlineStudents.length - 1 }}</span>
               </button>
             </div>
           </div>
@@ -190,44 +183,139 @@
 
         <!-- 互动区域 -->
         <div class="interaction-section">
-          <!-- 老师列表 -->
+          <!-- 学生列表 -->
           <div class="teacher-list">
             <div class="teacher-list-header">
-              <h3>老师列表</h3>
-              <div class="teacher-count">{{ onlineTeachers.length }} 人在线</div>
+              <h3>学生排队列表</h3>
+              <div class="teacher-count">{{ onlineStudents.length }} 人排队</div>
             </div>
+
+            <!-- 学生统计面板 -->
+            <div class="student-stats-panel">
+              <div class="stat-item">
+                <div class="stat-value">{{ studentStats.total }}</div>
+                <div class="stat-label">总人数</div>
+              </div>
+              <div class="stat-item consulting">
+                <div class="stat-value">{{ studentStats.consulting }}</div>
+                <div class="stat-label">咨询中</div>
+              </div>
+              <div class="stat-item waiting">
+                <div class="stat-value">{{ studentStats.waiting }}</div>
+                <div class="stat-label">等待中</div>
+              </div>
+              <div class="stat-item completed">
+                <div class="stat-value">{{ studentStats.completed }}</div>
+                <div class="stat-label">已完成</div>
+              </div>
+                <!-- <div class="stat-item">
+                <div class="stat-value">{{ studentStats.avgConsultationTime }}分</div>
+                <div class="stat-label">平均时长</div>
+              </div> -->
+            </div>
+
+            <!-- 搜索和筛选区域 -->
+            <!-- <div class="student-search-filter">
+              <div class="search-box">
+                <el-input
+                  v-model="studentSearchQuery"
+                  placeholder="搜索学生姓名、学校..."
+                  prefix-icon="Search"
+                  clearable
+                  size="small"
+                  style="width: 200px"
+                />
+              </div>
+              <div class="filter-box">
+                <el-select
+                  v-model="selectedStatusFilter"
+                  placeholder="状态筛选"
+                  clearable
+                  size="small"
+                  style="width: 120px; margin-left: 8px"
+                >
+                  <el-option label="全部" value="" />
+                  <el-option label="咨询中" value="consulting" />
+                  <el-option label="等待中" value="waiting" />
+                  <el-option label="已完成" value="completed" />
+                </el-select>
+
+  
+                <button
+                  class="action-btn"
+                  @click="toggleBatchMode"
+                  :class="{ active: batchMode }"
+                  title="批量操作"
+                >
+                  <el-icon><Select /></el-icon>
+                </button>
+
+                <button
+                  class="action-btn"
+                  @click="clearCompletedStudents"
+                  :disabled="!hasCompletedStudents"
+                  title="清除已完成学生"
+                >
+                  <el-icon><Delete /></el-icon>
+                </button>
+
+                <div v-if="batchMode && selectedStudents.size > 0" class="batch-actions">
+                  <span class="selected-count">已选 {{ selectedStudents.size }} 人</span>
+                  <button
+                    class="action-btn batch-btn"
+                    @click="batchCompleteStudents"
+                    title="批量完成"
+                  >
+                    批量完成
+                  </button>
+                  <button
+                    class="action-btn batch-btn"
+                    @click="batchRemoveStudents"
+                    title="批量移除"
+                  >
+                    批量移除
+                  </button>
+                  <button
+                    class="action-btn batch-btn"
+                    @click="clearSelection"
+                    title="取消选择"
+                  >
+                    取消选择
+                  </button>
+                </div>
+              </div>
+            </div> -->
             <div class="teacher-list-content">
               <div
-                v-for="teacher in onlineTeachers"
-                :key="teacher.id"
+                v-for="(student, index) in filteredStudents"
+                :key="student.id"
                 class="teacher-item"
-                :class="{ active: selectedTeacher?.id === teacher.id }"
-                @click="selectTeacher(teacher)"
+                :class="{
+                  active: currentStudent?.id === student.id,
+                  consulting: index === 0,
+                  'batch-selected': selectedStudents.has(student.id),
+                  'batch-mode': batchMode
+                }"
+                @click="handleItemClick(student)"
               >
+                <div v-if="batchMode" class="batch-checkbox">
+                  <el-checkbox
+                    :model-value="selectedStudents.has(student.id)"
+                    @change="toggleStudentSelection(student.id)"
+                    @click.stop
+                  />
+                </div>
+
                 <div class="teacher-avatar">
-                  <el-avatar :size="40" :src="teacher.avatar">
-                    {{ teacher.name ? teacher.name.charAt(0) : '老' }}
+                  <el-avatar :size="40" :src="student.avatar">
+                    {{ student.name ? student.name.charAt(0) : '学' }}
                   </el-avatar>
-                  <div class="teacher-status" :class="teacher.status"></div>
+                  <div class="teacher-status" :class="student.status"></div>
                 </div>
                 <div class="teacher-info">
-                  <div class="teacher-name">{{ teacher.name }}</div>
-                  <div class="teacher-title">{{ teacher.title }}</div>
-                  <div class="teacher-status-text" :class="teacher.status">
-                    {{ getStatusText(teacher.status) }}
-                  </div>
-                </div>
-                <div class="teacher-queue-section">
-                  <button
-                    class="teacher-queue-btn"
-                    :class="{ 'in-queue': userQueues.has(teacher.id) }"
-                    @click.stop="toggleTeacherQueue(teacher)"
-                  >
-                    <el-icon><User /></el-icon>
-                    <span class="queue-text">排队</span>
-                  </button>
-                  <div class="queue-count-display">
-                    {{ getQueueDisplayText(teacher) }}
+                  <div class="teacher-name">
+                    {{ student.name }}
+                    <span v-if="student.status === 'consulting'" class="consulting-badge">咨询中</span>
                   </div>
                 </div>
               </div>
@@ -850,8 +938,21 @@ const speakerData = ref({
   avatar: ''
 })
 
-// 老师列表相关数据
-const onlineTeachers = ref([])
+// 学生列表相关数据
+const onlineStudents = ref([])
+const currentStudent = ref(null)
+const consultationTimer = ref(null) // 咨询计时器
+const totalConsultationCount = ref(0) // 今日总咨询人数
+
+// 搜索和筛选相关数据
+const studentSearchQuery = ref('')
+const selectedStatusFilter = ref('')
+
+// 批量操作相关数据
+const batchMode = ref(false)
+const selectedStudents = ref(new Set())
+
+// 当前选中的老师
 const selectedTeacher = ref(null)
 
 // 排队相关数据
@@ -908,8 +1009,8 @@ const initializeData = () => {
   // 确保基础数据存在
   const universityName = lectureInfo.universityName || '未知大学'
 
-  // 初始化排队人数
-  queueCount.value = lectureInfo?.queueCount || Math.floor(Math.random() * 100) + 50
+  // 注意：排队人数现在是计算属性，由selectedTeacher的状态决定
+  // queueCount.value = lectureInfo?.queueCount || Math.floor(Math.random() * 100) + 50
 
   // 注意：聊天消息现在由老师聊天室管理，不再在这里初始化
   // chatMessages.value = [] // 将在initializeTeacherData中初始化
@@ -974,6 +1075,54 @@ const isQueued = computed(() => {
 // 当前主讲老师的排队人数
 const queueCount = computed(() => {
   return selectedTeacher.value ? (teacherQueues.value[selectedTeacher.value.id] || 0) : 0
+})
+
+// 过滤后的学生列表
+const filteredStudents = computed(() => {
+  let result = onlineStudents.value
+
+  // 按搜索关键词过滤
+  if (studentSearchQuery.value.trim()) {
+    const query = studentSearchQuery.value.toLowerCase()
+    result = result.filter(student =>
+      student.name.toLowerCase().includes(query) ||
+      student.school.toLowerCase().includes(query) ||
+      student.question.toLowerCase().includes(query) ||
+      student.expectedMajor.toLowerCase().includes(query)
+    )
+  }
+
+  // 按状态过滤
+  if (selectedStatusFilter.value) {
+    result = result.filter(student => student.status === selectedStatusFilter.value)
+  }
+
+  return result
+})
+
+// 是否有已完成的学生
+const hasCompletedStudents = computed(() => {
+  return onlineStudents.value.some(student => student.status === 'completed')
+})
+
+// 统计数据
+const studentStats = computed(() => {
+  const total = onlineStudents.value.length
+  const consulting = onlineStudents.value.filter(s => s.status === 'consulting').length
+  const waiting = onlineStudents.value.filter(s => s.status === 'waiting').length
+  const completed = onlineStudents.value.filter(s => s.status === 'completed').length
+
+  return {
+    total,
+    consulting,
+    waiting,
+    completed,
+    avgConsultationTime: total > 0 ?
+      Math.round(onlineStudents.value
+        .filter(s => s.status === 'completed' && s.consultationDuration > 0)
+        .reduce((sum, s) => sum + s.consultationDuration, 0) /
+        onlineStudents.value.filter(s => s.status === 'completed' && s.consultationDuration > 0).length / 60 * 10) / 10 : 0
+  }
 })
 
 // 方法
@@ -1351,70 +1500,386 @@ const stopVoiceProgress = () => {
   }
 }
 
-// 初始化在线老师列表数据
-const initializeTeacherData = () => {
-  // 初始化老师列表
-  onlineTeachers.value = [
+// 初始化在线学生列表数据
+const initializeStudentData = () => {
+  // 增强的学生排队列表，包含更详细的信息
+  onlineStudents.value = [
     {
       id: 1,
-      name: lectureData.value.speaker || '张教授',
-      title: '招生办主任',
-      status: 'online',
-      avatar: lectureData.value.universityLogo || 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=张',
-      department: '招生办公室',
-      specialties: ['招生政策', '专业咨询', '就业指导']
+      name: '张同学',
+      school: '北京四中',
+      grade: '高三',
+      status: 'consulting', // consulting | waiting | completed
+      avatar: 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=张',
+      question: '想了解计算机专业的录取分数线和就业前景',
+      joinTime: '14:30',
+      waitTime: '0分钟',
+      tags: ['计算机专业', '就业前景'],
+      consultationDuration: 0, // 咨询时长（秒）
+      expectedMajor: '计算机科学与技术'
     },
     {
       id: 2,
-      name: '李老师',
-      title: '副教授',
-      status: 'online',
+      name: '李同学',
+      school: '人大附中',
+      grade: '高三',
+      status: 'waiting',
       avatar: 'https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=李',
-      department: '计算机科学系',
-      specialties: ['计算机科学', '人工智能', '软件开发']
+      question: '请问贵校的奖学金政策如何？',
+      joinTime: '14:32',
+      waitTime: '2分钟',
+            tags: ['奖学金', '助学金'],
+      consultationDuration: 0,
+      expectedMajor: '经济学'
     },
     {
       id: 3,
-      name: '王教授',
-      title: '教授',
-      status: 'busy',
+      name: '王同学',
+      school: '清华附中',
+      grade: '高二',
+      status: 'waiting',
       avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=王',
-      department: '经济管理学院',
-      specialties: ['经济学', '管理学', '金融']
+      question: '想咨询国际交流项目的情况',
+      joinTime: '14:35',
+      waitTime: '5分钟',
+            tags: ['国际交流', '交换项目'],
+      consultationDuration: 0,
+      expectedMajor: '国际关系'
     },
     {
       id: 4,
-      name: '陈老师',
-      title: '讲师',
-      status: 'offline',
+      name: '陈同学',
+      school: '北大附中',
+      grade: '高三',
+      status: 'waiting',
       avatar: 'https://via.placeholder.com/40x40/FF9800/FFFFFF?text=陈',
-      department: '外国语学院',
-      specialties: ['英语', '翻译', '跨文化交际']
+      question: '请问宿舍条件怎么样？',
+      joinTime: '14:38',
+      waitTime: '8分钟',
+            tags: ['宿舍', '生活条件'],
+      consultationDuration: 0,
+      expectedMajor: '化学'
     },
     {
       id: 5,
-      name: '刘教授',
-      title: '教授',
-      status: 'online',
+      name: '刘同学',
+      school: '101中学',
+      grade: '高三',
+      status: 'waiting',
       avatar: 'https://via.placeholder.com/40x40/9C27B0/FFFFFF?text=刘',
-      department: '工程学院',
-      specialties: ['机械工程', '电子工程', '自动化']
+      question: '想了解专业分流的具体政策',
+      joinTime: '14:40',
+      waitTime: '10分钟',
+            tags: ['专业分流', '转专业'],
+      consultationDuration: 0,
+      expectedMajor: '机械工程'
     }
   ]
 
-  // 为每个老师初始化排队队列
-  onlineTeachers.value.forEach(teacher => {
-    const queueSize = Math.floor(Math.random() * 100) + 50
-    teacherQueues.value[teacher.id] = Array.from({ length: queueSize }, (_, i) => `user_${i}`)
-  })
-
-  // 默认选择第一个在线老师作为主讲老师
-  const firstOnlineTeacher = onlineTeachers.value.find(teacher => teacher.status === 'online')
-  if (firstOnlineTeacher) {
-    selectedTeacher.value = firstOnlineTeacher
-    // 为默认选择的老师初始化聊天室
-    initializeTeacherChatRoom(firstOnlineTeacher)
+  // 设置第一个学生为当前咨询学生
+  if (onlineStudents.value.length > 0) {
+    currentStudent.value = onlineStudents.value[0]
+    // 启动咨询时长计时
+    startConsultationTimer()
   }
+
+  // 创建一个默认的教师数据
+  const defaultTeacher = {
+    id: 1,
+    name: '招生老师',
+    title: '招生办公室',
+    department: '招生办公室',
+    avatar: 'https://via.placeholder.com/48x48/FF7800/FFFFFF?text=老',
+    status: 'online'
+  }
+
+  selectedTeacher.value = defaultTeacher
+  // 为默认选择的老师初始化聊天室
+  initializeTeacherChatRoom(defaultTeacher)
+}
+
+// 学生列表相关方法
+const selectStudent = (student) => {
+  // 只有等待中的学生才能被选择
+  if (student.status !== 'waiting') {
+    ElMessage.warning('该学生正在咨询中或已完成咨询')
+    return
+  }
+
+  // 将当前咨询学生状态改为已完成
+  if (currentStudent.value && currentStudent.value.status === 'consulting') {
+    completeCurrentStudent()
+  }
+
+  // 设置新选择的学生为咨询状态
+  currentStudent.value = student
+  student.status = 'consulting'
+  ElMessage.info(`已选择学生：${student.name} 开始咨询`)
+
+  // 启动咨询计时
+  startConsultationTimer()
+}
+
+// 启动咨询计时器
+const startConsultationTimer = () => {
+  // 清除现有计时器
+  if (consultationTimer.value) {
+    clearInterval(consultationTimer.value)
+  }
+
+  // 启动新计时器
+  consultationTimer.value = setInterval(() => {
+    if (currentStudent.value && currentStudent.value.status === 'consulting') {
+      currentStudent.value.consultationDuration++
+    } else {
+      clearInterval(consultationTimer.value)
+    }
+  }, 1000)
+}
+
+// 完成当前学生咨询
+const completeCurrentStudent = () => {
+  if (!currentStudent.value) return
+
+  const student = currentStudent.value
+  student.status = 'completed'
+  totalConsultationCount.value++
+
+  ElMessage.success(`${student.name} 咨询完成，用时 ${formatDuration(student.consultationDuration)}`)
+}
+
+// 下一个学生方法
+const nextStudent = () => {
+  if (onlineStudents.value.length === 0) {
+    ElMessage.warning('没有排队的学生')
+    return
+  }
+
+  // 完成当前学生咨询
+  if (currentStudent.value) {
+    completeCurrentStudent()
+    // 从队列中移除已完成的学生
+    const index = onlineStudents.value.findIndex(s => s.id === currentStudent.value.id)
+    if (index > -1) {
+      onlineStudents.value.splice(index, 1)
+    }
+  }
+
+  // 选择下一个等待中的学生
+  if (onlineStudents.value.length > 0) {
+    const nextWaitingStudent = onlineStudents.value.find(s => s.status === 'waiting')
+    if (nextWaitingStudent) {
+      selectStudent(nextWaitingStudent)
+    } else {
+      currentStudent.value = null
+      clearInterval(consultationTimer.value)
+      ElMessage.info('所有学生咨询完成')
+    }
+  } else {
+    currentStudent.value = null
+    clearInterval(consultationTimer.value)
+    ElMessage.info('所有学生咨询完成')
+  }
+}
+
+// 格式化咨询时长
+const formatDuration = (seconds) => {
+  const minutes = Math.floor(seconds / 60)
+  const remainingSeconds = seconds % 60
+  return `${minutes}分${remainingSeconds}秒`
+}
+
+// 删除了不再使用的优先级相关函数
+
+// 清除已完成的学生
+const clearCompletedStudents = () => {
+  const completedCount = onlineStudents.value.filter(s => s.status === 'completed').length
+  if (completedCount === 0) {
+    ElMessage.warning('没有已完成的学生')
+    return
+  }
+
+  ElMessageBox.confirm(
+    `确认清除 ${completedCount} 个已完成咨询的学生吗？`,
+    '清除确认',
+    {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(() => {
+    // 从列表中移除已完成的学生
+    onlineStudents.value = onlineStudents.value.filter(s => s.status !== 'completed')
+
+    // 如果当前学生被清除了，重置当前学生
+    if (currentStudent.value && currentStudent.value.status === 'completed') {
+      currentStudent.value = null
+      clearInterval(consultationTimer.value)
+    }
+
+    ElMessage.success(`已清除 ${completedCount} 个已完成的学生`)
+  }).catch(() => {
+    // 用户取消操作
+  })
+}
+
+// 批量操作相关方法
+const toggleBatchMode = () => {
+  batchMode.value = !batchMode.value
+  if (!batchMode.value) {
+    // 退出批量模式时清空选择
+    clearSelection()
+  }
+}
+
+const handleItemClick = (student) => {
+  if (batchMode.value) {
+    // 批量模式下切换选择状态
+    toggleStudentSelection(student.id)
+  } else {
+    // 普通模式下选择学生
+    selectStudent(student)
+  }
+}
+
+const toggleStudentSelection = (studentId) => {
+  if (selectedStudents.value.has(studentId)) {
+    selectedStudents.value.delete(studentId)
+  } else {
+    selectedStudents.value.add(studentId)
+  }
+}
+
+const clearSelection = () => {
+  selectedStudents.value.clear()
+}
+
+const batchCompleteStudents = () => {
+  if (selectedStudents.value.size === 0) {
+    ElMessage.warning('请先选择要操作的学生')
+    return
+  }
+
+  ElMessageBox.confirm(
+    `确认将选中的 ${selectedStudents.value.size} 个学生标记为已完成吗？`,
+    '批量完成确认',
+    {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(() => {
+    let count = 0
+    selectedStudents.value.forEach(studentId => {
+      const student = onlineStudents.value.find(s => s.id === studentId)
+      if (student && student.status === 'consulting') {
+        student.status = 'completed'
+        count++
+      }
+    })
+
+    clearSelection()
+    ElMessage.success(`已将 ${count} 个学生标记为已完成`)
+  }).catch(() => {
+    // 用户取消操作
+  })
+}
+
+const batchRemoveStudents = () => {
+  if (selectedStudents.value.size === 0) {
+    ElMessage.warning('请先选择要移除的学生')
+    return
+  }
+
+  ElMessageBox.confirm(
+    `确认移除选中的 ${selectedStudents.value.size} 个学生吗？此操作不可恢复。`,
+    '批量移除确认',
+    {
+      confirmButtonText: '确认移除',
+      cancelButtonText: '取消',
+      type: 'error'
+    }
+  ).then(() => {
+    const removedIds = Array.from(selectedStudents.value)
+
+    // 从列表中移除学生
+    onlineStudents.value = onlineStudents.value.filter(student =>
+      !selectedStudents.value.has(student.id)
+    )
+
+    // 如果当前学生被移除，重置当前学生
+    if (currentStudent.value && selectedStudents.value.has(currentStudent.value.id)) {
+      currentStudent.value = null
+      clearInterval(consultationTimer.value)
+    }
+
+    clearSelection()
+    ElMessage.success(`已移除 ${removedIds.length} 个学生`)
+  }).catch(() => {
+    // 用户取消操作
+  })
+}
+
+// 模拟新学生加入队列
+const simulateNewStudentJoin = () => {
+  const studentNames = ['赵同学', '钱同学', '孙同学', '周同学', '吴同学', '郑同学', '冯同学', '韩同学', '杨同学']
+  const schools = ['北京八中', '北师大附中', '首都师大附中', '八一中学', '交大附中', '理工附中', '人大附中']
+  const grades = ['高三', '高二', '高一']
+  const questions = [
+    '请问贵校的录取分数线大概是多少？',
+    '想了解学生社团活动的情况',
+    '请问有什么专业推荐吗？',
+    '想参观一下校园环境',
+    '国际交流项目如何申请？',
+    '宿舍条件怎么样？',
+    '就业情况如何？',
+    '学费和奖学金政策',
+    '想了解实验室资源和科研机会',
+    '请问有没有双学位项目？',
+    '想了解社团活动和校园生活',
+    '请问毕业生就业情况如何？',
+    '想了解考研深造的机会',
+    '请问学校的食堂和交通便利吗？',
+    '想了解专业课程设置情况'
+  ]
+  const expectedMajors = ['计算机科学', '电子信息', '机械工程', '经济学', '化学', '物理', '生物', '外语', '数学', '历史', '哲学', '心理学', '统计学']
+  const randomIndex = Math.floor(Math.random() * studentNames.length)
+  const newStudent = {
+    id: Date.now(), // 使用时间戳作为唯一ID
+    name: studentNames[randomIndex],
+    school: schools[Math.floor(Math.random() * schools.length)],
+    grade: grades[Math.floor(Math.random() * grades.length)],
+    status: 'waiting',
+    avatar: `https://via.placeholder.com/40x40/${Math.floor(Math.random()*16777215).toString(16)}/FFFFFF?text=${studentNames[randomIndex].charAt(0)}`,
+    question: questions[Math.floor(Math.random() * questions.length)],
+    joinTime: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    waitTime: '刚刚加入',
+    tags: generateRandomTags(),
+    consultationDuration: 0,
+    expectedMajor: expectedMajors[Math.floor(Math.random() * expectedMajors.length)]
+  }
+
+  onlineStudents.value.push(newStudent)
+  ElMessage.info(`${newStudent.name} (${newStudent.school}) 加入了排队队列`)
+}
+
+// 生成随机标签
+const generateRandomTags = () => {
+  const allTags = ['专业选择', '就业前景', '奖学金', '宿舍条件', '国际交流', '科研机会', '校园生活', '考研深造', '双学位']
+  const tagCount = Math.floor(Math.random() * 3) + 1 // 1-3个标签
+  const shuffled = [...allTags].sort(() => 0.5 - Math.random())
+  return shuffled.slice(0, tagCount)
+}
+
+// 启动新学生加入模拟
+const startStudentJoinSimulation = () => {
+  // 每30-60秒随机有新学生加入
+  setInterval(() => {
+    // 30%概率新学生加入
+    if (Math.random() < 0.3) {
+      simulateNewStudentJoin()
+    }
+  }, Math.random() * 30000 + 30000)
 }
 
 // 老师列表相关方法
@@ -1730,10 +2195,13 @@ onMounted(() => {
   initializeData()
 
   // 初始化老师列表数据
-  initializeTeacherData()
+  initializeStudentData()
 
   // 启动排队人数模拟
   startQueueSimulation()
+
+  // 启动新学生加入模拟
+  startStudentJoinSimulation()
 
   // 初始化页面
   console.log('直播间已加载:', lectureData.value.title)
@@ -1759,6 +2227,11 @@ onUnmounted(() => {
 
   // 清理语音进度
   stopVoiceProgress()
+
+  // 清理咨询计时器
+  if (consultationTimer.value) {
+    clearInterval(consultationTimer.value)
+  }
 })
 </script>
 
@@ -3163,6 +3636,25 @@ onUnmounted(() => {
   transform: translateY(-1px);
 }
 
+.queue-action-btn.next-btn {
+  background: #52C41A;
+}
+
+.queue-action-btn.next-btn:hover {
+  background: #389E0D;
+}
+
+.queue-action-btn.next-btn:disabled {
+  background: #D9D9D9;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.queue-action-btn.next-btn:disabled:hover {
+  background: #D9D9D9;
+  transform: none;
+}
+
 .queue-info {
   display: flex;
   flex-direction: column;
@@ -3291,6 +3783,122 @@ onUnmounted(() => {
   font-weight: 500;
 }
 
+/* 学生统计面板样式 */
+.student-stats-panel {
+  display: flex;
+  justify-content: space-around;
+  padding: 12px;
+  border-bottom: 1px solid #F0F0F0;
+  background: white;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  text-align: center;
+  min-width: 60px;
+  padding: 4px;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: #666;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.stat-item.consulting .stat-value {
+  color: #FF7800;
+}
+
+.stat-item.waiting .stat-value {
+  color: #4CAF50;
+}
+
+.stat-item.completed .stat-value {
+  color: #2196F3;
+}
+
+.stat-item.high-priority .stat-value {
+  color: #F44336;
+}
+
+/* 搜索和筛选区域样式 */
+.student-search-filter {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #F0F0F0;
+  background: #FAFAFA;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filter-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn {
+  padding: 6px 8px;
+  background: white;
+  border: 1px solid #E0E0E0;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: #F5F5F5;
+  border-color: #D0D0D0;
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn.active {
+  background: #FF7800;
+  color: white;
+  border-color: #FF7800;
+}
+
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: white;
+  border-radius: 4px;
+  border: 1px solid #E0E0E0;
+}
+
+.selected-count {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.batch-btn {
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+}
+
 .teacher-list-content {
   flex: 1;
   overflow-y: auto;
@@ -3300,14 +3908,15 @@ onUnmounted(() => {
 .teacher-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 10px;
+  padding: 8px;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
   border: 1px solid transparent;
   margin-bottom: 4px;
   background: #FAFAFA;
+  min-height: 56px;
 }
 
 .teacher-item:hover {
@@ -3320,6 +3929,34 @@ onUnmounted(() => {
   background: linear-gradient(135deg, #FFF4E6, #FFF9F5);
   border-color: #FF7800;
   box-shadow: 0 2px 8px rgba(255, 120, 0, 0.15);
+}
+
+.teacher-item.consulting {
+  background: linear-gradient(135deg, #E6F4FF, #F0F8FF);
+  border-color: #1890FF;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
+}
+
+.teacher-item.batch-selected {
+  background: linear-gradient(135deg, #F0F8FF, #E8F4FF);
+  border-color: #1890FF;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.1);
+}
+
+.teacher-item.batch-mode {
+  cursor: default;
+}
+
+.teacher-item.batch-mode:hover {
+  transform: none;
+}
+
+.batch-checkbox {
+  flex-shrink: 0;
+  margin-right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .teacher-avatar {
@@ -3350,6 +3987,30 @@ onUnmounted(() => {
 
 .teacher-status.offline {
   background: #999;
+}
+
+.teacher-status.consulting {
+  background: #1890FF;
+  animation: pulse-blue 2s infinite;
+}
+
+.teacher-status.waiting {
+  background: #FF9800;
+}
+
+.teacher-status.completed {
+  background: #52C41A;
+}
+
+@keyframes pulse-blue {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+  }
 }
 
 @keyframes pulse-green {
@@ -3383,10 +4044,69 @@ onUnmounted(() => {
   font-size: 14px;
   font-weight: 600;
   color: #333;
-  margin-bottom: 2px;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.2;
+}
+
+.consulting-badge {
+  font-size: 11px;
+  background: #1890FF;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: normal;
+  animation: pulse-blue 2s infinite;
+}
+
+.completed-badge {
+  font-size: 11px;
+  background: #52C41A;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: normal;
+}
+
+.priority-high {
+  color: #FF4D4F;
+  font-size: 14px;
+  margin-left: 4px;
+}
+
+.student-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tag {
+  font-size: 10px;
+  background: #F0F0F0;
+  color: #666;
+  padding: 1px 4px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.question-text {
+  font-size: 12px;
+  color: #333;
+  margin-bottom: 4px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.expected-major {
+  font-size: 11px;
+  color: #666;
+  font-style: italic;
 }
 
 .teacher-title {
