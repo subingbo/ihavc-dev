@@ -1,5 +1,27 @@
 <template>
   <div class="filter-section">
+    <!-- 搜索框 -->
+    <div v-if="showSearch" class="filter-item">
+      <span class="filter-label">关键词搜索:</span>
+      <div class="search-container">
+        <el-input
+          :model-value="modelValue.searchKeyword"
+          @update:model-value="(val) => updateFilter('searchKeyword', val)"
+          placeholder="请输入关键词搜索..."
+          class="search-input"
+          clearable
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+        <el-button type="primary" class="search-button" @click="handleSearch">
+          <el-icon><Search /></el-icon>
+          搜索
+        </el-button>
+      </div>
+    </div>
+
     <!-- 院校所属 -->
     <div class="filter-item">
       <span class="filter-label">院校所属:</span>
@@ -225,7 +247,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Close } from '@element-plus/icons-vue'
+import { Close, Search } from '@element-plus/icons-vue'
 
 // Props
 const props = defineProps({
@@ -233,6 +255,7 @@ const props = defineProps({
     type: Object,
     required: true,
     default: () => ({
+      searchKeyword: '',
       province: '全部',
       type: '全部',
       schoolType: '全部',
@@ -282,15 +305,27 @@ const props = defineProps({
   showDateFilter: {
     type: Boolean,
     default: false
+  },
+  showSearch: {
+    type: Boolean,
+    default: false
   }
 })
 
 // Emits
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'search'])
 
 // 计算属性
 const activeFilters = computed(() => {
   const filters = []
+
+  if (props.modelValue.searchKeyword) {
+    filters.push({
+      type: 'searchKeyword',
+      value: props.modelValue.searchKeyword,
+      text: `关键词: ${props.modelValue.searchKeyword}`
+    })
+  }
 
   if (props.modelValue.province !== '全部') {
     filters.push({
@@ -383,13 +418,14 @@ const updateFilter = (type, value) => {
 const removeFilter = (type) => {
   const newFilters = {
     ...props.modelValue,
-    [type]: type === 'startTime' || type === 'endTime' ? '' : '全部'
+    [type]: type === 'startTime' || type === 'endTime' || type === 'searchKeyword' ? '' : '全部'
   }
   emit('update:modelValue', newFilters)
 }
 
 const clearAllFilters = () => {
   const newFilters = {
+    searchKeyword: '',
     province: '全部',
     type: '全部',
     schoolType: '全部',
@@ -401,6 +437,10 @@ const clearAllFilters = () => {
     endTime: ''
   }
   emit('update:modelValue', newFilters)
+}
+
+const handleSearch = () => {
+  emit('search', props.modelValue.searchKeyword)
 }
 </script>
 
@@ -431,6 +471,23 @@ const clearAllFilters = () => {
   gap: 12px;
   align-items: center;
   flex: 1;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: 500px;
+}
+
+.search-input {
+  flex: 1;
+}
+
+.search-button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-option {

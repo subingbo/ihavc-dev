@@ -44,7 +44,7 @@
                   :class="{ active: currentNav === 'lecture' }"
                   @click="setCurrentNav('lecture')"
               >
-                中学在线咨询
+                中学在线咨询会
               </router-link>
               <router-link
                   to="/open-day"
@@ -57,7 +57,7 @@
             </nav>
           </div>
           <div class="header-right">
-            <div class="search-container">
+            <!-- <div class="search-container">
               <input
                   v-model="searchKeyword"
                   class="search-input"
@@ -66,7 +66,7 @@
                   @keyup.enter="handleSearch"
               />
               <button class="search-btn" @click="handleSearch">搜索</button>
-            </div>
+            </div> -->
             <span class="location">广东 [切换]</span>
             
             <!-- 消息铃铛组件 -->

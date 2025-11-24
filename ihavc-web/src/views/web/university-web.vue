@@ -6,6 +6,27 @@
       <div class="card school-library">
         <!-- 筛选条件 -->
         <div class="filter-section">
+          <!-- 搜索框 -->
+          <div class="filter-item">
+            <span class="filter-label">院校搜索:</span>
+            <div class="search-container">
+              <el-input
+                v-model="universitySearch"
+                placeholder="请输入院校名称搜索..."
+                class="search-input"
+                clearable
+                @input="handleSearch"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+              <el-button type="primary" class="search-button" @click="handleSearch">
+                <el-icon><Search /></el-icon>
+                搜索
+              </el-button>
+            </div>
+          </div>
           <div class="filter-item">
             <span class="filter-label">院校所属:</span>
             <div class="filter-options">
@@ -307,7 +328,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { Close } from '@element-plus/icons-vue'
+import { Close, Search } from '@element-plus/icons-vue'
 
 // 定义props
 const props = defineProps({
@@ -481,6 +502,11 @@ const universities = ref([
 // 计算属性
 const filteredUniversities = computed(() => {
   return universities.value.filter(university => {
+    // 搜索筛选
+    if (universitySearch.value && !university.name.toLowerCase().includes(universitySearch.value.toLowerCase())) {
+      return false
+    }
+
     // 省份筛选
     if (selectedProvince.value !== '全部' && university.province !== selectedProvince.value) {
       return false
@@ -716,6 +742,11 @@ const viewUniversity = (university) => {
   console.log('查看院校:', university.name)
 }
 
+const handleSearch = () => {
+  // 搜索逻辑已在计算属性中处理
+  currentPage.value = 1 // 重置到第一页
+}
+
 onMounted(() => {
   console.log('UniversitySearch 组件已挂载')
 })
@@ -785,6 +816,23 @@ onMounted(() => {
   gap: 12px;
   align-items: center;
   flex: 1;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: 500px;
+}
+
+.search-input {
+  flex: 1;
+}
+
+.search-button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-option {

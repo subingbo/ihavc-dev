@@ -22,6 +22,7 @@
           :departments="departments"
           :other-tags="otherTags"
           :show-date-filter="true"
+          :show-search="true"
         />
       </div>
 
@@ -176,6 +177,7 @@ const otherTags = ref([
 
 // 筛选状态 - 使用高校筛选对象
 const filters = ref({
+  searchKeyword: '',
   province: '全部',
   type: '全部',
   schoolType: '全部',

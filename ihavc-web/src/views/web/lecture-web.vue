@@ -13,6 +13,27 @@
       <div class="card school-library">
         <!-- 筛选条件 -->
         <div class="filter-section">
+          <!-- 搜索框 -->
+          <div class="filter-item">
+            <span class="filter-label">宣讲会搜索:</span>
+            <div class="search-container">
+              <el-input
+                v-model="lectureSearch"
+                placeholder="请输入宣讲会名称或学校名称搜索..."
+                class="search-input"
+                clearable
+                @input="handleSearch"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+              <el-button type="primary" class="search-button" @click="handleSearch">
+                <el-icon><Search /></el-icon>
+                搜索
+              </el-button>
+            </div>
+          </div>
           <div class="filter-item">
             <span class="filter-label">所在地区:</span>
             <div class="filter-options">
@@ -253,7 +274,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Close } from '@element-plus/icons-vue'
+import { Close, Search } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 import { listLecture } from '@/api/public/lecture'
 
@@ -277,6 +298,7 @@ const selectedLevel = ref('全部')
 const selectedTarget = ref('')
 const startTime = ref('')
 const endTime = ref('')
+const lectureSearch = ref('')
 
 // 筛选选项数据
 const guangdongCities = ref([
@@ -415,8 +437,8 @@ const filteredLectureList = computed(() => {
   let result = lectureList.value
 
   // 关键词搜索
-  if (searchKeyword.value) {
-    const keyword = searchKeyword.value.toLowerCase()
+  if (lectureSearch.value) {
+    const keyword = lectureSearch.value.toLowerCase()
     result = result.filter(item =>
         item.schoolName.toLowerCase().includes(keyword) ||
         item.lectureTheme.toLowerCase().includes(keyword)
@@ -791,6 +813,23 @@ onMounted(() => {
   gap: 12px;
   align-items: center;
   flex: 1;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: 500px;
+}
+
+.search-input {
+  flex: 1;
+}
+
+.search-button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-option {
