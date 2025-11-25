@@ -455,7 +455,7 @@ const isMyLivestream = () => {
 // 跳转到直播管理页面
 const goToLivestreamManage = () => {
   router.push({
-    name: 'UniversityManage',
+    name: 'UniversityProfile',
     query: { tab: 'livestream' }
   }).catch(err => {
     console.error('跳转失败:', err)

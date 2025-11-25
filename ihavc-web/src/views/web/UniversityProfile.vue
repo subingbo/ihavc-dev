@@ -620,7 +620,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
 import {
   User,
@@ -649,6 +649,7 @@ import LectureManage from '../university/components/lecturemanage.vue'
 
 import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
 import useMockUserStore from '@/store/modules/user-mock'
+import { useRoute } from 'vue-router'
 
 // 导入JSON数据
 import universityProfileData from '@/data/university-data/universityProfileData.json'
@@ -658,6 +659,9 @@ import universityMessages from '@/data/university-data/universityMessages.json'
 
 // 用户存储
 const userStore = useMockUserStore()
+
+// 路由实例
+const route = useRoute()
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -1240,6 +1244,17 @@ const handleRejectLecture = (lectureId, rejectReason) => {
     }
   }
 }
+
+// 监听路由查询参数变化，自动切换到对应的tab
+watch(
+  () => route.query.tab,
+  (newTab) => {
+    if (newTab && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(newTab)) {
+      activeMenu.value = newTab
+    }
+  },
+  { immediate: true }
+)
 
 // 模拟数据加载
 onMounted(() => {
