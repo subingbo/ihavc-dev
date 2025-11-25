@@ -694,7 +694,7 @@ const handleRegistrationClick = (lecture, event) => {
     return
   }
 
-  // 跳转到高校管理页面的中学宣讲模块
+  // 跳转到高校管理页面的中学在线咨询管理模块
   router.push({
     name: 'UniversityProfile',
     query: { tab: 'lecture', action: 'register', lectureId: lecture.id }
