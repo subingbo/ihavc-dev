@@ -80,7 +80,7 @@
             <div class="split-video-player">
               <!-- 教师视频播放器 -->
               <div class="video-player teacher-player" :class="{ 'live-active': isLive }">
-                <div class="video-label">教师影像</div>
+                <div class="video-label" v-if="selectedTeacher">教师: {{ selectedTeacher.name }}</div>
                 <!-- 视频背景或封面 -->
                 <div class="video-background">
                   <div v-if="!isLive" class="teacher-video-placeholder">
@@ -1992,6 +1992,9 @@ onUnmounted(() => {
   display: flex;
   gap: 20px;
   width: 100%;
+  height: 100%;
+  min-height: 0; /* 允许flex收缩 */
+  align-items: stretch; /* 子元素拉伸到相同高度 */
 }
 
 /* 在线对话宣讲样式 */
@@ -2649,9 +2652,12 @@ onUnmounted(() => {
 
 /* 视频区域 */
 .video-section {
-  flex: 0 0 auto;
+  flex: 1; /* 占据剩余空间 */
   min-width: 0;
   max-width: 100%;
+  min-height: 0; /* 允许收缩 */
+  display: flex;
+  flex-direction: column;
 }
 
 .video-container {
@@ -3366,7 +3372,22 @@ onUnmounted(() => {
 
 /* 互动区域 */
 .interaction-section {
-  width: 100%;
+  width: 100%; /* 宽度占父容器100% */
+  flex-shrink: 0; /* 不允许收缩 */
+  height: 320px; /* 固定最大高度，防止无限增长 */
+  max-height: 500px; /* 确保不超过500px */
+  display: flex;
+  flex-direction: column;
+}
+
+.interaction-section .chat-section {
+  height: 100%;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 防止内容溢出 */
 }
 
 /* 老师列表样式 */
@@ -3754,8 +3775,10 @@ onUnmounted(() => {
 }
 
 .chat-header {
-  height: 50px; /* 固定头部高度 */
-  padding: 16px;
+  flex-shrink: 0; /* 不缩放，保持固定高度 */
+  min-height: 45px; /* 最小高度 */
+  max-height: 55px; /* 最大高度，允许小幅缩放 */
+  padding: 12px 16px; /* 稍微减少padding */
   border-bottom: 1px solid #F0F0F0;
   display: flex;
   align-items: center;
@@ -3794,9 +3817,11 @@ onUnmounted(() => {
 }
 
 .chat-messages {
-  height: 350px; /* 固定消息区域高度 */
+  flex: 1; /* 使用flex布局，自适应高度 */
+  min-height: 200px; /* 设置较小的最小高度以适应缩放 */
+  max-height: none; /* 移除固定最大高度限制 */
   padding: 16px;
-  overflow-y: scroll; /* 强制滚动 */
+  overflow-y: auto; /* 自动滚动 */
   border-bottom: 1px solid #F0F0F0;
 }
 
@@ -3854,9 +3879,13 @@ onUnmounted(() => {
 
 /* 输入区域 */
 .chat-input-area {
-  height: 100px; /* 固定输入区域高度 */
-  padding: 16px;
+  flex-shrink: 0; /* 不缩放，保持固定高度 */
+  height: auto; /* 自适应高度 */
+  min-height: 60px; /* 较小的最小高度以适应缩放 */
+  max-height: 100px; /* 合理的最大高度 */
+  padding: 12px; /* 稍微减少padding */
   background: white;
+  border-radius: 8px;
 }
 
 .emoji-panel {
