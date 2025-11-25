@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>高校资料</span>
+              <span>高校名称</span>
             </div>
             <div
                 class="menu-item"
@@ -33,19 +33,19 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'openday' }"
-                @click="activeMenu = 'openday'"
-            >
-              <el-icon><Calendar /></el-icon>
-              <span>高校开放日管理</span>
-            </div>
-            <div
-                class="menu-item"
                 :class="{ active: activeMenu === 'lecture' }"
                 @click="activeMenu = 'lecture'"
             >
               <el-icon><Promotion /></el-icon>
               <span>中学在线咨询管理</span>
+            </div>
+            <div
+                class="menu-item"
+                :class="{ active: activeMenu === 'openday' }"
+                @click="activeMenu = 'openday'"
+            >
+              <el-icon><Calendar /></el-icon>
+              <span>高校开放日管理</span>
             </div>
           </div>
         </div>
@@ -57,16 +57,36 @@
             <!-- 高校资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
               <div class="section-header">
-                <h2 class="section-title">高校资料</h2>
-                <el-button
-                    v-if="!isEditing"
-                    type="primary"
-                    @click="startEditing"
-                    class="edit-btn"
-                >
-                  <el-icon><Edit /></el-icon>
-                  编辑资料
-                </el-button>
+                <h2 class="section-title">高校名称</h2>
+                <div class="header-actions">
+                  <el-button
+                      type="primary"
+                      @click="handleQuickImport"
+                      class="import-btn"
+                  >
+                    <el-icon><Download /></el-icon>
+                    一键导入
+                  </el-button>
+                  <el-button
+                      v-if="!isEditing"
+                      :type="authStatus === 'verified' ? 'success' : 'warning'"
+                      @click="handleAuthStatus"
+                      class="auth-btn"
+                  >
+                    <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
+                    <el-icon v-else><WarningFilled /></el-icon>
+                    {{ authStatus === 'verified' ? '已认证' : '未认证' }}
+                  </el-button>
+                  <el-button
+                      v-if="!isEditing"
+                      type="primary"
+                      @click="startEditing"
+                      class="edit-btn"
+                  >
+                    <el-icon><Edit /></el-icon>
+                    编辑资料
+                  </el-button>
+                </div>
               </div>
 
               <!-- 查看模式 -->
@@ -189,29 +209,20 @@
                 <!-- 校徽上传区域 -->
                 <div class="badge-upload-section">
                   <label class="form-label">高校校徽</label>
-                  <div class="avatar-uploader" @click="triggerUpload">
-                    <!-- 优先显示预览图，然后才是已上传的logo -->
-                    <img v-if="universityInfo.previewLogo" :src="universityInfo.previewLogo" class="avatar" />
-                    <img v-else-if="universityInfo.logo" :src="universityInfo.logo" class="avatar" />
-                    <div v-else class="avatar-uploader-icon">
-                      <el-icon><Plus /></el-icon>
-                      <div>点击上传校徽</div>
-                    </div>
-                    <input
-                        type="file"
-                        ref="fileInput"
-                        @change="handleFileSelect"
-                        accept=".jpg,.jpeg,.png,.gif"
-                        style="display: none"
-                    />
-                  </div>
                   <div class="badge-actions">
-                    <el-button type="primary" @click="triggerUpload">选择图片</el-button>
-                    <el-button type="success" @click="submitUpload" :disabled="!tempFile">上传校徽</el-button>
-                    <el-button type="danger" @click="handleDeleteBadge" v-if="universityInfo.logo">删除校徽</el-button>
-                    <div v-if="tempFile" class="file-info" style="color: #67c23a;">
-                      已选择: {{ tempFile.name }} ({{ (tempFile.size / 1024).toFixed(1) }}KB)
-                    </div>
+                    <el-button type="primary" @click="showBadgeDialog = true">
+                      <el-icon><Upload /></el-icon>
+                      上传校徽
+                    </el-button>
+                    <el-button 
+                      type="danger" 
+                      @click="handleDeleteBadge" 
+                      v-if="universityInfo.logo"
+                      :disabled="!universityInfo.logo"
+                    >
+                      <el-icon><Delete /></el-icon>
+                      删除校徽
+                    </el-button>
                   </div>
                 </div>
 
@@ -348,6 +359,92 @@
               </div>
             </div>
 
+            <!-- 校徽上传弹窗 -->
+            <el-dialog
+                v-model="showBadgeDialog"
+                title="上传校徽"
+                width="500px"
+                :close-on-click-modal="false"
+            >
+              <div class="badge-upload-dialog">
+                <!-- 图片预览区域 -->
+                <div class="preview-section">
+                  <div class="preview-title">图片预览</div>
+                  <div class="preview-container">
+                    <div v-if="dialogPreviewUrl" class="preview-image">
+                      <img :src="dialogPreviewUrl" alt="校徽预览" />
+                      <div class="preview-info">
+                        <div class="file-name">{{ dialogTempFile?.name }}</div>
+                        <div class="file-size">{{ formatFileSize(dialogTempFile?.size) }}</div>
+                      </div>
+                    </div>
+                    <div v-else class="preview-placeholder">
+                      <el-icon><Picture /></el-icon>
+                      <span>请选择图片进行预览</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 上传操作区域 -->
+                <div class="upload-section">
+                  <div class="upload-title">上传操作</div>
+                  <div class="upload-actions">
+                    <el-button type="primary" @click="$refs.dialogFileInput.click()">
+                      <el-icon><FolderOpened /></el-icon>
+                      选择图片
+                    </el-button>
+                    <input
+                        type="file"
+                        ref="dialogFileInput"
+                        @change="handleDialogFileSelect"
+                        accept=".jpg,.jpeg,.png,.gif"
+                        style="display: none"
+                    />
+                    <el-button 
+                      type="success" 
+                      @click="submitDialogUpload" 
+                      :disabled="!dialogTempFile"
+                    >
+                      <el-icon><Check /></el-icon>
+                      保存校徽
+                    </el-button>
+                    <el-button @click="handleDialogReset">
+                      <el-icon><Refresh /></el-icon>
+                      重新选择
+                    </el-button>
+                  </div>
+                  <div v-if="dialogTempFile" class="upload-tips">
+                    <el-icon><InfoFilled /></el-icon>
+                    <span>已选择: {{ dialogTempFile.name }} ({{ formatFileSize(dialogTempFile.size) }})</span>
+                  </div>
+                </div>
+
+                <!-- 上传要求 -->
+                <div class="upload-requirements">
+                  <div class="requirements-title">上传要求</div>
+                  <ul class="requirements-list">
+                    <li>支持格式：JPG、JPEG、PNG、GIF</li>
+                    <li>文件大小：不超过 2MB</li>
+                    <li>建议尺寸：200×200 像素以上</li>
+                    <li>建议比例：1:1 正方形</li>
+                  </ul>
+                </div>
+              </div>
+
+              <template #footer>
+                <span class="dialog-footer">
+                  <el-button @click="showBadgeDialog = false">取消</el-button>
+                  <el-button 
+                    type="primary" 
+                    @click="submitDialogUpload" 
+                    :disabled="!dialogTempFile"
+                  >
+                    确认上传
+                  </el-button>
+                </span>
+              </template>
+            </el-dialog>
+
             <!-- 我的消息 -->
             <div v-if="activeMenu === 'messages'" class="messages-section">
               <div class="messages-header">
@@ -444,13 +541,7 @@
                     />
                   </div>
 
-                  <div class="message-icon">
-                    <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
-                    <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
-                    <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
-                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
-                    <el-icon v-else><Bell /></el-icon>
-                  </div>
+
 
                   <div class="message-content" @click="toggleMessageSelect(message.id)">
                     <div class="message-header">
@@ -665,6 +756,9 @@ const activeMenu = ref('profile')
 // 编辑状态
 const isEditing = ref(false)
 
+// 认证状态 - 默认为未认证
+const authStatus = ref('unverified')
+
 // 备份高校信息，用于取消编辑时恢复
 const universityInfoBackup = ref({})
 
@@ -674,6 +768,12 @@ const universityInfo = reactive({ ...universityProfileData.universityInfo })
 // 文件上传相关
 const fileInput = ref(null)
 const tempFile = ref(null)
+
+// 弹窗相关
+const showBadgeDialog = ref(false)
+const dialogTempFile = ref(null)
+const dialogFileInput = ref(null)
+const dialogPreviewUrl = ref('')
 
 // 消息数据 - 从用户存储获取
 const messages = computed(() => userStore.messages)
@@ -1093,6 +1193,62 @@ const submitUpload = async () => {
   }
 }
 
+// 一键导入处理函数
+const handleQuickImport = () => {
+  ElMessageBox.confirm('确定要一键导入高校资料吗？这将从预设模板导入基本信息。', '一键导入', {
+    confirmButtonText: '确定导入',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(() => {
+    // 模拟导入预设数据
+    const presetData = {
+      name: '示例大学',
+      code: 'UNI001',
+      department: '教育部',
+      eucational_level: '本科',
+      professional_type: '综合类',
+      university_type: '公办',
+      email: 'info@example.edu.cn',
+      phone: '010-12345678',
+      web_address: 'https://www.example.edu.cn',
+      build_year: '1950',
+      area: '1000亩',
+      leader: '教育部',
+      address: '北京市海淀区学院路1号'
+    }
+    
+    // 导入数据到当前高校信息
+    Object.assign(universityInfo, presetData)
+    
+    ElMessage.success('高校资料已成功导入')
+  }).catch(() => {
+    // 用户取消导入
+    ElMessage.info('已取消导入')
+  })
+}
+
+// 认证状态处理函数
+const handleAuthStatus = () => {
+  if (authStatus.value === 'unverified') {
+    // 未认证状态，跳转到认证页面
+    ElMessageBox.confirm('您的学校资料尚未认证，是否前往认证页面？', '认证提示', {
+      confirmButtonText: '前往认证',
+      cancelButtonText: '暂不认证',
+      type: 'warning'
+    }).then(() => {
+      // 模拟跳转到认证页面
+      ElMessage.info('正在跳转到认证页面...')
+      // 这里可以添加实际的路由跳转逻辑
+      // router.push('/unified-auth')
+    }).catch(() => {
+      ElMessage.info('您可以选择稍后认证')
+    })
+  } else {
+    // 已认证状态，显示认证信息
+    ElMessage.info('您的学校资料已通过认证')
+  }
+}
+
 const handleDeleteBadge = async () => {
   try {
     ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
@@ -1151,6 +1307,127 @@ const handleDeleteBadge = async () => {
     console.error('校徽删除失败:', error)
     ElMessage.error('校徽删除失败，请稍后重试')
   }
+}
+
+// 弹窗相关方法
+const handleDialogFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  try {
+    // 文件格式验证
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+    if (!allowedTypes.includes(file.type)) {
+      ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+      return false
+    }
+
+    // 文件大小验证 (2MB)
+    const maxSize = 2 * 1024 * 1024
+    if (file.size > maxSize) {
+      ElMessage.error('文件大小不能超过 2MB')
+      return false
+    }
+
+    // 保存文件
+    dialogTempFile.value = file
+
+    // 创建预览URL
+    const blobUrl = URL.createObjectURL(file)
+    dialogPreviewUrl.value = blobUrl
+
+    // 提供明确的用户反馈
+    ElMessage.success('图片已选择并显示预览')
+    console.log('弹窗图片已选择:', file.name)
+  } catch (error) {
+    console.error('弹窗图片选择失败:', error)
+    ElMessage.error('图片选择失败，请重试')
+  }
+}
+
+const submitDialogUpload = async () => {
+  if (!dialogTempFile.value) {
+    ElMessage.warning('请先选择图片')
+    return
+  }
+
+  try {
+    // 显示上传中状态
+    ElMessage.info('正在保存校徽，请稍候...')
+
+    console.log('开始保存校徽文件:', dialogTempFile.value.name)
+
+    // 创建预览URL
+    const blobUrl = URL.createObjectURL(dialogTempFile.value)
+    
+    // 更新校徽信息
+    universityInfo.logo = blobUrl
+
+    // 保存到本地存储
+    localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+
+    // 获取大学ID
+    const universityId = universityInfo.id || 1
+
+    // 尝试调用后端API（但无论成功失败都保持本地更新）
+    try {
+      if (universityInfo.logo) {
+        // 更新校徽
+        console.log('尝试更新校徽到服务器...')
+        await updateBadge(universityId, dialogTempFile.value)
+      } else {
+        // 新增校徽
+        console.log('尝试上传新校徽到服务器...')
+        await uploadBadge(dialogTempFile.value, universityId)
+      }
+    } catch (apiError) {
+      console.log('服务器同步失败，使用本地模式:', apiError)
+    }
+
+    // 成功提示
+    ElMessage.success('校徽已成功保存')
+
+    // 关闭弹窗
+    showBadgeDialog.value = false
+
+    // 清理临时文件和预览URL
+    if (dialogPreviewUrl.value) {
+      URL.revokeObjectURL(dialogPreviewUrl.value)
+      dialogPreviewUrl.value = ''
+    }
+    dialogTempFile.value = null
+    if (dialogFileInput.value) {
+      dialogFileInput.value.value = ''
+    }
+
+    console.log('校徽保存完成，弹窗已关闭')
+  } catch (error) {
+    console.error('校徽处理失败:', error)
+    ElMessage.error('校徽保存失败，请稍后重试')
+  }
+}
+
+const handleDialogReset = () => {
+  // 清理预览URL避免内存泄漏
+  if (dialogPreviewUrl.value) {
+    URL.revokeObjectURL(dialogPreviewUrl.value)
+    dialogPreviewUrl.value = ''
+  }
+  
+  dialogTempFile.value = null
+  if (dialogFileInput.value) {
+    dialogFileInput.value.value = ''
+  }
+  ElMessage.info('已重置选择')
+}
+
+// 文件大小格式化函数
+const formatFileSize = (bytes) => {
+  if (!bytes || bytes === 0) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
 // 新增方法
@@ -1817,6 +2094,44 @@ onMounted(() => {
   border-bottom: none;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quick-import-btn {
+  background-color: #67c23a;
+  border-color: #67c23a;
+  color: white;
+}
+
+.quick-import-btn:hover {
+  background-color: #5daf34;
+  border-color: #5daf34;
+}
+
+.auth-status-btn {
+  background-color: #e6a23c;
+  border-color: #e6a23c;
+  color: white;
+}
+
+.auth-status-btn:hover {
+  background-color: #cf9236;
+  border-color: #cf9236;
+}
+
+.auth-status-btn.verified {
+  background-color: #67c23a;
+  border-color: #67c23a;
+}
+
+.auth-status-btn.verified:hover {
+  background-color: #5daf34;
+  border-color: #5daf34;
+}
+
 .edit-btn {
   display: flex;
   align-items: center;
@@ -2295,6 +2610,197 @@ onMounted(() => {
   
   .original-message {
     padding: 12px;
+  }
+}
+
+/* 校徽上传弹窗样式 */
+.badge-upload-dialog {
+  padding: 0 8px;
+}
+
+.preview-section {
+  margin-bottom: 24px;
+}
+
+.preview-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.preview-container {
+  border: 1px solid #e5e5e5;
+  border-radius: 50%;
+  padding: 20px;
+  background-color: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  width: 340px;
+  height: 340px;
+  margin: 0 auto;
+}
+
+.preview-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-image img {
+  width: 300px;
+  height: 300px;
+  object-fit: contain;
+  border-radius: 50%;  /* 这里从6px改成了50% */
+  border: 1px solid #dcdfe6;
+  background-color: white;
+}
+
+.preview-info {
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+}
+
+.file-name {
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.file-size {
+  color: #999;
+}
+
+.preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+}
+
+.preview-placeholder .el-icon {
+  font-size: 48px;
+}
+
+.upload-section {
+  margin-bottom: 24px;
+}
+
+.upload-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.upload-tips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #67c23a;
+  background-color: #f0f9ff;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border-left: 4px solid #67c23a;
+}
+
+.upload-requirements {
+  margin-bottom: 16px;
+}
+
+.requirements-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.requirements-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.requirements-list li {
+  font-size: 14px;
+  color: #666;
+  padding: 4px 0;
+  position: relative;
+  padding-left: 16px;
+}
+
+.requirements-list li::before {
+  content: "•";
+  color: #ff7800;
+  position: absolute;
+  left: 0;
+}
+
+/* 当前校徽显示区域 */
+.current-badge-display {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.badge-preview {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid #dcdfe6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #f5f5f5;
+}
+
+.badge-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.badge-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .preview-image img {
+    width: 250px;
+    height: 250px;
+  }
+  
+  .upload-actions {
+    flex-direction: column;
+  }
+  
+  .current-badge-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .preview-image img {
+    width: 200px;
+    height: 200px;
   }
 }
 </style>

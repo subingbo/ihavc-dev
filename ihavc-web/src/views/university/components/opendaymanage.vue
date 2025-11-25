@@ -72,12 +72,6 @@
                   <el-dropdown-item :command="{ action: 'view', data: openDay }">
                     <el-icon><View /></el-icon>查看详情
                   </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'copy', data: openDay }">
-                    <el-icon><CopyDocument /></el-icon>复制活动
-                  </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'export', data: openDay }">
-                    <el-icon><Download /></el-icon>导出数据
-                  </el-dropdown-item>
                   <el-dropdown-item :command="{ action: 'status', data: openDay }" divided>
                     <el-icon><Switch /></el-icon>状态切换
                   </el-dropdown-item>
@@ -91,7 +85,7 @@
         </div>
 
         <!-- 参与学院信息 -->
-        <div class="colleges-section">
+        <div class="colleges-section" v-if="openDay.status !== 'upcoming'">
           <div class="section-title">
             <el-icon><OfficeBuilding /></el-icon>
             参与学院 ({{ openDay.colleges?.length || 0 }})
@@ -244,49 +238,12 @@
         <el-form-item label="活动时间" prop="dateRange">
           <el-date-picker
             v-model="form.dateRange"
-            type="daterange"
+            type="datetimerange"
             range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="活动地点" prop="location">
-          <el-input
-            v-model="form.location"
-            placeholder="请输入活动地点"
-          />
-        </el-form-item>
-
-        <el-form-item label="预计人数" prop="expectedVisitors">
-          <el-input-number
-            v-model="form.expectedVisitors"
-            :min="10"
-            :max="10000"
-            :step="10"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="活动容量" prop="capacity">
-          <el-input-number
-            v-model="form.capacity"
-            :min="10"
-            :max="10000"
-            :step="10"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="已报名人数" prop="registeredCount">
-          <el-input-number
-            v-model="form.registeredCount"
-            :min="0"
-            :max="form.capacity"
-            :step="1"
+            start-placeholder="开始日期时间"
+            end-placeholder="结束日期时间"
+            format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DD HH:mm:ss"
             style="width: 100%"
           />
         </el-form-item>
@@ -465,7 +422,7 @@ import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
-  View, CopyDocument, Download, Switch
+  View, Switch
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
