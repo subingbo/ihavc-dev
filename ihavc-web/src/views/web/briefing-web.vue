@@ -687,16 +687,16 @@ filter
 .school-header {
     display: flex;
     align-items: center;
-    padding: 20px;
+    padding: 16px;
     border-bottom: 1px solid #f0f0f0;
 }
 
 .school-logo {
-    width: 60px;
-    height: 60px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     overflow: hidden;
-    margin-right: 16px;
+    margin-right: 14px;
     flex-shrink: 0;
     border: 2px solid #f0f0f0;
 }
@@ -713,11 +713,11 @@ filter
 }
 
 .school-name {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
     color: #262626;
-    margin: 0 0 8px 0;
-    line-height: 1.3;
+    margin: 0 0 6px 0;
+    line-height: 1.2;
 }
 
 .school-attributes {
@@ -767,7 +767,7 @@ filter
 
 
 .stream-info {
-    padding: 16px;
+    padding: 12px 16px;
 }
 
 .stream-institution {
@@ -779,20 +779,21 @@ filter
 }
 
 .stream-sessions {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .sessions-count {
     font-size: 16px;
     color: #ff6600;
     font-weight: 600;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .sessions-status {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .status-item {
@@ -802,8 +803,8 @@ filter
 }
 
 .status-dot {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     flex-shrink: 0;
 }
@@ -825,8 +826,9 @@ filter
 
 .status-text {
     color: #666;
-    font-size: 13px;
-    line-height: 1.3;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .stream-detail-link {

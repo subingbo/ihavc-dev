@@ -188,7 +188,7 @@
 
       <!-- 宣讲安排卡片 -->
       <div class="lecture-card">
-        <h2 class="card-title">咨询会安排</h2>
+        <h2 class="card-title">参加咨询会的高校</h2>
 
         <!-- 筛选条件 -->
         <!-- <div class="filter-section">

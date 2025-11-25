@@ -1080,6 +1080,69 @@ onMounted(() => {
   }
 }
 
+/* Element Plus 组件样式优化 */
+:deep(.el-input__wrapper) {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  transition: all 0.2s ease;
+  background: #fafafa;
+}
+
+:deep(.el-input__wrapper:hover) {
+  border-color: #FF7800;
+  background: white;
+}
+
+:deep(.el-input__wrapper.is-focus) {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.2);
+  background: white;
+}
+
+/* 搜索按钮橙色主题样式 */
+:deep(.search-button) {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+:deep(.search-button:hover) {
+  background: linear-gradient(135deg, #E65C00, #FF7800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
+}
+
+:deep(.search-button:active) {
+  transform: translateY(0);
+  background: linear-gradient(135deg, #D95200, #E65C00);
+}
+
+:deep(.search-button:focus) {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 120, 0, 0.3), 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+/* 搜索框图标样式优化 */
+:deep(.search-input .el-input__prefix) {
+  color: #999;
+}
+
+:deep(.search-input.is-focus .el-input__prefix) {
+  color: #FF7800;
+}
+
+:deep(.el-input__inner) {
+  font-size: 14px;
+  color: #333;
+}
+
+:deep(.el-input__inner::placeholder) {
+  color: #bfbfbf;
+}
+
 @media (max-width: 480px) {
   .page-title {
     font-size: 24px;
