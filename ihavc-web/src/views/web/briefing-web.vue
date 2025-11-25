@@ -1,7 +1,7 @@
 <template>
   <div class="briefing-container">
     <!-- 顶部Tab栏 -->
-    <div class="top-tabs">
+    <!-- <div class="top-tabs">
       <div class="tabs-container">
         <div
           v-for="tab in topTabs"
@@ -12,7 +12,7 @@
           {{ tab.name }}
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- 分类导航 -->
     <div class="category-nav">
@@ -29,6 +29,7 @@
           :other-tags="otherTags"
           :show-date-filter="true"
           :show-search="true"
+          :is-briefing-page="true"
         />
       </div>
     </div>
