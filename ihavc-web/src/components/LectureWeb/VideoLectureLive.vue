@@ -24,6 +24,15 @@
             <!-- <span class="subtitle">{{ lectureData.universityName }}</span> -->
             <!-- <span class="viewers">{{ viewerCount }}人观看</span> -->
           </div>
+          <!-- 主讲教师信息 -->
+          <div class="speaker-info-inline" v-if="selectedTeacher">
+            <div class="speaker-basic-info">
+              <span class="speaker-label">主讲教师：</span>
+              <span class="speaker-name">{{ selectedTeacher.name }}</span>
+              <!-- <span class="speaker-title">{{ selectedTeacher.title }}</span>
+              <span class="speaker-department">{{ selectedTeacher.department }}</span> -->
+            </div>
+          </div>
         </div>
       </div>
 
@@ -67,87 +76,98 @@
         <!-- 视频播放区域 -->
         <div class="video-section">
           <div class="video-container">
-            <!-- 模拟视频播放器 -->
-            <div class="video-player" :class="{ 'live-active': isLive }">
-              <!-- 视频背景或封面 -->
-              <div class="video-background">
-                <img v-if="!isLive" :src="lectureData.coverImage || defaultCover" :alt="lectureData.title" />
-              </div>
-
-              <!-- 播放控制按钮 -->
-              <!-- <div class="video-controls">
-                <button v-if="!isLive && !isQueued" class="play-button" @click="startLive">
-                  <el-icon><VideoPlay /></el-icon>
-                  <span>立即观看</span>
-                </button>
-                <button v-else-if="!isLive && isQueued" class="queue-button" @click="leaveQueue">
-                  <div class="queue-info">
-                    <span class="queue-text">排队中...</span>
-                    <span class="queue-position">前面还有 {{ queueCount }} 人</span>
+            <!-- 分屏播放器 -->
+            <div class="split-video-player">
+              <!-- 教师视频播放器 -->
+              <div class="video-player teacher-player" :class="{ 'live-active': isLive }">
+                <div class="video-label">教师影像</div>
+                <!-- 视频背景或封面 -->
+                <div class="video-background">
+                  <div v-if="!isLive" class="teacher-video-placeholder">
+                    <div class="placeholder-icon">
+                      <svg viewBox="0 0 1024 1024" width="48" height="48">
+                        <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" fill="#FF7800"/>
+                        <path d="M408.3 324.9c-9.9-5.9-21.8-5.9-31.7 0-9.9 5.9-16 16.6-16 28.2v316c0 11.6 6.1 22.3 16 28.2 9.9 5.9 21.8 5.9 31.7 0l264.3-157.9c9.9-5.9 16-16.6 16-28.2s-6.1-22.3-16-28.2L408.3 324.9z" fill="#FF7800"/>
+                      </svg>
+                    </div>
+                    <span>等待教师开启摄像头</span>
                   </div>
-                  <div class="leave-queue-btn">退出排队</div>
-                </button>
-                <div v-else class="live-indicator">
-                  <div class="live-dot"></div>
-                  <span>直播中</span>
-                  <button class="quality-btn" @click="showQualityPanel = !showQualityPanel">
-                    <span>超清</span>
-                    <el-icon><ArrowDown /></el-icon>
-                  </button>
+                  <img v-else :src="lectureData.coverImage || defaultCover" :alt="lectureData.title" />
                 </div>
-              </div> -->
 
-              <!-- 排队人数显示 -->
-              <!-- <div class="queue-count" v-if="!isLive && queueCount > 0">
-                <el-icon><User /></el-icon>
-                <span>{{ queueCount }} 人排队</span>
-              </div> -->
-
-              <!-- 观看人数浮动显示 -->
-              <div class="viewer-count" v-if="isLive">
-                <el-icon><User /></el-icon>
-                <span>{{ formatNumber(viewerCount) }}</span>
+                <!-- 观看人数浮动显示 -->
+                <div class="viewer-count" v-if="isLive">
+                  <el-icon><User /></el-icon>
+                  <span>{{ formatNumber(viewerCount) }}</span>
+                </div>
               </div>
 
-              <!-- 全屏按钮 -->
-              <button class="fullscreen-btn" @click="toggleFullscreen">
-                <el-icon><FullScreen /></el-icon>
-              </button>
-
-              <!-- 播放器控制按钮组 -->
-              <div class="player-controls">
-                <button class="control-btn microphone-btn" @click="toggleMicrophone" :class="{ active: isMicrophoneOn }">
-                  <el-icon><Microphone /></el-icon>
-                  <span>{{ isMicrophoneOn ? '关闭麦克风' : '开启麦克风' }}</span>
-                </button>
-                <button class="control-btn camera-btn" @click="toggleCamera" :class="{ active: isCameraOn }">
-                  <el-icon><VideoCameraFilled /></el-icon>
-                  <span>{{ isCameraOn ? '关闭摄像头' : '开启摄像头' }}</span>
-                </button>
-                <button class="control-btn message-btn" @click="toggleMessageInput" :class="{ active: showMessagePopup }">
-                  <el-icon><ChatDotRound /></el-icon>
-                  <span>{{ showMessagePopup ? '取消发送' : '发送消息' }}</span>
-                </button>
-              </div>
-
-              <!-- 弹幕发送输入框 -->
-              <div v-if="showMessagePopup" class="message-popup">
-                <div class="message-input-wrapper">
-                  <input
-                    v-model="danmuMessage"
-                    ref="danmuInput"
-                    class="danmu-input"
-                    placeholder="发送信息..."
-                    @keydown.enter="sendDanmu"
-                    @keydown.esc="hideMessageInput"
-                    maxlength="50"
-                  />
-                  <div class="message-input-actions">
-                    <span class="char-count">{{ danmuMessage.length }}/50</span>
-                    <button class="danmu-send-btn" @click="sendDanmu" :disabled="!danmuMessage.trim()">
-                      发送
-                    </button>
+              <!-- 用户视频播放器 -->
+              <div class="video-player user-player" :class="{ 'live-active': isLive && isCameraOn }">
+                <div class="video-label">我的影像</div>
+                <!-- 视频背景或封面 -->
+                <div class="video-background">
+                  <div v-if="!isCameraOn" class="user-video-placeholder">
+                    <div class="placeholder-icon">
+                      <svg viewBox="0 0 1024 1024" width="32" height="32">
+                        <path d="M912 352H816V240c0-70.7-57.3-128-128-128H336c-70.7 0-128 57.3-128 128v112H112c-17.7 0-32 14.3-32 32v448c0 17.7 14.3 32 32 32h800c17.7 0 32-14.3 32-32V384c0-17.7-14.3-32-32-32zM688 240c35.3 0 64 28.7 64 64v48H560v-48c0-35.3 28.7-64 64-64h64zm-352 0h64c35.3 0 64 28.7 64 64v48H272v-48c0-35.3 28.7-64 64-64z" fill="#999"/>
+                        <circle cx="512" cy="640" r="80" fill="#999"/>
+                      </svg>
+                    </div>
+                    <span>摄像头未开启</span>
                   </div>
+                  <div v-else class="user-video-active">
+                    <div class="placeholder-icon">
+                      <svg viewBox="0 0 1024 1024" width="32" height="32">
+                        <path d="M912 352H816V240c0-70.7-57.3-128-128-128H336c-70.7 0-128 57.3-128 128v112H112c-17.7 0-32 14.3-32 32v448c0 17.7 14.3 32 32 32h800c17.7 0 32-14.3 32-32V384c0-17.7-14.3-32-32-32zM688 240c35.3 0 64 28.7 64 64v48H560v-48c0-35.3 28.7-64 64-64h64zm-352 0h64c35.3 0 64 28.7 64 64v48H272v-48c0-35.3 28.7-64 64-64z" fill="#52C41A"/>
+                        <circle cx="512" cy="640" r="80" fill="#52C41A"/>
+                        <path d="M736 560c-8.8 0-16 7.2-16 16v160c0 8.8 7.2 16 16 16s16-7.2 16-16V576c0-8.8-7.2-16-16-16z" fill="#52C41A"/>
+                      </svg>
+                    </div>
+                    <span>摄像头已开启</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 播放器控制按钮组 -->
+            <div class="player-controls">
+              <button class="control-btn microphone-btn" @click="toggleMicrophone" :class="{ active: isMicrophoneOn }">
+                <el-icon><Microphone /></el-icon>
+                <span>{{ isMicrophoneOn ? '关闭麦克风' : '开启麦克风' }}</span>
+              </button>
+              <button class="control-btn camera-btn" @click="toggleCamera" :class="{ active: isCameraOn }">
+                <el-icon><VideoCameraFilled /></el-icon>
+                <span>{{ isCameraOn ? '关闭摄像头' : '开启摄像头' }}</span>
+              </button>
+              <button class="control-btn message-btn" @click="toggleMessageInput" :class="{ active: showMessagePopup }">
+                <el-icon><ChatDotRound /></el-icon>
+                <span>{{ showMessagePopup ? '取消发送' : '发送消息' }}</span>
+              </button>
+              <!-- 全屏按钮 -->
+              <button class="control-btn fullscreen-btn" @click="toggleFullscreen">
+                <el-icon><FullScreen /></el-icon>
+                <span>全屏</span>
+              </button>
+            </div>
+
+            <!-- 弹幕发送输入框 -->
+            <div v-if="showMessagePopup" class="message-popup">
+              <div class="message-input-wrapper">
+                <input
+                  v-model="danmuMessage"
+                  ref="danmuInput"
+                  class="danmu-input"
+                  placeholder="发送信息..."
+                  @keydown.enter="sendDanmu"
+                  @keydown.esc="hideMessageInput"
+                  maxlength="50"
+                />
+                <div class="message-input-actions">
+                  <span class="char-count">{{ danmuMessage.length }}/50</span>
+                  <button class="danmu-send-btn" @click="sendDanmu" :disabled="!danmuMessage.trim()">
+                    发送
+                  </button>
                 </div>
               </div>
             </div>
@@ -190,50 +210,6 @@
 
         <!-- 互动区域 -->
         <div class="interaction-section">
-          <!-- 老师列表 -->
-          <div class="teacher-list">
-            <div class="teacher-list-header">
-              <h3>老师列表</h3>
-              <div class="teacher-count">{{ onlineTeachers.length }} 人在线</div>
-            </div>
-            <div class="teacher-list-content">
-              <div
-                v-for="teacher in onlineTeachers"
-                :key="teacher.id"
-                class="teacher-item"
-                :class="{ active: selectedTeacher?.id === teacher.id }"
-                @click="selectTeacher(teacher)"
-              >
-                <div class="teacher-avatar">
-                  <el-avatar :size="40" :src="teacher.avatar">
-                    {{ teacher.name ? teacher.name.charAt(0) : '老' }}
-                  </el-avatar>
-                  <div class="teacher-status" :class="teacher.status"></div>
-                </div>
-                <div class="teacher-info">
-                  <div class="teacher-name">{{ teacher.name }}</div>
-                  <div class="teacher-title">{{ teacher.title }}</div>
-                  <div class="teacher-status-text" :class="teacher.status">
-                    {{ getStatusText(teacher.status) }}
-                  </div>
-                </div>
-                <div class="teacher-queue-section">
-                  <button
-                    class="teacher-queue-btn"
-                    :class="{ 'in-queue': userQueues.has(teacher.id) }"
-                    @click.stop="toggleTeacherQueue(teacher)"
-                  >
-                    <el-icon><User /></el-icon>
-                    <span class="queue-text">排队</span>
-                  </button>
-                  <div class="queue-count-display">
-                    {{ getQueueDisplayText(teacher) }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- 聊天评论区 -->
           <div class="chat-section">
             <div class="chat-header">
@@ -683,33 +659,47 @@
 
       <!-- 右侧边栏容器 -->
       <div class="right-sidebar">
-        <!-- 主讲老师板块 -->
-        <div class="speaker-card">
-          <div class="speaker-header">
-            <h4>当前主讲老师</h4>
+        <!-- 教师列表板块 -->
+        <div class="teacher-list-sidebar">
+          <div class="teacher-list-header">
+            <h4>教师列表</h4>
+            <div class="teacher-count">{{ onlineTeachers.length }} 人在线</div>
           </div>
-          <div class="speaker-content" v-if="selectedTeacher">
-            <div class="speaker-compact">
-              <div class="speaker-avatar-small">
-                <el-avatar :size="48" :src="selectedTeacher.avatar">
-                  {{ selectedTeacher.name ? selectedTeacher.name.charAt(0) : '老' }}
+          <div class="teacher-list-content">
+            <div
+              v-for="teacher in onlineTeachers"
+              :key="teacher.id"
+              class="teacher-item"
+              :class="{ active: selectedTeacher?.id === teacher.id }"
+              @click="selectTeacher(teacher)"
+            >
+              <div class="teacher-avatar">
+                <el-avatar :size="36" :src="teacher.avatar">
+                  {{ teacher.name ? teacher.name.charAt(0) : '老' }}
                 </el-avatar>
-                <div class="speaker-status-small" :class="selectedTeacher.status"></div>
+                <div class="teacher-status" :class="teacher.status"></div>
               </div>
-              <div class="speaker-info-compact">
-                <div class="speaker-name-small">{{ selectedTeacher.name }}</div>
-                <div class="speaker-title-small">{{ selectedTeacher.title }}</div>
-                <div class="speaker-department-small">{{ selectedTeacher.department }}</div>
+              <div class="teacher-info">
+                <div class="teacher-name">{{ teacher.name }}</div>
+                <div class="teacher-title">{{ teacher.title }}</div>
+                <div class="teacher-status-text" :class="teacher.status">
+                  {{ getStatusText(teacher.status) }}
+                </div>
               </div>
-              <div class="speaker-actions-compact">
-                <button class="action-btn-small" @click="toggleTeacherQueue(selectedTeacher)" title="排队">
+              <div class="teacher-queue-section">
+                <button
+                  class="teacher-queue-btn"
+                  :class="{ 'in-queue': userQueues.has(teacher.id) }"
+                  @click.stop="toggleTeacherQueue(teacher)"
+                >
                   <el-icon><User /></el-icon>
+                  <span class="queue-text">排队</span>
                 </button>
+                <div class="queue-count-display">
+                  {{ getQueueDisplayText(teacher) }}
+                </div>
               </div>
             </div>
-          </div>
-          <div class="no-speaker-compact" v-else>
-            <div class="no-speaker-text">请从左侧选择主讲老师</div>
           </div>
         </div>
 
@@ -1781,6 +1771,45 @@ onUnmounted(() => {
   box-shadow: 0 2px 12px rgba(255, 120, 0, 0.15);
 }
 
+.title-content {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+}
+
+.speaker-info-inline {
+  display: flex;
+  align-items: center;
+}
+
+.speaker-basic-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.speaker-label {
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+.speaker-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.speaker-title {
+  opacity: 0.95;
+  font-size: 13px;
+}
+
+.speaker-department {
+  opacity: 0.9;
+  font-size: 13px;
+}
+
 /* Tab栏样式 */
 .lecture-tabs {
   background: white;
@@ -1945,6 +1974,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-height: 0;
   transition: margin-top 0.3s ease;
 }
 
@@ -1954,6 +1984,14 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  flex: 1;
+  min-height: 0;
+}
+
+.video-content {
+  display: flex;
+  gap: 20px;
+  width: 100%;
 }
 
 /* 在线对话宣讲样式 */
@@ -2611,8 +2649,9 @@ onUnmounted(() => {
 
 /* 视频区域 */
 .video-section {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
 .video-container {
@@ -2623,11 +2662,91 @@ onUnmounted(() => {
   box-shadow: 0 8px 32px rgba(0,0,0,0.12);
 }
 
+/* 分屏播放器样式 */
+.split-video-player {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  height: 240px; /* 固定高度 */
+  min-height: 0;
+}
+
 .video-player {
   position: relative;
-  width: 100%;
-  padding-bottom: 56.25%; /* 16:9 宽高比 */
+  flex: 1;
   background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* 教师播放器 */
+.teacher-player {
+  flex: 1.5; /* 教师播放器稍大一些 */
+}
+
+/* 用户播放器 */
+.user-player {
+  flex: 1;
+}
+
+.video-label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.user-video-placeholder,
+.teacher-video-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+}
+
+.teacher-video-placeholder {
+  color: #FF7800;
+  font-size: 14px;
+  /* background: linear-gradient(135deg, #FFF7E6, #FFE4CC); */
+}
+
+.teacher-video-placeholder .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.user-video-placeholder {
+  color: #666;
+  font-size: 14px;
+  /* background: linear-gradient(135deg, #F8F9FA, #E9ECEF); */
+}
+
+.user-video-placeholder .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.user-video-active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+  color: #52C41A;
+  font-size: 14px;
+  background: linear-gradient(135deg, #F6FFED, #D9F7BE);
+}
+
+.user-video-active .placeholder-icon {
+  margin-bottom: 8px;
 }
 
 .video-background {
@@ -2729,12 +2848,12 @@ onUnmounted(() => {
 
 /* 播放器控制按钮组 */
 .player-controls {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
   display: flex;
   gap: 12px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.8);
   z-index: 10;
+  flex-wrap: wrap;
 }
 
 .control-btn {
@@ -3247,10 +3366,7 @@ onUnmounted(() => {
 
 /* 互动区域 */
 .interaction-section {
-  display: flex;
-  gap: 20px;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
 }
 
 /* 老师列表样式 */
@@ -3479,19 +3595,166 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-
-.chat-section {
-  flex: 1;
+/* 侧边栏教师列表样式 */
+.teacher-list-sidebar {
+  width: 100%;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   display: flex;
   flex-direction: column;
-  height: 600px;
-  min-width: 0; /* 确保聊天区域可以缩小 */
+  max-height: 400px;
+  margin-bottom: 16px;
+}
+
+.teacher-list-sidebar .teacher-list-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #F0F0F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FAFAFA;
+  border-radius: 8px 8px 0 0;
+}
+
+.teacher-list-sidebar .teacher-list-header h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.teacher-list-sidebar .teacher-list-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.teacher-list-sidebar .teacher-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 4px;
+}
+
+.teacher-list-sidebar .teacher-item:hover {
+  background: #F5F5F7;
+}
+
+.teacher-list-sidebar .teacher-item.active {
+  background: #FFF7E6;
+  border: 1px solid #FFB366;
+}
+
+.teacher-list-sidebar .teacher-avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.teacher-list-sidebar .teacher-avatar .el-avatar {
+  border: 2px solid #F0F0F0;
+  transition: border-color 0.2s ease;
+}
+
+.teacher-list-sidebar .teacher-item.active .teacher-avatar .el-avatar {
+  border-color: #FF7800;
+}
+
+.teacher-list-sidebar .teacher-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-list-sidebar .teacher-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teacher-list-sidebar .teacher-title {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teacher-list-sidebar .teacher-status-text {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 4px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.teacher-list-sidebar .teacher-queue-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.teacher-list-sidebar .teacher-queue-btn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #FF7800;
+  color: white;
+  font-size: 10px;
+  font-weight: 500;
+  min-width: 40px;
+  justify-content: center;
+}
+
+.teacher-list-sidebar .teacher-queue-btn:hover {
+  background: #e55a00;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 4px rgba(255, 120, 0, 0.3);
+}
+
+.teacher-list-sidebar .teacher-queue-btn.in-queue {
+  background: #52C41A;
+}
+
+.teacher-list-sidebar .teacher-queue-btn.in-queue:hover {
+  background: #389e0d;
+  box-shadow: 0 1px 4px rgba(82, 196, 26, 0.3);
+}
+
+.teacher-list-sidebar .queue-count-display {
+  font-size: 10px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.chat-section {
+  width: 100%;
+  height: 500px; /* 简单固定高度 */
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
 }
 
 .chat-header {
+  height: 50px; /* 固定头部高度 */
   padding: 16px;
   border-bottom: 1px solid #F0F0F0;
   display: flex;
@@ -3531,10 +3794,10 @@ onUnmounted(() => {
 }
 
 .chat-messages {
-  flex: 1;
+  height: 350px; /* 固定消息区域高度 */
   padding: 16px;
-  overflow-y: auto;
-  scroll-behavior: smooth;
+  overflow-y: scroll; /* 强制滚动 */
+  border-bottom: 1px solid #F0F0F0;
 }
 
 .chat-message {
@@ -3591,8 +3854,9 @@ onUnmounted(() => {
 
 /* 输入区域 */
 .chat-input-area {
+  height: 100px; /* 固定输入区域高度 */
   padding: 16px;
-  border-top: 1px solid #F0F0F0;
+  background: white;
 }
 
 .emoji-panel {
@@ -3864,11 +4128,10 @@ onUnmounted(() => {
 .top-content-area {
   display: flex;
   gap: 24px;
-  /* max-width: 100%; */
   width: 100%;
   margin: 24px auto;
-  /* padding: 0 20px; */
-  min-height: calc(100vh - 180px);
+  height: calc(100vh - 180px);
+  min-height: 600px;
   align-items: stretch;
 }
 
@@ -3878,6 +4141,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  height: 100%;
 }
 
 /* 右侧边栏容器 */
@@ -3887,6 +4151,8 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 16px;
   flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
 }
 
 /* 主讲老师板块样式 */
