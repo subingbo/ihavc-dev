@@ -153,7 +153,7 @@
 
       <!-- 学院展示卡片 -->
       <div class="college-card">
-        <h2 class="card-title">学院展示</h2>
+        <h2 class="card-title">参加开放日的学院</h2>
 
         <!-- 搜索框 -->
         <div class="search-section">
@@ -296,7 +296,7 @@ const universityTags = computed(() => currentUniversityData.value.tags || [])
 
 // 场次分组计算属性
 const groupedSessions = computed(() => {
-  const sessions = currentUniversityData.value.openDaySessions || currentUniversityData.value.openDays || []
+  const sessions = currentUniversityData.value.openDays || currentUniversityData.value.openDaySessions || []
   const groups = {
     ongoing: [],
     upcoming: [],
@@ -322,19 +322,31 @@ const groupedSessions = computed(() => {
 
 // 当前场次学院计算属性
 const currentSessionColleges = computed(() => {
+  const allColleges = currentUniversityData.value.colleges || []
+
   if (!currentSession.value) {
     // 如果没有选择场次，显示所有学院
-    return currentUniversityData.value.colleges || []
+    return allColleges
   }
 
-  // 返回当前场次的学院列表
-  return currentSession.value.colleges || currentSession.value.participants || []
+  // 获取当前场次参与的学院ID列表
+  const participatingCollegeIds = currentSession.value.participatingColleges || []
+
+  if (participatingCollegeIds.length === 0) {
+    // 如果场次没有指定参与学院，显示所有学院
+    return allColleges
+  }
+
+  // 只返回参与当前场次的学院
+  return allColleges.filter(college =>
+    participatingCollegeIds.includes(college.id)
+  )
 })
 
 const displayedColleges = computed(() => {
   const colleges = currentSessionColleges.value
 
-  if (!colleges) return []
+  if (!colleges || colleges.length === 0) return []
 
   let filteredColleges = colleges
 
@@ -342,17 +354,18 @@ const displayedColleges = computed(() => {
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
     filteredColleges = filteredColleges.filter(college =>
-      college.name.toLowerCase().includes(keyword) ||
-      college.majorDirection.toLowerCase().includes(keyword) ||
-      college.topMajors.toLowerCase().includes(keyword)
+      (college.name && college.name.toLowerCase().includes(keyword)) ||
+      (college.majorDirection && college.majorDirection.toLowerCase().includes(keyword)) ||
+      (college.topMajors && college.topMajors.toLowerCase().includes(keyword))
     )
   }
 
+  // 注释掉过于严格的过滤条件，直接返回所有学院
   // 只显示有开放日活动的学院
-  filteredColleges = filteredColleges.filter(college =>
-    (college.openDaySessions && college.openDaySessions.length > 0) ||
-    (college.liveSessions && college.liveSessions.length > 0)
-  )
+  // filteredColleges = filteredColleges.filter(college =>
+  //   (college.openDaySessions && college.openDaySessions.length > 0) ||
+  //   (college.liveSessions && college.liveSessions.length > 0)
+  // )
 
   return filteredColleges
 })
@@ -388,11 +401,57 @@ const handleSearch = () => {
 }
 
 const getLiveSession = (college) => {
-  // 优先查找开放日场次，如果没有则查找直播场次
-  return (
-    (college.openDaySessions && college.openDaySessions.length > 0 ? college.openDaySessions[0] : null) ||
-    (college.liveSessions && college.liveSessions.length > 0 ? college.liveSessions[0] : null)
-  )
+  // 根据当前选中的场次状态来确定学院活动状态
+
+  if (!currentSession.value) {
+    // 如果没有选中场次，查找学院的所有活动
+    const liveSession = (college.liveSessions && college.liveSessions.length > 0)
+      ? college.liveSessions[0]
+      : null
+    const chatSession = (college.chatSessions && college.chatSessions.length > 0)
+      ? college.chatSessions[0]
+      : null
+    return liveSession || chatSession
+  }
+
+  // 根据当前场次状态创建虚拟会话信息
+  const sessionStatus = currentSession.value.status
+  const sessionDate = currentSession.value.date
+
+  // 检查学院是否有对应日期的活动
+  const liveSession = college.liveSessions && college.liveSessions.find(session => {
+    return session.time && session.time.includes(sessionDate.replace(/年|月|日/g, ''))
+  })
+
+  const chatSession = college.chatSessions && college.chatSessions.find(session => {
+    return session.time && session.time.includes(sessionDate.replace(/年|月|日/g, ''))
+  })
+
+  if (liveSession) return liveSession
+  if (chatSession) return chatSession
+
+  // 如果没有找到具体活动，根据场次状态返回通用信息
+  if (sessionStatus === '正在进行') {
+    return {
+      id: `session_${college.id}`,
+      title: `${college.name}开放日活动`,
+      time: currentSession.value.time,
+      status: '在线',
+      statusClass: 'online',
+      description: `${currentSession.value.title}期间，${college.name}将有专场活动。`
+    }
+  } else if (sessionStatus === '即将开始') {
+    return {
+      id: `session_${college.id}`,
+      title: `${college.name}开放日活动`,
+      time: currentSession.value.time,
+      status: '即将开始',
+      statusClass: 'upcoming',
+      description: `${currentSession.value.title}期间，${college.name}将举办专场活动。`
+    }
+  }
+
+  return null
 }
 
 const goToLive = (session) => {
@@ -412,8 +471,14 @@ const goToLive = (session) => {
 
 // 场次切换方法
 const switchToSession = (session) => {
-  selectedSession.value = session.sessionId
+  selectedSession.value = session.sessionId || session.id
   currentSession.value = session
+
+  // 调试信息
+  console.log('切换到场次:', session)
+  console.log('场次参与学院IDs:', session.participatingColleges)
+  console.log('当前显示学院数量:', currentSessionColleges.value ? currentSessionColleges.value.length : 0)
+  console.log('显示的学院列表:', currentSessionColleges.value)
 }
 
 // 显示所有场次

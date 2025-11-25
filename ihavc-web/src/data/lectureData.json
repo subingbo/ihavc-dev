@@ -595,6 +595,28 @@
       ],
       "openDays": [
         {
+          "id": 1,
+          "title": "北京大学春季开放日",
+          "date": "2024年3月15日",
+          "time": "09:00-16:00",
+          "status": "已结束",
+          "deadline": "2024年3月12日 23:59",
+          "targetAudience": "高中生及家长",
+          "location": "北京市海淀区颐和园路5号北京大学校园",
+          "description": "北京大学2024年春季校园开放日，带您领略百年名校风采，参观校园设施，了解专业设置和招生政策。",
+          "highlights": [
+            "校园参观",
+            "专业介绍",
+            "招生政策解读",
+            "在校生经验分享",
+            "实验室开放"
+          ],
+          "capacity": "500人",
+          "registeredCount": 487,
+          "contact": "招生办公室 010-62752001",
+          "participatingColleges": [201, 202, 203]
+        },
+        {
           "id": 2,
           "title": "北京大学校园开放日",
           "date": "2024年5月18日",
@@ -613,7 +635,8 @@
           ],
           "capacity": "500人",
           "registeredCount": 387,
-          "contact": "招生办公室 010-62752001"
+          "contact": "招生办公室 010-62752001",
+          "participatingColleges": [201, 202, 204, 205]
         },
         {
           "id": 8,
@@ -634,7 +657,8 @@
           ],
           "capacity": "300人",
           "registeredCount": 156,
-          "contact": "国际部 010-62752002"
+          "contact": "国际部 010-62752002",
+          "participatingColleges": [203, 206, 207]
         }
       ],
       "colleges": [

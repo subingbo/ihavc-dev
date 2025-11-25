@@ -1,5 +1,27 @@
 <template>
   <div class="filter-section">
+    <!-- 搜索框 -->
+    <div v-if="showSearch" class="filter-item">
+      <span class="filter-label">关键词搜索:</span>
+      <div class="search-container">
+        <el-input
+          :model-value="modelValue.searchKeyword"
+          @update:model-value="(val) => updateFilter('searchKeyword', val)"
+          placeholder="请输入关键词搜索..."
+          class="search-input"
+          clearable
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+        <el-button type="primary" class="search-button" @click="handleSearch">
+          <el-icon><Search /></el-icon>
+          搜索
+        </el-button>
+      </div>
+    </div>
+
     <!-- 院校所属 -->
     <div class="filter-item">
       <span class="filter-label">院校所属:</span>
@@ -177,7 +199,7 @@
 
     <!-- 举办时间筛选（可选） -->
     <div v-if="showDateFilter" class="filter-item">
-      <span class="filter-label">举办时间:</span>
+      <span class="filter-label">{{ isBriefingPage ? '直播时间:' : '举办时间:' }}</span>
       <div class="filter-options">
         <div class="date-range-picker">
           <el-date-picker
@@ -225,7 +247,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Close } from '@element-plus/icons-vue'
+import { Close, Search } from '@element-plus/icons-vue'
 
 // Props
 const props = defineProps({
@@ -233,6 +255,7 @@ const props = defineProps({
     type: Object,
     required: true,
     default: () => ({
+      searchKeyword: '',
       province: '全部',
       type: '全部',
       schoolType: '全部',
@@ -282,15 +305,31 @@ const props = defineProps({
   showDateFilter: {
     type: Boolean,
     default: false
+  },
+  showSearch: {
+    type: Boolean,
+    default: false
+  },
+  isBriefingPage: {
+    type: Boolean,
+    default: false
   }
 })
 
 // Emits
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'search'])
 
 // 计算属性
 const activeFilters = computed(() => {
   const filters = []
+
+  if (props.modelValue.searchKeyword) {
+    filters.push({
+      type: 'searchKeyword',
+      value: props.modelValue.searchKeyword,
+      text: `关键词: ${props.modelValue.searchKeyword}`
+    })
+  }
 
   if (props.modelValue.province !== '全部') {
     filters.push({
@@ -383,13 +422,14 @@ const updateFilter = (type, value) => {
 const removeFilter = (type) => {
   const newFilters = {
     ...props.modelValue,
-    [type]: type === 'startTime' || type === 'endTime' ? '' : '全部'
+    [type]: type === 'startTime' || type === 'endTime' || type === 'searchKeyword' ? '' : '全部'
   }
   emit('update:modelValue', newFilters)
 }
 
 const clearAllFilters = () => {
   const newFilters = {
+    searchKeyword: '',
     province: '全部',
     type: '全部',
     schoolType: '全部',
@@ -401,6 +441,10 @@ const clearAllFilters = () => {
     endTime: ''
   }
   emit('update:modelValue', newFilters)
+}
+
+const handleSearch = () => {
+  emit('search', props.modelValue.searchKeyword)
 }
 </script>
 
@@ -431,6 +475,23 @@ const clearAllFilters = () => {
   gap: 12px;
   align-items: center;
   flex: 1;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: 500px;
+}
+
+.search-input {
+  flex: 1;
+}
+
+.search-button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-option {
@@ -528,6 +589,41 @@ const clearAllFilters = () => {
   border-color: #FF7800;
   box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.2);
   background: white;
+}
+
+/* 搜索按钮橙色主题样式 */
+:deep(.search-button) {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+:deep(.search-button:hover) {
+  background: linear-gradient(135deg, #E65C00, #FF7800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
+}
+
+:deep(.search-button:active) {
+  transform: translateY(0);
+  background: linear-gradient(135deg, #D95200, #E65C00);
+}
+
+:deep(.search-button:focus) {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 120, 0, 0.3), 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+/* 搜索框图标样式优化 */
+:deep(.search-input .el-input__prefix) {
+  color: #999;
+}
+
+:deep(.search-input.is-focus .el-input__prefix) {
+  color: #FF7800;
 }
 
 :deep(.el-input__inner) {

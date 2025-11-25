@@ -141,6 +141,21 @@
 
       <!-- 右侧主要内容区 -->
       <div class="right-section">
+        <!-- 直播信息区域 -->
+        <div class="stream-info">
+          <h1 class="stream-title">{{ streamData.title }}</h1>
+          <div class="stream-meta">
+            <span class="stream-time">开播时间: {{ streamData.startTime }}</span>
+          </div>
+
+          <!-- 直播介绍 -->
+          <div class="stream-description">
+            <div class="description-content">
+              <p>{{ streamData.description || streamData.institution + '为您提供精彩的招生宣讲直播内容，包括专业介绍、招生政策解读、答疑解惑等环节。' }}</p>
+            </div>
+          </div>
+        </div>
+
         <!-- 播放器区域 -->
         <div class="player-container" :class="{ 'fullscreen': isFullscreen }">
           <div class="video-player">
@@ -181,52 +196,6 @@
               </button>
             </div>
           </div>
-        </div>
-
-        <!-- 直播信息区域 -->
-        <div class="stream-info">
-          <h1 class="stream-title">{{ streamData.title }}</h1>
-          <div class="stream-meta">
-            <span class="institution-tag">{{ streamData.institution }}</span>
-            <span class="stream-time">开播时间: {{ streamData.startTime }}</span>
-          </div>
-          <div class="stream-stats">
-            <div class="stat-item">
-              <span class="stat-number">{{ formatNumber(streamData.viewers) }}</span>
-              <span class="stat-label">观看人数</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">{{ formatNumber(streamData.likes || '12.3万') }}</span>
-              <span class="stat-label">点赞数</span>
-            </div>
-          </div>
-
-          <!-- 直播介绍 -->
-          <div class="stream-description">
-            <h3>直播介绍</h3>
-            <div class="description-content">
-              <p>{{ streamData.description || streamData.institution + '为您提供精彩的招生宣讲直播内容，包括专业介绍、招生政策解读、答疑解惑等环节。' }}</p>
-            </div>
-          </div>
-
-<!--          <div class="stream-actions">-->
-<!--            <button class="action-btn primary-btn" @click="joinStream">-->
-<!--              <span class="btn-icon">🔴</span>-->
-<!--              立即观看-->
-<!--            </button>-->
-<!--            <button class="action-btn" @click="likeStream">-->
-<!--              <span class="btn-icon">👍</span>-->
-<!--              点赞-->
-<!--            </button>-->
-<!--            <button class="action-btn" @click="shareStream">-->
-<!--              <span class="btn-icon">📤</span>-->
-<!--              分享-->
-<!--            </button>-->
-<!--            <button class="action-btn" @click="bookmarkStream">-->
-<!--              <span class="btn-icon">⭐</span>-->
-<!--              收藏-->
-<!--            </button>-->
-<!--          </div>-->
         </div>
 
         <!-- 标签区域 -->
@@ -486,7 +455,7 @@ const isMyLivestream = () => {
 // 跳转到直播管理页面
 const goToLivestreamManage = () => {
   router.push({
-    name: 'UniversityManage',
+    name: 'UniversityProfile',
     query: { tab: 'livestream' }
   }).catch(err => {
     console.error('跳转失败:', err)
@@ -943,7 +912,7 @@ onMounted(() => {
 .stream-info {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 15px;
-  padding: 30px;
+  padding: 20px 25px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -952,10 +921,10 @@ onMounted(() => {
 }
 
 .stream-title {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: bold;
   color: #212529;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   line-height: 1.3;
 }
 
@@ -966,15 +935,6 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
-.institution-tag {
-  background: rgba(255, 109, 0, 0.1);
-  color: #ff6d00;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 500;
-  border: 1px solid rgba(255, 109, 0, 0.3);
-}
 
 .stream-time {
   color: rgba(33, 37, 41, 0.7);
@@ -1094,20 +1054,13 @@ onMounted(() => {
 
 /* 直播介绍样式（在stream-info内部） */
 .stream-description {
-  margin-top: 25px;
-}
-
-.stream-description h3 {
-  font-size: 16px;
-  font-weight: bold;
-  color: #212529;
-  margin-bottom: 12px;
+  margin-top: 15px;
 }
 
 .stream-description .description-content {
-  line-height: 1.6;
-  color: rgba(33, 37, 41, 0.8);
-  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(33, 37, 41, 0.7);
+  font-size: 13px;
 }
 
 

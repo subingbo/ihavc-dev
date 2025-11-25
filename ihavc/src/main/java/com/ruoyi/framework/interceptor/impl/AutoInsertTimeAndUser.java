@@ -141,7 +141,7 @@ public class AutoInsertTimeAndUser implements Interceptor {
     }
 
     /**
-     * 设置插件属性（直接通过Spring的方式获取属性，所以这个方法一般也用不到）
+     * 设置插件属性
      * 项目启动的时候数据就会被加载
      */
     @Override
