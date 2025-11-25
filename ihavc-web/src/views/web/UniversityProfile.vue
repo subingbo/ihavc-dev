@@ -1247,10 +1247,10 @@ const handleRejectLecture = (lectureId, rejectReason) => {
 
 // 监听路由查询参数变化，自动切换到对应的tab
 watch(
-  () => route.query.tab,
-  (newTab) => {
-    if (newTab && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(newTab)) {
-      activeMenu.value = newTab
+  () => route.query.activeMenu,
+  (newActiveMenu) => {
+    if (newActiveMenu && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(newActiveMenu)) {
+      activeMenu.value = newActiveMenu
     }
   },
   { immediate: true }
@@ -1274,6 +1274,11 @@ onMounted(() => {
       msg.important = false
     }
   })
+
+  // 初始化时检查路由参数，设置正确的activeMenu
+  if (route.query.activeMenu && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(route.query.activeMenu)) {
+    activeMenu.value = route.query.activeMenu
+  }
 })
 </script>
 

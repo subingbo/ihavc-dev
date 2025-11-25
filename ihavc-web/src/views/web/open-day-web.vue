@@ -366,8 +366,11 @@ const goToOpenDayManage = () => {
     router.push({
         name: 'UniversityProfile',
         query: { activeMenu: 'openday' }
+    }).then(() => {
+        ElMessage.success('正在跳转到开放日管理...')
     }).catch(err => {
         console.error('跳转失败:', err)
+        ElMessage.error('跳转失败，请重试')
     })
 }
 
