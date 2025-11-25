@@ -227,7 +227,7 @@
                         />
                       </div>
                       <div class="form-group">
-                        <label class="form-label">高校编号(国际或统一的招生编号)</label>
+                        <label class="form-label" title="国际或统一的招生编号">高校编号</label>
                         <el-input
                             v-model="universityInfo.code"
                             placeholder="请输入高校编号"
@@ -237,7 +237,7 @@
                     </div>
                     <div class="form-row">
                       <div class="form-group">
-                        <label class="form-label">所属部委(教育部，工信部等)</label>
+                        <label class="form-label" title="教育部，工信部等">所属部委</label>
                         <el-input
                             v-model="universityInfo.department"
                             placeholder="请输入院校所属部委"
@@ -245,7 +245,7 @@
                         />
                       </div>
                       <div class="form-group">
-                        <label class="form-label">办学层次，本专科，中外合作</label>
+                        <label class="form-label" title="本专科，中外合作">办学层次</label>
                         <el-input
                             v-model="universityInfo.eucational_level"
                             placeholder="请输入办学层次"
@@ -255,7 +255,7 @@
                     </div>
                     <div class="form-row">
                       <div class="form-group">
-                        <label class="form-label">院校类型，综合，理工，财经，政法等</label>
+                        <label class="form-label" title="综合，理工，财经，政法等">院校类型</label>
                         <el-input
                             v-model="universityInfo.professional_type"
                             placeholder="请输入院校类型"
@@ -263,7 +263,7 @@
                         />
                       </div>
                       <div class="form-group">
-                        <label class="form-label">办学类型，公办或民办</label>
+                        <label class="form-label" title="公办或民办">办学类型</label>
                         <el-input
                             v-model="universityInfo.university_type"
                             placeholder="请输入办学类型"
@@ -299,7 +299,7 @@
                         />
                       </div>
                       <div class="form-group">
-                        <label class="form-label">学校创建时间(年份)</label>
+                        <label class="form-label" title="年份">学校创建时间</label>
                         <el-input
                             v-model="universityInfo.build_year"
                             placeholder="请输入创建时间"
@@ -317,7 +317,7 @@
                         />
                       </div>
                       <div class="form-group">
-                        <label class="form-label">学校主管部门(如教育部等)</label>
+                        <label class="form-label" title="如教育部等">学校主管部门</label>
                         <el-input
                             v-model="universityInfo.leader"
                             placeholder="请输入主管部门"
@@ -1303,10 +1303,10 @@ onMounted(() => {
 /* 消息操作区域布局优化 */
 .message-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 8px;
   flex-shrink: 0;
-  align-items: flex-end;
+  align-items: center;
   min-width: 120px;
   opacity: 0;
   transform: translateX(10px);
@@ -1320,9 +1320,9 @@ onMounted(() => {
 
 .action-buttons {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 8px;
-  align-items: flex-end;
+  align-items: center;
 }
 
 .review-buttons {
@@ -1330,9 +1330,10 @@ onMounted(() => {
   gap: 4px;
 }
 
-/* 删除按钮 */
+/* 删除按钮和回复按钮水平排列 */
+.reply-action,
 .delete-action {
-  margin-top: auto;
+  margin-top: 0;
 }
 
 /* 已读按钮样式 */
@@ -1421,6 +1422,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
 }
 
 .message-item {
@@ -1435,6 +1437,8 @@ onMounted(() => {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .message-item:hover {
@@ -1497,19 +1501,28 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
   cursor: pointer;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 
 .message-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 8px;
+  gap: 12px;
 }
 
 .message-title {
   font-size: 16px;
   font-weight: 600;
   color: #333;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .message-item.unread .message-title {
@@ -1519,12 +1532,16 @@ onMounted(() => {
 .message-time {
   font-size: 12px;
   color: #999;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .message-body {
   font-size: 14px;
   color: #666;
   line-height: 1.5;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 
 /* 响应式调整 */
@@ -1556,11 +1573,40 @@ onMounted(() => {
   .message-item {
     flex-direction: column;
     gap: 12px;
+    padding: 16px;
+  }
+
+  .message-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .message-title {
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  .message-time {
+    align-self: flex-end;
+  }
+
+  .message-checkbox {
+    align-self: flex-start;
+  }
+
+  .message-icon {
+    align-self: center;
   }
 
   .action-buttons {
     flex-direction: column;
     gap: 8px;
+    width: 100%;
+  }
+
+  .action-buttons .el-button {
+    width: 100%;
   }
 }
 

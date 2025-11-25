@@ -130,14 +130,6 @@
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item command="profile">个人资料</el-dropdown-item>
-                    <!-- 高校用户管理入口 -->
-                    <el-dropdown-item
-                      v-if="userStore.isUniversityRelated"
-                      command="manage"
-                      :icon="Setting"
-                    >
-                      管理中心
-                    </el-dropdown-item>
                     <!-- 中学用户管理入口 -->
                     <el-dropdown-item
                       v-if="userStore.userType === 'middle_school'"
