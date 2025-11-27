@@ -5,6 +5,9 @@ import com.ruoyi.system.service.StreamEngine;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
@@ -66,6 +69,20 @@ public class LiveStreamService {
             log.error("停止直播流失败", e);
             return false;
         }
+    }
+
+    /**
+     * 检查直播流是否活跃
+     */
+    public boolean isStreamActive(String streamKey) {
+        return activeStreams.containsKey(streamKey);
+    }
+
+    /**
+     * 获取所有活跃的流（可选）
+     */
+    public Map<String, String> getActiveStreams() {
+        return new HashMap<>(activeStreams);
     }
 
     /**
