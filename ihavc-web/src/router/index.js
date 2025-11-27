@@ -124,6 +124,14 @@ export const constantRoutes = [
         props: true,
         meta: { title: '视频直播' }
       },
+      // 教师端视频直播管理页面
+      {
+        path: '/live-teacher/:lectureId',
+        name: 'VideoLiveTeacher',
+        component: () => import("@/components/LectureWeb/VideoLectureForTeacher.vue"),
+        props: true,
+        meta: { title: '教师直播管理' }
+      },
       // 聊天宣讲详情页
       {
         path: '/chat/:lectureId',
@@ -171,7 +179,7 @@ export const constantRoutes = [
           requiresAuth: true,
           allowedRoles: ['university', 'college', 'temp']
         }
-      },{
+      }, {
         path: 'school-profile',
         component: () => import('@/views/web/SchoolProfile.vue'),
         name: 'SchoolProfile',
@@ -179,6 +187,15 @@ export const constantRoutes = [
           title: '中学资料',
           requiresAuth: true,
           allowedRoles: ['middle_school']
+        }
+      }, {
+        path: 'reviewer-profile',
+        component: () => import('@/views/web/ProfileReviewer.vue'),
+        name: 'ReviewerProfile',
+        meta: {
+          title: '资料审核',
+          requiresAuth: true,
+          allowedRoles: ['reviewer']
         }
       }, {
         path: 'college-profile',
@@ -204,17 +221,6 @@ export const constantRoutes = [
         component: () => import('@/views/web/UnifiedAuth.vue'),
         name: 'UnifiedAuth',
         meta: { title: '统一认证' }
-      },
-      // 高校管理页面
-      {
-        path: 'university-manage',
-        component: () => import('@/views/university/UniversityManage.vue'),
-        name: 'UniversityManage',
-        meta: {
-          title: '高校管理中心',
-          requiresAuth: true,
-          allowedRoles: ['university', 'college']
-        }
       }
     ]
   },

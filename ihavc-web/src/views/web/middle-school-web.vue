@@ -6,6 +6,27 @@
       <div class="card school-library">
         <!-- 筛选条件 -->
         <div class="filter-section">
+          <!-- 搜索框 -->
+          <div class="filter-item">
+            <span class="filter-label">学校搜索:</span>
+            <div class="search-container">
+              <el-input
+                v-model="schoolSearch"
+                placeholder="请输入学校名称搜索..."
+                class="search-input"
+                clearable
+                @input="handleSearch"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+              <el-button type="primary" class="search-button" @click="handleSearch">
+                <el-icon><Search /></el-icon>
+                搜索
+              </el-button>
+            </div>
+          </div>
           <div class="filter-item">
             <span class="filter-label">所在地区:</span>
             <div class="filter-options">
@@ -265,7 +286,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { Close } from '@element-plus/icons-vue'
+import { Close, Search } from '@element-plus/icons-vue'
 
 // 定义props
 const props = defineProps({
@@ -296,6 +317,11 @@ const selectedLevel = ref('全部')
 // 搜索功能实现
 const filteredSchools = computed(() => {
   return schools.value.filter(school => {
+    // 搜索筛选
+    if (schoolSearch.value && !school.name.toLowerCase().includes(schoolSearch.value.toLowerCase())) {
+      return false
+    }
+
     // 城市筛选
     if (selectedCity.value !== '全部' && !school.location.includes(selectedCity.value)) {
       return false
@@ -607,6 +633,11 @@ const viewSchool = (school) => {
   // 这里可以添加跳转到中学详情页的逻辑
 }
 
+const handleSearch = () => {
+  // 搜索逻辑已在计算属性中处理
+  currentPage.value = 1 // 重置到第一页
+}
+
 onMounted(() => {
   console.log('SchoolSearch 组件已挂载')
 })
@@ -684,6 +715,23 @@ onMounted(() => {
   gap: 12px;
   align-items: center;
   flex: 1;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: 500px;
+}
+
+.search-input {
+  flex: 1;
+}
+
+.search-button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-option {
@@ -1030,6 +1078,69 @@ onMounted(() => {
   .school-basic {
     justify-content: center;
   }
+}
+
+/* Element Plus 组件样式优化 */
+:deep(.el-input__wrapper) {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  transition: all 0.2s ease;
+  background: #fafafa;
+}
+
+:deep(.el-input__wrapper:hover) {
+  border-color: #FF7800;
+  background: white;
+}
+
+:deep(.el-input__wrapper.is-focus) {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.2);
+  background: white;
+}
+
+/* 搜索按钮橙色主题样式 */
+:deep(.search-button) {
+  background: linear-gradient(135deg, #FF7800, #FF9D4D);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+:deep(.search-button:hover) {
+  background: linear-gradient(135deg, #E65C00, #FF7800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
+}
+
+:deep(.search-button:active) {
+  transform: translateY(0);
+  background: linear-gradient(135deg, #D95200, #E65C00);
+}
+
+:deep(.search-button:focus) {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 120, 0, 0.3), 0 2px 8px rgba(255, 120, 0, 0.3);
+}
+
+/* 搜索框图标样式优化 */
+:deep(.search-input .el-input__prefix) {
+  color: #999;
+}
+
+:deep(.search-input.is-focus .el-input__prefix) {
+  color: #FF7800;
+}
+
+:deep(.el-input__inner) {
+  font-size: 14px;
+  color: #333;
+}
+
+:deep(.el-input__inner::placeholder) {
+  color: #bfbfbf;
 }
 
 @media (max-width: 480px) {

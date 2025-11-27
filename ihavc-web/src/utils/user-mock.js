@@ -9,6 +9,7 @@ import universityUserMock from '@/data/user-mock/university-user.json'
 import collegeUserMock from '@/data/user-mock/college-user.json'
 import middleSchoolUserMock from '@/data/user-mock/middle-school-user.json'
 import tempUserMock from '@/data/user-mock/temp-user.json'
+import reviewerUserMock from '@/data/user-mock/reviewer-user.json'
 
 /**
  * 用户类型枚举
@@ -18,7 +19,8 @@ export const USER_TYPES = {
   UNIVERSITY: 'university',
   COLLEGE: 'college',
   MIDDLE_SCHOOL: 'middle_school',
-  TEMP: 'temp'
+  TEMP: 'temp',
+  REVIEWER: 'reviewer'
 }
 
 /**
@@ -29,7 +31,8 @@ export const USER_TYPE_NAMES = {
   [USER_TYPES.UNIVERSITY]: '高校用户',
   [USER_TYPES.COLLEGE]: '高校学院用户',
   [USER_TYPES.MIDDLE_SCHOOL]: '中学用户',
-  [USER_TYPES.TEMP]: '临时访客'
+  [USER_TYPES.TEMP]: '临时访客',
+  [USER_TYPES.REVIEWER]: '资料审核员'
 }
 
 /**
@@ -40,7 +43,8 @@ const USER_MOCK_DATA = {
   [USER_TYPES.UNIVERSITY]: universityUserMock,
   [USER_TYPES.COLLEGE]: collegeUserMock,
   [USER_TYPES.MIDDLE_SCHOOL]: middleSchoolUserMock,
-  [USER_TYPES.TEMP]: tempUserMock
+  [USER_TYPES.TEMP]: tempUserMock,
+  [USER_TYPES.REVIEWER]: reviewerUserMock
 }
 
 /**
@@ -68,7 +72,8 @@ export function mockLogin(username, password, identity, options = {}) {
         ordinary: { username: 'ordinary', password: '123456' },
         university: { username: 'university', password: '123456' },
         college: { username: 'college', password: '123456' },
-        middle_school: { username: 'middle_school', password: '123456' }
+        middle_school: { username: 'middle_school', password: '123456' },
+        reviewer: { username: 'reviewer', password: '123456' }
       }
 
       const validAccount = validAccounts[identity]

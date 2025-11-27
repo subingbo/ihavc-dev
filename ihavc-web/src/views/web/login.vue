@@ -91,6 +91,16 @@
                         <span>个人</span>
                       </div>
                     </el-option>
+                    <el-option
+                        label="资料审核员"
+                        value="reviewer"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><Document /></el-icon>
+                        <span>资料审核员</span>
+                      </div>
+                    </el-option>
                   </el-select>
                 </div>
 
@@ -211,6 +221,16 @@
                       <div class="option-content">
                         <el-icon><User /></el-icon>
                         <span>普通用户</span>
+                      </div>
+                    </el-option>
+                    <el-option
+                        label="资料审核员"
+                        value="reviewer"
+                        class="identity-option"
+                    >
+                      <div class="option-content">
+                        <el-icon><Document /></el-icon>
+                        <span>资料审核员</span>
                       </div>
                     </el-option>
                   </el-select>
@@ -422,7 +442,8 @@ import {
   Iphone,
   Message,
   Key,
-  InfoFilled
+  InfoFilled,
+  Document
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 import lectureDataJson from '@/data/lectureData.json'

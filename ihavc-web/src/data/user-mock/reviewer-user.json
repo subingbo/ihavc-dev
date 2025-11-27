@@ -1,0 +1,21 @@
+{
+  "code": 200,
+  "msg": "操作成功",
+  "token": "mock-reviewer-token-123456",
+  "user": {
+    "userId": "reviewer001",
+    "userName": "reviewer",
+    "nickName": "资料审核员",
+    "avatar": "/default-avatar.jpg",
+    "email": "reviewer@example.com",
+    "phone": "13800000000",
+    "sex": "1",
+    "deptId": 1,
+    "deptName": "审核部门"
+  },
+  "roles": ["ROLE_REVIEWER"],
+  "permissions": ["review:university:view", "review:university:approve", "review:university:reject"],
+  "userType": "reviewer",
+  "isDefaultModifyPwd": false,
+  "isPasswordExpired": false
+}

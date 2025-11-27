@@ -188,7 +188,7 @@
 
       <!-- 宣讲安排卡片 -->
       <div class="lecture-card">
-        <h2 class="card-title">咨询会安排</h2>
+        <h2 class="card-title">参加咨询会的高校</h2>
 
         <!-- 筛选条件 -->
         <!-- <div class="filter-section">
@@ -274,10 +274,10 @@
                   <el-icon><User /></el-icon>
                   <span>主讲人：{{ lecture.speaker }}</span>
                 </div>
-                <div class="detail-item" v-if="lecture.boothNumber">
+                <!-- <div class="detail-item" v-if="lecture.boothNumber">
                   <el-icon><Position /></el-icon>
                   <span>摊位号：{{ lecture.boothNumber }}</span>
-                </div>
+                </div> -->
                 <div class="detail-item queue-item" v-if="lecture.queueCount > 0">
                   <el-icon><User /></el-icon>
                   <span class="queue-info">{{ lecture.queueCount }} 人排队</span>

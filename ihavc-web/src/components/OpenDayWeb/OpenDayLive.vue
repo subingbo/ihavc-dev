@@ -16,7 +16,13 @@
       <div class="live-page-title">
         <div class="title-content">
           <div class="title-info">
-            <h1 class="page-title">{{ lectureData.title }}</h1>
+            <div class="title-row">
+              <h1 class="page-title">{{ lectureData.title }}</h1>
+              <div class="teacher-info-title" v-if="selectedTeacher">
+                <span class="teacher-label">主讲老师：</span>
+                <span class="teacher-name">{{ selectedTeacher.name }}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -30,11 +36,52 @@
             <!-- 视频播放区域 -->
             <div class="video-section">
               <div class="video-container">
-                <!-- 模拟视频播放器 -->
-                <div class="video-player" :class="{ 'live-active': isLive }">
-                  <!-- 视频背景或封面 -->
-                  <div class="video-background">
-                    <img v-if="!isLive" :src="lectureData.coverImage || defaultCover" :alt="lectureData.title" />
+                <!-- 双分屏视频播放器 -->
+                <div class="video-player-split" :class="{ 'live-active': isLive }">
+                  <!-- 教师影像区域 -->
+                  <div class="video-area teacher-area">
+                    <div class="video-label">教师影像</div>
+                    <div class="video-background">
+                      <div v-if="!isLive" class="teacher-video-placeholder">
+                        <div class="placeholder-icon">
+                          <svg viewBox="0 0 1024 1024" width="48" height="48">
+                            <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" fill="#FF7800"/>
+                            <path d="M408.3 324.9c-9.9-5.9-21.8-5.9-31.7 0-9.9 5.9-16 16.6-16 28.2v316c0 11.6 6.1 22.3 16 28.2 9.9 5.9 21.8 5.9 31.7 0l264.3-157.9c9.9-5.9 16-16.6 16-28.2s-6.1-22.3-16-28.2L408.3 324.9z" fill="#FF7800"/>
+                          </svg>
+                        </div>
+                        <span>等待教师开启摄像头</span>
+                      </div>
+                      <div v-else class="live-indicator">
+                        <div class="live-dot"></div>
+                        <span>{{ selectedTeacher?.name || '教师' }}直播中</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 用户影像区域 -->
+                  <div class="video-area user-area">
+                    <div class="video-label">我的影像</div>
+                    <div class="video-background">
+                      <div v-if="!isCameraOn" class="user-video-placeholder">
+                        <div class="placeholder-icon">
+                          <svg viewBox="0 0 1024 1024" width="32" height="32">
+                            <path d="M912 352H816V240c0-70.7-57.3-128-128-128H336c-70.7 0-128 57.3-128 128v112H112c-17.7 0-32 14.3-32 32v448c0 17.7 14.3 32 32 32h800c17.7 0 32-14.3 32-32V384c0-17.7-14.3-32-32-32zM688 240c35.3 0 64 28.7 64 64v48H560v-48c0-35.3 28.7-64 64-64h64zm-352 0h64c35.3 0 64 28.7 64 64v48H272v-48c0-35.3 28.7-64 64-64z" fill="#999"/>
+                            <circle cx="512" cy="640" r="80" fill="#999"/>
+                          </svg>
+                        </div>
+                        <span>摄像头未开启</span>
+                      </div>
+                      <div v-else class="user-video-active">
+                        <div class="placeholder-icon">
+                          <svg viewBox="0 0 1024 1024" width="32" height="32">
+                            <path d="M912 352H816V240c0-70.7-57.3-128-128-128H336c-70.7 0-128 57.3-128 128v112H112c-17.7 0-32 14.3-32 32v448c0 17.7 14.3 32 32 32h800c17.7 0 32-14.3 32-32V384c0-17.7-14.3-32-32-32zM688 240c35.3 0 64 28.7 64 64v48H560v-48c0-35.3 28.7-64 64-64h64zm-352 0h64c35.3 0 64 28.7 64 64v48H272v-48c0-35.3 28.7-64 64-64z" fill="#52C41A"/>
+                            <circle cx="512" cy="640" r="80" fill="#52C41A"/>
+                            <path d="M736 560c-8.8 0-16 7.2-16 16v160c0 8.8 7.2 16 16 16s16-7.2 16-16V576c0-8.8-7.2-16-16-16z" fill="#52C41A"/>
+                          </svg>
+                        </div>
+                        <span>摄像头已开启</span>
+                      </div>
+                    </div>
                   </div>
 
                   <!-- 观看人数浮动显示 -->
@@ -123,50 +170,6 @@
 
             <!-- 互动区域 -->
             <div class="interaction-section">
-              <!-- 老师列表 -->
-              <div class="teacher-list">
-                <div class="teacher-list-header">
-                  <h3>老师列表</h3>
-                  <div class="teacher-count">{{ onlineTeachers.length }} 人在线</div>
-                </div>
-                <div class="teacher-list-content">
-                  <div
-                    v-for="teacher in onlineTeachers"
-                    :key="teacher.id"
-                    class="teacher-item"
-                    :class="{ active: selectedTeacher?.id === teacher.id }"
-                    @click="selectTeacher(teacher)"
-                  >
-                    <div class="teacher-avatar">
-                      <el-avatar :size="40" :src="teacher.avatar">
-                        {{ teacher.name ? teacher.name.charAt(0) : '老' }}
-                      </el-avatar>
-                      <div class="teacher-status" :class="teacher.status"></div>
-                    </div>
-                    <div class="teacher-info">
-                      <div class="teacher-name">{{ teacher.name }}</div>
-                      <div class="teacher-title">{{ teacher.title }}</div>
-                      <div class="teacher-status-text" :class="teacher.status">
-                        {{ getStatusText(teacher.status) }}
-                      </div>
-                    </div>
-                    <div class="teacher-queue-section">
-                      <button
-                        class="teacher-queue-btn"
-                        :class="{ 'in-queue': userQueues.has(teacher.id) }"
-                        @click.stop="toggleTeacherQueue(teacher)"
-                      >
-                        <el-icon><User /></el-icon>
-                        <span class="queue-text">排队</span>
-                      </button>
-                      <div class="queue-count-display">
-                        {{ getQueueDisplayText(teacher) }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               <!-- 聊天评论区 -->
               <div class="chat-section">
                 <div class="chat-header">
@@ -329,21 +332,6 @@
                     <button v-else class="leave-queue-btn" @click="leaveQueue">
                       退出排队
                     </button>
-                  </div>
-                </div>
-
-                <!-- 主讲人信息 -->
-                <div class="speaker-card">
-                  <h4>主讲人信息</h4>
-                  <div class="speaker-info">
-                    <el-avatar :size="48" :src="speakerData.avatar">
-                      {{ speakerData.name ? speakerData.name.charAt(0) : '讲' }}
-                    </el-avatar>
-                    <div class="speaker-details">
-                      <div class="speaker-name">{{ speakerData.name }}</div>
-                      <div class="speaker-title">{{ speakerData.title }}</div>
-                      <div class="speaker-bio">{{ speakerData.bio }}</div>
-                    </div>
                   </div>
                 </div>
 
@@ -617,7 +605,7 @@
         <!-- 右侧边栏容器 -->
         <div class="right-sidebar">
           <!-- 主讲老师板块 -->
-          <div class="speaker-card">
+          <!-- <div class="speaker-card">
             <div class="speaker-header">
               <h4>当前主讲老师</h4>
             </div>
@@ -643,6 +631,43 @@
             </div>
             <div class="no-speaker-compact" v-else>
               <div class="no-speaker-text">请从左侧选择主讲老师</div>
+            </div>
+          </div> -->
+
+          <!-- 老师列表板块 -->
+          <div class="teacher-list-sidebar">
+            <div class="teacher-list-header">
+              <h4>老师列表</h4>
+              <div class="teacher-count">{{ onlineTeachers.length }} 人在线</div>
+            </div>
+            <div class="teacher-list-content">
+              <div
+                v-for="teacher in onlineTeachers"
+                :key="teacher.id"
+                class="teacher-item-sidebar"
+                :class="{ active: selectedTeacher?.id === teacher.id }"
+                @click="selectTeacher(teacher)"
+              >
+                <div class="teacher-avatar-sidebar">
+                  <el-avatar :size="32" :src="teacher.avatar">
+                    {{ teacher.name ? teacher.name.charAt(0) : '老' }}
+                  </el-avatar>
+                  <div class="teacher-status-sidebar" :class="teacher.status"></div>
+                </div>
+                <div class="teacher-info-sidebar">
+                  <div class="teacher-name-sidebar">{{ teacher.name }}</div>
+                  <div class="teacher-title-sidebar">{{ teacher.title }}</div>
+                </div>
+                <div class="teacher-queue-section-sidebar">
+                  <button
+                    class="teacher-queue-btn-sidebar"
+                    :class="{ 'in-queue': userQueues.has(teacher.id) }"
+                    @click.stop="toggleTeacherQueue(teacher)"
+                  >
+                    <el-icon><User /></el-icon>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1694,6 +1719,13 @@ watch(isLive, (newValue) => {
   justify-content: space-between;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
 .page-title {
   font-size: 24px;
   font-weight: bold;
@@ -1731,6 +1763,124 @@ watch(isLive, (newValue) => {
   aspect-ratio: 16/9;
   background: #000;
   overflow: hidden;
+}
+
+.video-player-split {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/4.5; /* 原先高度的一半 */
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+
+.video-area {
+  flex: 1;
+  position: relative;
+  background: #222;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.video-label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 2;
+}
+
+.video-area .video-background {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.video-area .video-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-off-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #666;
+  font-size: 14px;
+}
+
+.camera-off-placeholder .el-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.teacher-video-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #FF7800;
+  font-size: 14px;
+}
+
+.teacher-video-placeholder .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.user-video-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+  font-size: 14px;
+}
+
+.user-video-placeholder .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.user-video-active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #52C41A;
+  font-size: 14px;
+}
+
+.user-video-active .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.live-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background: #FF4D4F;
+  border-radius: 50%;
+  margin-right: 8px;
+  animation: pulse 2s infinite;
 }
 
 .video-background {
@@ -1955,7 +2105,7 @@ watch(isLive, (newValue) => {
 .interaction-section {
   background: white;
   border-radius: 12px;
-  padding: 24px;
+  /* padding: 24px; */
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
@@ -2242,6 +2392,13 @@ watch(isLive, (newValue) => {
   justify-content: space-between;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
 .page-title {
   font-size: 24px;
   font-weight: bold;
@@ -2274,6 +2431,124 @@ watch(isLive, (newValue) => {
   aspect-ratio: 16/9;
   background: #000;
   overflow: hidden;
+}
+
+.video-player-split {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/4.5; /* 原先高度的一半 */
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+
+.video-area {
+  flex: 1;
+  position: relative;
+  background: #222;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.video-label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 2;
+}
+
+.video-area .video-background {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.video-area .video-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-off-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #666;
+  font-size: 14px;
+}
+
+.camera-off-placeholder .el-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.teacher-video-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #FF7800;
+  font-size: 14px;
+}
+
+.teacher-video-placeholder .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.user-video-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+  font-size: 14px;
+}
+
+.user-video-placeholder .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.user-video-active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #52C41A;
+  font-size: 14px;
+}
+
+.user-video-active .placeholder-icon {
+  margin-bottom: 8px;
+}
+
+.live-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background: #FF4D4F;
+  border-radius: 50%;
+  margin-right: 8px;
+  animation: pulse 2s infinite;
 }
 
 .video-background {
@@ -2513,8 +2788,6 @@ watch(isLive, (newValue) => {
 
 /* 互动区域 */
 .interaction-section {
-  display: flex;
-  gap: 20px;
   flex: 1;
   min-width: 0;
 }
@@ -2692,13 +2965,13 @@ watch(isLive, (newValue) => {
 
 /* 聊天区域样式 */
 .chat-section {
-  flex: 1;
+  width: 100%;
+  height: 500px;
   background: white;
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
-  min-height: 400px;
 }
 
 .chat-header {
@@ -2880,16 +3153,19 @@ watch(isLive, (newValue) => {
 }
 
 /* 右侧边栏样式 */
-.speaker-card, .faq-sidebar {
+.speaker-card, .faq-sidebar, .teacher-list-sidebar {
   background: white;
   border-radius: 8px;
   overflow: hidden;
 }
 
-.speaker-header, .faq-header {
+.speaker-header, .faq-header, .teacher-list-header {
   padding: 16px;
   background: #FAFAFA;
   border-bottom: 1px solid #F0F0F0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .speaker-header h4, .faq-header h4 {
@@ -3899,5 +4175,132 @@ watch(isLive, (newValue) => {
   text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   pointer-events: none;
   z-index: 10;
+}
+
+/* 侧边栏老师列表样式 */
+.teacher-list-content {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.teacher-item-sidebar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #F0F0F0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.teacher-item-sidebar:hover {
+  background: #F8F8F8;
+}
+
+.teacher-item-sidebar.active {
+  background: #FFF4E6;
+  border-left: 3px solid #FF7800;
+}
+
+.teacher-item-sidebar:last-child {
+  border-bottom: none;
+}
+
+.teacher-avatar-sidebar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.teacher-status-sidebar {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.teacher-status-sidebar.online {
+  background: #52C41A;
+}
+
+.teacher-status-sidebar.busy {
+  background: #FF9800;
+}
+
+.teacher-status-sidebar.offline {
+  background: #999;
+}
+
+.teacher-info-sidebar {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-name-sidebar {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teacher-title-sidebar {
+  font-size: 12px;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teacher-queue-section-sidebar {
+  flex-shrink: 0;
+}
+
+.teacher-queue-btn-sidebar {
+  width: 28px;
+  height: 28px;
+  background: #FF7800;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.teacher-queue-btn-sidebar:hover {
+  background: #e55a00;
+  transform: scale(1.05);
+}
+
+.teacher-queue-btn-sidebar.in-queue {
+  background: #52C41A;
+}
+
+/* 标题区域老师信息样式 */
+.teacher-info-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.teacher-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.teacher-name {
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 </style>

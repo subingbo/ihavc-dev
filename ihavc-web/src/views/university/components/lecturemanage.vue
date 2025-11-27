@@ -70,7 +70,7 @@
     <div class="section" v-if="filteredLectures.length > 0">
       <h3 class="section-title">
         <el-icon><Promotion /></el-icon>
-        我的在线咨询活动 ({{ filteredLectures.length }})
+        参加的在线咨询会 ({{ filteredLectures.length }})
       </h3>
 
       <div class="lecture-list">
