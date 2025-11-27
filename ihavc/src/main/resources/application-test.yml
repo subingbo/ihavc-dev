@@ -202,6 +202,22 @@ xss:
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
 
+nginx:
+  rtmp:
+    url: rtmp://localhost:1935/live
+  http:
+    url: http://localhost:8080/live
+
+# OBS WebSocket配置
+obs:
+  websocket:
+    url: ws://localhost:4455
+    password: your_obs_password
+
+# 默认推流引擎
+live:
+  default-engine: ffmpeg
+
 
 
 
