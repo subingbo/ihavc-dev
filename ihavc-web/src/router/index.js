@@ -179,7 +179,7 @@ export const constantRoutes = [
           requiresAuth: true,
           allowedRoles: ['university', 'college', 'temp']
         }
-      },{
+      }, {
         path: 'school-profile',
         component: () => import('@/views/web/SchoolProfile.vue'),
         name: 'SchoolProfile',
@@ -187,6 +187,15 @@ export const constantRoutes = [
           title: '中学资料',
           requiresAuth: true,
           allowedRoles: ['middle_school']
+        }
+      }, {
+        path: 'reviewer-profile',
+        component: () => import('@/views/web/ProfileReviewer.vue'),
+        name: 'ReviewerProfile',
+        meta: {
+          title: '资料审核',
+          requiresAuth: true,
+          allowedRoles: ['reviewer']
         }
       }, {
         path: 'college-profile',

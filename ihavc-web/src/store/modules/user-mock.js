@@ -43,14 +43,15 @@ const useMockUserStore = defineStore(
           [USER_TYPES.UNIVERSITY]: '高校用户',
           [USER_TYPES.COLLEGE]: '高校学院用户',
           [USER_TYPES.MIDDLE_SCHOOL]: '中学用户',
-          [USER_TYPES.TEMP]: '临时访客'
+          [USER_TYPES.TEMP]: '临时访客',
+          [USER_TYPES.REVIEWER]: '资料审核员'
         }
         return typeNames[state.userType] || '未知用户'
       },
 
       // 判断是否为高校相关用户
       isUniversityRelated: (state) => {
-        return state.userType === USER_TYPES.UNIVERSITY || state.userType === USER_TYPES.COLLEGE || state.userType === USER_TYPES.TEMP
+        return state.userType === USER_TYPES.UNIVERSITY || state.userType === USER_TYPES.COLLEGE || state.userType === USER_TYPES.TEMP || state.userType === USER_TYPES.REVIEWER
       },
 
       // 判断是否有管理权限
@@ -324,7 +325,8 @@ const useMockUserStore = defineStore(
           [USER_TYPES.UNIVERSITY]: '/university-profile',
           [USER_TYPES.COLLEGE]: '/college-profile',
           [USER_TYPES.MIDDLE_SCHOOL]: '/school-profile',
-          [USER_TYPES.TEMP]: '/university-profile'
+          [USER_TYPES.TEMP]: '/university-profile',
+          [USER_TYPES.REVIEWER]: '/reviewer-profile'
         }
 
         return homeRoutes[this.userType] || '/profile'
