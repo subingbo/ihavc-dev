@@ -3,13 +3,7 @@
     <!-- 操作工具栏 -->
     <div class="toolbar">
       <div class="toolbar-left">
-        <el-button
-          type="primary"
-          :icon="Plus"
-          @click="showCreateDialog = true"
-        >
-          创建在线咨询活动
-        </el-button>
+        <!-- 删除创建在线咨询活动按钮 -->
       </div>
       <div class="toolbar-right">
         <el-input
@@ -104,6 +98,16 @@
               </div>
             </div>
             <div class="lecture-actions">
+              <!-- 通行证发放按钮 -->
+              <el-button 
+                type="success" 
+                :icon="Ticket"
+                @click="issuePass(lecture)"
+                style="margin-right: 10px"
+              >
+                通行证发放
+              </el-button>
+              
               <el-dropdown @command="(command) => handleLectureCommand(command, lecture)">
                 <el-button type="primary" :icon="More">
                   操作 <el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -161,23 +165,42 @@
           </div>
 
           <!-- 负责人信息 -->
-      <div class="person-section" v-if="lecture.lecturer">
+      <div class="person-section" v-if="lecture.lecturers && lecture.lecturers.length > 0">
         <div class="section-subtitle">咨询负责人</div>
-            <div class="person-info">
-              <el-avatar :size="32">{{ lecture.lecturer.name.charAt(0) }}</el-avatar>
+            <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
+              <el-avatar :size="32">{{ lecturer.name.charAt(0) }}</el-avatar>
               <div class="person-details">
-                <div class="person-name">{{ lecture.lecturer.name }}</div>
-                <div class="person-contact">{{ lecture.lecturer.phone }}</div>
+                <div class="person-name">{{ lecturer.name }}</div>
+                <div class="person-contact">{{ lecturer.phone }}</div>
               </div>
               <el-button
                 size="small"
                 type="text"
-                @click="changeLecturer(lecture)"
-                :icon="Edit"
+                @click="removeLecturer(lecture, lecturer)"
+                :icon="Delete"
               >
-                更换
+                移除
               </el-button>
             </div>
+            <el-button
+              size="small"
+              type="text"
+              @click="addLecturer(lecture)"
+              :icon="Plus"
+            >
+              添加负责人
+            </el-button>
+          </div>
+          <div class="person-section" v-else>
+            <div class="section-subtitle">咨询负责人</div>
+            <el-button
+              size="small"
+              type="text"
+              @click="addLecturer(lecture)"
+              :icon="Plus"
+            >
+              添加负责人
+            </el-button>
           </div>
         </el-card>
       </div>
@@ -312,6 +335,50 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 添加咨询负责人对话框 -->
+    <el-dialog
+      v-model="showAddLecturerDialog"
+      title="添加咨询负责人"
+      width="500px"
+    >
+      <div class="lecturer-form">
+        <el-form :model="lecturerForm" label-width="80px">
+          <el-form-item label="负责人姓名" required>
+            <el-input
+              v-model="lecturerForm.name"
+              placeholder="请输入负责人姓名"
+              clearable
+            />
+          </el-form-item>
+          
+          <el-form-item label="联系电话" required>
+            <el-input
+              v-model="lecturerForm.phone"
+              placeholder="请输入联系电话"
+              clearable
+            />
+          </el-form-item>
+          
+          <el-form-item label="职位">
+            <el-input
+              v-model="lecturerForm.position"
+              placeholder="请输入职位（可选）"
+              clearable
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="showAddLecturerDialog = false">取消</el-button>
+          <el-button type="primary" @click="saveLecturer">
+            添加负责人
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -335,7 +402,8 @@ import {
   Close,
   Bell,
   Upload,
-  UploadFilled
+  UploadFilled,
+  Ticket
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -371,6 +439,7 @@ const selectedCity = ref('')
 const selectedType = ref('')
 const showMaterialsDialog = ref(false)
 const showLecturerDialog = ref(false)
+const showAddLecturerDialog = ref(false)
 const currentLecture = ref(null)
 const materialFiles = ref([])
 const uploadingMaterials = ref(false)
@@ -598,7 +667,8 @@ const handleLectureCommand = (command, lecture) => {
       uploadMaterials(lecture)
       break
     case 'person':
-      changeLecturer(lecture)
+      // 修改为打开添加负责人弹窗
+      addLecturer(lecture)
       break
     case 'edit':
       editLecture(lecture)
@@ -770,11 +840,107 @@ const completeLecture = (lecture) => {
     // 用户取消
   })
 }
+
+// 添加咨询负责人
+const addLecturer = (lecture) => {
+  currentLecture.value = lecture
+  lecturerForm.name = ''
+  lecturerForm.phone = ''
+  lecturerForm.position = ''
+  showAddLecturerDialog.value = true
+}
+
+// 保存负责人
+const saveLecturer = () => {
+  if (!lecturerForm.name.trim()) {
+    ElMessage.warning('请输入负责人姓名')
+    return
+  }
+  
+  if (!lecturerForm.phone.trim()) {
+    ElMessage.warning('请输入联系电话')
+    return
+  }
+
+  // 创建新的负责人对象
+  const newLecturer = {
+    id: Date.now(),
+    name: lecturerForm.name.trim(),
+    phone: lecturerForm.phone.trim(),
+    position: lecturerForm.position.trim() || '咨询负责人'
+  }
+
+  // 初始化lecturers数组（如果不存在）
+  if (!currentLecture.value.lecturers) {
+    currentLecture.value.lecturers = []
+  }
+
+  // 检查是否已存在相同姓名的负责人
+  const existingLecturer = currentLecture.value.lecturers.find(
+    l => l.name === newLecturer.name && l.phone === newLecturer.phone
+  )
+
+  if (existingLecturer) {
+    ElMessage.warning('该负责人已存在')
+    return
+  }
+
+  // 添加新负责人
+  currentLecture.value.lecturers.push(newLecturer)
+  
+  ElMessage.success('负责人添加成功')
+  showAddLecturerDialog.value = false
+  
+  // 清空表单
+  lecturerForm.name = ''
+  lecturerForm.phone = ''
+  lecturerForm.position = ''
+}
+
+// 移除负责人
+const removeLecturer = (lecture, lecturer) => {
+  ElMessageBox.confirm(
+    `确定要移除负责人"${lecturer.name}"吗？`,
+    '确认移除',
+    {
+      confirmButtonText: '确定移除',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    const index = lecture.lecturers.findIndex(l => l.id === lecturer.id)
+    if (index > -1) {
+      lecture.lecturers.splice(index, 1)
+      ElMessage.success('负责人已移除')
+    }
+  }).catch(() => {
+    // 用户取消
+  })
+}
+
+// 通行证发放
+const issuePass = (lecture) => {
+  ElMessageBox.confirm(
+    `确定要为"${lecture.title}"活动发放通行证吗？`,
+    '通行证发放',
+    {
+      confirmButtonText: '确定发放',
+      cancelButtonText: '取消',
+      type: 'info',
+    }
+  ).then(() => {
+    // 这里可以添加通行证发放的具体逻辑
+    // 例如：生成通行证、发送通知等
+    ElMessage.success(`通行证发放成功！活动：${lecture.title}`)
+  }).catch(() => {
+    // 用户取消
+  })
+}
 </script>
 
 <style scoped>
 .lecture-manage {
-  min-height: 500px;
+  padding: 20px;
 }
 
 .toolbar {
@@ -782,15 +948,19 @@ const completeLecture = (lecture) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  padding: 15px;
-  background: #fff;
+  padding: 16px;
+  background: #f5f7fa;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toolbar-left {
+  display: flex;
+  gap: 10px;
 }
 
 .toolbar-right {
   display: flex;
-  align-items: center;
+  gap: 10px;
 }
 
 .section {
@@ -801,29 +971,26 @@ const completeLecture = (lecture) => {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 16px;
+  color: #303133;
   font-size: 18px;
   font-weight: 600;
-  color: #2c3e50;
-  margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #e9ecef;
 }
 
 .lecture-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
   gap: 16px;
 }
 
-.invitation-card,
 .lecture-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 8px;
+  transition: all 0.3s ease;
 }
 
-.invitation-card:hover,
 .lecture-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .lecture-header {
@@ -833,121 +1000,82 @@ const completeLecture = (lecture) => {
   margin-bottom: 16px;
 }
 
-.lecture-info {
-  flex: 1;
-}
-
 .school-info {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  margin-bottom: 12px;
 }
 
-.school-details {
-  flex: 1;
-}
-
-.school-name {
+.school-details h4 {
   margin: 0 0 4px 0;
   font-size: 16px;
   font-weight: 600;
-  color: #2c3e50;
+  color: #303133;
 }
 
 .lecture-title {
   margin: 0;
+  color: #606266;
   font-size: 14px;
-  color: #666;
-  font-weight: 500;
 }
 
 .lecture-meta {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
 }
 
-.lecture-date {
+.lecture-date,
+.lecture-deadline {
   display: flex;
   align-items: center;
   gap: 4px;
+  color: #909399;
+  font-size: 12px;
+}
+
+.section-subtitle {
+  font-weight: 600;
+  color: #606266;
+  margin-bottom: 8px;
   font-size: 14px;
-  color: #666;
-}
-
-.lecture-actions {
-  flex-shrink: 0;
-}
-
-.lecture-details {
-  margin-bottom: 16px;
-}
-
-.description {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
-  margin: 0 0 12px 0;
-}
-
-.contact-info {
-  display: flex;
-  gap: 20px;
-  font-size: 13px;
-  color: #888;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 8px;
 }
 
 .materials-section,
 .person-section {
   margin-top: 16px;
-  padding: 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-}
-
-.section-subtitle {
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.materials-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #ebeef5;
 }
 
 .material-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px;
-  background: white;
-  border-radius: 6px;
-  border: 1px solid #e9ecef;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.material-item:last-child {
+  border-bottom: none;
 }
 
 .material-name {
   flex: 1;
-  font-size: 14px;
-  color: #333;
+  color: #606266;
 }
 
 .person-info {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.person-info:last-child {
+  border-bottom: none;
 }
 
 .person-details {
@@ -955,24 +1083,19 @@ const completeLecture = (lecture) => {
 }
 
 .person-name {
-  font-size: 14px;
   font-weight: 500;
-  color: #333;
+  color: #303133;
   margin-bottom: 2px;
 }
 
 .person-contact {
+  color: #909399;
   font-size: 12px;
-  color: #666;
 }
 
-.materials-uploader {
-  width: 100%;
-}
-
-/* 咨询负责人选择弹窗样式 */
 .lecturer-selector {
-  min-height: 400px;
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .search-section {
@@ -982,34 +1105,33 @@ const completeLecture = (lecture) => {
 .lecturer-list {
   max-height: 300px;
   overflow-y: auto;
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-  padding: 8px;
-  margin-bottom: 16px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
 }
 
 .lecturer-item {
   display: flex;
   align-items: center;
   padding: 12px;
-  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid transparent;
+  border-bottom: 1px solid #f0f2f5;
+  transition: background-color 0.2s;
+}
+
+.lecturer-item:last-child {
+  border-bottom: none;
 }
 
 .lecturer-item:hover {
   background-color: #f5f7fa;
-  border-color: #e4e7ed;
 }
 
 .lecturer-item.selected {
   background-color: #ecf5ff;
-  border-color: #409eff;
+  border-left: 3px solid #409eff;
 }
 
 .lecturer-avatar {
-  flex-shrink: 0;
   margin-right: 12px;
 }
 
@@ -1018,89 +1140,57 @@ const completeLecture = (lecture) => {
 }
 
 .lecturer-name {
-  font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: #303133;
   margin-bottom: 4px;
 }
 
 .lecturer-details {
   display: flex;
-  flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
   color: #909399;
 }
 
-.lecturer-position,
-.lecturer-college,
-.lecturer-phone {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .lecturer-select {
-  flex-shrink: 0;
-  margin-left: 12px;
+  margin-left: auto;
 }
 
 .selected-info {
   margin-top: 16px;
 }
 
-.selected-details {
-  margin-top: 8px;
+.lecturer-form {
+  padding: 20px 0;
 }
 
-/* 响应式设计 */
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 @media (max-width: 768px) {
   .toolbar {
     flex-direction: column;
-    gap: 15px;
+    gap: 16px;
   }
-
-  .toolbar-left,
+  
   .toolbar-right {
     width: 100%;
   }
-
-  .toolbar-right {
-    flex-direction: column;
-    gap: 10px;
+  
+  .lecture-list {
+    grid-template-columns: 1fr;
   }
-
+  
   .lecture-header {
     flex-direction: column;
     gap: 12px;
   }
-
+  
   .lecture-actions {
     align-self: flex-end;
   }
-
-  .contact-info {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .person-info {
-    flex-wrap: wrap;
-  }
-
-  .lecturer-selector {
-    min-height: 350px;
-  }
-
-  .lecturer-list {
-    max-height: 200px;
-  }
-
-  .lecturer-details {
-    flex-direction: column;
-    gap: 4px;
-  }
 }
 </style>
-
-
