@@ -36,6 +36,204 @@
       </div>
     </div>
 
+    <!-- 我的消息 -->
+    <div class="messages-section">
+      <div class="messages-header">
+        <h2 class="section-title">我的消息</h2>
+        <div class="messages-actions">
+          <!-- 批量操作按钮 -->
+          <div class="batch-actions" v-if="selectedMessages.length > 0">
+            <el-button type="primary" @click="batchMarkAsRead">
+              标记已读
+            </el-button>
+            <el-button type="info" @click="batchMarkAsUnread">
+              标记未读
+            </el-button>
+            <el-button type="warning" @click="batchToggleImportant">
+              {{ getBatchImportantText }}
+            </el-button>
+            <el-button type="danger" @click="batchDeleteMessages">
+              批量删除
+            </el-button>
+            <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
+            <el-button text @click="clearSelection">取消选择</el-button>
+          </div>
+
+          <!-- 单个操作按钮 -->
+          <div v-else class="single-actions">
+            <el-button
+                type="primary"
+                text
+                @click="markAllAsRead"
+                :disabled="unreadCount === 0"
+            >
+              全部标记为已读
+            </el-button>
+            <el-button
+                type="info"
+                text
+                @click="markAllAsUnread"
+                :disabled="messages.length === unreadCount"
+            >
+              全部标记为未读
+            </el-button>
+            <el-button
+                type="danger"
+                text
+                @click="clearAllMessages"
+                :disabled="messages.length === 0"
+            >
+              清空消息
+            </el-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="messages-stats">
+        <div class="stat-item">
+          <span class="stat-label">未读消息</span>
+          <span class="stat-value unread">{{ unreadCount }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">重要消息</span>
+          <span class="stat-value important">{{ importantCount }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">总消息数</span>
+          <span class="stat-value total">{{ messages.length }}</span>
+        </div>
+      </div>
+
+      <div class="messages-list">
+        <div v-if="messages.length === 0" class="empty-state">
+          <el-icon><ChatDotRound /></el-icon>
+          <p>暂无消息通知</p>
+        </div>
+
+        <div
+            v-else
+            v-for="message in messages"
+            :key="message.id"
+            class="message-item"
+            :class="{
+            read: message.read,
+            unread: !message.read,
+            [message.type]: true,
+            important: message.important,
+            selected: selectedMessages.includes(message.id)
+          }"
+        >
+          <!-- 选择框 -->
+          <div class="message-checkbox">
+            <el-checkbox
+                v-model="selectedMessages"
+                :label="message.id"
+                @click.stop
+            />
+          </div>
+
+          <div class="message-content" @click="toggleMessageSelect(message.id)">
+            <div class="message-header">
+              <div class="message-title-wrapper">
+                <!-- 重要标记 -->
+                <el-icon
+                    v-if="message.important"
+                    class="important-icon"
+                    @click.stop="toggleImportant(message.id)"
+                >
+                  <Star />
+                </el-icon>
+                <el-icon
+                    v-else
+                    class="not-important-icon"
+                    @click.stop="toggleImportant(message.id)"
+                >
+                  <Star />
+                </el-icon>
+                <span class="message-title">{{ message.title }}</span>
+              </div>
+              <span class="message-time">{{ message.time }}</span>
+            </div>
+            <div class="message-body">
+              {{ message.content }}
+            </div>
+          </div>
+
+          <!-- 操作按钮区域 - 悬停时显示 -->
+          <div class="message-actions">
+            <!-- 单个消息操作按钮 -->
+            <div class="action-buttons">
+              <el-button
+                  v-if="!message.read"
+                  type="success"
+                  size="small"
+                  @click="markAsRead(message.id)"
+                  class="read-btn"
+              >
+                标记已读
+              </el-button>
+              <el-button
+                  v-else
+                  type="info"
+                  size="small"
+                  @click="markAsUnread(message.id)"
+                  class="unread-btn"
+              >
+                标记未读
+              </el-button>
+
+              <div v-if="!message.read && (message.type === 'reservation' || message.type === 'openday')" class="review-buttons">
+                <el-button
+                    type="success"
+                    size="small"
+                    @click="approveMessage(message.id)"
+                    class="approve-btn"
+                >
+                  通过
+                </el-button>
+                <el-button
+                    type="danger"
+                    size="small"
+                    @click="rejectMessage(message.id)"
+                    class="reject-btn"
+                >
+                  拒绝
+                </el-button>
+              </div>
+            </div>
+
+            <!-- 回复按钮 - 悬停显示 -->
+            <div class="reply-action">
+              <el-tooltip content="回复消息" placement="top">
+                <el-button
+                    type="primary"
+                    text
+                    size="small"
+                    @click="openReplyDialog(message)"
+                    class="reply-btn"
+                    :icon="ChatDotRound"
+                />
+              </el-tooltip>
+            </div>
+
+            <!-- 删除按钮 - 悬停显示 -->
+            <div class="delete-action">
+              <el-tooltip content="删除消息" placement="top">
+                <el-button
+                    type="danger"
+                    text
+                    size="small"
+                    @click="deleteMessage(message.id)"
+                    class="delete-btn"
+                    :icon="Delete"
+                />
+              </el-tooltip>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 开放日列表 -->
     <div class="openday-list">
       <el-card
@@ -72,7 +270,10 @@
                   <el-dropdown-item :command="{ action: 'view', data: openDay }">
                     <el-icon><View /></el-icon>查看详情
                   </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'status', data: openDay }" divided>
+                  <el-dropdown-item :command="{ action: 'pass', data: openDay }" divided>
+                    <el-icon><Ticket /></el-icon>通行证发放
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ action: 'status', data: openDay }">
                     <el-icon><Switch /></el-icon>状态切换
                   </el-dropdown-item>
                   <el-dropdown-item :command="{ action: 'delete', data: openDay }">
@@ -422,7 +623,7 @@ import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
-  View, Switch
+  View, Switch, ChatDotRound, Refresh, Star, Ticket
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -454,6 +655,48 @@ const personSearchKeyword = ref('')
 const selectedPerson = ref(null)
 const highlightInput = ref('')
 const formRef = ref()
+
+// 消息管理相关数据
+const selectedMessages = ref([])
+const isBatchMode = ref(false)
+const messages = ref([
+    {
+    id: 1,
+    title: '开放日审核通知',
+    content: '您的开放日"2025年校园开放日"已通过审核，请按时准备活动。',
+    time: '2025-06-20 14:30',
+    read: false,
+    important: true,
+    type: 'openday'
+  },
+  {
+    id: 2,
+    title: '系统维护通知',
+    content: '系统将于2025年6月25日 02:00-04:00进行维护，期间可能影响部分功能使用。',
+    time: '2025-06-19 09:15',
+    read: false,
+    important: true,
+    type: 'system'
+  },
+  {
+    id: 3,
+    title: '新用户注册通知',
+    content: '有5名新用户注册了您的学校，请及时查看并处理相关申请。',
+    time: '2025-06-18 16:45',
+    read: true,
+    important: false,
+    type: 'user'
+  },
+  {
+    id: 4,
+    title: '活动提醒',
+    content: '您的开放日活动将于明天上午9点开始，请提前做好准备...',
+    time: '2025-06-17 10:20',
+    read: true,
+    important: false,
+    type: 'reminder'
+  }
+])
 
 // 开放日列表数据（模拟数据）
 const openDays = ref([
@@ -734,7 +977,28 @@ const handleCommand = (command) => {
     case 'delete':
       deleteOpenDay(data)
       break
+    case 'pass':
+      issuePass(data)
+      break
   }
+}
+
+const issuePass = (openDay) => {
+  ElMessageBox.confirm(
+    `确定要为开放日活动"${openDay.title}"发放通行证吗？`, 
+    '确认通行证发放',
+    {
+      confirmButtonText: '确定发放',
+      cancelButtonText: '取消',
+      type: 'info',
+    }
+  ).then(() => {
+    // 模拟通行证发放逻辑
+    console.log('为活动发放通行证:', openDay.title)
+    ElMessage.success('通行证发放成功')
+  }).catch(() => {
+    // 用户取消发放
+  })
 }
 
 const viewOpenDay = (openDay) => {
@@ -1091,6 +1355,107 @@ const resetForm = () => {
   highlightInput.value = ''
   if (formRef.value) {
     formRef.value.resetFields()
+  }
+}
+
+// 消息管理相关计算属性和方法
+const messageStats = computed(() => {
+  const total = messages.value.length
+  const unread = messages.value.filter(msg => !msg.read).length
+  const important = messages.value.filter(msg => msg.important).length
+  
+  return {
+    total,
+    unread,
+    important
+  }
+})
+
+const toggleMessageSelection = (message) => {
+  const index = selectedMessages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    selectedMessages.value.splice(index, 1)
+  } else {
+    selectedMessages.value.push(message)
+  }
+}
+
+const toggleAllMessagesSelection = () => {
+  if (selectedMessages.value.length === messages.value.length) {
+    selectedMessages.value = []
+  } else {
+    selectedMessages.value = [...messages.value]
+  }
+}
+
+const toggleMessageImportant = (message) => {
+  const index = messages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    messages.value[index].important = !messages.value[index].important
+  }
+}
+
+const markMessageAsRead = (message) => {
+  const index = messages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    messages.value[index].read = true
+  }
+}
+
+const deleteMessage = (message) => {
+  const index = messages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    messages.value.splice(index, 1)
+    ElMessage.success('消息删除成功')
+  }
+}
+
+const deleteSelectedMessages = () => {
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请选择要删除的消息')
+    return
+  }
+  
+  const selectedIds = selectedMessages.value.map(msg => msg.id)
+  messages.value = messages.value.filter(msg => !selectedIds.includes(msg.id))
+  selectedMessages.value = []
+  ElMessage.success(`成功删除 ${selectedIds.length} 条消息`)
+}
+
+const markSelectedAsRead = () => {
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请选择要标记为已读的消息')
+    return
+  }
+  
+  const selectedIds = selectedMessages.value.map(msg => msg.id)
+  messages.value.forEach(msg => {
+    if (selectedIds.includes(msg.id)) {
+      msg.read = true
+    }
+  })
+  ElMessage.success(`成功标记 ${selectedIds.length} 条消息为已读`)
+}
+
+const markSelectedAsImportant = () => {
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请选择要标记为重要的消息')
+    return
+  }
+  
+  const selectedIds = selectedMessages.value.map(msg => msg.id)
+  messages.value.forEach(msg => {
+    if (selectedIds.includes(msg.id)) {
+      msg.important = true
+    }
+  })
+  ElMessage.success(`成功标记 ${selectedIds.length} 条消息为重要`)
+}
+
+const toggleBatchMode = () => {
+  isBatchMode.value = !isBatchMode.value
+  if (!isBatchMode.value) {
+    selectedMessages.value = []
   }
 }
 </script>
@@ -1574,6 +1939,296 @@ const resetForm = () => {
 
 .registration-item:nth-child(3) .value {
   color: #e6a23c;
+}
+
+/* 消息显示栏样式 */
+.messages-section {
+  margin-bottom: 30px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.messages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #f5f7fa;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.messages-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #303133;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.messages-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.messages-stats {
+  display: flex;
+  gap: 20px;
+  padding: 12px 20px;
+  background: #fafafa;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #606266;
+  font-size: 14px;
+}
+
+.stat-count {
+  font-weight: 600;
+  color: #409eff;
+}
+
+.messages-list {
+  min-height: 200px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.messages-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #909399;
+  text-align: center;
+}
+
+.messages-empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  color: #c0c4cc;
+}
+
+.messages-empty-text {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.messages-empty-subtext {
+  font-size: 12px;
+  color: #c0c4cc;
+}
+
+.message-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f2f5;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.message-item:last-child {
+  border-bottom: none;
+}
+
+.message-item:hover {
+  background-color: #f5f7fa;
+}
+
+.message-item.unread {
+  border-left: 3px solid #409eff;
+  background-color: #f0f9ff;
+}
+
+.message-item.important {
+  border-left: 3px solid #e6a23c;
+}
+
+.message-item.selected {
+  background-color: #ecf5ff;
+}
+
+.message-checkbox {
+  margin-right: 12px;
+  margin-top: 2px;
+}
+
+.message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.message-title {
+  font-weight: 600;
+  color: #303133;
+  font-size: 14px;
+  margin: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message-item.unread .message-title {
+  color: #409eff;
+}
+
+.message-time {
+  color: #909399;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.message-body {
+  color: #606266;
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.message-important {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  background: #fdf6ec;
+  color: #e6a23c;
+  border-radius: 2px;
+  font-size: 11px;
+  margin-left: 8px;
+}
+
+.message-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+.message-action-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid #dcdfe6;
+  background: #fff;
+  color: #606266;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.message-action-btn:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+
+.message-type-system {
+  border-left-color: #67c23a;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .messages-section {
+    margin: 15px 0;
+    border-radius: 8px;
+  }
+
+  .messages-header {
+    padding: 12px 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .messages-title {
+    align-self: flex-start;
+  }
+
+  .messages-actions {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+
+  .messages-stats {
+    padding: 12px 16px;
+    gap: 16px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+  }
+
+  .message-item {
+    padding: 12px 16px;
+    flex-direction: column;
+  }
+
+  .message-avatar {
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+
+  .message-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .message-time {
+    margin-left: 0;
+  }
+
+  .message-subject {
+    white-space: normal;
+    -webkit-line-clamp: 1;
+  }
+
+  .message-preview {
+    -webkit-line-clamp: 1;
+  }
+
+  .message-status {
+    justify-content: flex-start;
+  }
+
+  .message-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* 滚动条样式 */
+.messages-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages-list::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 3px;
+}
+
+.messages-list::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+
+.messages-list::-webkit-scrollbar-thumb:hover {
+  background: #909399;
 }
 </style>
 

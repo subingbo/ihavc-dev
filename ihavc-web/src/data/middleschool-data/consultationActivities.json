@@ -1,0 +1,270 @@
+{
+  "activities": [
+    {
+      "id": 1,
+      "title": "清华大学2024年招生政策解读",
+      "universityName": "清华大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/132.jpg",
+      "type": "admission_policy",
+      "description": "清华大学招生办公室负责人将详细解读2024年招生政策、录取分数线、专业设置等关键信息，帮助考生和家长全面了解招生政策变化。",
+      "date": "2024-01-20 14:00",
+      "duration": "2小时",
+      "platform": "腾讯会议",
+      "status": "approved",
+      "viewCount": 1250,
+      "lecturer": "张教授",
+      "lecturerTitle": "招生办公室主任",
+      "materials": [
+        {
+          "name": "招生简章.pdf",
+          "size": "2.5MB",
+          "uploadTime": "2024-01-18 10:30"
+        },
+        {
+          "name": "专业介绍手册.pdf",
+          "size": "3.2MB",
+          "uploadTime": "2024-01-18 10:35"
+        }
+      ],
+      "contactPerson": "李老师",
+      "contactPhone": "13800138000",
+      "important": true,
+      "createTime": "2024-01-15 09:00"
+    },
+    {
+      "id": 2,
+      "title": "北京大学专业选择指导讲座",
+      "universityName": "北京大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/57.jpg",
+      "type": "major_guidance",
+      "description": "北京大学各学院教授联合开展专业选择指导，涵盖文、理、工、医等各大学科门类，帮助学生科学选择适合的专业方向。",
+      "date": "2024-01-25 10:00",
+      "duration": "2.5小时",
+      "platform": "钉钉直播",
+      "status": "pending",
+      "viewCount": 0,
+      "lecturer": "王教授",
+      "lecturerTitle": "教务处处长",
+      "materials": [
+        {
+          "name": "专业选择指南.pdf",
+          "size": "1.8MB",
+          "uploadTime": "2024-01-22 14:20"
+        }
+      ],
+      "contactPerson": "张老师",
+      "contactPhone": "13900139000",
+      "important": false,
+      "createTime": "2024-01-18 14:00"
+    },
+    {
+      "id": 3,
+      "title": "复旦大学校园开放日线上体验",
+      "universityName": "复旦大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/286.jpg",
+      "type": "campus_tour",
+      "description": "通过VR技术带领学生和家长线上参观复旦大学校园，包括图书馆、实验室、宿舍、食堂等主要设施，感受真实的校园氛围。",
+      "date": "2024-01-22 15:00",
+      "duration": "1.5小时",
+      "platform": "B站直播",
+      "status": "approved",
+      "viewCount": 890,
+      "lecturer": "陈老师",
+      "lecturerTitle": "招生宣传专员",
+      "materials": [
+        {
+          "name": "校园地图.pdf",
+          "size": "5.1MB",
+          "uploadTime": "2024-01-20 09:15"
+        },
+        {
+          "name": "VR体验指南.pdf",
+          "size": "1.2MB",
+          "uploadTime": "2024-01-20 09:20"
+        }
+      ],
+      "contactPerson": "王老师",
+      "contactPhone": "13700137000",
+      "important": true,
+      "createTime": "2024-01-16 11:30"
+    },
+    {
+      "id": 4,
+      "title": "上海交通大学工程类专业深度解析",
+      "universityName": "上海交通大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/3255.jpg",
+      "type": "major_analysis",
+      "description": "上海交通大学机械、电子、计算机等工程类专业的教授将详细介绍各专业特点、就业前景、课程设置等，帮助学生了解工程类专业的发展方向。",
+      "date": "2024-01-28 13:00",
+      "duration": "2小时",
+      "platform": "腾讯会议",
+      "status": "approved",
+      "viewCount": 0,
+      "lecturer": "刘教授",
+      "lecturerTitle": "工程学院院长",
+      "materials": [
+        {
+          "name": "工程专业介绍.pdf",
+          "size": "4.3MB",
+          "uploadTime": "2024-01-25 16:45"
+        }
+      ],
+      "contactPerson": "陈老师",
+      "contactPhone": "13600136000",
+      "important": false,
+      "createTime": "2024-01-20 15:20"
+    },
+    {
+      "id": 5,
+      "title": "浙江大学创新人才培养模式分享",
+      "universityName": "浙江大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/1455.jpg",
+      "type": "talent_cultivation",
+      "description": "浙江大学将分享其在创新人才培养方面的成功经验，包括跨学科培养、科研实践、国际交流等特色项目，展示浙江大学的教育特色。",
+      "date": "2024-01-30 09:00",
+      "duration": "1.5小时",
+      "platform": "钉钉直播",
+      "status": "pending",
+      "viewCount": 0,
+      "lecturer": "赵教授",
+      "lecturerTitle": "教务处副处长",
+      "materials": [
+        {
+          "name": "人才培养方案.pdf",
+          "size": "3.7MB",
+          "uploadTime": "2024-01-27 11:00"
+        }
+      ],
+      "contactPerson": "刘老师",
+      "contactPhone": "13500135000",
+      "important": true,
+      "createTime": "2024-01-22 10:15"
+    },
+    {
+      "id": 6,
+      "title": "南京大学文科专业深度解析",
+      "universityName": "南京大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/643.jpg",
+      "type": "liberal_arts",
+      "description": "南京大学文学院、历史学院、哲学系等文科专业的教授将联合解析文科专业的学习特点、发展前景和就业方向，为文科考生提供专业指导。",
+      "date": "2024-02-01 14:00",
+      "duration": "2小时",
+      "platform": "B站直播",
+      "status": "approved",
+      "viewCount": 0,
+      "lecturer": "孙教授",
+      "lecturerTitle": "文学院院长",
+      "materials": [
+        {
+          "name": "文科专业指南.pdf",
+          "size": "2.9MB",
+          "uploadTime": "2024-01-29 10:20"
+        }
+      ],
+      "contactPerson": "赵老师",
+      "contactPhone": "13400134000",
+      "important": false,
+      "createTime": "2024-01-25 13:40"
+    },
+    {
+      "id": 7,
+      "title": "武汉大学医学类专业报考指导",
+      "universityName": "武汉大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/10486.jpg",
+      "type": "medical_major",
+      "description": "武汉大学医学院将详细介绍医学类专业的报考要求、学习内容、实习安排以及医生职业发展路径，帮助有志于医学事业的学生做好规划。",
+      "date": "2024-02-05 10:00",
+      "duration": "2小时",
+      "platform": "腾讯会议",
+      "status": "rejected",
+      "viewCount": 0,
+      "lecturer": "周教授",
+      "lecturerTitle": "医学院副院长",
+      "materials": [
+        {
+          "name": "医学专业介绍.pdf",
+          "size": "3.5MB",
+          "uploadTime": "2024-02-01 09:30"
+        }
+      ],
+      "contactPerson": "钱老师",
+      "contactPhone": "13300133000",
+      "important": false,
+      "createTime": "2024-01-28 16:00"
+    },
+    {
+      "id": 8,
+      "title": "中山大学国际化人才培养交流",
+      "universityName": "中山大学",
+      "universityLogo": "https://static-data.gaokao.cn/upload/logo/10558.jpg",
+      "type": "international_education",
+      "description": "中山大学将分享其国际化人才培养的经验，包括海外交流项目、双语课程、国际认证等，展示学校在国际化教育方面的特色和优势。",
+      "date": "2024-02-08 15:00",
+      "duration": "1.5小时",
+      "platform": "钉钉直播",
+      "status": "pending",
+      "viewCount": 0,
+      "lecturer": "黄教授",
+      "lecturerTitle": "国际交流处处长",
+      "materials": [
+        {
+          "name": "国际化项目介绍.pdf",
+          "size": "2.8MB",
+          "uploadTime": "2024-02-05 14:15"
+        }
+      ],
+      "contactPerson": "孙老师",
+      "contactPhone": "13200132000",
+      "important": true,
+      "createTime": "2024-01-30 11:45"
+    }
+  ],
+  "activityTypes": [
+    {
+      "label": "招生政策解读",
+      "value": "admission_policy"
+    },
+    {
+      "label": "专业选择指导",
+      "value": "major_guidance"
+    },
+    {
+      "label": "校园参观体验",
+      "value": "campus_tour"
+    },
+    {
+      "label": "专业深度解析",
+      "value": "major_analysis"
+    },
+    {
+      "label": "人才培养模式",
+      "value": "talent_cultivation"
+    },
+    {
+      "label": "文科专业指导",
+      "value": "liberal_arts"
+    },
+    {
+      "label": "医学专业指导",
+      "value": "medical_major"
+    },
+    {
+      "label": "国际化教育",
+      "value": "international_education"
+    }
+  ],
+  "statusOptions": [
+    {
+      "label": "待审核",
+      "value": "pending"
+    },
+    {
+      "label": "已通过",
+      "value": "approved"
+    },
+    {
+      "label": "已拒绝",
+      "value": "rejected"
+    }
+  ]
+}
