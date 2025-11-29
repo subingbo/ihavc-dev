@@ -697,7 +697,7 @@ const handleRegistrationClick = (lecture, event) => {
   // 跳转到高校管理页面的中学在线咨询管理模块
   router.push({
     name: 'UniversityProfile',
-    query: { tab: 'lecture', action: 'register', lectureId: lecture.id }
+    query: { activeMenu: 'lecture', action: 'register', lectureId: lecture.id }
   }).catch(err => {
     console.error('跳转失败:', err)
     ElMessage.error('跳转失败，请稍后重试')
@@ -707,8 +707,8 @@ const handleRegistrationClick = (lecture, event) => {
 // 跳转到宣讲管理页面
 const goToLectureManage = () => {
   router.push({
-    name: 'UniversityManage',
-    query: { tab: 'lecture' }
+    name: 'UniversityProfile',
+    query: { activeMenu: 'lecture' }
   }).catch(err => {
     console.error('跳转失败:', err)
   })
