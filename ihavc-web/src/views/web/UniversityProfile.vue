@@ -1735,22 +1735,27 @@ onMounted(() => {
 
 .message-item.system {
   border-left-color: #52c41a;
+  background-color: #f6ffed;
 }
 
 .message-item.reservation {
   border-left-color: #fa8c16;
+  background-color: #fff7e6;
 }
 
 .message-item.contact {
   border-left-color: #722ed1;
+  background-color: #f9f0ff;
 }
 
 .message-item.lecture {
   border-left-color: #13c2c2;
+  background-color: #e6fffb;
 }
 
 .message-item.info {
   border-left-color: #1890ff;
+  background-color: #f0f7ff;
 }
 
 /* 消息图标 */
