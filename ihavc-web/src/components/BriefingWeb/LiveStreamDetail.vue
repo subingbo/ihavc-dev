@@ -456,7 +456,7 @@ const isMyLivestream = () => {
 const goToLivestreamManage = () => {
   router.push({
     name: 'UniversityProfile',
-    query: { tab: 'livestream' }
+    query: { activeMenu: 'livestream' }
   }).catch(err => {
     console.error('跳转失败:', err)
   })
