@@ -3,7 +3,9 @@
     <!-- 操作工具栏 -->
     <div class="toolbar">
       <div class="toolbar-left">
-        <!-- 删除创建在线咨询活动按钮 -->
+        <el-button type="primary" :icon="Promotion" @click="createConsultation">
+          创建咨询会
+        </el-button>
       </div>
       <div class="toolbar-right">
         <el-input
@@ -206,7 +208,7 @@
     <div class="section" v-if="filteredLectures.length > 0">
       <h3 class="section-title">
         <el-icon><Promotion /></el-icon>
-        参加的高校咨询会 ({{ filteredLectures.length }})
+        受邀参加咨询会的高校 ({{ filteredLectures.length }})
       </h3>
 
       <div class="lecture-list">
@@ -1158,6 +1160,48 @@ const deleteSelectedMessages = () => {
     messages.value = messages.value.filter(msg => !selectedMessages.value.includes(msg.id))
     ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
     selectedMessages.value = []
+  }).catch(() => {
+    // 用户取消
+  })
+}
+
+// 创建咨询会
+const createConsultation = () => {
+  ElMessageBox.confirm(
+    '确定要创建新的高校咨询会吗？',
+    '创建咨询会',
+    {
+      confirmButtonText: '确定创建',
+      cancelButtonText: '取消',
+      type: 'info',
+    }
+  ).then(() => {
+    // 创建新的咨询活动
+    const newConsultation = {
+      id: Date.now(),
+      title: '新建高校咨询会',
+      universityName: '待定高校',
+      universityLogo: '',
+      type: 'admission_policy',
+      description: '请填写咨询会详细描述',
+      date: new Date().toISOString(),
+      duration: '2小时',
+      platform: '待定平台',
+      status: 'pending',
+      viewCount: 0,
+      lecturer: null,
+      lecturerTitle: '',
+      materials: [],
+      contactPerson: '',
+      contactPhone: '',
+      important: false,
+      createTime: new Date().toISOString()
+    }
+
+    // 添加到咨询活动列表
+    consultationActivities.value.unshift(newConsultation)
+    
+    ElMessage.success('咨询会创建成功！请完善相关信息')
   }).catch(() => {
     // 用户取消
   })

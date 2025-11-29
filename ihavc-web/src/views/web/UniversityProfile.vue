@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>高校名称</span>
+              <span>广东外语外贸大学</span>
             </div>
             <div
                 class="menu-item"
@@ -57,16 +57,8 @@
             <!-- 高校资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
               <div class="section-header">
-                <h2 class="section-title">高校名称</h2>
+                <h2 class="section-title"></h2>
                 <div class="header-actions">
-                  <el-button
-                      type="primary"
-                      @click="handleQuickImport"
-                      class="import-btn"
-                  >
-                    <el-icon><Download /></el-icon>
-                    一键导入
-                  </el-button>
                   <el-button
                       v-if="!isEditing"
                       :type="authStatus === 'verified' ? 'success' : 'warning'"
@@ -206,23 +198,56 @@
 
               <!-- 编辑模式 -->
               <div v-if="isEditing" class="info-edit-form">
-                <!-- 校徽上传区域 -->
-                <div class="badge-upload-section">
-                  <label class="form-label">高校校徽</label>
-                  <div class="badge-actions">
-                    <el-button type="primary" @click="showBadgeDialog = true">
-                      <el-icon><Upload /></el-icon>
-                      上传校徽
-                    </el-button>
-                    <el-button 
-                      type="danger" 
-                      @click="handleDeleteBadge" 
-                      v-if="universityInfo.logo"
-                      :disabled="!universityInfo.logo"
-                    >
-                      <el-icon><Delete /></el-icon>
-                      删除校徽
-                    </el-button>
+                <!-- 校徽和高校名称区域 -->
+                <div class="university-header-edit">
+                  <!-- 校徽预览区域 -->
+                  <div class="badge-preview-section">
+                    <div class="badge-preview-container">
+                      <div class="badge-preview">
+                        <div class="badge-preview-circle">
+                          <img
+                              v-if="universityInfo.logo"
+                              :src="universityInfo.logo"
+                              alt="校徽"
+                              class="badge-image"
+                          />
+                          <div v-else class="badge-placeholder">
+                            <el-icon><School /></el-icon>
+                            <span>暂无校徽</span>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- 校徽操作按钮 -->
+                      <div class="badge-actions">
+                        <el-button type="primary" @click="showBadgeDialog = true">
+                          <el-icon><Upload /></el-icon>
+                          上传校徽
+                        </el-button>
+                        <el-button 
+                          type="danger" 
+                          @click="handleDeleteBadge" 
+                          v-if="universityInfo.logo"
+                          :disabled="!universityInfo.logo"
+                        >
+                          <el-icon><Delete /></el-icon>
+                          删除校徽
+                        </el-button>
+                      </div>
+                      <!-- 一键导入按钮 -->
+                      <div class="import-action">
+                        <el-button type="primary" @click="handleQuickImport" class="import-btn">
+                          <el-icon><Download /></el-icon>
+                          一键导入
+                        </el-button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- 高校名称标题区域 -->
+                  <div class="university-name-section">
+                    <div class="university-name-display">
+                      <h2>广东外语外贸大学</h2>
+                    </div>
                   </div>
                 </div>
 
@@ -230,18 +255,18 @@
                   <div class="info-form">
                     <div class="form-row">
                       <div class="form-group">
-                        <label class="form-label">高校名称</label>
-                        <el-input
-                            v-model="universityInfo.name"
-                            placeholder="请输入高校名称"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
                         <label class="form-label" title="国际或统一的招生编号">高校编号</label>
                         <el-input
                             v-model="universityInfo.code"
                             placeholder="请输入高校编号"
+                            clearable
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" title="教育部，工信部等">所属部委</label>
+                        <el-input
+                            v-model="universityInfo.department"
+                            placeholder="请输入院校所属部委"
                             clearable
                         />
                       </div>
@@ -499,29 +524,41 @@
               </div>
 
               <div class="messages-stats">
-                <div class="stat-item">
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'all' }"
+                  @click="messageFilter = 'all'"
+                >
+                  <span class="stat-label">全部消息</span>
+                  <span class="stat-value total">{{ messages.length }}</span>
+                </div>
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'unread' }"
+                  @click="messageFilter = 'unread'"
+                >
                   <span class="stat-label">未读消息</span>
                   <span class="stat-value unread">{{ unreadCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'important' }"
+                  @click="messageFilter = 'important'"
+                >
                   <span class="stat-label">重要消息</span>
                   <span class="stat-value important">{{ importantCount }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">总消息数</span>
-                  <span class="stat-value total">{{ messages.length }}</span>
                 </div>
               </div>
 
               <div class="messages-list">
-                <div v-if="messages.length === 0" class="empty-state">
+                <div v-if="filteredMessages.length === 0" class="empty-state">
                   <el-icon><ChatDotRound /></el-icon>
-                  <p>暂无消息通知</p>
+                  <p>{{ getEmptyStateText }}</p>
                 </div>
 
                 <div
                     v-else
-                    v-for="message in messages"
+                    v-for="message in filteredMessages"
                     :key="message.id"
                     class="message-item"
                     :class="{
@@ -563,7 +600,6 @@
                         </el-icon>
                         <span class="message-title">{{ message.title }}</span>
                       </div>
-                      <span class="message-time">{{ message.time }}</span>
                     </div>
                     <div class="message-body">
                       {{ message.content }}
@@ -611,34 +647,39 @@
                           拒绝
                         </el-button>
                       </div>
+
+                      <!-- 回复按钮 - 悬停显示 -->
+                      <div class="reply-action">
+                        <el-tooltip content="回复消息" placement="top">
+                          <el-button
+                              type="primary"
+                              text
+                              size="small"
+                              @click="openReplyDialog(message)"
+                              class="reply-btn"
+                              :icon="ChatDotRound"
+                          />
+                        </el-tooltip>
+                      </div>
+
+                      <!-- 删除按钮 - 悬停显示 -->
+                      <div class="delete-action">
+                        <el-tooltip content="删除消息" placement="top">
+                          <el-button
+                              type="danger"
+                              text
+                              size="small"
+                              @click="deleteMessage(message.id)"
+                              class="delete-btn"
+                              :icon="Delete"
+                          />
+                        </el-tooltip>
+                      </div>
                     </div>
 
-                    <!-- 回复按钮 - 悬停显示 -->
-                    <div class="reply-action">
-                      <el-tooltip content="回复消息" placement="top">
-                        <el-button
-                            type="primary"
-                            text
-                            size="small"
-                            @click="openReplyDialog(message)"
-                            class="reply-btn"
-                            :icon="ChatDotRound"
-                        />
-                      </el-tooltip>
-                    </div>
-
-                    <!-- 删除按钮 - 悬停显示 -->
-                    <div class="delete-action">
-                      <el-tooltip content="删除消息" placement="top">
-                        <el-button
-                            type="danger"
-                            text
-                            size="small"
-                            @click="deleteMessage(message.id)"
-                            class="delete-btn"
-                            :icon="Delete"
-                        />
-                      </el-tooltip>
+                    <!-- 时间显示 - 放在操作按钮下面 -->
+                    <div class="message-time-container">
+                      <span class="message-time">{{ message.time }}</span>
                     </div>
                   </div>
                 </div>
@@ -797,6 +838,9 @@ const replyDialogVisible = ref(false)
 const replyContent = ref('')
 const replyingMessage = ref(null)
 
+// 消息过滤状态
+const messageFilter = ref('all') // 'all', 'unread', 'important'
+
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
 
@@ -810,6 +854,30 @@ const getBatchImportantText = computed(() => {
       selectedMessages.value.includes(msg.id) && msg.important
   ).length
   return selectedImportantCount > 0 ? '取消重要标记' : '标记为重要'
+})
+
+// 过滤后的消息列表
+const filteredMessages = computed(() => {
+  switch (messageFilter.value) {
+    case 'unread':
+      return messages.value.filter(msg => !msg.read)
+    case 'important':
+      return messages.value.filter(msg => msg.important)
+    default:
+      return messages.value
+  }
+})
+
+// 空状态文本
+const getEmptyStateText = computed(() => {
+  switch (messageFilter.value) {
+    case 'unread':
+      return '暂无未读消息'
+    case 'important':
+      return '暂无重要消息'
+    default:
+      return '暂无消息通知'
+  }
 })
 
 const activeBoothsCount = computed(() => {
@@ -1585,10 +1653,10 @@ onMounted(() => {
 /* 消息操作区域布局优化 */
 .message-actions {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
-  align-items: center;
+  align-items: flex-end;
   min-width: 120px;
   opacity: 0;
   transform: translateX(10px);
@@ -1821,6 +1889,16 @@ onMounted(() => {
   color: #999;
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+/* 时间容器样式 */
+.message-time-container {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .message-body {
@@ -2418,6 +2496,31 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.stat-item:hover {
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
+}
+
+.stat-item.active {
+  background-color: #e6f7ff;
+  border-color: #1890ff;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+}
+
+.stat-item.active .stat-label {
+  color: #1890ff;
+  font-weight: 600;
+}
+
+.stat-item.active .stat-value {
+  color: #1890ff;
 }
 
 .stat-label {
@@ -2465,6 +2568,119 @@ onMounted(() => {
 .empty-state p {
   margin: 0;
   font-size: 16px;
+}
+
+/* 编辑模式校徽和高校名称区域 */
+.university-header-edit {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.badge-preview-section {
+  flex-shrink: 0;
+}
+
+.badge-preview-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.badge-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge-preview-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.badge-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.badge-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+  padding: 20px;
+}
+
+.badge-placeholder .el-icon {
+  font-size: 32px;
+}
+
+.badge-placeholder span {
+  font-size: 14px;
+  text-align: center;
+}
+
+.badge-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.import-action {
+  margin-top: 8px;
+}
+
+.import-btn {
+  width: 100%;
+  min-width: 120px;
+}
+
+.university-name-section {
+  flex: 1;
+  min-width: 300px;
+}
+
+.university-name-section .form-group {
+  margin-bottom: 0;
+}
+
+.university-name-section .form-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.university-name-section .el-input {
+  width: 100%;
+}
+
+.university-name-display h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.2;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  min-height: 120px;
 }
 
 /* Element Plus 主题色覆盖 */
