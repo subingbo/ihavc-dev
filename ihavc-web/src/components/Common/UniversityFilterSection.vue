@@ -2,7 +2,7 @@
   <div class="filter-section">
     <!-- 搜索框 -->
     <div v-if="showSearch" class="filter-item">
-      <span class="filter-label">关键词搜索:</span>
+      <!-- <span class="filter-label">关键词搜索:</span> -->
       <div class="search-container">
         <el-input
           :model-value="modelValue.searchKeyword"
