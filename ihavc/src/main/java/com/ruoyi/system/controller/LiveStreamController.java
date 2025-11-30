@@ -1,125 +1,114 @@
 package com.ruoyi.system.controller;
 
-import com.ruoyi.system.service.impl.LiveStreamService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
+import javax.servlet.http.HttpServletResponse;
 
-@Slf4j
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.system.domain.LiveStream;
+import com.ruoyi.system.service.ILiveStreamService;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
+
+/**
+ * 直播流信息Controller
+ * 
+ * @author ruoyi
+ * @date 2025-11-28
+ */
+@Api(tags = "直播流信息管理")
 @RestController
-@RequestMapping("/api/live")
-public class LiveStreamController {
+@RequestMapping("/system/stream")
+public class LiveStreamController extends BaseController
+{
+    @Autowired
+    private ILiveStreamService liveStreamService;
 
-    private final LiveStreamService liveStreamService;
-
-    public LiveStreamController(LiveStreamService liveStreamService) {
-        this.liveStreamService = liveStreamService;
+    /**
+     * 查询直播流信息列表
+     */
+    @ApiOperation("查询直播流信息列表")
+    @PreAuthorize("@ss.hasPermi('system:stream:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(LiveStream liveStream)
+    {
+        startPage();
+        List<LiveStream> list = liveStreamService.selectLiveStreamList(liveStream);
+        return getDataTable(list);
     }
 
     /**
-     * 开始直播（可选择引擎）
+     * 导出直播流信息列表
      */
-    @PostMapping("/start")
-    public ResponseEntity<Map<String, Object>> startLive(
-            @RequestParam String engineType,
-            @RequestParam String streamKey,
-            @RequestParam(defaultValue = "/dev/video0") String videoSource,
-            @RequestParam(defaultValue = "1280x720") String resolution) {
-
-        Map<String, Object> result = new HashMap<>();
-
-        try {
-            boolean success = liveStreamService.startLive(engineType, streamKey, videoSource, resolution);
-
-            if (success) {
-                result.put("code", 200);
-                result.put("message", "直播开始成功");
-                result.put("data", Map.of(
-                        "engine", engineType,
-                        "streamKey", streamKey,
-                        "flvUrl", liveStreamService.getPlayUrl(streamKey, "flv"),
-                        "hlsUrl", liveStreamService.getPlayUrl(streamKey, "hls")
-                ));
-                return ResponseEntity.ok(result);
-            } else {
-                result.put("code", 500);
-                result.put("message", "直播开始失败");
-                return ResponseEntity.internalServerError().body(result);
-            }
-        } catch (Exception e) {
-            log.error("开始直播异常", e);
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-            return ResponseEntity.internalServerError().body(result);
-        }
+    @ApiOperation("导出直播流信息列表")
+    @PreAuthorize("@ss.hasPermi('system:stream:export')")
+    @Log(title = "直播流信息", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, LiveStream liveStream)
+    {
+        List<LiveStream> list = liveStreamService.selectLiveStreamList(liveStream);
+        ExcelUtil<LiveStream> util = new ExcelUtil<LiveStream>(LiveStream.class);
+        util.exportExcel(response, list, "直播流信息数据");
     }
 
     /**
-     * 停止直播
+     * 获取直播流信息详细信息
      */
-    @PostMapping("/stop")
-    public ResponseEntity<Map<String, Object>> stopLive(@RequestParam String streamKey) {
-        Map<String, Object> result = new HashMap<>();
-
-        try {
-            boolean success = liveStreamService.stopLive(streamKey);
-
-            if (success) {
-                result.put("code", 200);
-                result.put("message", "直播停止成功");
-                result.put("data", Map.of("streamKey", streamKey));
-                return ResponseEntity.ok(result);
-            } else {
-                result.put("code", 500);
-                result.put("message", "直播停止失败，流可能不存在");
-                return ResponseEntity.internalServerError().body(result);
-            }
-        } catch (Exception e) {
-            log.error("停止直播异常", e);
-            result.put("code", 500);
-            result.put("message", "服务器内部错误");
-            return ResponseEntity.internalServerError().body(result);
-        }
+    @ApiOperation("获取直播流信息详细信息")
+    @PreAuthorize("@ss.hasPermi('system:stream:query')")
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id)
+    {
+        return success(liveStreamService.selectLiveStreamById(id));
     }
 
     /**
-     * 获取直播状态
+     * 新增直播流信息
      */
-    @GetMapping("/status/{streamKey}")
-    public ResponseEntity<Map<String, Object>> getStatus(@PathVariable String streamKey) {
-        Map<String, Object> result = new HashMap<>();
-
-        try {
-            // 这里需要先在LiveStreamService中添加状态检查方法
-            boolean isActive = liveStreamService.isStreamActive(streamKey);
-
-            result.put("code", 200);
-            result.put("message", "获取状态成功");
-            result.put("data", Map.of(
-                    "streamKey", streamKey,
-                    "isActive", isActive,
-                    "flvUrl", liveStreamService.getPlayUrl(streamKey, "flv"),
-                    "hlsUrl", liveStreamService.getPlayUrl(streamKey, "hls")
-            ));
-            return ResponseEntity.ok(result);
-        } catch (Exception e) {
-            log.error("获取直播状态异常", e);
-            result.put("code", 500);
-            result.put("message", "服务器内部错误");
-            return ResponseEntity.internalServerError().body(result);
-        }
+    @ApiOperation("新增直播流信息")
+    @PreAuthorize("@ss.hasPermi('system:stream:add')")
+    @Log(title = "直播流信息", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody LiveStream liveStream)
+    {
+        return toAjax(liveStreamService.insertLiveStream(liveStream));
     }
 
     /**
-     * 获取支持的推流引擎
+     * 修改直播流信息
      */
-    @GetMapping("/engines")
-    public ResponseEntity<Map<String, Object>> getEngines() {
-        Map<String, Object> result = new HashMap<>();
-        result.put("code", 200);
-        result.put("engines", liveStreamService.getAvailableEngines());
-        return ResponseEntity.ok(result);
+    @ApiOperation("修改直播流信息")
+    @PreAuthorize("@ss.hasPermi('system:stream:edit')")
+    @Log(title = "直播流信息", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody LiveStream liveStream)
+    {
+        return toAjax(liveStreamService.updateLiveStream(liveStream));
+    }
+
+    /**
+     * 删除直播流信息
+     */
+    @ApiOperation("删除直播流信息")
+    @PreAuthorize("@ss.hasPermi('system:stream:remove')")
+    @Log(title = "直播流信息", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids)
+    {
+        return toAjax(liveStreamService.deleteLiveStreamByIds(ids));
     }
 }

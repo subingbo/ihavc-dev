@@ -19,17 +19,70 @@ public class FfmpegStreamEngine implements StreamEngine {
         this.ffmpegUtil = ffmpegUtil;
     }
 
+//    @Override
+//    public boolean startStream(String streamKey, String videoSource, String resolution) {
+//        try {
+//            String outputUrl = nginxRtmpUrl + "/" + streamKey;
+//            String inputSource = videoSource.startsWith("rtsp://") ? videoSource :
+//                    "video=" + videoSource;
+//
+//            log.info("FFmpeg开始推流: {} -> {}", inputSource, outputUrl);
+//            return ffmpegUtil.startLiveStream(inputSource, outputUrl, resolution);
+//        } catch (Exception e) {
+//            log.error("FFmpeg推流失败", e);
+//            return false;
+//        }
+//    }
+
+//    @Override
+//    public boolean startStream(String streamKey, String videoSource, String resolution) {
+//        try {
+//            log.info("=== 开始调试 startStream 方法 ===");
+//
+//            String outputUrl = nginxRtmpUrl + "/" + streamKey;
+//
+//            // 使用测试源代替真实摄像头
+//            String inputSource;
+//            if (videoSource.startsWith("rtsp://")) {
+//                inputSource = videoSource;
+//            } else if (videoSource.equals("/dev/video0")) {
+//                // 使用FFmpeg测试源
+//                inputSource = "lavfi testsrc=size=" + resolution + ":rate=30";
+//                log.info("使用测试源: {}", inputSource);
+//            } else {
+//                inputSource = "video=" + videoSource;
+//            }
+//
+//            log.info("最终输入源: {}", inputSource);
+//            log.info("输出URL: {}", outputUrl);
+//
+//            boolean result = ffmpegUtil.startLiveStream(inputSource, outputUrl, resolution);
+//            log.info("推流结果: {}", result);
+//
+//            return result;
+//        } catch (Exception e) {
+//            log.error("FFmpeg推流失败", e);
+//            return false;
+//        }
+//    }
+
     @Override
     public boolean startStream(String streamKey, String videoSource, String resolution) {
         try {
-            String outputUrl = nginxRtmpUrl + "/" + streamKey;
-            String inputSource = videoSource.startsWith("rtsp://") ? videoSource :
-                    "video=" + videoSource;
+            log.info("开始推流 - 流密钥: {}, 输入源: {}, 分辨率: {}", streamKey, videoSource, resolution);
 
-            log.info("FFmpeg开始推流: {} -> {}", inputSource, outputUrl);
+            // 使用容器名而不是localhost（关键修改）
+            String outputUrl = "rtmp://nginx_live:1935/live/" + streamKey;
+
+            // 强制使用测试源，避免摄像头问题
+            String inputSource = "lavfi testsrc=size=" + resolution + ":rate=30";
+
+            log.info("推流参数 - 输入: {}, 输出: {}", inputSource, outputUrl);
+
             return ffmpegUtil.startLiveStream(inputSource, outputUrl, resolution);
+
         } catch (Exception e) {
-            log.error("FFmpeg推流失败", e);
+            log.error("推流失败", e);
             return false;
         }
     }
