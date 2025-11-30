@@ -78,30 +78,6 @@
           <div class="video-container">
             <!-- 分屏播放器 -->
             <div class="split-video-player">
-              <!-- 教师视频播放器 -->
-              <div class="video-player teacher-player" :class="{ 'live-active': isLive }">
-                <div class="video-label" v-if="selectedTeacher">教师: {{ selectedTeacher.name }}</div>
-                <!-- 视频背景或封面 -->
-                <div class="video-background">
-                  <div v-if="!isLive" class="teacher-video-placeholder">
-                    <div class="placeholder-icon">
-                      <svg viewBox="0 0 1024 1024" width="48" height="48">
-                        <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" fill="#FF7800"/>
-                        <path d="M408.3 324.9c-9.9-5.9-21.8-5.9-31.7 0-9.9 5.9-16 16.6-16 28.2v316c0 11.6 6.1 22.3 16 28.2 9.9 5.9 21.8 5.9 31.7 0l264.3-157.9c9.9-5.9 16-16.6 16-28.2s-6.1-22.3-16-28.2L408.3 324.9z" fill="#FF7800"/>
-                      </svg>
-                    </div>
-                    <span>等待教师开启摄像头</span>
-                  </div>
-                  <img v-else :src="lectureData.coverImage || defaultCover" :alt="lectureData.title" />
-                </div>
-
-                <!-- 观看人数浮动显示 -->
-                <div class="viewer-count" v-if="isLive">
-                  <el-icon><User /></el-icon>
-                  <span>{{ formatNumber(viewerCount) }}</span>
-                </div>
-              </div>
-
               <!-- 用户视频播放器 -->
               <div class="video-player user-player" :class="{ 'live-active': isLive && isCameraOn }">
                 <div class="video-label">我的影像</div>
@@ -128,6 +104,30 @@
                   </div>
                 </div>
               </div>
+
+              <!-- 教师视频播放器 -->
+              <div class="video-player teacher-player" :class="{ 'live-active': isLive }">
+                <div class="video-label" v-if="selectedTeacher">教师: {{ selectedTeacher.name }}</div>
+                <!-- 视频背景或封面 -->
+                <div class="video-background">
+                  <div v-if="!isLive" class="teacher-video-placeholder">
+                    <div class="placeholder-icon">
+                      <svg viewBox="0 0 1024 1024" width="48" height="48">
+                        <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" fill="#FF7800"/>
+                        <path d="M408.3 324.9c-9.9-5.9-21.8-5.9-31.7 0-9.9 5.9-16 16.6-16 28.2v316c0 11.6 6.1 22.3 16 28.2 9.9 5.9 21.8 5.9 31.7 0l264.3-157.9c9.9-5.9 16-16.6 16-28.2s-6.1-22.3-16-28.2L408.3 324.9z" fill="#FF7800"/>
+                      </svg>
+                    </div>
+                    <span>等待教师开启摄像头</span>
+                  </div>
+                  <img v-else :src="lectureData.coverImage || defaultCover" :alt="lectureData.title" />
+                </div>
+
+                <!-- 观看人数浮动显示 -->
+                <div class="viewer-count" v-if="isLive">
+                  <el-icon><User /></el-icon>
+                  <span>{{ formatNumber(viewerCount) }}</span>
+                </div>
+              </div>
             </div>
 
             <!-- 播放器控制按钮组 -->
@@ -135,6 +135,10 @@
               <button class="control-btn microphone-btn" @click="toggleMicrophone" :class="{ active: isMicrophoneOn }">
                 <el-icon><Microphone /></el-icon>
                 <span>{{ isMicrophoneOn ? '关闭麦克风' : '开启麦克风' }}</span>
+              </button>
+              <button class="control-btn mute-btn" @click="toggleMute" :class="{ active: isMuted }">
+                <el-icon><Mute v-if="isMuted" /><Notification v-else /></el-icon>
+                <span>{{ isMuted ? '取消静音' : '静音' }}</span>
               </button>
               <button class="control-btn camera-btn" @click="toggleCamera" :class="{ active: isCameraOn }">
                 <el-icon><VideoCameraFilled /></el-icon>
@@ -194,13 +198,13 @@
             <div class="info-right">
               <button v-if="!isLive && !isQueued" class="queue-action-btn" @click="joinQueue">
                 <el-icon><User /></el-icon>
-                <span>加入排队</span>
+                <span>申请主讲教师</span>
                 <span class="queue-badge" v-if="queueCount > 0">{{ queueCount }}</span>
               </button>
               <button v-else-if="!isLive && isQueued" class="queue-action-btn queued" @click="leaveQueue">
                 <el-icon><User /></el-icon>
                 <div class="queue-info">
-                  <span class="queue-status">排队中...</span>
+                  <span class="queue-status">等待中...</span>
                   <span class="queue-position" v-if="queueCount > 0">前面还有{{ queueCount }}人</span>
                 </div>
               </button>
@@ -580,7 +584,7 @@
                     <span class="queue-label">人正在等待</span>
                   </div>
                   <button v-if="!isQueued" class="join-queue-btn" @click="joinQueue">
-                    加入收听队列
+                    申请当前主讲教师
                   </button>
                   <button v-else class="leave-queue-btn" @click="leaveQueue">
                     退出队列
@@ -596,8 +600,8 @@
               </div>
               <div class="card-content">
                 <div class="info-row">
-                  <span class="info-label">主讲人：</span>
-                  <span class="info-value">{{ lectureData.speaker }}</span>
+                  <span class="info-label">主讲教师：</span>
+                  <span class="info-value">{{ selectedTeacher?.name || '未选择' }}</span>
                 </div>
                 <div class="info-row">
                   <span class="info-label">时长：</span>
@@ -690,10 +694,10 @@
                 <button
                   class="teacher-queue-btn"
                   :class="{ 'in-queue': userQueues.has(teacher.id) }"
-                  @click.stop="toggleTeacherQueue(teacher)"
+                  @click.stop="handleTeacherListApplication(teacher)"
                 >
                   <el-icon><User /></el-icon>
-                  <span class="queue-text">排队</span>
+                  <span class="queue-text">{{ getTeacherActionText(teacher) }}</span>
                 </button>
                 <div class="queue-count-display">
                   {{ getQueueDisplayText(teacher) }}
@@ -741,7 +745,7 @@ import { ElMessage } from 'element-plus'
 import {
   ArrowLeft, VideoPlay, User, FullScreen, Check, ArrowDown,
   Star, Share, Delete, Setting, Promotion, Close, Warning,
-  ChatDotRound, Microphone, Clock, View, VideoCameraFilled
+  ChatDotRound, Microphone, Clock, View, VideoCameraFilled, Mute, Notification
 } from '@element-plus/icons-vue'
 import lectureDataJson from '@/data/lectureData.json'
 
@@ -1457,7 +1461,38 @@ const toggleTeacherQueue = (teacher) => {
   }
 }
 
+// 处理教师列表中的申请逻辑
+const handleTeacherListApplication = (teacher) => {
+  // 如果点击的是当前选中的主讲教师，使用正常的排队逻辑
+  if (selectedTeacher.value?.id === teacher.id) {
+    toggleTeacherQueue(teacher)
+    return
+  }
+
+  // 如果点击的是其他教师，在当前页面内切换到该教师
+  ElMessage.info(`已切换至${teacher.name}老师的宣讲`)
+  selectTeacher(teacher)
+}
+
+// 获取教师操作按钮文本
+const getTeacherActionText = (teacher) => {
+  if (selectedTeacher.value?.id === teacher.id) {
+    // 当前选中的主讲教师，显示申请状态
+    return userQueues.value.has(teacher.id) ? '退出排队' : '申请'
+  } else {
+    // 其他教师，显示跳转
+    return '查看详情'
+  }
+}
+
 const joinTeacherQueue = (teacher) => {
+  // 检查用户是否已经在其他老师的队列中
+  if (userQueues.value.size > 0 && !userQueues.value.has(teacher.id)) {
+    // 用户已经在其他老师的队列中，不允许排队
+    ElMessage.warning('您只能申请一位主讲教师，如需申请其他教师，请先退出当前排队')
+    return
+  }
+
   // 初始化排队队列（如果还没有）
   if (!teacherQueues.value[teacher.id]) {
     teacherQueues.value[teacher.id] = []
@@ -1995,6 +2030,7 @@ onUnmounted(() => {
   height: 100%;
   min-height: 0; /* 允许flex收缩 */
   align-items: stretch; /* 子元素拉伸到相同高度 */
+  justify-content: start;
 }
 
 /* 在线对话宣讲样式 */

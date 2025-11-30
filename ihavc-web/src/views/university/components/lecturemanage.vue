@@ -3,13 +3,7 @@
     <!-- 操作工具栏 -->
     <div class="toolbar">
       <div class="toolbar-left">
-        <el-button
-          type="primary"
-          :icon="Plus"
-          @click="showCreateDialog = true"
-        >
-          创建在线咨询活动
-        </el-button>
+        <!-- 删除创建在线咨询活动按钮 -->
       </div>
       <div class="toolbar-right">
         <el-input
@@ -65,6 +59,149 @@
     </div>
 
 
+
+    <!-- 我的消息 -->
+    <div class="messages-section">
+      <div class="messages-header">
+        <h2 class="section-title">我的消息</h2>
+        <div class="messages-actions">
+          <!-- 批量操作按钮 -->
+          <div class="batch-actions" v-if="selectedMessages.length > 0">
+            <el-button type="primary" @click="markSelectedAsRead">
+              标记已读
+            </el-button>
+            <el-button type="warning" @click="markSelectedAsImportant">
+              标记重要
+            </el-button>
+            <el-button type="danger" @click="deleteSelectedMessages">
+              批量删除
+            </el-button>
+            <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
+            <el-button text @click="selectedMessages = []">取消选择</el-button>
+          </div>
+
+          <!-- 单个操作按钮 -->
+          <div v-else class="single-actions">
+            <el-button
+                :type="isBatchMode ? 'primary' : 'default'"
+                @click="toggleBatchMode"
+            >
+              {{ isBatchMode ? '退出批量模式' : '批量操作' }}
+            </el-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="messages-stats">
+        <div class="stat-item">
+          <span class="stat-label">未读消息</span>
+          <span class="stat-count">{{ messageStats.unread }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">重要消息</span>
+          <span class="stat-count">{{ messageStats.important }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">总消息数</span>
+          <span class="stat-count">{{ messageStats.total }}</span>
+        </div>
+      </div>
+
+      <div class="messages-list">
+        <div v-if="messages.length === 0" class="empty-state">
+          <el-icon><ChatDotRound /></el-icon>
+          <p>暂无消息通知</p>
+        </div>
+
+        <div
+            v-else
+            v-for="message in messages"
+            :key="message.id"
+            class="message-item"
+            :class="{
+            read: message.read,
+            unread: !message.read,
+            [message.type]: true,
+            important: message.important,
+            selected: selectedMessages.includes(message.id)
+          }"
+        >
+          <!-- 选择框 -->
+          <div class="message-checkbox">
+            <el-checkbox
+                v-model="selectedMessages"
+                :label="message.id"
+                @click.stop
+            />
+          </div>
+
+          <div class="message-content" @click="toggleMessageSelection(message.id)">
+            <div class="message-header">
+              <div class="message-title-wrapper">
+                <!-- 重要标记 -->
+                <el-icon
+                    v-if="message.important"
+                    class="important-icon"
+                    @click.stop="toggleMessageImportant(message.id)"
+                >
+                  <Star />
+                </el-icon>
+                <el-icon
+                    v-else
+                    class="not-important-icon"
+                    @click.stop="toggleMessageImportant(message.id)"
+                >
+                  <Star />
+                </el-icon>
+                <span class="message-title">{{ message.title }}</span>
+              </div>
+              <span class="message-time">{{ message.time }}</span>
+            </div>
+            <div class="message-body">
+              {{ message.content }}
+            </div>
+          </div>
+
+          <!-- 操作按钮区域 - 悬停时显示 -->
+          <div class="message-actions">
+            <!-- 单个消息操作按钮 -->
+            <div class="action-buttons">
+              <el-button
+                  v-if="!message.read"
+                  type="success"
+                  size="small"
+                  @click="markMessageAsRead(message.id)"
+                  class="read-btn"
+              >
+                标记已读
+              </el-button>
+              <el-button
+                  v-else
+                  type="info"
+                  size="small"
+                  @click="markMessageAsRead(message.id)"
+                  class="unread-btn"
+              >
+                标记未读
+              </el-button>
+
+              <!-- 删除按钮 - 悬停显示 -->
+              <div class="delete-action">
+                <el-tooltip content="删除消息" placement="top">
+                  <el-button
+                      type="danger"
+                      text
+                      size="small"
+                      @click="deleteMessage(message.id)"
+                      class="delete-btn"
+                      :icon="Delete"
+                  />
+                </el-tooltip>
+              </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- 我的在线咨询活动 -->
     <div class="section" v-if="filteredLectures.length > 0">
@@ -161,23 +298,42 @@
           </div>
 
           <!-- 负责人信息 -->
-      <div class="person-section" v-if="lecture.lecturer">
+      <div class="person-section" v-if="lecture.lecturers && lecture.lecturers.length > 0">
         <div class="section-subtitle">咨询负责人</div>
-            <div class="person-info">
-              <el-avatar :size="32">{{ lecture.lecturer.name.charAt(0) }}</el-avatar>
+            <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
+              <el-avatar :size="32">{{ lecturer.name.charAt(0) }}</el-avatar>
               <div class="person-details">
-                <div class="person-name">{{ lecture.lecturer.name }}</div>
-                <div class="person-contact">{{ lecture.lecturer.phone }}</div>
+                <div class="person-name">{{ lecturer.name }}</div>
+                <div class="person-contact">{{ lecturer.phone }}</div>
               </div>
               <el-button
                 size="small"
                 type="text"
-                @click="changeLecturer(lecture)"
-                :icon="Edit"
+                @click="removeLecturer(lecture, lecturer)"
+                :icon="Delete"
               >
-                更换
+                移除
               </el-button>
             </div>
+            <el-button
+              size="small"
+              type="text"
+              @click="addLecturer(lecture)"
+              :icon="Plus"
+            >
+              添加负责人
+            </el-button>
+          </div>
+          <div class="person-section" v-else>
+            <div class="section-subtitle">咨询负责人</div>
+            <el-button
+              size="small"
+              type="text"
+              @click="addLecturer(lecture)"
+              :icon="Plus"
+            >
+              添加负责人
+            </el-button>
           </div>
         </el-card>
       </div>
@@ -312,6 +468,51 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 添加咨询负责人对话框 -->
+    <el-dialog
+      v-model="showAddLecturerDialog"
+      title="添加咨询负责人"
+      width="500px"
+    >
+      <div class="lecturer-form">
+        <el-form :model="lecturerForm" label-width="80px">
+          <el-form-item label="负责人姓名" required>
+            <el-input
+              v-model="lecturerForm.name"
+              placeholder="请输入负责人姓名"
+              clearable
+            />
+          </el-form-item>
+          
+          <el-form-item label="联系电话" required>
+            <el-input
+              v-model="lecturerForm.phone"
+              placeholder="请输入联系电话"
+              clearable
+            />
+          </el-form-item>
+          
+          <el-form-item label="职位">
+            <el-input
+              v-model="lecturerForm.position"
+              placeholder="请输入职位（可选）"
+              clearable
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="showAddLecturerDialog = false">取消</el-button>
+          <el-button type="primary" @click="saveLecturer">
+            添加负责人
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
   </div>
 </template>
 
@@ -335,7 +536,8 @@ import {
   Close,
   Bell,
   Upload,
-  UploadFilled
+  UploadFilled,
+  Star
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -371,6 +573,7 @@ const selectedCity = ref('')
 const selectedType = ref('')
 const showMaterialsDialog = ref(false)
 const showLecturerDialog = ref(false)
+const showAddLecturerDialog = ref(false)
 const currentLecture = ref(null)
 const materialFiles = ref([])
 const uploadingMaterials = ref(false)
@@ -378,6 +581,48 @@ const assigningLecturer = ref(false)
 const loadingLecturers = ref(false)
 const lecturerSearchKeyword = ref('')
 const selectedLecturer = ref(null)
+
+// 消息管理相关数据
+const selectedMessages = ref([])
+const isBatchMode = ref(false)
+const messages = ref([
+  {
+    id: 1,
+    title: '在线咨询邀请通知',
+    content: '您收到来自广州市第一中学的在线咨询邀请，请及时处理。',
+    time: '2025-06-20 14:30',
+    read: false,
+    important: false,
+    type: 'consultation'
+  },
+  {
+    id: 2,
+    title: '系统维护通知',
+    content: '系统将于2025年6月25日 02:00-04:00进行维护，期间可能影响部分功能使用。',
+    time: '2025-06-19 09:15',
+    read: true,
+    important: true,
+    type: 'system'
+  },
+  {
+    id: 3,
+    title: '新用户咨询通知',
+    content: '有3名新用户向您发起了在线咨询，请及时查看并回复。',
+    time: '2025-06-18 16:45',
+    read: true,
+    important: false,
+    type: 'consultation'
+  },
+  {
+    id: 4,
+    title: '咨询数据统计报告',
+    content: '您上个月的在线咨询数据统计报告已生成，请及时查看。',
+    time: '2025-06-17 10:20',
+    read: false,
+    important: false,
+    type: 'report'
+  }
+])
 
 // 筛选选项数据
 const guangdongCities = ref([
@@ -598,7 +843,8 @@ const handleLectureCommand = (command, lecture) => {
       uploadMaterials(lecture)
       break
     case 'person':
-      changeLecturer(lecture)
+      // 修改为打开添加负责人弹窗
+      addLecturer(lecture)
       break
     case 'edit':
       editLecture(lecture)
@@ -770,11 +1016,197 @@ const completeLecture = (lecture) => {
     // 用户取消
   })
 }
+
+// 添加咨询负责人
+const addLecturer = (lecture) => {
+  currentLecture.value = lecture
+  lecturerForm.name = ''
+  lecturerForm.phone = ''
+  lecturerForm.position = ''
+  showAddLecturerDialog.value = true
+}
+
+// 保存负责人
+const saveLecturer = () => {
+  if (!lecturerForm.name.trim()) {
+    ElMessage.warning('请输入负责人姓名')
+    return
+  }
+  
+  if (!lecturerForm.phone.trim()) {
+    ElMessage.warning('请输入联系电话')
+    return
+  }
+
+  // 创建新的负责人对象
+  const newLecturer = {
+    id: Date.now(),
+    name: lecturerForm.name.trim(),
+    phone: lecturerForm.phone.trim(),
+    position: lecturerForm.position.trim() || '咨询负责人'
+  }
+
+  // 初始化lecturers数组（如果不存在）
+  if (!currentLecture.value.lecturers) {
+    currentLecture.value.lecturers = []
+  }
+
+  // 检查是否已存在相同姓名的负责人
+  const existingLecturer = currentLecture.value.lecturers.find(
+    l => l.name === newLecturer.name && l.phone === newLecturer.phone
+  )
+
+  if (existingLecturer) {
+    ElMessage.warning('该负责人已存在')
+    return
+  }
+
+  // 添加新负责人
+  currentLecture.value.lecturers.push(newLecturer)
+  
+  ElMessage.success('负责人添加成功')
+  showAddLecturerDialog.value = false
+  
+  // 清空表单
+  lecturerForm.name = ''
+  lecturerForm.phone = ''
+  lecturerForm.position = ''
+}
+
+// 移除负责人
+const removeLecturer = (lecture, lecturer) => {
+  ElMessageBox.confirm(
+    `确定要移除负责人"${lecturer.name}"吗？`,
+    '确认移除',
+    {
+      confirmButtonText: '确定移除',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    const index = lecture.lecturers.findIndex(l => l.id === lecturer.id)
+    if (index > -1) {
+      lecture.lecturers.splice(index, 1)
+      ElMessage.success('负责人已移除')
+    }
+  }).catch(() => {
+    // 用户取消
+  })
+}
+
+// 消息管理相关计算属性和方法
+const messageStats = computed(() => {
+  const total = messages.value.length
+  const unread = messages.value.filter(msg => !msg.read).length
+  const important = messages.value.filter(msg => msg.important).length
+  return {
+    total,
+    unread,
+    important
+  }
+})
+
+// 切换单条消息选择状态
+const toggleMessageSelection = (message) => {
+  const index = selectedMessages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    selectedMessages.value.splice(index, 1)
+  } else {
+    selectedMessages.value.push(message)
+  }
+}
+
+// 全选/取消全选
+const toggleAllMessagesSelection = () => {
+  if (selectedMessages.value.length === messages.value.length) {
+    selectedMessages.value = []
+  } else {
+    selectedMessages.value = [...messages.value]
+  }
+}
+
+// 切换消息重要状态
+const toggleMessageImportant = (message) => {
+  const index = messages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    messages.value[index].important = !messages.value[index].important
+  }
+}
+
+// 标记消息为已读
+const markMessageAsRead = (message) => {
+  const index = messages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    messages.value[index].read = true
+  }
+}
+
+// 删除单条消息
+const deleteMessage = (message) => {
+  const index = messages.value.findIndex(msg => msg.id === message.id)
+  if (index > -1) {
+    messages.value.splice(index, 1)
+    ElMessage.success('消息删除成功')
+  }
+}
+
+// 删除选中消息
+const deleteSelectedMessages = () => {
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请先选择要删除的消息')
+    return
+  }
+  
+  const selectedIds = selectedMessages.value.map(msg => msg.id)
+  messages.value = messages.value.filter(msg => !selectedIds.includes(msg.id))
+  selectedMessages.value = []
+  ElMessage.success(`已删除 ${selectedIds.length} 条消息`)
+}
+
+// 标记选中消息为已读
+const markSelectedAsRead = () => {
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请先选择要标记的消息')
+    return
+  }
+  
+  const selectedIds = selectedMessages.value.map(msg => msg.id)
+  messages.value.forEach(msg => {
+    if (selectedIds.includes(msg.id)) {
+      msg.read = true
+    }
+  })
+  ElMessage.success(`已标记 ${selectedIds.length} 条消息为已读`)
+}
+
+// 标记选中消息为重要
+const markSelectedAsImportant = () => {
+  if (selectedMessages.value.length === 0) {
+    ElMessage.warning('请先选择要标记的消息')
+    return
+  }
+  
+  const selectedIds = selectedMessages.value.map(msg => msg.id)
+  messages.value.forEach(msg => {
+    if (selectedIds.includes(msg.id)) {
+      msg.important = true
+    }
+  })
+  ElMessage.success(`已标记 ${selectedIds.length} 条消息为重要`)
+}
+
+// 切换批量操作模式
+const toggleBatchMode = () => {
+  isBatchMode.value = !isBatchMode.value
+  if (!isBatchMode.value) {
+    selectedMessages.value = []
+  }
+}
 </script>
 
 <style scoped>
 .lecture-manage {
-  min-height: 500px;
+  padding: 20px;
 }
 
 .toolbar {
@@ -782,15 +1214,19 @@ const completeLecture = (lecture) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  padding: 15px;
-  background: #fff;
+  padding: 16px;
+  background: #f5f7fa;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toolbar-left {
+  display: flex;
+  gap: 10px;
 }
 
 .toolbar-right {
   display: flex;
-  align-items: center;
+  gap: 10px;
 }
 
 .section {
@@ -801,29 +1237,26 @@ const completeLecture = (lecture) => {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 16px;
+  color: #303133;
   font-size: 18px;
   font-weight: 600;
-  color: #2c3e50;
-  margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #e9ecef;
 }
 
 .lecture-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
   gap: 16px;
 }
 
-.invitation-card,
 .lecture-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 8px;
+  transition: all 0.3s ease;
 }
 
-.invitation-card:hover,
 .lecture-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .lecture-header {
@@ -833,121 +1266,82 @@ const completeLecture = (lecture) => {
   margin-bottom: 16px;
 }
 
-.lecture-info {
-  flex: 1;
-}
-
 .school-info {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  margin-bottom: 12px;
 }
 
-.school-details {
-  flex: 1;
-}
-
-.school-name {
+.school-details h4 {
   margin: 0 0 4px 0;
   font-size: 16px;
   font-weight: 600;
-  color: #2c3e50;
+  color: #303133;
 }
 
 .lecture-title {
   margin: 0;
+  color: #606266;
   font-size: 14px;
-  color: #666;
-  font-weight: 500;
 }
 
 .lecture-meta {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
 }
 
-.lecture-date {
+.lecture-date,
+.lecture-deadline {
   display: flex;
   align-items: center;
   gap: 4px;
+  color: #909399;
+  font-size: 12px;
+}
+
+.section-subtitle {
+  font-weight: 600;
+  color: #606266;
+  margin-bottom: 8px;
   font-size: 14px;
-  color: #666;
-}
-
-.lecture-actions {
-  flex-shrink: 0;
-}
-
-.lecture-details {
-  margin-bottom: 16px;
-}
-
-.description {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
-  margin: 0 0 12px 0;
-}
-
-.contact-info {
-  display: flex;
-  gap: 20px;
-  font-size: 13px;
-  color: #888;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 8px;
 }
 
 .materials-section,
 .person-section {
   margin-top: 16px;
-  padding: 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-}
-
-.section-subtitle {
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.materials-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #ebeef5;
 }
 
 .material-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px;
-  background: white;
-  border-radius: 6px;
-  border: 1px solid #e9ecef;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.material-item:last-child {
+  border-bottom: none;
 }
 
 .material-name {
   flex: 1;
-  font-size: 14px;
-  color: #333;
+  color: #606266;
 }
 
 .person-info {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.person-info:last-child {
+  border-bottom: none;
 }
 
 .person-details {
@@ -955,24 +1349,19 @@ const completeLecture = (lecture) => {
 }
 
 .person-name {
-  font-size: 14px;
   font-weight: 500;
-  color: #333;
+  color: #303133;
   margin-bottom: 2px;
 }
 
 .person-contact {
+  color: #909399;
   font-size: 12px;
-  color: #666;
 }
 
-.materials-uploader {
-  width: 100%;
-}
-
-/* 咨询负责人选择弹窗样式 */
 .lecturer-selector {
-  min-height: 400px;
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .search-section {
@@ -982,34 +1371,33 @@ const completeLecture = (lecture) => {
 .lecturer-list {
   max-height: 300px;
   overflow-y: auto;
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-  padding: 8px;
-  margin-bottom: 16px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
 }
 
 .lecturer-item {
   display: flex;
   align-items: center;
   padding: 12px;
-  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid transparent;
+  border-bottom: 1px solid #f0f2f5;
+  transition: background-color 0.2s;
+}
+
+.lecturer-item:last-child {
+  border-bottom: none;
 }
 
 .lecturer-item:hover {
   background-color: #f5f7fa;
-  border-color: #e4e7ed;
 }
 
 .lecturer-item.selected {
   background-color: #ecf5ff;
-  border-color: #409eff;
+  border-left: 3px solid #409eff;
 }
 
 .lecturer-avatar {
-  flex-shrink: 0;
   margin-right: 12px;
 }
 
@@ -1018,89 +1406,407 @@ const completeLecture = (lecture) => {
 }
 
 .lecturer-name {
-  font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: #303133;
   margin-bottom: 4px;
 }
 
 .lecturer-details {
   display: flex;
-  flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
   color: #909399;
 }
 
-.lecturer-position,
-.lecturer-college,
-.lecturer-phone {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .lecturer-select {
-  flex-shrink: 0;
-  margin-left: 12px;
+  margin-left: auto;
 }
 
 .selected-info {
   margin-top: 16px;
 }
 
-.selected-details {
-  margin-top: 8px;
+.lecturer-form {
+  padding: 20px 0;
 }
 
-/* 响应式设计 */
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 @media (max-width: 768px) {
   .toolbar {
     flex-direction: column;
-    gap: 15px;
+    gap: 16px;
   }
-
-  .toolbar-left,
+  
   .toolbar-right {
     width: 100%;
   }
-
-  .toolbar-right {
-    flex-direction: column;
-    gap: 10px;
+  
+  .lecture-list {
+    grid-template-columns: 1fr;
   }
-
+  
   .lecture-header {
     flex-direction: column;
     gap: 12px;
   }
-
+  
   .lecture-actions {
     align-self: flex-end;
   }
+}
 
-  .contact-info {
+/* 消息显示栏样式 */
+.messages-section {
+  margin-bottom: 30px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.messages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #f5f7fa;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.messages-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #303133;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.messages-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.messages-stats {
+  display: flex;
+  gap: 20px;
+  padding: 12px 20px;
+  background: #fafafa;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #606266;
+  font-size: 14px;
+}
+
+.stat-count {
+  font-weight: 600;
+  color: #409eff;
+}
+
+.messages-list {
+  min-height: 200px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.messages-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.messages-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.messages-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.messages-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #909399;
+  text-align: center;
+}
+
+.messages-empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  color: #c0c4cc;
+}
+
+.messages-empty-text {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.messages-empty-subtext {
+  font-size: 12px;
+  color: #c0c4cc;
+}
+
+.message-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f2f5;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.message-item:last-child {
+  border-bottom: none;
+}
+
+.message-item:hover {
+  background-color: #f5f7fa;
+}
+
+.message-item.unread {
+  border-left: 3px solid #409eff;
+  background-color: #f0f9ff;
+}
+
+.message-item.important {
+  border-left: 3px solid #e6a23c;
+}
+
+.message-item.selected {
+  background-color: #ecf5ff;
+}
+
+.message-checkbox {
+  margin-right: 12px;
+  margin-top: 2px;
+}
+
+.message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.message-title {
+  font-weight: 600;
+  color: #303133;
+  font-size: 14px;
+  margin: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message-item.unread .message-title {
+  color: #409eff;
+}
+
+.message-time {
+  color: #909399;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.message-body {
+  color: #606266;
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.message-important {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  background: #fdf6ec;
+  color: #e6a23c;
+  border-radius: 2px;
+  font-size: 11px;
+  margin-left: 8px;
+}
+
+.message-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+.message-action-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid #dcdfe6;
+  background: #fff;
+  color: #606266;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.message-action-btn:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+
+.message-type-system {
+  border-left-color: #67c23a;
+}
+
+.message-type-appointment {
+  border-left-color: #e6a23c;
+}
+
+.message-type-notice {
+  border-left-color: #909399;
+}
+
+/* 消息显示栏特殊样式 */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #303133;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.single-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selected-count {
+  color: #606266;
+  font-size: 14px;
+  margin: 0 8px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #909399;
+  text-align: center;
+}
+
+.empty-state .el-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  color: #c0c4cc;
+}
+
+.empty-state p {
+  font-size: 14px;
+  margin: 0;
+}
+
+.message-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.important-icon {
+  color: #e6a23c;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.important-icon:hover {
+  color: #d48806;
+}
+
+.not-important-icon {
+  color: #c0c4cc;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.not-important-icon:hover {
+  color: #909399;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.delete-action {
+  margin-left: auto;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .messages-header {
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
+    align-items: flex-start;
   }
-
-  .person-info {
-    flex-wrap: wrap;
+  
+  .messages-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
-
-  .lecturer-selector {
-    min-height: 350px;
-  }
-
-  .lecturer-list {
-    max-height: 200px;
-  }
-
-  .lecturer-details {
+  
+  .message-item {
     flex-direction: column;
-    gap: 4px;
+    gap: 12px;
+  }
+  
+  .message-checkbox {
+    align-self: flex-start;
+  }
+  
+  .message-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+  
+  .message-action-btn {
+    flex: 1;
+    text-align: center;
   }
 }
 </style>
-
-

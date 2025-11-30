@@ -23,6 +23,7 @@
           :other-tags="otherTags"
           :show-date-filter="true"
           :show-search="true"
+          :is-briefing-page="false"
         />
       </div>
 

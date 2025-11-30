@@ -292,7 +292,7 @@
                   @click="goToLive(lecture)"
                 >
                   <el-icon><VideoPlay /></el-icon>
-                  <span>进入宣讲</span>
+                  <span>进入</span>
                 </button>
               </div>
             </div>

@@ -98,7 +98,7 @@ export const constantRoutes = [
       {
         path: '/open-day-live/:collegeId',
         name: 'OpenDayLive',
-        component: () => import("@/components/OpenDayWeb/OpenDayLive.vue"),
+        component: () => import("@/components/OpenDayWeb/OpenDayVideoLectureLive.vue"),
         props: true,
         meta: { title: '学院直播间' }
       },
@@ -124,7 +124,7 @@ export const constantRoutes = [
         props: true,
         meta: { title: '视频直播' }
       },
-      // 教师端视频直播管理页面
+          // 教师端视频直播管理页面
       {
         path: '/live-teacher/:lectureId',
         name: 'VideoLiveTeacher',
@@ -217,7 +217,8 @@ export const constantRoutes = [
         }
       },
       // 统一认证页面
-      {        path: 'unified-auth',
+      {
+        path: 'unified-auth',
         component: () => import('@/views/web/UnifiedAuth.vue'),
         name: 'UnifiedAuth',
         meta: { title: '统一认证' }
