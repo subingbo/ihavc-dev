@@ -2688,7 +2688,6 @@ onUnmounted(() => {
 
 /* 视频区域 */
 .video-section {
-  flex: 1; /* 占据剩余空间 */
   min-width: 0;
   max-width: 100%;
   min-height: 0; /* 允许收缩 */

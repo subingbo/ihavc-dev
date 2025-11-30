@@ -73,7 +73,7 @@
               </div> -->
             </div>
 
-            <div class="open-day-highlights">
+            <!-- <div class="open-day-highlights">
               <div class="highlights-title">活动亮点</div>
               <div class="highlights-list">
                 <span
@@ -84,7 +84,7 @@
                   {{ highlight }}
                 </span>
               </div>
-            </div>
+            </div> -->
 
             <!-- 管理按钮区域 -->
             <div v-if="isMyOpenDay(openDay)" class="open-day-actions">

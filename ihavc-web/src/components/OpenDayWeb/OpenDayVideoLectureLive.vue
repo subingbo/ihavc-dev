@@ -27,10 +27,13 @@
           <!-- 主讲教师信息 -->
           <div class="speaker-info-inline" v-if="selectedTeacher">
             <div class="speaker-basic-info">
-              <span class="speaker-label">联系人：</span>
+              <span class="speaker-label">咨询老师：</span>
               <span class="speaker-name">{{ selectedTeacher.name }}</span>
-              <!-- <span class="speaker-title">{{ selectedTeacher.title }}</span>
-              <span class="speaker-department">{{ selectedTeacher.department }}</span> -->
+              <span class="speaker-title">{{ selectedTeacher.title }}</span>
+              <span class="speaker-specialties">
+                专业：{{ selectedTeacher.specialties ? selectedTeacher.specialties.join('、') : '暂无专业信息' }}
+              </span>
+              <!-- <span class="speaker-department">{{ selectedTeacher.department }}</span> -->
             </div>
           </div>
         </div>
@@ -686,6 +689,9 @@
               <div class="teacher-info">
                 <div class="teacher-name">{{ teacher.name }}</div>
                 <div class="teacher-title">{{ teacher.title }}</div>
+                <div class="teacher-specialties">
+                  {{ teacher.specialties ? teacher.specialties.join('、') : '暂无专业信息' }}
+                </div>
                 <div class="teacher-status-text" :class="teacher.status">
                   {{ getStatusText(teacher.status) }}
                 </div>
@@ -1860,11 +1866,13 @@ onUnmounted(() => {
 .speaker-info-inline {
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .speaker-basic-info {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   font-size: 14px;
 }
@@ -1887,6 +1895,13 @@ onUnmounted(() => {
 .speaker-department {
   opacity: 0.9;
   font-size: 13px;
+}
+
+.speaker-specialties {
+  opacity: 0.9;
+  font-size: 13px;
+  color: #ffffff;
+  font-weight: 500;
 }
 
 /* Tab栏样式 */
@@ -2121,13 +2136,11 @@ onUnmounted(() => {
   font-size: 16px;
   font-weight: 600;
   color: #333;
-  margin-bottom: 4px;
 }
 
 .speaker-title {
   font-size: 14px;
   color: #666;
-  margin-bottom: 8px;
 }
 
 .speaker-bio {
@@ -2732,7 +2745,6 @@ onUnmounted(() => {
 
 /* 视频区域 */
 .video-section {
-  flex: 1; /* 占据剩余空间 */
   min-width: 0;
   max-width: 100%;
   min-height: 0; /* 允许收缩 */
@@ -3613,6 +3625,16 @@ onUnmounted(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.teacher-specialties {
+  font-size: 11px;
+  color: #FF7800;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
 }
 
 .teacher-status-text {
