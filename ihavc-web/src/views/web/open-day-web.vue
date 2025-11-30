@@ -567,7 +567,7 @@ onMounted(() => {
 .open-day-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
+  gap: 16px;
   margin-bottom: 24px;
 }
 
@@ -600,13 +600,13 @@ onMounted(() => {
 }
 
 .university-logo {
-  width: 60px;
-  height: 60px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #f0f0f0;
   flex-shrink: 0;
-  margin-right: 16px;
+  margin-right: 12px;
 }
 
 .university-info {
@@ -615,10 +615,10 @@ onMounted(() => {
 }
 
 .university-name {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   color: #333333;
-  margin: 0 0 6px 0;
+  margin: 0 0 4px 0;
   line-height: 1.3;
 }
 
@@ -627,7 +627,7 @@ onMounted(() => {
 }
 
 .open-day-title {
-  font-size: 14px;
+  font-size: 12px;
   color: #666666;
   margin: 0;
   line-height: 1.4;
@@ -644,9 +644,9 @@ onMounted(() => {
 
 .status-tag {
   display: inline-block;
-  padding: 6px 12px;
-  border-radius: 16px;
-  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.3px;
@@ -687,8 +687,8 @@ onMounted(() => {
 .detail-item {
   display: flex;
   align-items: center;
-  font-size: 13px;
-  margin-bottom: 8px;
+  font-size: 11px;
+  margin-bottom: 6px;
 }
 
 .detail-item:last-child {
@@ -697,10 +697,10 @@ onMounted(() => {
 
 .detail-item .label {
   color: #666;
-  margin-right: 8px;
+  margin-right: 6px;
   flex-shrink: 0;
   font-weight: 500;
-  min-width: 60px;
+  min-width: 55px;
 }
 
 .detail-item .value {
@@ -757,9 +757,9 @@ onMounted(() => {
     background: linear-gradient(135deg, #FF7800, #FF9D4D);
     color: white;
     border: none;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -783,7 +783,7 @@ onMounted(() => {
     align-items: center;
     justify-content: flex-end;
     color: #ff6600;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -806,6 +806,166 @@ onMounted(() => {
 }
 
 /* 响应式设计 */
+/* 大屏幕优化 - 1400px以上固定4列，保持合适内边距 */
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1400px !important;
+    padding: 0 32px;
+  }
+
+
+  .open-day-list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  /* 1400px屏幕下的卡片内容微调 */
+  .university-logo {
+    width: 55px;
+    height: 55px;
+    margin-right: 14px;
+  }
+
+  .university-name {
+    font-size: 15px;
+  }
+
+  .open-day-title {
+    font-size: 13px;
+  }
+}
+
+/* 超大屏幕优化 - 1600px以上，保持适度内边距 */
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1500px !important;
+    padding: 0 40px;
+  }
+
+  .open-day-list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+
+  /* 1600px屏幕下的卡片内容优化 */
+  .university-logo {
+    width: 58px;
+    height: 58px;
+    margin-right: 15px;
+  }
+
+  .university-name {
+    font-size: 15px;
+  }
+
+  .open-day-title {
+    font-size: 13px;
+  }
+
+  .open-day-details {
+    padding: 16px 20px;
+  }
+
+  .detail-item {
+    font-size: 12px;
+    margin-bottom: 7px;
+  }
+}
+
+/* 超宽屏优化 - 1920px以上，保持合适留白 */
+@media (min-width: 1920px) {
+  .container {
+    max-width: 1600px !important;
+    padding: 0 48px;
+  }
+
+  .open-day-list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  /* 大屏幕下的卡片内容优化 */
+  .open-day-header {
+    padding: 20px;
+  }
+
+  .university-logo {
+    width: 60px;
+    height: 60px;
+    margin-right: 16px;
+  }
+
+  .university-name {
+    font-size: 16px;
+  }
+
+  .open-day-title {
+    font-size: 14px;
+  }
+
+  .open-day-details {
+    padding: 18px 20px;
+  }
+
+  .detail-item {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .status-tag {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+}
+
+/* 超超宽屏优化 - 2560px以上，保持充足边距 */
+@media (min-width: 2560px) {
+  .container {
+    max-width: 1800px !important;
+    padding: 0 80px;
+  }
+
+  .open-day-list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+
+  .university-logo {
+    width: 65px;
+    height: 65px;
+    margin-right: 18px;
+  }
+
+  .university-name {
+    font-size: 17px;
+  }
+
+  .open-day-title {
+    font-size: 15px;
+  }
+
+  .open-day-details {
+    padding: 20px 22px;
+  }
+
+  .detail-item {
+    font-size: 13px;
+    margin-bottom: 9px;
+  }
+}
+
+/* 中等屏幕优化 - 1200px到1400px之间固定3列 */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .container {
+    max-width: 1200px;
+  }
+
+  .open-day-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+
 @media (max-width: 1200px) {
   .open-day-list {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));

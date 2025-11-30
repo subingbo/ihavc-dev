@@ -1104,6 +1104,52 @@ onMounted(() => {
 }
 
 /* 响应式设计 */
+/* 大屏幕优化 - 1400px以上固定4列，保持合适内边距 */
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1400px !important;
+    padding: 0 32px;
+  }
+
+  .lecture-list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1500px !important;
+    padding: 0 40px;
+  }
+
+  .lecture-list {
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .container {
+    max-width: 1600px !important;
+    padding: 0 48px;
+  }
+
+  .lecture-list {
+    gap: 24px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .container {
+    max-width: 1800px !important;
+    padding: 0 80px;
+  }
+
+  .lecture-list {
+    gap: 28px;
+  }
+}
+
 @media (max-width: 1200px) {
   .lecture-list {
     grid-template-columns: repeat(2, 1fr);

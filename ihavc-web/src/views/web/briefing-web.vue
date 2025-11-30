@@ -660,10 +660,9 @@ filter
 .streams-grid {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 16px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
 }
 
 .stream-card {
@@ -915,6 +914,42 @@ filter
 }
 
 /* 响应式设计 */
+/* 大屏幕优化 - 1400px以上固定4列，保持合适内边距 */
+@media (min-width: 1400px) {
+  .streams-grid {
+    max-width: 1400px !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .streams-grid {
+    max-width: 1500px !important;
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .streams-grid {
+    max-width: 1600px !important;
+    gap: 24px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .streams-grid {
+    max-width: 1800px !important;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .streams-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 1024px) {
     .tabs-container {
         padding: 0 15px;
@@ -936,14 +971,13 @@ filter
     }
 
     .streams-grid {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        grid-template-columns: repeat(2, 1fr);
         gap: 16px;
     }
 }
 
 @media (max-width: 768px) {
     .streams-grid {
-        padding: 0 15px;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
         gap: 12px;
     }
@@ -984,7 +1018,6 @@ filter
     }
 
     .streams-grid {
-        padding: 0 8px;
         grid-template-columns: 1fr;
         gap: 12px;
     }
