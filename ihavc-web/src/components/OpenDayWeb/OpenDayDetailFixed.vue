@@ -169,9 +169,7 @@
             :key="college.id"
             class="college-item"
           >
-            <div class="college-icon">
-              <el-icon><School /></el-icon>
-            </div>
+            
             <div class="college-content">
               <div class="college-header">
                 <div class="college-info">
