@@ -15,7 +15,7 @@
         <div class="filter-section">
           <!-- 搜索框 -->
           <div class="filter-item">
-            <span class="filter-label">宣讲会搜索:</span>
+            <span class="filter-label">咨询会搜索:</span>
             <div class="search-container">
               <el-input
                 v-model="lectureSearch"

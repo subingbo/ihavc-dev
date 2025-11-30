@@ -2,7 +2,7 @@
   <div class="filter-section">
     <!-- 搜索框 -->
     <div v-if="showSearch" class="filter-item">
-      <span class="filter-label">关键词搜索:</span>
+      <span class="filter-label">{{ isBriefingPage ? '直播搜索:' : '开放日搜索:' }}</span>
       <div class="search-container">
         <el-input
           :model-value="modelValue.searchKeyword"
@@ -17,7 +17,7 @@
         </el-input>
         <el-button type="primary" class="search-button" @click="handleSearch">
           <el-icon><Search /></el-icon>
-          搜索
+          {{ isBriefingPage ? '搜索直播' : '搜索开放日' }}
         </el-button>
       </div>
     </div>
