@@ -423,7 +423,8 @@ onMounted(() => {
 }
 
 .container {
-  width: 1200px;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 16px;
 }
@@ -876,5 +877,34 @@ onMounted(() => {
 
 .view-all-messages:hover {
   color: #FF7800;
+}
+
+/* WebLayout的大屏幕响应式优化 - 保持合适的内边距 */
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1400px !important;
+    padding: 0 32px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1500px !important;
+    padding: 0 40px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .container {
+    max-width: 1600px !important;
+    padding: 0 48px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .container {
+    max-width: 1800px !important;
+    padding: 0 80px;
+  }
 }
 </style>
