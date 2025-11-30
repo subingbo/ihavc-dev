@@ -74,33 +74,49 @@
 
               <!-- 统计信息 -->
               <div class="review-stats">
-                <div class="stat-item">
+                <div 
+                  class="stat-item" 
+                  :class="{ active: reviewFilter === 'all' }"
+                  @click="reviewFilter = 'all'"
+                >
+                  <span class="stat-label">全部申请</span>
+                  <span class="stat-value total">{{ applications.length }}</span>
+                </div>
+                <div 
+                  class="stat-item" 
+                  :class="{ active: reviewFilter === 'pending' }"
+                  @click="reviewFilter = 'pending'"
+                >
                   <span class="stat-label">待审核</span>
                   <span class="stat-value pending">{{ pendingCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div 
+                  class="stat-item" 
+                  :class="{ active: reviewFilter === 'approved' }"
+                  @click="reviewFilter = 'approved'"
+                >
                   <span class="stat-label">已通过</span>
                   <span class="stat-value approved">{{ approvedCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div 
+                  class="stat-item" 
+                  :class="{ active: reviewFilter === 'rejected' }"
+                  @click="reviewFilter = 'rejected'"
+                >
                   <span class="stat-label">已拒绝</span>
                   <span class="stat-value rejected">{{ rejectedCount }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">总申请数</span>
-                  <span class="stat-value total">{{ applications.length }}</span>
                 </div>
               </div>
 
               <!-- 申请列表 -->
               <div class="applications-list">
-                <div v-if="applications.length === 0" class="empty-state">
+                <div v-if="filteredApplications.length === 0" class="empty-state">
                   <el-icon><Document /></el-icon>
-                  <p>暂无待审核的申请</p>
+                  <p>{{ getEmptyStateText }}</p>
                 </div>
                 <div
                     v-else
-                    v-for="application in applications"
+                    v-for="application in filteredApplications"
                     :key="application.id"
                     class="application-item"
                     :class="{
@@ -292,6 +308,9 @@ const selectedApplications = ref([])
 const isSelecting = computed(() => selectedApplications.value.length > 0)
 const expandedApplication = ref(null) // 当前展开的申请ID
 
+// 审核筛选状态
+const reviewFilter = ref('all') // 筛选状态：all, pending, approved, rejected
+
 // 展开/折叠申请详情
 const toggleApplication = (applicationId) => {
   if (expandedApplication.value === applicationId) {
@@ -314,6 +333,25 @@ const approvedCount = computed(() => {
 
 const rejectedCount = computed(() => {
   return applications.value.filter(app => app.status === 'rejected').length
+})
+
+// 过滤后的申请列表
+const filteredApplications = computed(() => {
+  if (reviewFilter.value === 'all') {
+    return applications.value
+  }
+  return applications.value.filter(app => app.status === reviewFilter.value)
+})
+
+// 空状态文本
+const getEmptyStateText = computed(() => {
+  const filterMap = {
+    'all': '暂无申请',
+    'pending': '暂无待审核的申请',
+    'approved': '暂无已通过的申请',
+    'rejected': '暂无已拒绝的申请'
+  }
+  return filterMap[reviewFilter.value] || '暂无申请'
 })
 
 // 获取状态文本
@@ -548,16 +586,38 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  cursor: pointer;
+  padding: 12px 16px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+  background-color: #e6f7ff;
+}
+
+.stat-item.active {
+  background-color: #1890ff;
+}
+
+.stat-item.active .stat-label {
+  color: white;
+}
+
+.stat-item.active .stat-value {
+  color: white;
 }
 
 .stat-label {
   font-size: 14px;
   color: #666;
+  transition: color 0.3s ease;
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: bold;
+  transition: color 0.3s ease;
 }
 
 .stat-value.pending {

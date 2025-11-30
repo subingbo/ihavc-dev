@@ -203,7 +203,7 @@
                   <!-- 校徽预览区域 -->
                   <div class="badge-preview-section">
                     <div class="badge-preview-container">
-                      <div class="badge-preview">
+                      <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
                         <div class="badge-preview-circle">
                           <img
                               v-if="universityInfo.logo"
@@ -216,22 +216,17 @@
                             <span>暂无校徽</span>
                           </div>
                         </div>
-                      </div>
-                      <!-- 校徽操作按钮 -->
-                      <div class="badge-actions">
-                        <el-button type="primary" @click="showBadgeDialog = true">
-                          <el-icon><Upload /></el-icon>
-                          上传校徽
-                        </el-button>
-                        <el-button 
-                          type="danger" 
-                          @click="handleDeleteBadge" 
-                          v-if="universityInfo.logo"
-                          :disabled="!universityInfo.logo"
-                        >
-                          <el-icon><Delete /></el-icon>
-                          删除校徽
-                        </el-button>
+                        <!-- 更多按钮（悬停显示） -->
+                        <div v-if="showMoreButton" class="more-button-overlay">
+                          <el-button 
+                            type="primary" 
+                            class="more-button"
+                            @click="showBadgeDialog = true"
+                          >
+                            <el-icon><More /></el-icon>
+                            更多
+                          </el-button>
+                        </div>
                       </div>
                       <!-- 一键导入按钮 -->
                       <div class="import-action">
@@ -819,6 +814,9 @@ const showBadgeDialog = ref(false)
 const dialogTempFile = ref(null)
 const dialogFileInput = ref(null)
 const dialogPreviewUrl = ref('')
+
+// 更多按钮显示状态
+const showMoreButton = ref(false)
 
 // 消息数据 - 从用户存储获取
 const messages = computed(() => userStore.messages)
@@ -3043,5 +3041,70 @@ onMounted(() => {
     width: 200px;
     height: 200px;
   }
+}
+
+/* 更多按钮样式 */
+.more-button-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.badge-preview:hover .more-button-overlay {
+  opacity: 1;
+}
+
+.more-button {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 20px;
+  padding: 8px 16px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.more-button:hover {
+  background-color: rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* 校徽预览区域定位 */
+.badge-preview {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid #dcdfe6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #f5f5f5;
+}
+
+.badge-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.badge-actions {
+  display: flex;
+  gap: 12px;
 }
 </style>
