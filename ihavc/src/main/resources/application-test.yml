@@ -202,6 +202,33 @@ xss:
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
 
+nginx:
+  rtmp:
+    url: rtmp://localhost:1935/live
+  http:
+    url: http://localhost:80/live
+
+# OBS WebSocket配置
+obs:
+  websocket:
+    url: ws://localhost:4455
+    password: your_obs_password
+
+
+# 流媒体服务器配置
+live:
+  srs:
+    server-url: rtmp://192.168.195.100:1935/live
+    api-url: http://192.168.195.100:1985/api
+    http-flv-url: http://192.168.195.100:8080/live
+    hls-url: http://192.168.195.100:8080/live/hls
+  record:
+    save-path: /data/record
+  push:
+    key-check-enabled: true
+    auth-expire: 86400  # 24小时，单位秒
+    auth-key: test
+
 
 
 
