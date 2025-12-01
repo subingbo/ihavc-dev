@@ -2073,7 +2073,7 @@ onMounted(() => {
 
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1500px;
   margin: 0 auto;
   padding: 0 16px;
 }
@@ -2178,7 +2178,7 @@ onMounted(() => {
 
 /* 个人资料表单 */
 .info-card {
-  max-width: 600px;
+  max-width: 800px;
 }
 
 /* 区域头部 */
@@ -2241,7 +2241,7 @@ onMounted(() => {
 
 /* 查看模式样式 */
 .info-display {
-  max-width: 900px;
+  max-width: 1200px;
 }
 
 .university-overview {
@@ -2412,16 +2412,21 @@ onMounted(() => {
 /* 编辑模式容器样式 */
 .info-edit-form {
   max-width: 800px;
+  margin: 0 auto;
 }
 
 .form-row {
   display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 80px;
+  margin-bottom: 50px;
+  justify-content: flex-start;
 }
 
 .form-group {
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .form-group.full-width {
@@ -2429,10 +2434,16 @@ onMounted(() => {
 }
 
 .form-label {
-  display: block;
-  margin-bottom: 8px;
+  flex-shrink: 0;
+  width: 120px;
   font-weight: 600;
   color: #333333;
+  text-align: left;
+}
+
+.form-group .el-input {
+  flex: 1;
+  min-width: 200px;
 }
 
 .form-actions {
@@ -2577,6 +2588,9 @@ onMounted(() => {
   padding: 24px;
   background: #f8f9fa;
   border-radius: 12px;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .badge-preview-section {
