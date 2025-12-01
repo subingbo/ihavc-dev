@@ -152,10 +152,10 @@
                 <span>{{ showMessagePopup ? '取消发送' : '发送消息' }}</span>
               </button>
               <!-- 全屏按钮 -->
-              <button class="control-btn fullscreen-btn" @click="toggleFullscreen">
+              <!-- <button class="control-btn fullscreen-btn" @click="toggleFullscreen">
                 <el-icon><FullScreen /></el-icon>
                 <span>全屏</span>
-              </button>
+              </button> -->
             </div>
 
             <!-- 弹幕发送输入框 -->
@@ -198,7 +198,7 @@
                 <span class="time">{{ lectureData.time }}</span>
               </div>
             </div>
-            <div class="info-right">
+            <!-- <div class="info-right">
               <button v-if="!isLive && !isQueued" class="queue-action-btn" @click="joinQueue">
                 <el-icon><User /></el-icon>
                 <span>申请主讲教师</span>
@@ -211,7 +211,7 @@
                   <span class="queue-position" v-if="queueCount > 0">前面还有{{ queueCount }}人</span>
                 </div>
               </button>
-            </div>
+            </div> -->
           </div>
         </div>
 
@@ -1842,6 +1842,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  max-width: 1000px;
+  margin: 0 auto;
   /* background: #F5F5F7; */
 }
 
@@ -1849,7 +1851,7 @@ onUnmounted(() => {
 .live-page-title {
   background: linear-gradient(135deg, #FF7800, #FF9D4D);
   color: white;
-  padding: 16px 24px;
+  padding: 16px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1912,9 +1914,6 @@ onUnmounted(() => {
 }
 
 .tabs-container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 24px;
   display: flex;
   align-items: center;
 }
@@ -1955,8 +1954,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
+  flex: 1;
 }
 
 .back-button {
@@ -5406,6 +5404,32 @@ onUnmounted(() => {
 
   .meta-item {
     font-size: 13px;
+  }
+}
+
+/* 响应式布局优化 - 超宽屏幕适配 */
+@media (min-width: 1600px) {
+  .live-container {
+    max-width: 1100px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .live-container {
+    max-width: 1200px;
+  }
+}
+
+/* 页面标题padding调整 */
+@media (max-width: 768px) {
+  .live-page-title {
+    padding: 16px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .live-page-title {
+    padding: 12px 16px;
   }
 }
 </style>
