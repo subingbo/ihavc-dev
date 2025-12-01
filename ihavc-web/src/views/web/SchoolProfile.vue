@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>中学资料</span>
+              <span>广外中学</span>
             </div>
             <div
                 class="menu-item"
@@ -29,7 +29,7 @@
                 @click="navigateToStreamManage"
             >
               <el-icon><VideoCamera /></el-icon>
-              <span>直播管理</span>
+              <span>在线咨询管理</span>
             </div>
             </div>
         </div>
@@ -41,7 +41,7 @@
             <!-- 中学资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
               <div class="section-header">
-                <h2 class="section-title">中学资料</h2>
+                <h2 class="section-title"></h2>
                 <el-button
                     v-if="!isEditing"
                     type="primary"
@@ -58,16 +58,44 @@
                 <div class="school-overview">
                   <div class="school-header">
                     <div class="school-info-basic">
-                      <h3 class="school-name">{{ schoolInfo.name || '未设置学校名称' }}</h3>
-                      <div class="school-meta">
-                        <div class="meta-item">
-                          <span class="meta-label">学校代码</span>
-                          <span class="meta-value">{{ schoolInfo.code || '未设置' }}</span>
+                      <!-- 校徽显示区域 -->
+                      <div class="badge-preview-container">
+                        <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
+                          <div class="preview-circle">
+                            <div v-if="schoolInfo.logo" class="logo-preview">
+                              <img :src="schoolInfo.logo" alt="校徽" class="logo-image" />
+                            </div>
+                            <div v-else class="logo-placeholder">
+                              <el-icon><School /></el-icon>
+                              <span class="placeholder-text">暂无校徽</span>
+                            </div>
+                          </div>
+                          <!-- 更多按钮（悬停显示） -->
+                          <div v-if="showMoreButton" class="more-button-overlay">
+                            <el-button 
+                              type="primary" 
+                              class="more-button"
+                              @click="openUploadDialog"
+                            >
+                              <el-icon><More /></el-icon>
+                              更多
+                            </el-button>
+                          </div>
                         </div>
-                        <div class="meta-item">
-                          <span class="meta-label">所在地区</span>
-                          <span class="meta-value">{{ schoolInfo.region || '未设置' }}</span>
-                        </div>
+                      </div>
+                      <div class="school-info-text">
+                        <h3 class="school-name">{{ schoolInfo.name || '未设置学校名称' }}</h3>
+                      </div>
+                    </div>
+                    <!-- 学校代码和地区信息 -->
+                    <div class="school-meta-bottom">
+                      <div class="meta-item">
+                        <span class="meta-label">学校代码</span>
+                        <span class="meta-value">{{ schoolInfo.code || '未设置' }}</span>
+                      </div>
+                      <div class="meta-item">
+                        <span class="meta-label">所在地区</span>
+                        <span class="meta-value">{{ schoolInfo.region || '未设置' }}</span>
                       </div>
                     </div>
                   </div>
@@ -124,6 +152,37 @@
               <!-- 编辑模式 -->
               <div v-if="isEditing" class="info-card">
                 <div class="info-form">
+                  <!-- 校徽上传区域 -->
+                  <div class="form-row">
+                    <div class="form-group full-width">
+                      <label class="form-label"></label>
+                      <div class="badge-preview-container">
+                        <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
+                          <div class="preview-circle">
+                            <div v-if="schoolInfo.logo" class="logo-preview">
+                              <img :src="schoolInfo.logo" alt="校徽" class="logo-image" />
+                            </div>
+                            <div v-else class="logo-placeholder">
+                              <el-icon><School /></el-icon>
+                              <span class="placeholder-text">暂无校徽</span>
+                            </div>
+                          </div>
+                          <!-- 更多按钮（悬停显示） -->
+                          <div v-if="showMoreButton" class="more-button-overlay">
+                            <el-button 
+                              type="primary" 
+                              class="more-button"
+                              @click="openUploadDialog"
+                            >
+                              <el-icon><More /></el-icon>
+                              更多
+                            </el-button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
                   <div class="form-row">
                     <div class="form-group">
                       <label class="form-label">中学名称</label>
@@ -472,6 +531,97 @@
         </div>
       </div>
     </div>
+
+    <!-- 校徽上传弹窗 -->
+    <el-dialog
+        v-model="uploadDialogVisible"
+        title="上传校徽"
+        width="600px"
+        :before-close="closeUploadDialog"
+        class="badge-upload-dialog"
+    >
+      <div class="upload-content">
+        <!-- 图片预览区域 -->
+        <div class="preview-section">
+          <div class="preview-container">
+            <div class="preview-area">
+              <div v-if="dialogTempFile" class="image-preview">
+                <div class="preview-circle">
+                  <img :src="dialogTempFile.preview" alt="校徽预览" class="preview-image" />
+                </div>
+                <div class="file-info">
+                  <div class="file-name">{{ dialogTempFile.name }}</div>
+                  <div class="file-size">{{ formatFileSize(dialogTempFile.size) }}</div>
+                </div>
+              </div>
+              <div v-else class="preview-placeholder">
+                <div class="preview-circle">
+                  <el-icon><Picture /></el-icon>
+                </div>
+                <span class="placeholder-text">请选择校徽图片</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 上传操作区域 -->
+        <div class="upload-section">
+          <div class="upload-actions">
+            <el-button type="primary" @click="triggerFileInput">
+              <el-icon><Upload /></el-icon>
+              选择图片
+            </el-button>
+            <input
+                ref="fileInputRef"
+                type="file"
+                accept="image/jpeg,image/jpg,image/png,image/gif"
+                @change="handleFileSelect"
+                style="display: none;"
+            />
+            <el-button
+                v-if="dialogTempFile"
+                type="success"
+                @click="submitDialogUpload"
+                :disabled="!dialogTempFile"
+            >
+              <el-icon><Check /></el-icon>
+              保存校徽
+            </el-button>
+            <el-button
+                v-if="dialogTempFile"
+                type="info"
+                @click="handleDialogReset"
+            >
+              <el-icon><Refresh /></el-icon>
+              重新选择
+            </el-button>
+          </div>
+        </div>
+
+        <!-- 上传要求 -->
+        <div class="requirements-section">
+          <h4>上传要求：</h4>
+          <ul class="requirements-list">
+            <li>支持格式：JPG、JPEG、PNG、GIF</li>
+            <li>文件大小：不超过 2MB</li>
+            <li>建议尺寸：200×200 像素以上，1:1 比例</li>
+          </ul>
+        </div>
+      </div>
+      
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="closeUploadDialog">取消</el-button>
+          <el-button
+              type="primary"
+              @click="submitDialogUpload"
+              :disabled="!dialogTempFile"
+          >
+            确认上传
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -497,7 +647,12 @@ import {
   Calendar,
   View,
   Location,
-  DataAnalysis
+  DataAnalysis,
+  School,
+  Upload,
+  Picture,
+  Check,
+  Refresh
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
@@ -531,6 +686,106 @@ const replyContent = ref('')
 
 // 消息过滤状态
 const messageFilter = ref('all') // 'all', 'unread', 'important'
+
+// 校徽上传相关状态
+const uploadDialogVisible = ref(false)
+const fileInputRef = ref(null)
+const dialogTempFile = ref(null)
+
+// 更多按钮显示状态
+const showMoreButton = ref(false)
+
+// 校徽上传相关函数
+
+// 打开上传弹窗
+const openUploadDialog = () => {
+  uploadDialogVisible.value = true
+}
+
+// 关闭上传弹窗
+const closeUploadDialog = () => {
+  uploadDialogVisible.value = false
+  dialogTempFile.value = null
+}
+
+// 触发文件选择
+const triggerFileInput = () => {
+  fileInputRef.value?.click()
+}
+
+// 处理文件选择
+const handleFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  // 检查文件类型
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+  if (!allowedTypes.includes(file.type)) {
+    ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+    return
+  }
+
+  // 检查文件大小（2MB）
+  const maxSize = 2 * 1024 * 1024 // 2MB
+  if (file.size > maxSize) {
+    ElMessage.error('图片大小不能超过 2MB')
+    return
+  }
+
+  // 创建预览
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    dialogTempFile.value = {
+      file: file,
+      name: file.name,
+      size: file.size,
+      preview: e.target.result
+    }
+  }
+  reader.readAsDataURL(file)
+}
+
+// 处理弹窗重置
+const handleDialogReset = () => {
+  dialogTempFile.value = null
+  if (fileInputRef.value) {
+    fileInputRef.value.value = ''
+  }
+}
+
+// 提交弹窗上传
+const submitDialogUpload = () => {
+  if (!dialogTempFile.value) {
+    ElMessage.warning('请先选择校徽图片')
+    return
+  }
+
+  // 模拟上传成功
+  schoolInfo.logo = dialogTempFile.value.preview
+  ElMessage.success('校徽上传成功')
+  closeUploadDialog()
+}
+
+// 删除校徽
+const removeLogo = () => {
+  ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    schoolInfo.logo = ''
+    ElMessage.success('校徽删除成功')
+  })
+}
+
+// 格式化文件大小
+const formatFileSize = (bytes) => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
@@ -1054,7 +1309,6 @@ onMounted(() => {
   background: #f8f9fa;
   color: #333333;
   padding: 32px;
-  text-align: center;
   border-bottom: 1px solid #e5e5e5;
 }
 
@@ -1700,6 +1954,277 @@ onMounted(() => {
   min-width: 36px;
 }
 
+/* 校徽相关样式 */
+.logo-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.logo-preview {
+  width: 120px;
+  height: 120px;
+  border-radius: 8px;
+  border: 2px dashed #DCDFE6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #F8F9FA;
+  flex-shrink: 0;
+}
+
+.logo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #909399;
+}
+
+.logo-placeholder .el-icon {
+  font-size: 32px;
+  color: #C0C4CC;
+}
+
+.logo-placeholder span {
+  font-size: 14px;
+}
+
+.logo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.logo-actions-row {
+  display: flex;
+  gap: 12px;
+}
+
+.logo-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.school-info-text {
+  flex: 1;
+}
+
+/* 查看模式校徽和学校信息布局 */
+.school-info-basic {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  text-align: left;
+}
+
+.badge-preview-container {
+  flex-shrink: 0;
+}
+
+/* 圆形预览框样式 */
+.preview-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px dashed #DCDFE6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #F8F9FA;
+  margin: 0 0 16px;
+}
+
+.preview-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-circle .el-icon {
+  font-size: 48px;
+  color: #C0C4CC;
+}
+
+/* 更多按钮样式 */
+.badge-preview {
+  position: relative;
+  display: inline-block;
+}
+
+.more-button-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.badge-preview:hover .more-button-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.more-button {
+  background-color: #FF7800;
+  border-color: #FF7800;
+  color: white;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 12px;
+  pointer-events: auto;
+}
+
+.more-button:hover {
+  background-color: #e66a00;
+  border-color: #e66a00;
+}
+
+/* 学校代码和地区信息底部样式 */
+.school-meta-bottom {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #E5E5E5;
+}
+
+.school-meta-bottom .meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.school-meta-bottom .meta-label {
+  font-size: 12px;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #666;
+}
+
+.school-meta-bottom .meta-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 上传弹窗样式 */
+.upload-dialog-content {
+  padding: 0 20px;
+}
+
+.preview-section {
+  margin-bottom: 24px;
+}
+
+.preview-container {
+  display: flex;
+  justify-content: center;
+}
+
+.preview-area {
+  text-align: center;
+}
+
+.image-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.file-info {
+  text-align: center;
+}
+
+.file-name {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+  word-break: break-all;
+}
+
+.file-size {
+  font-size: 12px;
+  color: #909399;
+}
+
+.preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #909399;
+}
+
+.placeholder-text {
+  font-size: 14px;
+}
+
+.upload-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.upload-requirements {
+  background-color: #F8F9FA;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.upload-requirements h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.upload-requirements ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.upload-requirements li {
+  margin-bottom: 4px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .profile-content {
@@ -1820,6 +2345,91 @@ onMounted(() => {
   .action-buttons .el-button {
     width: 100%;
   }
+
+  /* 移动端校徽样式适配 */
+  .school-info-basic {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .logo-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-preview {
+    width: 100px;
+    height: 100px;
+  }
+
+  .preview-circle {
+    width: 100px;
+    height: 100px;
+  }
+
+  .preview-circle .el-icon {
+    font-size: 36px;
+  }
+
+  .logo-actions {
+    width: 100%;
+    align-items: center;
+  }
+
+  .logo-actions-row {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .logo-actions-row .el-button {
+    width: 100%;
+  }
+
+  .preview-image {
+    max-height: 150px;
+  }
+
+  .upload-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .upload-actions .el-button {
+    width: 100%;
+  }
+
+  /* 移动端更多按钮样式适配 */
+  .more-button-overlay {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .more-button {
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+
+  .school-meta-bottom {
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .school-meta-bottom .meta-item {
+    align-items: center;
+  }
+
+  .school-meta-bottom .meta-label {
+    font-size: 11px;
+  }
+
+  .school-meta-bottom .meta-value {
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1833,6 +2443,55 @@ onMounted(() => {
 
   .section-title {
     font-size: 20px;
+  }
+
+  /* 小屏幕校徽样式适配 */
+  .logo-preview {
+    width: 80px;
+    height: 80px;
+  }
+
+  .preview-circle {
+    width: 80px;
+    height: 80px;
+  }
+
+  .preview-circle .el-icon {
+    font-size: 32px;
+  }
+
+  .preview-image {
+    max-height: 120px;
+  }
+
+  .placeholder-text {
+    font-size: 12px;
+  }
+
+  /* 小屏幕更多按钮样式适配 */
+  .more-button-overlay {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .more-button {
+    padding: 4px 8px;
+    font-size: 10px;
+    border-radius: 16px;
+  }
+
+  .school-meta-bottom {
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  .school-meta-bottom .meta-label {
+    font-size: 10px;
+  }
+
+  .school-meta-bottom .meta-value {
+    font-size: 12px;
   }
 
   }

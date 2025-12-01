@@ -250,9 +250,6 @@
                     <el-dropdown-item command="view">
                       <el-icon><View /></el-icon>查看详情
                     </el-dropdown-item>
-                    <el-dropdown-item command="materials">
-                      <el-icon><Document /></el-icon>咨询材料
-                    </el-dropdown-item>
                     <el-dropdown-item command="person">
                       <el-icon><User /></el-icon>咨询负责人
                     </el-dropdown-item>
@@ -269,32 +266,6 @@
                 </template>
               </el-dropdown>
             </div>
-          </div>
-
-          <!-- 咨询材料信息 -->
-          <div class="materials-section" v-if="lecture.materials">
-            <div class="section-subtitle">咨询材料</div>
-            <div class="materials-list">
-              <div
-                v-for="material in lecture.materials"
-                :key="material.id"
-                class="material-item"
-              >
-                <el-icon><Document /></el-icon>
-                <span class="material-name">{{ material.name }}</span>
-                <el-button size="small" type="text" @click="downloadMaterial(material)">
-                  下载
-                </el-button>
-              </div>
-            </div>
-            <el-button
-              size="small"
-              type="text"
-              @click="uploadMaterials(lecture)"
-              :icon="Upload"
-            >
-              上传材料
-            </el-button>
           </div>
 
           <!-- 负责人信息 -->
@@ -345,42 +316,6 @@
       description="暂无在线咨询活动"
       :image-size="200"
     />
-
-    <!-- 咨询材料上传对话框 -->
-    <el-dialog
-      v-model="showMaterialsDialog"
-      title="上传咨询材料"
-      width="600px"
-    >
-      <el-upload
-        class="materials-uploader"
-        drag
-        action="#"
-        :auto-upload="false"
-        :on-change="handleMaterialChange"
-        :file-list="materialFiles"
-        multiple
-      >
-        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-        <div class="el-upload__text">
-          将文件拖到此处，或<em>点击上传</em>
-        </div>
-        <template #tip>
-          <div class="el-upload__tip">
-            支持 PDF、PPT、Word 文档，文件大小不超过 10MB
-          </div>
-        </template>
-      </el-upload>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="showMaterialsDialog = false">取消</el-button>
-          <el-button type="primary" @click="uploadMaterialsSubmit" :loading="uploadingMaterials">
-            上传材料
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
 
     <!-- 指派咨询负责人对话框 -->
     <el-dialog
@@ -571,12 +506,9 @@ const searchKeyword = ref('')
 const statusFilter = ref('')
 const selectedCity = ref('')
 const selectedType = ref('')
-const showMaterialsDialog = ref(false)
 const showLecturerDialog = ref(false)
 const showAddLecturerDialog = ref(false)
 const currentLecture = ref(null)
-const materialFiles = ref([])
-const uploadingMaterials = ref(false)
 const assigningLecturer = ref(false)
 const loadingLecturers = ref(false)
 const lecturerSearchKeyword = ref('')
@@ -651,7 +583,6 @@ const lectureInvitations = computed(() => {
     contactPerson: msg.lectureData?.contactPerson || '未知联系人',
     contactPhone: msg.lectureData?.contactPhone || '未知电话',
     status: msg.lectureData?.status || 'pending',
-    materials: msg.lectureData?.materials || null,
     lecturer: msg.lectureData?.lecturer || null
   }))
 })
@@ -839,9 +770,6 @@ const handleLectureCommand = (command, lecture) => {
     case 'view':
       viewLectureDetails(lecture)
       break
-    case 'materials':
-      uploadMaterials(lecture)
-      break
     case 'person':
       // 修改为打开添加负责人弹窗
       addLecturer(lecture)
@@ -856,43 +784,6 @@ const handleLectureCommand = (command, lecture) => {
       deleteLecture(lecture)
       break
   }
-}
-
-const uploadMaterials = (lecture) => {
-  currentLecture.value = lecture
-  materialFiles.value = []
-  showMaterialsDialog.value = true
-}
-
-const handleMaterialChange = (file, fileList) => {
-  materialFiles.value = fileList
-}
-
-const uploadMaterialsSubmit = () => {
-  if (materialFiles.value.length === 0) {
-    ElMessage.warning('请选择要上传的材料文件')
-    return
-  }
-
-  uploadingMaterials.value = true
-
-  setTimeout(() => {
-    // 模拟上传成功
-    const materials = materialFiles.value.map((file, index) => ({
-      id: Date.now() + index,
-      name: file.name,
-      url: URL.createObjectURL(file.raw)
-    }))
-
-    if (!currentLecture.value.materials) {
-      currentLecture.value.materials = []
-    }
-    currentLecture.value.materials.push(...materials)
-
-    ElMessage.success('咨询材料上传成功')
-    showMaterialsDialog.value = false
-    uploadingMaterials.value = false
-  }, 1000)
 }
 
 const changeLecturer = (lecture) => {
@@ -936,11 +827,6 @@ const assignLecturer = () => {
     assigningLecturer.value = false
     selectedLecturer.value = null
   }, 500)
-}
-
-const downloadMaterial = (material) => {
-  ElMessage.info(`正在下载：${material.name}`)
-  // 实际下载逻辑
 }
 
 const viewLectureDetails = (lecture) => {
@@ -1308,29 +1194,13 @@ const toggleBatchMode = () => {
   font-size: 14px;
 }
 
-.materials-section,
 .person-section {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #ebeef5;
 }
 
-.material-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f2f5;
-}
 
-.material-item:last-child {
-  border-bottom: none;
-}
-
-.material-name {
-  flex: 1;
-  color: #606266;
-}
 
 .person-info {
   display: flex;
@@ -1810,3 +1680,4 @@ const toggleBatchMode = () => {
   }
 }
 </style>
+
