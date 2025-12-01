@@ -322,7 +322,7 @@
                     </div>
                     <div class="form-row">
                       <div class="form-group">
-                        <label class="form-label">学校学校官网</label>
+                        <label class="form-label">学校官网</label>
                         <el-input
                             v-model="universityInfo.web_address"
                             placeholder="请输入官网地址"
@@ -330,7 +330,7 @@
                         />
                       </div>
                       <div class="form-group">
-                        <label class="form-label" title="年份">学校创建时间</label>
+                        <label class="form-label" title="年份">创建时间</label>
                         <el-input
                             v-model="universityInfo.build_year"
                             placeholder="请输入创建时间"
@@ -340,7 +340,7 @@
                     </div>
                     <div class="form-row">
                       <div class="form-group">
-                        <label class="form-label">学校占地面积</label>
+                        <label class="form-label">占地面积</label>
                         <el-input
                             v-model="universityInfo.area"
                             placeholder="请输入占地面积"
@@ -348,7 +348,7 @@
                         />
                       </div>
                       <div class="form-group">
-                        <label class="form-label" title="如教育部等">学校主管部门</label>
+                        <label class="form-label" title="如教育部等">主管部门</label>
                         <el-input
                             v-model="universityInfo.leader"
                             placeholder="请输入主管部门"
@@ -2426,7 +2426,7 @@ onMounted(() => {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-group.full-width {
@@ -2435,8 +2435,8 @@ onMounted(() => {
 
 .form-label {
   flex-shrink: 0;
-  width: 120px;
-  font-weight: 600;
+  width: 70px;
+  font-weight: 800;
   color: #333333;
   text-align: left;
 }
