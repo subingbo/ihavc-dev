@@ -20,7 +20,6 @@
 //import com.ruoyi.common.core.domain.AjaxResult;
 //import com.ruoyi.common.enums.BusinessType;
 //import com.ruoyi.system.domain.LiveRecording;
-//import com.ruoyi.system.service.ILiveRecordingService;
 //import com.ruoyi.common.utils.poi.ExcelUtil;
 //import com.ruoyi.common.core.page.TableDataInfo;
 //
@@ -35,8 +34,6 @@
 //@RequestMapping("/system/recording")
 //public class LiveRecordingController extends BaseController
 //{
-//    @Autowired
-//    private ILiveRecordingService liveRecordingService;
 //
 //    /**
 //     * 查询直播回放列表

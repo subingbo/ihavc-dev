@@ -37,202 +37,202 @@
     </div>
 
     <!-- 我的消息 -->
-    <div class="messages-section">
-      <div class="messages-header">
-        <h2 class="section-title">我的消息</h2>
-        <div class="messages-actions">
-          <!-- 批量操作按钮 -->
-          <div class="batch-actions" v-if="selectedMessages.length > 0">
-            <el-button type="primary" @click="batchMarkAsRead">
-              标记已读
-            </el-button>
-            <el-button type="info" @click="batchMarkAsUnread">
-              标记未读
-            </el-button>
-            <el-button type="warning" @click="batchToggleImportant">
-              {{ getBatchImportantText }}
-            </el-button>
-            <el-button type="danger" @click="batchDeleteMessages">
-              批量删除
-            </el-button>
-            <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
-            <el-button text @click="clearSelection">取消选择</el-button>
-          </div>
+<!--    <div class="messages-section">-->
+<!--      <div class="messages-header">-->
+<!--        <h2 class="section-title">我的消息</h2>-->
+<!--        <div class="messages-actions">-->
+<!--          &lt;!&ndash; 批量操作按钮 &ndash;&gt;-->
+<!--          <div class="batch-actions" v-if="selectedMessages.length > 0">-->
+<!--            <el-button type="primary" @click="batchMarkAsRead">-->
+<!--              标记已读-->
+<!--            </el-button>-->
+<!--            <el-button type="info" @click="batchMarkAsUnread">-->
+<!--              标记未读-->
+<!--            </el-button>-->
+<!--            <el-button type="warning" @click="batchToggleImportant">-->
+<!--              {{ getBatchImportantText }}-->
+<!--            </el-button>-->
+<!--            <el-button type="danger" @click="batchDeleteMessages">-->
+<!--              批量删除-->
+<!--            </el-button>-->
+<!--            <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>-->
+<!--            <el-button text @click="clearSelection">取消选择</el-button>-->
+<!--          </div>-->
 
-          <!-- 单个操作按钮 -->
-          <div v-else class="single-actions">
-            <el-button
-                type="primary"
-                text
-                @click="markAllAsRead"
-                :disabled="unreadCount === 0"
-            >
-              全部标记为已读
-            </el-button>
-            <el-button
-                type="info"
-                text
-                @click="markAllAsUnread"
-                :disabled="messages.length === unreadCount"
-            >
-              全部标记为未读
-            </el-button>
-            <el-button
-                type="danger"
-                text
-                @click="clearAllMessages"
-                :disabled="messages.length === 0"
-            >
-              清空消息
-            </el-button>
-          </div>
-        </div>
-      </div>
+<!--          &lt;!&ndash; 单个操作按钮 &ndash;&gt;-->
+<!--          <div v-else class="single-actions">-->
+<!--            <el-button-->
+<!--                type="primary"-->
+<!--                text-->
+<!--                @click="markAllAsRead"-->
+<!--                :disabled="unreadCount === 0"-->
+<!--            >-->
+<!--              全部标记为已读-->
+<!--            </el-button>-->
+<!--            <el-button-->
+<!--                type="info"-->
+<!--                text-->
+<!--                @click="markAllAsUnread"-->
+<!--                :disabled="messages.length === unreadCount"-->
+<!--            >-->
+<!--              全部标记为未读-->
+<!--            </el-button>-->
+<!--            <el-button-->
+<!--                type="danger"-->
+<!--                text-->
+<!--                @click="clearAllMessages"-->
+<!--                :disabled="messages.length === 0"-->
+<!--            >-->
+<!--              清空消息-->
+<!--            </el-button>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
 
-      <div class="messages-stats">
-        <div class="stat-item">
-          <span class="stat-label">未读消息</span>
-          <span class="stat-value unread">{{ unreadCount }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">重要消息</span>
-          <span class="stat-value important">{{ importantCount }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">总消息数</span>
-          <span class="stat-value total">{{ messages.length }}</span>
-        </div>
-      </div>
+<!--      <div class="messages-stats">-->
+<!--        <div class="stat-item">-->
+<!--          <span class="stat-label">未读消息</span>-->
+<!--          <span class="stat-value unread">{{ unreadCount }}</span>-->
+<!--        </div>-->
+<!--        <div class="stat-item">-->
+<!--          <span class="stat-label">重要消息</span>-->
+<!--          <span class="stat-value important">{{ importantCount }}</span>-->
+<!--        </div>-->
+<!--        <div class="stat-item">-->
+<!--          <span class="stat-label">总消息数</span>-->
+<!--          <span class="stat-value total">{{ messages.length }}</span>-->
+<!--        </div>-->
+<!--      </div>-->
 
-      <div class="messages-list">
-        <div v-if="messages.length === 0" class="empty-state">
-          <el-icon><ChatDotRound /></el-icon>
-          <p>暂无消息通知</p>
-        </div>
+<!--      <div class="messages-list">-->
+<!--        <div v-if="messages.length === 0" class="empty-state">-->
+<!--          <el-icon><ChatDotRound /></el-icon>-->
+<!--          <p>暂无消息通知</p>-->
+<!--        </div>-->
 
-        <div
-            v-else
-            v-for="message in messages"
-            :key="message.id"
-            class="message-item"
-            :class="{
-            read: message.read,
-            unread: !message.read,
-            [message.type]: true,
-            important: message.important,
-            selected: selectedMessages.includes(message.id)
-          }"
-        >
-          <!-- 选择框 -->
-          <div class="message-checkbox">
-            <el-checkbox
-                v-model="selectedMessages"
-                :label="message.id"
-                @click.stop
-            />
-          </div>
+<!--        <div-->
+<!--            v-else-->
+<!--            v-for="message in messages"-->
+<!--            :key="message.id"-->
+<!--            class="message-item"-->
+<!--            :class="{-->
+<!--            read: message.read,-->
+<!--            unread: !message.read,-->
+<!--            [message.type]: true,-->
+<!--            important: message.important,-->
+<!--            selected: selectedMessages.includes(message.id)-->
+<!--          }"-->
+<!--        >-->
+<!--          &lt;!&ndash; 选择框 &ndash;&gt;-->
+<!--          <div class="message-checkbox">-->
+<!--            <el-checkbox-->
+<!--                v-model="selectedMessages"-->
+<!--                :label="message.id"-->
+<!--                @click.stop-->
+<!--            />-->
+<!--          </div>-->
 
-          <div class="message-content" @click="toggleMessageSelect(message.id)">
-            <div class="message-header">
-              <div class="message-title-wrapper">
-                <!-- 重要标记 -->
-                <el-icon
-                    v-if="message.important"
-                    class="important-icon"
-                    @click.stop="toggleImportant(message.id)"
-                >
-                  <Star />
-                </el-icon>
-                <el-icon
-                    v-else
-                    class="not-important-icon"
-                    @click.stop="toggleImportant(message.id)"
-                >
-                  <Star />
-                </el-icon>
-                <span class="message-title">{{ message.title }}</span>
-              </div>
-              <span class="message-time">{{ message.time }}</span>
-            </div>
-            <div class="message-body">
-              {{ message.content }}
-            </div>
-          </div>
+<!--          <div class="message-content" @click="toggleMessageSelect(message.id)">-->
+<!--            <div class="message-header">-->
+<!--              <div class="message-title-wrapper">-->
+<!--                &lt;!&ndash; 重要标记 &ndash;&gt;-->
+<!--                <el-icon-->
+<!--                    v-if="message.important"-->
+<!--                    class="important-icon"-->
+<!--                    @click.stop="toggleImportant(message.id)"-->
+<!--                >-->
+<!--                  <Star />-->
+<!--                </el-icon>-->
+<!--                <el-icon-->
+<!--                    v-else-->
+<!--                    class="not-important-icon"-->
+<!--                    @click.stop="toggleImportant(message.id)"-->
+<!--                >-->
+<!--                  <Star />-->
+<!--                </el-icon>-->
+<!--                <span class="message-title">{{ message.title }}</span>-->
+<!--              </div>-->
+<!--              <span class="message-time">{{ message.time }}</span>-->
+<!--            </div>-->
+<!--            <div class="message-body">-->
+<!--              {{ message.content }}-->
+<!--            </div>-->
+<!--          </div>-->
 
-          <!-- 操作按钮区域 - 悬停时显示 -->
-          <div class="message-actions">
-            <!-- 单个消息操作按钮 -->
-            <div class="action-buttons">
-              <el-button
-                  v-if="!message.read"
-                  type="success"
-                  size="small"
-                  @click="markAsRead(message.id)"
-                  class="read-btn"
-              >
-                标记已读
-              </el-button>
-              <el-button
-                  v-else
-                  type="info"
-                  size="small"
-                  @click="markAsUnread(message.id)"
-                  class="unread-btn"
-              >
-                标记未读
-              </el-button>
+<!--          &lt;!&ndash; 操作按钮区域 - 悬停时显示 &ndash;&gt;-->
+<!--          <div class="message-actions">-->
+<!--            &lt;!&ndash; 单个消息操作按钮 &ndash;&gt;-->
+<!--            <div class="action-buttons">-->
+<!--              <el-button-->
+<!--                  v-if="!message.read"-->
+<!--                  type="success"-->
+<!--                  size="small"-->
+<!--                  @click="markAsRead(message.id)"-->
+<!--                  class="read-btn"-->
+<!--              >-->
+<!--                标记已读-->
+<!--              </el-button>-->
+<!--              <el-button-->
+<!--                  v-else-->
+<!--                  type="info"-->
+<!--                  size="small"-->
+<!--                  @click="markAsUnread(message.id)"-->
+<!--                  class="unread-btn"-->
+<!--              >-->
+<!--                标记未读-->
+<!--              </el-button>-->
 
-              <div v-if="!message.read && (message.type === 'reservation' || message.type === 'openday')" class="review-buttons">
-                <el-button
-                    type="success"
-                    size="small"
-                    @click="approveMessage(message.id)"
-                    class="approve-btn"
-                >
-                  通过
-                </el-button>
-                <el-button
-                    type="danger"
-                    size="small"
-                    @click="rejectMessage(message.id)"
-                    class="reject-btn"
-                >
-                  拒绝
-                </el-button>
-              </div>
-            </div>
+<!--              <div v-if="!message.read && (message.type === 'reservation' || message.type === 'openday')" class="review-buttons">-->
+<!--                <el-button-->
+<!--                    type="success"-->
+<!--                    size="small"-->
+<!--                    @click="approveMessage(message.id)"-->
+<!--                    class="approve-btn"-->
+<!--                >-->
+<!--                  通过-->
+<!--                </el-button>-->
+<!--                <el-button-->
+<!--                    type="danger"-->
+<!--                    size="small"-->
+<!--                    @click="rejectMessage(message.id)"-->
+<!--                    class="reject-btn"-->
+<!--                >-->
+<!--                  拒绝-->
+<!--                </el-button>-->
+<!--              </div>-->
+<!--            </div>-->
 
-            <!-- 回复按钮 - 悬停显示 -->
-            <div class="reply-action">
-              <el-tooltip content="回复消息" placement="top">
-                <el-button
-                    type="primary"
-                    text
-                    size="small"
-                    @click="openReplyDialog(message)"
-                    class="reply-btn"
-                    :icon="ChatDotRound"
-                />
-              </el-tooltip>
-            </div>
+<!--            &lt;!&ndash; 回复按钮 - 悬停显示 &ndash;&gt;-->
+<!--            <div class="reply-action">-->
+<!--              <el-tooltip content="回复消息" placement="top">-->
+<!--                <el-button-->
+<!--                    type="primary"-->
+<!--                    text-->
+<!--                    size="small"-->
+<!--                    @click="openReplyDialog(message)"-->
+<!--                    class="reply-btn"-->
+<!--                    :icon="ChatDotRound"-->
+<!--                />-->
+<!--              </el-tooltip>-->
+<!--            </div>-->
 
-            <!-- 删除按钮 - 悬停显示 -->
-            <div class="delete-action">
-              <el-tooltip content="删除消息" placement="top">
-                <el-button
-                    type="danger"
-                    text
-                    size="small"
-                    @click="deleteMessage(message.id)"
-                    class="delete-btn"
-                    :icon="Delete"
-                />
-              </el-tooltip>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+<!--            &lt;!&ndash; 删除按钮 - 悬停显示 &ndash;&gt;-->
+<!--            <div class="delete-action">-->
+<!--              <el-tooltip content="删除消息" placement="top">-->
+<!--                <el-button-->
+<!--                    type="danger"-->
+<!--                    text-->
+<!--                    size="small"-->
+<!--                    @click="deleteMessage(message.id)"-->
+<!--                    class="delete-btn"-->
+<!--                    :icon="Delete"-->
+<!--                />-->
+<!--              </el-tooltip>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
 
     <!-- 开放日列表 -->
     <div class="openday-list">
