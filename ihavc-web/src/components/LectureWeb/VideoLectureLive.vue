@@ -3410,11 +3410,11 @@ onUnmounted(() => {
 /* 互动区域 */
 .interaction-section {
   width: 100%; /* 宽度占父容器100% */
-  flex-shrink: 0; /* 不允许收缩 */
-  height: 320px; /* 固定最大高度，防止无限增长 */
-  max-height: 500px; /* 确保不超过500px */
+  flex: 1; /* 允许拉伸填充剩余空间 */
   display: flex;
   flex-direction: column;
+  min-height: 0; /* 允许flex收缩 */
+  overflow: hidden; /* 防止内容溢出 */
 }
 
 .interaction-section .chat-section {
