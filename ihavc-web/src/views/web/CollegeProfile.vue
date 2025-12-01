@@ -222,29 +222,41 @@
               </div>
 
               <div class="messages-stats">
-                <div class="stat-item">
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'all' }"
+                  @click="messageFilter = 'all'"
+                >
+                  <span class="stat-label">全部消息</span>
+                  <span class="stat-value total">{{ messages.length }}</span>
+                </div>
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'unread' }"
+                  @click="messageFilter = 'unread'"
+                >
                   <span class="stat-label">未读消息</span>
                   <span class="stat-value unread">{{ unreadCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'important' }"
+                  @click="messageFilter = 'important'"
+                >
                   <span class="stat-label">重要消息</span>
                   <span class="stat-value important">{{ importantCount }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-label">总消息数</span>
-                  <span class="stat-value total">{{ messages.length }}</span>
                 </div>
               </div>
 
               <div class="messages-list">
-                <div v-if="messages.length === 0" class="empty-state">
+                <div v-if="filteredMessages.length === 0" class="empty-state">
                   <el-icon><ChatDotRound /></el-icon>
-                  <p>暂无消息通知</p>
+                  <p>{{ getEmptyStateText }}</p>
                 </div>
 
                 <div
                     v-else
-                    v-for="message in messages"
+                    v-for="message in filteredMessages"
                     :key="message.id"
                     class="message-item"
                     :class="{
@@ -616,6 +628,7 @@ const selectedMessages = ref([])
 const replyDialogVisible = ref(false)
 const currentReplyMessage = ref(null)
 const replyContent = ref('')
+const messageFilter = ref('all') // 消息筛选：all, unread, important
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
@@ -645,6 +658,30 @@ const approvedBoothsCount = computed(() => {
 
 const pendingUniversityApprovalCount = computed(() => {
   return booths.value.filter(booth => booth.universityApproval === 'pending').length
+})
+
+// 过滤后的消息列表
+const filteredMessages = computed(() => {
+  switch (messageFilter.value) {
+    case 'unread':
+      return messages.value.filter(message => !message.read)
+    case 'important':
+      return messages.value.filter(message => message.important)
+    default:
+      return messages.value
+  }
+})
+
+// 空状态文本
+const getEmptyStateText = computed(() => {
+  switch (messageFilter.value) {
+    case 'unread':
+      return '暂无未读消息'
+    case 'important':
+      return '暂无重要消息'
+    default:
+      return '暂无消息通知'
+  }
 })
 
 // 摊位状态文本
@@ -1142,16 +1179,39 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.stat-item:hover {
+  background-color: #e6f7ff;
+}
+
+.stat-item.active {
+  background-color: #1890ff;
+}
+
+.stat-item.active .stat-label {
+  color: white;
+}
+
+.stat-item.active .stat-value {
+  color: white;
 }
 
 .stat-label {
   font-size: 14px;
   color: #666;
+  transition: color 0.3s ease;
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: bold;
+  transition: color 0.3s ease;
 }
 
 .stat-value.unread {
@@ -1160,6 +1220,10 @@ onMounted(() => {
 
 .stat-value.total {
   color: #1890ff;
+}
+
+.stat-value.important {
+  color: #fa8c16;
 }
 
 .stat-value.ongoing {

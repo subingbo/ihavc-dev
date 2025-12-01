@@ -1,11 +1,5 @@
 <template>
   <div class="open-day-detail">
-    <!-- 加载状态 -->
-    <div v-if="loading" class="loading-container">
-      <div class="loading-spinner"></div>
-      <p>正在加载高校信息...</p>
-    </div>
-
     <!-- 主要内容 -->
     <div v-if="currentUniversityData.name" class="main-container">
       <!-- 左侧边栏 -->
@@ -175,9 +169,7 @@
             :key="college.id"
             class="college-item"
           >
-            <div class="college-icon">
-              <el-icon><School /></el-icon>
-            </div>
+            
             <div class="college-content">
               <div class="college-header">
                 <div class="college-info">
@@ -232,7 +224,7 @@
     </div>
 
     <!-- 错误状态 -->
-    <div v-if="!loading && !currentUniversityData.name" class="error-container">
+    <div v-if="!currentUniversityData.name" class="error-container">
       <el-icon class="error-icon"><Warning /></el-icon>
       <h2>未找到高校信息</h2>
       <p>抱歉，我们无法找到ID为 {{ props.id }} 的高校信息。</p>
@@ -276,7 +268,6 @@ const props = defineProps({
 
 
 // 响应式数据
-const loading = ref(true)
 const searchKeyword = ref('')
 const isFavorite = ref(false)
 
@@ -499,10 +490,6 @@ onMounted(() => {
     const savedFavorites = JSON.parse(localStorage.getItem('favoriteUniversities') || '[]')
     isFavorite.value = savedFavorites.includes(university.id)
   }
-
-  setTimeout(() => {
-    loading.value = false
-  }, 800)
 })
 </script>
 
@@ -700,35 +687,6 @@ onMounted(() => {
 /* 右侧主内容区域 */
 .right-section {
   min-width: 0;
-}
-
-/* 加载状态 */
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-}
-
-.loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #FF7800;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 16px;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.loading-container p {
-  color: #666666;
-  font-size: 16px;
 }
 
 /* 错误状态 */

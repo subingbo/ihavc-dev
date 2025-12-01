@@ -1469,9 +1469,9 @@ const handleTeacherListApplication = (teacher) => {
     return
   }
 
-  // 如果点击的是其他教师，跳转到该教师的页面
-  ElMessage.info(`正在跳转到${teacher.name}老师的页面...`)
-  router.push(`/live/${teacher.id}`)
+  // 如果点击的是其他教师，在当前页面内切换到该教师
+  ElMessage.info(`已切换至${teacher.name}老师的宣讲`)
+  selectTeacher(teacher)
 }
 
 // 获取教师操作按钮文本
@@ -2688,7 +2688,6 @@ onUnmounted(() => {
 
 /* 视频区域 */
 .video-section {
-  flex: 1; /* 占据剩余空间 */
   min-width: 0;
   max-width: 100%;
   min-height: 0; /* 允许收缩 */

@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import path from 'path'
 import createVitePlugins from './vite/plugins'
-import postcssPxToViewport from 'postcss-px-to-viewport'
 
 const baseUrl = 'http://localhost:8080' // 后端接口
 
@@ -54,8 +53,8 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         },
-         // springdoc proxy
-         '^/v3/api-docs/(.*)': {
+        // springdoc proxy
+        '^/v3/api-docs/(.*)': {
           target: baseUrl,
           changeOrigin: true,
         }
@@ -74,17 +73,6 @@ export default defineConfig(({ mode, command }) => {
               }
             }
           },
-          // 添加 postcss-px-to-viewport 插件（适配PC高分辨率设备）
-          postcssPxToViewport({
-            viewportWidth: 1680, // PC端设计稿宽度（介于1440和1920之间）
-            viewportHeight: 1050, // 可选，设计稿高度
-            unitPrecision: 3, // 转换精度
-            viewportUnit: 'vw', // 目标单位
-            selectorBlackList: ['ignore-'], // 忽略的选择器
-            minPixelValue: 1, // 小于1px的不转换
-            mediaQuery: false, // 媒体查询中的px是否转换
-            exclude: /node_modules/ // 排除node_modules
-          })
         ]
       }
     }
