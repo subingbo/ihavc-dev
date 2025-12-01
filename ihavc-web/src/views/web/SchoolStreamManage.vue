@@ -252,14 +252,11 @@
                     <el-dropdown-item command="view">
                       <el-icon><View /></el-icon>查看详情
                     </el-dropdown-item>
-                    <el-dropdown-item command="person">
-                      <el-icon><User /></el-icon>咨询负责人
+                    <el-dropdown-item command="accept" divided>
+                      <el-icon><Check /></el-icon>接受邀请
                     </el-dropdown-item>
-                    <el-dropdown-item command="edit" divided>
-                      <el-icon><Edit /></el-icon>编辑活动
-                    </el-dropdown-item>
-                    <el-dropdown-item command="complete">
-                      <el-icon><Check /></el-icon>完成咨询
+                    <el-dropdown-item command="reject">
+                      <el-icon><Close /></el-icon>拒绝邀请
                     </el-dropdown-item>
                     <el-dropdown-item command="delete" divided>
                       <el-icon><Delete /></el-icon>删除活动
@@ -272,44 +269,7 @@
 
 
 
-          <!-- 负责人信息 -->
-      <div class="person-section" v-if="lecture.lecturers && lecture.lecturers.length > 0">
-        <div class="section-subtitle">咨询负责人</div>
-            <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
-              <el-avatar :size="32">{{ lecturer.name.charAt(0) }}</el-avatar>
-              <div class="person-details">
-                <div class="person-name">{{ lecturer.name }}</div>
-                <div class="person-contact">{{ lecturer.phone }}</div>
-              </div>
-              <el-button
-                size="small"
-                type="text"
-                @click="removeLecturer(lecture, lecturer)"
-                :icon="Delete"
-              >
-                移除
-              </el-button>
-            </div>
-            <el-button
-              size="small"
-              type="text"
-              @click="addLecturer(lecture)"
-              :icon="Plus"
-            >
-              添加负责人
-            </el-button>
-          </div>
-          <div class="person-section" v-else>
-            <div class="section-subtitle">咨询负责人</div>
-            <el-button
-              size="small"
-              type="text"
-              @click="addLecturer(lecture)"
-              :icon="Plus"
-            >
-              添加负责人
-            </el-button>
-          </div>
+
         </el-card>
       </div>
     </div>
@@ -321,138 +281,55 @@
       :image-size="200"
     />
 
-
-
-    <!-- 指派咨询负责人对话框 -->
+    <!-- 创建咨询会对话框 -->
     <el-dialog
-      v-model="showLecturerDialog"
-      title="指派咨询负责人"
+      v-model="showCreateDialog"
+      title="创建高校咨询会"
       width="600px"
+      :close-on-click-modal="false"
     >
-      <div class="lecturer-selector">
-        <!-- 搜索框 -->
-        <div class="search-section">
+      <el-form :model="consultationForm" label-width="100px" :rules="consultationRules" ref="consultationFormRef">
+        <el-form-item label="咨询会标题" prop="title">
+          <el-input v-model="consultationForm.title" placeholder="请输入咨询会标题" maxlength="50" show-word-limit />
+        </el-form-item>
+        
+        <el-form-item label="联系人" prop="contactPerson">
+          <el-input v-model="consultationForm.contactPerson" placeholder="请输入联系人姓名" />
+        </el-form-item>
+        
+        <el-form-item label="联系电话" prop="contactPhone">
+          <el-input v-model="consultationForm.contactPhone" placeholder="请输入联系电话" />
+        </el-form-item>
+        
+        <el-form-item label="咨询描述" prop="description">
           <el-input
-            v-model="lecturerSearchKeyword"
-            placeholder="搜索咨询负责人姓名"
-            clearable
-            @input="handleLecturerSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </div>
-
-        <!-- 负责人列表 -->
-        <div class="lecturer-list" v-loading="loadingLecturers">
-          <div
-            v-for="lecturer in filteredLecturers"
-            :key="lecturer.id"
-            class="lecturer-item"
-            :class="{ 'selected': selectedLecturer?.id === lecturer.id }"
-            @click="selectLecturer(lecturer)"
-          >
-            <div class="lecturer-avatar">
-              <el-avatar :size="40">{{ lecturer.name.charAt(0) }}</el-avatar>
-            </div>
-            <div class="lecturer-info">
-              <div class="lecturer-name">{{ lecturer.name }}</div>
-              <div class="lecturer-details">
-                <span class="lecturer-position">{{ lecturer.position }}</span>
-                <span class="lecturer-college">{{ lecturer.college }}</span>
-                <span class="lecturer-phone">{{ lecturer.phone }}</span>
-              </div>
-            </div>
-            <div class="lecturer-select">
-              <el-icon v-if="selectedLecturer?.id === lecturer.id" color="#409eff">
-                <Check />
-              </el-icon>
-            </div>
-          </div>
-        </div>
-
-        <!-- 空状态 -->
-        <el-empty
-          v-if="filteredLecturers.length === 0 && !loadingLecturers"
-          description="未找到匹配的负责人"
-          :image-size="120"
-        />
-
-        <!-- 选中信息显示 -->
-        <div class="selected-info" v-if="selectedLecturer">
-          <el-divider content-position="left">已选负责人信息</el-divider>
-          <div class="selected-details">
-            <el-descriptions :column="2" border>
-              <el-descriptions-item label="姓名">{{ selectedLecturer.name }}</el-descriptions-item>
-              <el-descriptions-item label="工号">{{ selectedLecturer.employeeId }}</el-descriptions-item>
-              <el-descriptions-item label="职位">{{ selectedLecturer.position }}</el-descriptions-item>
-              <el-descriptions-item label="所属部门">{{ selectedLecturer.college }}</el-descriptions-item>
-              <el-descriptions-item label="联系电话">{{ selectedLecturer.phone }}</el-descriptions-item>
-              <el-descriptions-item label="邮箱">{{ selectedLecturer.email }}</el-descriptions-item>
-            </el-descriptions>
-          </div>
-        </div>
-      </div>
-
+            v-model="consultationForm.description"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入咨询会详细描述"
+            maxlength="200"
+            show-word-limit
+          />
+        </el-form-item>
+        
+        <el-form-item label="重要标记" prop="important">
+          <el-switch v-model="consultationForm.important" active-text="重要" inactive-text="普通" />
+        </el-form-item>
+      </el-form>
+      
       <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="showLecturerDialog = false">取消</el-button>
-          <el-button
-            type="primary"
-            @click="assignLecturer"
-            :loading="assigningLecturer"
-            :disabled="!selectedLecturer"
-          >
-            确定指派
+        <span class="dialog-footer">
+          <el-button @click="cancelCreateConsultation" :disabled="creatingConsultation">取消</el-button>
+          <el-button type="primary" @click="submitConsultation" :loading="creatingConsultation">
+            {{ creatingConsultation ? '创建中...' : '创建咨询会' }}
           </el-button>
-        </div>
+        </span>
       </template>
     </el-dialog>
 
-    <!-- 添加咨询负责人对话框 -->
-    <el-dialog
-      v-model="showAddLecturerDialog"
-      title="添加咨询负责人"
-      width="500px"
-    >
-      <div class="lecturer-form">
-        <el-form :model="lecturerForm" label-width="80px">
-          <el-form-item label="负责人姓名" required>
-            <el-input
-              v-model="lecturerForm.name"
-              placeholder="请输入负责人姓名"
-              clearable
-            />
-          </el-form-item>
-          
-          <el-form-item label="联系电话" required>
-            <el-input
-              v-model="lecturerForm.phone"
-              placeholder="请输入联系电话"
-              clearable
-            />
-          </el-form-item>
-          
-          <el-form-item label="职位">
-            <el-input
-              v-model="lecturerForm.position"
-              placeholder="请输入职位（可选）"
-              clearable
-            />
-          </el-form-item>
-        </el-form>
-      </div>
 
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="showAddLecturerDialog = false">取消</el-button>
-          <el-button type="primary" @click="saveLecturer">
-            添加负责人
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+
+
 
 
   </div>
@@ -511,13 +388,7 @@ const searchKeyword = ref('')
 const statusFilter = ref('')
 const selectedCity = ref('')
 const selectedType = ref('')
-const showLecturerDialog = ref(false)
-const showAddLecturerDialog = ref(false)
 const currentLecture = ref(null)
-const assigningLecturer = ref(false)
-const loadingLecturers = ref(false)
-const lecturerSearchKeyword = ref('')
-const selectedLecturer = ref(null)
 
 // 消息管理相关数据
 const selectedMessages = ref([])
@@ -633,24 +504,7 @@ const lectureInvitations = computed(() => {
   }))
 })
 
-// 咨询负责人列表（模拟数据）
-const allLecturers = ref([
-  { id: 1, name: '张老师', employeeId: 'T001', position: '招生办主任', college: '招生办公室', phone: '010-82529666', email: 'zhang@middle.edu.cn' },
-  { id: 2, name: '李老师', employeeId: 'T002', position: '教务处主任', college: '教务处', phone: '010-82753266', email: 'li@middle.edu.cn' },
-  { id: 3, name: '王主任', employeeId: 'T003', position: '学生处主任', college: '学生工作处', phone: '010-62751201', email: 'wang@middle.edu.cn' },
-  { id: 4, name: '陈老师', employeeId: 'T004', position: '年级组长', college: '高三年级', phone: '010-82529888', email: 'chen@middle.edu.cn' },
-  { id: 5, name: '刘老师', employeeId: 'T005', position: '班主任', college: '高三(1)班', phone: '010-62754401', email: 'liu@middle.edu.cn' },
-  { id: 6, name: '赵老师', employeeId: 'T006', position: '心理咨询师', college: '心理咨询室', phone: '010-82753122', email: 'zhao@middle.edu.cn' },
-  { id: 7, name: '孙老师', employeeId: 'T007', position: '升学指导', college: '升学指导中心', phone: '010-62753000', email: 'sun@middle.edu.cn' },
-  { id: 8, name: '周老师', employeeId: 'T008', position: '学科组长', college: '语文组', phone: '010-62753276', email: 'zhou@middle.edu.cn' }
-])
 
-// 表单数据
-const lecturerForm = reactive({
-  name: '',
-  phone: '',
-  position: ''
-})
 
 // 计算属性
 const pendingLectures = computed(() => {
@@ -728,19 +582,7 @@ const filteredLectures = computed(() => {
   return filtered
 })
 
-// 过滤后的咨询负责人列表
-const filteredLecturers = computed(() => {
-  if (!lecturerSearchKeyword.value) {
-    return allLecturers.value
-  }
 
-  return allLecturers.value.filter(lecturer =>
-    lecturer.name.includes(lecturerSearchKeyword.value) ||
-    lecturer.position.includes(lecturerSearchKeyword.value) ||
-    lecturer.college.includes(lecturerSearchKeyword.value) ||
-    lecturer.phone.includes(lecturerSearchKeyword.value)
-  )
-})
 
 // 消息统计
 const messageStats = computed(() => {
@@ -830,15 +672,11 @@ const handleLectureCommand = (command, lecture) => {
     case 'view':
       viewLectureDetails(lecture)
       break
-    case 'person':
-      // 修改为打开添加负责人弹窗
-      addLecturer(lecture)
+    case 'accept':
+      acceptInvitation(lecture)
       break
-    case 'edit':
-      editLecture(lecture)
-      break
-    case 'complete':
-      completeLecture(lecture)
+    case 'reject':
+      rejectInvitation(lecture)
       break
     case 'delete':
       deleteLecture(lecture)
@@ -848,136 +686,7 @@ const handleLectureCommand = (command, lecture) => {
 
 
 
-const changeLecturer = (lecture) => {
-  currentLecture.value = lecture
-  
-  // 如果已有负责人，预选中
-  if (lecture.lecturer) {
-    selectedLecturer.value = allLecturers.value.find(l => l.id === lecture.lecturer.id)
-  } else {
-    selectedLecturer.value = null
-  }
-  
-  lecturerSearchKeyword.value = ''
-  showLecturerDialog.value = true
-}
 
-const handleLecturerSearch = () => {
-  loadingLecturers.value = true
-  
-  // 模拟搜索延迟
-  setTimeout(() => {
-    loadingLecturers.value = false
-  }, 500)
-}
-
-const selectLecturer = (lecturer) => {
-  selectedLecturer.value = lecturer
-}
-
-const assignLecturer = () => {
-  if (!selectedLecturer.value) {
-    ElMessage.warning('请选择咨询负责人')
-    return
-  }
-
-  assigningLecturer.value = true
-
-  // 模拟指派过程
-  setTimeout(() => {
-    assigningLecturer.value = false
-    showLecturerDialog.value = false
-    
-    // 更新当前高校咨询的负责人信息
-    if (currentLecture.value) {
-      currentLecture.value.lecturer = selectedLecturer.value
-    }
-    
-    ElMessage.success('咨询负责人指派成功')
-    selectedLecturer.value = null
-  }, 1500)
-}
-
-const addLecturer = (lecture) => {
-  currentLecture.value = lecture
-  lecturerForm.name = ''
-  lecturerForm.phone = ''
-  lecturerForm.position = ''
-  showAddLecturerDialog.value = true
-}
-
-const saveLecturer = () => {
-  if (!lecturerForm.name.trim()) {
-    ElMessage.warning('请输入负责人姓名')
-    return
-  }
-
-  if (!lecturerForm.phone.trim()) {
-    ElMessage.warning('请输入联系电话')
-    return
-  }
-
-  // 检查是否已存在相同姓名的负责人
-  const existingLecturer = allLecturers.value.find(l => 
-    l.name === lecturerForm.name.trim()
-  )
-
-  if (existingLecturer) {
-    ElMessage.warning('该负责人已存在')
-    return
-  }
-
-  // 创建新的负责人
-  const newLecturer = {
-    id: Date.now(),
-    name: lecturerForm.name.trim(),
-    phone: lecturerForm.phone.trim(),
-    position: lecturerForm.position.trim() || '咨询负责人',
-    employeeId: `T${Date.now().toString().slice(-4)}`,
-    college: '中学咨询团队',
-    email: `${lecturerForm.name.trim()}@middle.edu.cn`
-  }
-
-  // 添加到负责人列表
-  allLecturers.value.push(newLecturer)
-
-  // 如果当前有选中的高校咨询，直接指派
-  if (currentLecture.value) {
-    currentLecture.value.lecturer = newLecturer
-  }
-
-  showAddLecturerDialog.value = false
-  ElMessage.success('负责人添加成功')
-}
-
-const removeLecturer = (lecture, lecturer) => {
-  ElMessageBox.confirm(
-    `确定要移除负责人"${lecturer.name}"吗？`,
-    '确认移除',
-    {
-      confirmButtonText: '确定移除',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  ).then(() => {
-    // 从当前高校咨询中移除负责人
-    if (lecture.lecturer && lecture.lecturer.id === lecturer.id) {
-      lecture.lecturer = null
-    }
-    
-    // 如果当前高校咨询有lecturers数组，从中移除
-    if (lecture.lecturers) {
-      const index = lecture.lecturers.findIndex(l => l.id === lecturer.id)
-      if (index > -1) {
-        lecture.lecturers.splice(index, 1)
-      }
-    }
-    
-    ElMessage.success('负责人已移除')
-  }).catch(() => {
-    // 用户取消
-  })
-}
 
 const downloadMaterial = (material) => {
   ElMessage.info(`开始下载材料：${material.name}`)
@@ -1008,26 +717,7 @@ const viewLectureDetails = (lecture) => {
   })
 }
 
-const editLecture = (lecture) => {
-  ElMessage.info('编辑高校咨询功能开发中...')
-}
 
-const completeLecture = (lecture) => {
-  ElMessageBox.confirm(
-    '确定要标记该高校咨询为已完成吗？',
-    '确认完成',
-    {
-      confirmButtonText: '确定完成',
-      cancelButtonText: '取消',
-      type: 'success',
-    }
-  ).then(() => {
-    lecture.status = 'completed'
-    ElMessage.success('高校咨询已标记为完成')
-  }).catch(() => {
-    // 用户取消
-  })
-}
 
 const deleteLecture = (lecture) => {
   ElMessageBox.confirm(
@@ -1165,26 +855,98 @@ const deleteSelectedMessages = () => {
   })
 }
 
+// 创建咨询会表单数据
+const consultationForm = reactive({
+  title: '',
+  description: '',
+  contactPerson: '',
+  contactPhone: '',
+  important: false
+})
+
+// 创建咨询会对话框状态
+const showCreateDialog = ref(false)
+const creatingConsultation = ref(false)
+const consultationFormRef = ref(null)
+
+// 咨询会类型选项
+const consultationTypes = [
+  { label: '招生政策解读', value: 'admission_policy' },
+  { label: '专业介绍', value: 'major_introduction' },
+  { label: '校园开放日', value: 'campus_open_day' },
+  { label: '在线答疑', value: 'online_qa' },
+  { label: '录取指导', value: 'admission_guidance' },
+  { label: '其他', value: 'other' }
+]
+
+// 平台选项
+const platformOptions = [
+  '腾讯会议', '钉钉', 'Zoom', '微信视频', '其他平台'
+]
+
+// 时长选项
+const durationOptions = [
+  '1小时', '1.5小时', '2小时', '2.5小时', '3小时', '其他时长'
+]
+
+// 表单验证规则
+const consultationRules = {
+  title: [
+    { required: true, message: '请输入咨询会标题', trigger: 'blur' },
+    { min: 2, max: 50, message: '标题长度在 2 到 50 个字符', trigger: 'blur' }
+  ],
+  contactPerson: [
+    { required: true, message: '请输入联系人姓名', trigger: 'blur' }
+  ],
+  contactPhone: [
+    { required: true, message: '请输入联系电话', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$|^\d{3,4}-\d{7,8}$/, message: '请输入正确的手机号或座机号', trigger: 'blur' }
+  ]
+}
+
+// 禁用过去的日期
+const disabledDate = (time) => {
+  return time.getTime() < Date.now() - 8.64e7 // 禁用今天之前的日期
+}
+
 // 创建咨询会
 const createConsultation = () => {
-  ElMessageBox.confirm(
-    '确定要创建新的高校咨询会吗？',
-    '创建咨询会',
-    {
-      confirmButtonText: '确定创建',
-      cancelButtonText: '取消',
-      type: 'info',
-    }
-  ).then(() => {
+  // 重置表单
+  Object.assign(consultationForm, {
+    title: '',
+    description: '',
+    contactPerson: '',
+    contactPhone: '',
+    important: false
+  })
+  
+  showCreateDialog.value = true
+}
+
+// 提交创建咨询会
+const submitConsultation = async () => {
+  // 表单验证
+  try {
+    await consultationFormRef.value.validate()
+  } catch (error) {
+    ElMessage.warning('请完善表单信息')
+    return
+  }
+
+  creatingConsultation.value = true
+
+  // 模拟创建过程
+  setTimeout(() => {
     // 创建新的咨询活动
     const newConsultation = {
       id: Date.now(),
-      title: '新建高校咨询会',
+      title: consultationForm.title.trim(),
       universityName: '待定高校',
       universityLogo: '',
-      type: 'admission_policy',
-      description: '请填写咨询会详细描述',
-      date: new Date().toISOString(),
+      type: 'other',
+      description: consultationForm.description.trim(),
+      date: new Date().toISOString().split('T')[0],
+      time: '14:00',
       duration: '2小时',
       platform: '待定平台',
       status: 'pending',
@@ -1192,19 +954,29 @@ const createConsultation = () => {
       lecturer: null,
       lecturerTitle: '',
       materials: [],
-      contactPerson: '',
-      contactPhone: '',
-      important: false,
+      contactPerson: consultationForm.contactPerson.trim(),
+      contactPhone: consultationForm.contactPhone.trim(),
+      important: consultationForm.important,
       createTime: new Date().toISOString()
     }
 
     // 添加到咨询活动列表
     consultationActivities.value.unshift(newConsultation)
     
-    ElMessage.success('咨询会创建成功！请完善相关信息')
-  }).catch(() => {
-    // 用户取消
-  })
+    creatingConsultation.value = false
+    showCreateDialog.value = false
+    
+    ElMessage.success('高校咨询会创建成功！')
+  }, 1500)
+}
+
+// 取消创建
+const cancelCreateConsultation = () => {
+  showCreateDialog.value = false
+  // 重置表单验证状态
+  if (consultationFormRef.value) {
+    consultationFormRef.value.clearValidate()
+  }
 }
 
 // 页面加载时初始化数据
@@ -1508,8 +1280,7 @@ onMounted(() => {
 }
 
 /* 材料区域 */
-.materials-section,
-.person-section {
+.materials-section {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #ebeef5;
@@ -1537,29 +1308,6 @@ onMounted(() => {
 .material-name {
   flex: 1;
   color: #606266;
-}
-
-/* 负责人信息 */
-.person-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.person-details {
-  flex: 1;
-}
-
-.person-name {
-  font-weight: 600;
-  color: #303133;
-  font-size: 14px;
-}
-
-.person-contact {
-  font-size: 12px;
-  color: #909399;
 }
 
 /* 对话框样式 */

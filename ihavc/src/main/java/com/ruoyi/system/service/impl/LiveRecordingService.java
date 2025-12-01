@@ -36,7 +36,7 @@ public class LiveRecordingService {
     @Autowired
     private MinioClient minioClient;
 
-    @Value("${minio.bucket}")
+    @Value("${minio.bucketName}")
     private String minioBucket;
 
     @Value("${live.record.save-path}")
