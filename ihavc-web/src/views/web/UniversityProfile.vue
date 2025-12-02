@@ -473,10 +473,10 @@
                   <!-- 批量操作按钮 -->
                   <div class="batch-actions" v-if="selectedMessages.length > 0">
                     <el-button type="primary" @click="batchMarkAsRead">
-                      标记已读
+                      标记为已处理
                     </el-button>
                     <el-button type="info" @click="batchMarkAsUnread">
-                      标记未读
+                      标记为未处理
                     </el-button>
                     <el-button type="warning" @click="batchToggleImportant">
                       {{ getBatchImportantText }}
@@ -496,7 +496,7 @@
                         @click="markAllAsRead"
                         :disabled="unreadCount === 0"
                     >
-                      全部标记为已读
+                      全部标记为已处理
                     </el-button>
                     <el-button
                         type="info"
@@ -504,7 +504,7 @@
                         @click="markAllAsUnread"
                         :disabled="messages.length === unreadCount"
                     >
-                      全部标记为未读
+                      全部标记为未处理
                     </el-button>
                     <el-button
                         type="danger"
@@ -529,19 +529,27 @@
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'unread' }"
-                  @click="messageFilter = 'unread'"
+                  :class="{ active: messageFilter === 'processed' }"
+                  @click="messageFilter = 'processed'"
                 >
-                  <span class="stat-label">未读消息</span>
-                  <span class="stat-value unread">{{ unreadCount }}</span>
+                  <span class="stat-label">已处理消息</span>
+                  <span class="stat-value processed">{{ processedCount }}</span>
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'important' }"
-                  @click="messageFilter = 'important'"
+                  :class="{ active: messageFilter === 'unprocessed' }"
+                  @click="messageFilter = 'unprocessed'"
                 >
-                  <span class="stat-label">重要消息</span>
-                  <span class="stat-value important">{{ importantCount }}</span>
+                  <span class="stat-label">未处理消息</span>
+                  <span class="stat-value unprocessed">{{ unprocessedCount }}</span>
+                </div>
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'rejected' }"
+                  @click="messageFilter = 'rejected'"
+                >
+                  <span class="stat-label">不予处理消息</span>
+                  <span class="stat-value rejected">{{ rejectedCount }}</span>
                 </div>
               </div>
 
@@ -631,7 +639,7 @@
                             @click="approveMessage(message.id)"
                             class="approve-btn"
                         >
-                          通过
+                          同意参加
                         </el-button>
                         <el-button
                             type="danger"
@@ -639,7 +647,7 @@
                             @click="rejectMessage(message.id)"
                             class="reject-btn"
                         >
-                          拒绝
+                          拒绝参加
                         </el-button>
                       </div>
 
@@ -837,7 +845,7 @@ const replyContent = ref('')
 const replyingMessage = ref(null)
 
 // 消息过滤状态
-const messageFilter = ref('all') // 'all', 'unread', 'important'
+const messageFilter = ref('all') // 'all', 'processed', 'unprocessed', 'rejected'
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
@@ -845,6 +853,21 @@ const unreadCount = computed(() => userStore.unreadMessageCount)
 // 新增计算属性
 const importantCount = computed(() => {
   return messages.value.filter(msg => msg.important).length
+})
+
+// 已处理消息数量（已读且不是拒绝状态）
+const processedCount = computed(() => {
+  return messages.value.filter(msg => msg.read && msg.status !== 'rejected').length
+})
+
+// 未处理消息数量（未读且不是拒绝状态）
+const unprocessedCount = computed(() => {
+  return messages.value.filter(msg => !msg.read && msg.status !== 'rejected').length
+})
+
+// 不予处理消息数量（拒绝状态）
+const rejectedCount = computed(() => {
+  return messages.value.filter(msg => msg.status === 'rejected').length
 })
 
 const getBatchImportantText = computed(() => {
@@ -857,10 +880,12 @@ const getBatchImportantText = computed(() => {
 // 过滤后的消息列表
 const filteredMessages = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return messages.value.filter(msg => !msg.read)
-    case 'important':
-      return messages.value.filter(msg => msg.important)
+    case 'processed':
+      return messages.value.filter(msg => msg.read && msg.status !== 'rejected')
+    case 'unprocessed':
+      return messages.value.filter(msg => !msg.read && msg.status !== 'rejected')
+    case 'rejected':
+      return messages.value.filter(msg => msg.status === 'rejected')
     default:
       return messages.value
   }
@@ -869,10 +894,12 @@ const filteredMessages = computed(() => {
 // 空状态文本
 const getEmptyStateText = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return '暂无未读消息'
-    case 'important':
-      return '暂无重要消息'
+    case 'processed':
+      return '暂无已处理消息'
+    case 'unprocessed':
+      return '暂无未处理消息'
+    case 'rejected':
+      return '暂无不予处理消息'
     default:
       return '暂无消息通知'
   }
@@ -2340,7 +2367,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 25px;
   font-weight: 600;
   color: #333;
   margin: 0 0 20px 0;
@@ -2435,7 +2462,7 @@ onMounted(() => {
 
 .form-label {
   flex-shrink: 0;
-  width: 70px;
+  width: 80px;
   font-weight: 800;
   color: #333333;
   text-align: left;
@@ -2560,6 +2587,18 @@ onMounted(() => {
 
 .stat-value.reservations {
   color: #FF7800;
+}
+
+.stat-value.processed {
+  color: #67C23A;
+}
+
+.stat-value.unprocessed {
+  color: #ff4d4f;
+}
+
+.stat-value.rejected {
+  color: #909399;
 }
 
 /* 空状态 */
