@@ -1,0 +1,61 @@
+package com.ruoyi.system.mapper;
+
+import java.util.List;
+import com.ruoyi.system.domain.SysOpenDay;
+
+/**
+ * 院校开放日Mapper接口
+ * 
+ * @author ruoyi
+ * @date 2025-12-02
+ */
+public interface SysOpenDayMapper 
+{
+    /**
+     * 查询院校开放日
+     * 
+     * @param id 院校开放日主键
+     * @return 院校开放日
+     */
+    public SysOpenDay selectSysOpenDayById(Long id);
+
+    /**
+     * 查询院校开放日列表
+     * 
+     * @param sysOpenDay 院校开放日
+     * @return 院校开放日集合
+     */
+    public List<SysOpenDay> selectSysOpenDayList(SysOpenDay sysOpenDay);
+
+    /**
+     * 新增院校开放日
+     * 
+     * @param sysOpenDay 院校开放日
+     * @return 结果
+     */
+    public int insertSysOpenDay(SysOpenDay sysOpenDay);
+
+    /**
+     * 修改院校开放日
+     * 
+     * @param sysOpenDay 院校开放日
+     * @return 结果
+     */
+    public int updateSysOpenDay(SysOpenDay sysOpenDay);
+
+    /**
+     * 删除院校开放日
+     * 
+     * @param id 院校开放日主键
+     * @return 结果
+     */
+    public int deleteSysOpenDayById(Long id);
+
+    /**
+     * 批量删除院校开放日
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int deleteSysOpenDayByIds(Long[] ids);
+}

@@ -12,6 +12,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="collegePhone"    column="college_phone"    />
         <result property="collegeAddress"    column="college_address"    />
         <result property="collegeWebsite"    column="college_website"    />
+        <result property="collegeLeader"    column="college_leader"    />
+        <result property="studentNumber"    column="student_number"    />
+        <result property="advancedSubject"    column="advanced_subject"    />
+        <result property="collegeIntroduction"    column="college_introduction"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -19,7 +23,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSysCollegeVo">
-        select university_id, college_id, college_name, college_email, college_phone, college_address, college_website, create_by, create_time, update_by, update_time from sys_college
+        select university_id, college_id, college_name, college_email, college_phone, college_address, college_website, college_leader, student_number, advanced_subject, college_introduction, create_by, create_time, update_by, update_time from sys_college
     </sql>
 
     <select id="selectSysCollegeList" parameterType="SysCollege" resultMap="SysCollegeResult">
@@ -31,6 +35,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="collegePhone != null  and collegePhone != ''"> and college_phone = #{collegePhone}</if>
             <if test="collegeAddress != null  and collegeAddress != ''"> and college_address = #{collegeAddress}</if>
             <if test="collegeWebsite != null  and collegeWebsite != ''"> and college_website = #{collegeWebsite}</if>
+            <if test="collegeLeader != null  and collegeLeader != ''"> and college_leader = #{collegeLeader}</if>
+            <if test="studentNumber != null "> and student_number = #{studentNumber}</if>
+            <if test="advancedSubject != null  and advancedSubject != ''"> and advanced_subject = #{advancedSubject}</if>
+            <if test="collegeIntroduction != null  and collegeIntroduction != ''"> and college_introduction = #{collegeIntroduction}</if>
         </where>
     </select>
     
@@ -49,6 +57,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="collegePhone != null">college_phone,</if>
             <if test="collegeAddress != null">college_address,</if>
             <if test="collegeWebsite != null">college_website,</if>
+            <if test="collegeLeader != null">college_leader,</if>
+            <if test="studentNumber != null">student_number,</if>
+            <if test="advancedSubject != null">advanced_subject,</if>
+            <if test="collegeIntroduction != null">college_introduction,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -62,6 +74,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="collegePhone != null">#{collegePhone},</if>
             <if test="collegeAddress != null">#{collegeAddress},</if>
             <if test="collegeWebsite != null">#{collegeWebsite},</if>
+            <if test="collegeLeader != null">#{collegeLeader},</if>
+            <if test="studentNumber != null">#{studentNumber},</if>
+            <if test="advancedSubject != null">#{advancedSubject},</if>
+            <if test="collegeIntroduction != null">#{collegeIntroduction},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -78,6 +94,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="collegePhone != null">college_phone = #{collegePhone},</if>
             <if test="collegeAddress != null">college_address = #{collegeAddress},</if>
             <if test="collegeWebsite != null">college_website = #{collegeWebsite},</if>
+            <if test="collegeLeader != null">college_leader = #{collegeLeader},</if>
+            <if test="studentNumber != null">student_number = #{studentNumber},</if>
+            <if test="advancedSubject != null">advanced_subject = #{advancedSubject},</if>
+            <if test="collegeIntroduction != null">college_introduction = #{collegeIntroduction},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
