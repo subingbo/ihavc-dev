@@ -38,149 +38,7 @@
       </div>
     </div>
 
-    <!-- 消息显示栏 -->
-    <div class="messages-section">
-      <div class="messages-header">
-        <h2 class="section-title">我的消息</h2>
-        <div class="messages-actions">
-          <!-- 批量操作按钮 -->
-          <div class="batch-actions" v-if="selectedMessages.length > 0">
-            <el-button type="primary" @click="markSelectedAsRead">
-              标记已读
-            </el-button>
-            <el-button type="warning" @click="markSelectedAsImportant">
-              标记重要
-            </el-button>
-            <el-button type="danger" @click="deleteSelectedMessages">
-              批量删除
-            </el-button>
-            <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
-            <el-button text @click="selectedMessages = []">取消选择</el-button>
-          </div>
 
-          <!-- 单个操作按钮 -->
-          <div v-else class="single-actions">
-            <el-button
-                :type="isBatchMode ? 'primary' : 'default'"
-                @click="toggleBatchMode"
-            >
-              {{ isBatchMode ? '退出批量模式' : '批量操作' }}
-            </el-button>
-          </div>
-        </div>
-      </div>
-
-      <div class="messages-stats">
-        <div class="stat-item">
-          <span class="stat-label">未读消息</span>
-          <span class="stat-count">{{ messageStats.unread }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">重要消息</span>
-          <span class="stat-count">{{ messageStats.important }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">总消息数</span>
-          <span class="stat-count">{{ messageStats.total }}</span>
-        </div>
-      </div>
-      
-      <div class="messages-list">
-        <div v-if="messages.length === 0" class="empty-state">
-          <el-icon><ChatDotRound /></el-icon>
-          <p>暂无消息通知</p>
-        </div>
-
-        <div
-            v-else
-            v-for="message in messages"
-            :key="message.id"
-            class="message-item"
-            :class="{
-            read: message.read,
-            unread: !message.read,
-            [message.type]: true,
-            important: message.important,
-            selected: selectedMessages.includes(message.id)
-          }"
-        >
-          <!-- 选择框 -->
-          <div class="message-checkbox">
-            <el-checkbox
-                v-model="selectedMessages"
-                :label="message.id"
-                @click.stop
-            />
-          </div>
-
-          <div class="message-content" @click="toggleMessageSelection(message.id)">
-            <div class="message-header">
-              <div class="message-title-wrapper">
-                <!-- 重要标记 -->
-                <el-icon
-                    v-if="message.important"
-                    class="important-icon"
-                    @click.stop="toggleMessageImportant(message.id)"
-                >
-                  <Star />
-                </el-icon>
-                <el-icon
-                    v-else
-                    class="not-important-icon"
-                    @click.stop="toggleMessageImportant(message.id)"
-                >
-                  <Star />
-                </el-icon>
-                <span class="message-title">{{ message.title }}</span>
-              </div>
-              <span class="message-time">{{ message.time }}</span>
-            </div>
-            <div class="message-body">
-              {{ message.content }}
-            </div>
-          </div>
-
-          <!-- 操作按钮区域 - 悬停时显示 -->
-          <div class="message-actions">
-            <!-- 单个消息操作按钮 -->
-            <div class="action-buttons">
-              <el-button
-                  v-if="!message.read"
-                  type="success"
-                  size="small"
-                  @click="markMessageAsRead(message.id)"
-                  class="read-btn"
-              >
-                标记已读
-              </el-button>
-              <el-button
-                  v-else
-                  type="info"
-                  size="small"
-                  @click="markMessageAsRead(message.id)"
-                  class="unread-btn"
-              >
-                标记未读
-              </el-button>
-
-              <!-- 删除按钮 - 悬停显示 -->
-              <div class="delete-action">
-                <el-tooltip content="删除消息" placement="top">
-                  <el-button
-                      type="danger"
-                      text
-                      size="small"
-                      @click="deleteMessage(message.id)"
-                      class="delete-btn"
-                      :icon="Delete"
-                  />
-                </el-tooltip>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- 直播列表 -->
     <el-card class="list-container">
@@ -217,20 +75,6 @@
                 </el-tag>
               </div>
               <p class="stream-description">{{ row.description }}</p>
-              <div class="stream-meta">
-                <div class="meta-item">
-                  <el-icon><Calendar /></el-icon>
-                  <span>{{ formatDateTime(row.startTime) }}</span>
-                </div>
-                <div class="meta-item">
-                  <el-icon><User /></el-icon>
-                  <span>{{ row.viewerCount || 0 }} 观看</span>
-                </div>
-                <div class="meta-item">
-                  <el-icon><CollectionTag /></el-icon>
-                  <span>{{ getTypeText(row.type) }}</span>
-                </div>
-              </div>
               <!-- 负责人信息 -->
               <div class="stream-manager" v-if="row.manager">
                 <div class="manager-info">
@@ -239,6 +83,15 @@
                   <el-tag size="small" type="info">{{ row.manager.position }}</el-tag>
                 </div>
               </div>
+            </div>
+          </template>
+        </el-table-column>
+        
+        <el-table-column label="开始时间" width="160" align="center">
+          <template #default="{ row }">
+            <div class="time-cell">
+              <el-icon><Calendar /></el-icon>
+              <span>{{ formatDateTime(row.startTime) }}</span>
             </div>
           </template>
         </el-table-column>
@@ -264,16 +117,18 @@
         <el-table-column label="操作" width="200" align="center" fixed="right">
           <template #default="{ row }">
             <div class="stream-actions">
-              <el-button
-                type="primary"
-                :icon="VideoPlay"
-                @click="enterLivestream(row)"
-                v-if="row.status === 'live'"
-                size="small"
-              >
-                进入直播
-              </el-button>
-              <div class="horizontal-buttons">
+              <div class="button-wrapper">
+                <el-button
+                  type="primary"
+                  :icon="VideoPlay"
+                  @click="enterLivestream(row)"
+                  v-if="row.status === 'live'"
+                  size="small"
+                >
+                  进入直播
+                </el-button>
+              </div>
+              <div class="button-wrapper">
                 <el-button
                   type="success"
                   :icon="Edit"
@@ -282,6 +137,8 @@
                 >
                   编辑
                 </el-button>
+              </div>
+              <div class="button-wrapper">
                 <el-button
                   type="danger"
                   :icon="Delete"
@@ -409,10 +266,10 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="showCreateDialog = false">取消</el-button>
           <el-button type="primary" @click="submitForm" :loading="submitting">
             {{ editingStream ? '更新' : '创建' }}
           </el-button>
+          <el-button @click="showCreateDialog = false">取消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -1340,6 +1197,34 @@ onMounted(() => {
   }
 }
 
+/* 开始时间样式 */
+.time-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  justify-content: center;
+}
+
+.time-cell:hover {
+  background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+  transform: translateY(-1px);
+}
+
+.time-cell .el-icon {
+  color: #409eff;
+  font-size: 16px;
+}
+
+.time-cell span {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
 /* 观看人数样式优化 */
 .viewer-count {
   display: flex;
@@ -1378,31 +1263,34 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   justify-content: center;
+  align-items: center;
 }
 
-.horizontal-buttons {
+.button-wrapper {
+  height: 40px;
   display: flex;
-  gap: 8px;
+  align-items: center;
   justify-content: center;
 }
 
+
+
 .stream-actions .el-button {
-  flex: 1;
-  min-width: 70px;
+  width: 100px;
+  min-width: 100px;
   border-radius: 8px;
   font-weight: 500;
   transition: all 0.3s ease;
   border: none;
   font-size: 13px;
+  padding: 10px 16px;
+  white-space: nowrap;
+  align-self: center;
 }
 
 .stream-actions .el-button--primary {
   background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
   box-shadow: 0 3px 8px rgba(255, 120, 0, 0.3);
-  min-width: 100px;
-  padding: 10px 16px;
-  font-size: 14px;
-  white-space: nowrap;
 }
 
 .stream-actions .el-button--primary:hover {
@@ -1423,6 +1311,7 @@ onMounted(() => {
 .stream-actions .el-button--danger {
   background: linear-gradient(135deg, #F56C6C 0%, #f78989 100%);
   box-shadow: 0 3px 8px rgba(245, 108, 108, 0.3);
+  align-self: center;
 }
 
 .stream-actions .el-button--danger:hover {
@@ -1547,8 +1436,8 @@ onMounted(() => {
   }
 
   .stream-actions .el-button {
-    min-width: auto;
-    width: 100%;
+    width: 100px;
+    min-width: 100px;
   }
 
   .cover-image {
@@ -1621,355 +1510,8 @@ onMounted(() => {
   }
 }
 
-/* 消息显示栏样式 */
-.messages-section {
-  margin-bottom: 30px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
 
-.messages-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  background: #f5f7fa;
-  border-bottom: 1px solid #ebeef5;
-}
 
-.messages-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #303133;
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.messages-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.messages-stats {
-  display: flex;
-  gap: 20px;
-  padding: 12px 20px;
-  background: #fafafa;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: #606266;
-  font-size: 14px;
-}
-
-.stat-count {
-  font-weight: 600;
-  color: #409eff;
-}
-
-.messages-list {
-  min-height: 200px;
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.messages-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.messages-list::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-.messages-list::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-.messages-list::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-.messages-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  color: #909399;
-  text-align: center;
-}
-
-.messages-empty-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-  color: #c0c4cc;
-}
-
-.messages-empty-text {
-  font-size: 14px;
-  margin-bottom: 8px;
-}
-
-.messages-empty-subtext {
-  font-size: 12px;
-  color: #c0c4cc;
-}
-
-.message-item {
-  display: flex;
-  align-items: flex-start;
-  padding: 16px 20px;
-  border-bottom: 1px solid #f0f2f5;
-  transition: background-color 0.2s;
-  cursor: pointer;
-}
-
-.message-item:last-child {
-  border-bottom: none;
-}
-
-.message-item:hover {
-  background-color: #f5f7fa;
-}
-
-.message-item.unread {
-  border-left: 3px solid #409eff;
-  background-color: #f0f9ff;
-}
-
-.message-item.important {
-  border-left: 3px solid #e6a23c;
-}
-
-.message-item.selected {
-  background-color: #ecf5ff;
-}
-
-.message-checkbox {
-  margin-right: 12px;
-  margin-top: 2px;
-}
-
-.message-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.message-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.message-title {
-  font-weight: 600;
-  color: #303133;
-  font-size: 14px;
-  margin: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.message-item.unread .message-title {
-  color: #409eff;
-}
-
-.message-time {
-  color: #909399;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.message-body {
-  color: #606266;
-  font-size: 13px;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.message-important {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 1px 6px;
-  background: #fdf6ec;
-  color: #e6a23c;
-  border-radius: 2px;
-  font-size: 11px;
-  margin-left: 8px;
-}
-
-.message-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: 12px;
-}
-
-.message-action-btn {
-  padding: 4px 8px;
-  font-size: 12px;
-  border-radius: 4px;
-  border: 1px solid #dcdfe6;
-  background: #fff;
-  color: #606266;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.message-action-btn:hover {
-  border-color: #409eff;
-  color: #409eff;
-}
-
-.message-type-system {
-  border-left-color: #67c23a;
-}
-
-.message-type-appointment {
-  border-left-color: #e6a23c;
-}
-
-.message-type-notice {
-  border-left-color: #909399;
-}
-
-/* 消息显示栏特殊样式 */
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #303133;
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.batch-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.single-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.selected-count {
-  color: #606266;
-  font-size: 14px;
-  margin: 0 8px;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  color: #909399;
-  text-align: center;
-}
-
-.empty-state .el-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-  color: #c0c4cc;
-}
-
-.empty-state p {
-  font-size: 14px;
-  margin: 0;
-}
-
-.message-title-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-}
-
-.important-icon {
-  color: #e6a23c;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.important-icon:hover {
-  color: #d48806;
-}
-
-.not-important-icon {
-  color: #c0c4cc;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.not-important-icon:hover {
-  color: #909399;
-}
-
-.action-buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.delete-action {
-  margin-left: auto;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .messages-header {
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  
-  .messages-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-  
-  .message-item {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .message-checkbox {
-    align-self: flex-start;
-  }
-  
-  .message-actions {
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-end;
-  }
-  
-  .message-action-btn {
-    flex: 1;
-    text-align: center;
-  }
-}
 </style>
 
 

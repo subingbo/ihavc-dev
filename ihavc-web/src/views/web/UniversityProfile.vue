@@ -59,64 +59,132 @@
               <div class="section-header">
                 <h2 class="section-title"></h2>
                 <div class="header-actions">
-                  <el-button
-                      v-if="!isEditing"
-                      :type="authStatus === 'verified' ? 'success' : 'warning'"
-                      @click="handleAuthStatus"
-                      class="auth-btn"
-                  >
-                    <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
-                    <el-icon v-else><WarningFilled /></el-icon>
-                    {{ authStatus === 'verified' ? '已认证' : '未认证' }}
-                  </el-button>
-                  <el-button
-                      v-if="!isEditing"
-                      type="primary"
-                      @click="startEditing"
-                      class="edit-btn"
-                  >
-                    <el-icon><Edit /></el-icon>
-                    编辑资料
-                  </el-button>
+                  <!-- 认证状态按钮已移动到 university-details 区域 -->
                 </div>
               </div>
 
-              <!-- 查看模式 -->
-              <div v-if="!isEditing" class="info-display">
+              <!-- 直接编辑模式 -->
+              <div class="info-display">
                 <div class="university-overview">
-                  <!-- 校徽展示 -->
+                  <!-- 校徽展示和上传 -->
                   <div class="university-header">
                     <div class="university-logo-section">
                       <div class="logo-container">
-                        <img
-                            v-if="universityInfo.logo"
-                            :src="universityInfo.logo"
-                            alt="校徽"
-                            class="university-logo"
-                        />
-                        <div v-else class="logo-placeholder">
-                          <el-icon><School /></el-icon>
-                          <span>暂无校徽</span>
+                        <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
+                          <div class="preview-circle">
+                            <img
+                                v-if="universityInfo.logo"
+                                :src="universityInfo.logo"
+                                alt="校徽"
+                                class="university-logo"
+                            />
+                            <div v-else class="logo-placeholder">
+                              <el-icon><School /></el-icon>
+                              <span>暂无校徽</span>
+                            </div>
+                          </div>
+                          <!-- 更多按钮（悬停显示） -->
+                          <div v-if="showMoreButton" class="more-button-overlay">
+                            <el-button 
+                              type="primary" 
+                              class="more-button"
+                              @click="showBadgeDialog = true"
+                            >
+                              <el-icon><More /></el-icon>
+                              更多
+                            </el-button>
+                          </div>
+                          <input
+                              type="file"
+                              ref="fileInput"
+                              @change="handleFileSelect"
+                              accept=".jpg,.jpeg,.png,.gif"
+                              style="display: none"
+                          />
                         </div>
                       </div>
                     </div>
                     <div class="university-title-section">
-                      <h3 class="university-name">{{ universityInfo.name || '未设置学校名称' }}</h3>
+                      <div class="university-name-display">
+                        <h2>广东外语外贸大学 </h2>
+                      </div>
                       <div class="university-meta">
-                        <div class="meta-tag" v-if="universityInfo.university_type">
-                          {{ universityInfo.university_type }}
+                        <div class="meta-item" @click="startEditing('university_type')">
+                          <span class="meta-label">学校类型：</span>
+                          <span class="meta-value" v-if="editingField !== 'university_type'">{{ universityInfo.university_type || '暂无' }}</span>
+                          <div class="meta-edit" v-else>
+                            <el-input
+                                v-model="universityInfo.university_type"
+                                placeholder="请输入学校类型"
+                                clearable
+                                @blur="saveField('university_type')"
+                                @keyup.enter="saveField('university_type')"
+                            />
+                          </div>
                         </div>
-                        <div class="meta-tag" v-if="universityInfo.professional_type">
-                          {{ universityInfo.professional_type }}
+                        <div class="meta-item" @click="startEditing('professional_type')">
+                          <span class="meta-label">办学类型：</span>
+                          <span class="meta-value" v-if="editingField !== 'professional_type'">{{ universityInfo.professional_type || '暂无' }}</span>
+                          <div class="meta-edit" v-else>
+                            <el-input
+                                v-model="universityInfo.professional_type"
+                                placeholder="请输入办学类型"
+                                clearable
+                                @blur="saveField('professional_type')"
+                                @keyup.enter="saveField('professional_type')"
+                            />
+                          </div>
                         </div>
-                        <div class="meta-tag" v-if="universityInfo.eucational_level">
-                          {{ universityInfo.eucational_level }}
+                        <div class="meta-item" @click="startEditing('eucational_level')">
+                          <span class="meta-label">办学层次：</span>
+                          <span class="meta-value" v-if="editingField !== 'eucational_level'">{{ universityInfo.eucational_level || '暂无' }}</span>
+                          <div class="meta-edit" v-else>
+                            <el-input
+                                v-model="universityInfo.eucational_level"
+                                placeholder="请输入办学层次"
+                                clearable
+                                @blur="saveField('eucational_level')"
+                                @keyup.enter="saveField('eucational_level')"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   <div class="university-details">
+                    <!-- 按钮区域 - 右上端 -->
+                    <div class="detail-actions">
+                      <el-button
+                          v-if="!isEditing"
+                          :type="authStatus === 'verified' ? 'success' : 'warning'"
+                          @click="handleAuthStatus"
+                          class="auth-btn"
+                      >
+                        <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
+                        <el-icon v-else><WarningFilled /></el-icon>
+                        {{ authStatus === 'verified' ? '已认证' : '未认证' }}
+                      </el-button>
+                      
+                      <el-button
+                          type="primary"
+                          @click="handleQuickImport"
+                          class="quick-import-btn"
+                      >
+                        <el-icon><Upload /></el-icon>
+                        一键导入
+                      </el-button>
+                      
+                      <el-button
+                          type="primary"
+                          @click="saveProfile"
+                          class="save-all-btn"
+                      >
+                        <el-icon><Check /></el-icon>
+                        全部保存
+                      </el-button>
+                    </div>
+                    
                     <div class="detail-section">
                       <h4 class="detail-title">
                         <el-icon><InfoFilled /></el-icon>
@@ -124,21 +192,57 @@
                       </h4>
                       <div class="detail-content">
                         <div class="detail-grid">
-                          <div class="detail-item">
-                            <div class="detail-label">学校编号</div>
-                            <div class="detail-value">{{ universityInfo.code || '未设置' }}</div>
+                          <div class="detail-item" @click="startEditing('code')">
+                            <label class="detail-label">学校编号</label>
+                            <div class="detail-value" v-if="editingField !== 'code'">{{ universityInfo.code || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.code"
+                                  placeholder="请输入学校编号"
+                                  clearable
+                                  @blur="saveField('code')"
+                                  @keyup.enter="saveField('code')"
+                              />
+                            </div>
                           </div>
-                          <div class="detail-item">
-                            <div class="detail-label">所属部委</div>
-                            <div class="detail-value">{{ universityInfo.department || '未设置' }}</div>
+                          <div class="detail-item" @click="startEditing('department')">
+                            <label class="detail-label">所属部委</label>
+                            <div class="detail-value" v-if="editingField !== 'department'">{{ universityInfo.department || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.department"
+                                  placeholder="请输入所属部委"
+                                  clearable
+                                  @blur="saveField('department')"
+                                  @keyup.enter="saveField('department')"
+                              />
+                            </div>
                           </div>
-                          <div class="detail-item">
-                            <div class="detail-label">创建时间</div>
-                            <div class="detail-value">{{ universityInfo.build_year || '未设置' }}</div>
+                          <div class="detail-item" @click="startEditing('build_year')">
+                            <label class="detail-label">创建时间</label>
+                            <div class="detail-value" v-if="editingField !== 'build_year'">{{ universityInfo.build_year || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.build_year"
+                                  placeholder="请输入创建时间"
+                                  clearable
+                                  @blur="saveField('build_year')"
+                                  @keyup.enter="saveField('build_year')"
+                              />
+                            </div>
                           </div>
-                          <div class="detail-item">
-                            <div class="detail-label">占地面积</div>
-                            <div class="detail-value">{{ universityInfo.area || '未设置' }}</div>
+                          <div class="detail-item" @click="startEditing('area')">
+                            <label class="detail-label">占地面积</label>
+                            <div class="detail-value" v-if="editingField !== 'area'">{{ universityInfo.area || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.area"
+                                  placeholder="请输入占地面积"
+                                  clearable
+                                  @blur="saveField('area')"
+                                  @keyup.enter="saveField('area')"
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -151,30 +255,56 @@
                       </h4>
                       <div class="detail-content">
                         <div class="detail-grid">
-                          <div class="detail-item">
-                            <div class="detail-label">学校邮箱</div>
-                            <div class="detail-value">{{ universityInfo.email || '未设置' }}</div>
+                          <div class="detail-item" @click="startEditing('email')">
+                            <label class="detail-label">学校邮箱</label>
+                            <div class="detail-value" v-if="editingField !== 'email'">{{ universityInfo.email || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.email"
+                                  placeholder="请输入学校邮箱"
+                                  clearable
+                                  @blur="saveField('email')"
+                                  @keyup.enter="saveField('email')"
+                              />
+                            </div>
                           </div>
-                          <div class="detail-item">
-                            <div class="detail-label">学校电话</div>
-                            <div class="detail-value">{{ universityInfo.phone || '未设置' }}</div>
+                          <div class="detail-item" @click="startEditing('phone')">
+                            <label class="detail-label">学校电话</label>
+                            <div class="detail-value" v-if="editingField !== 'phone'">{{ universityInfo.phone || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.phone"
+                                  placeholder="请输入学校电话"
+                                  clearable
+                                  @blur="saveField('phone')"
+                                  @keyup.enter="saveField('phone')"
+                              />
+                            </div>
                           </div>
-                          <div class="detail-item">
-                            <div class="detail-label">主管部门</div>
-                            <div class="detail-value">{{ universityInfo.leader || '未设置' }}</div>
+                          <div class="detail-item" @click="startEditing('leader')">
+                            <label class="detail-label">主管部门</label>
+                            <div class="detail-value" v-if="editingField !== 'leader'">{{ universityInfo.leader || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.leader"
+                                  placeholder="请输入主管部门"
+                                  clearable
+                                  @blur="saveField('leader')"
+                                  @keyup.enter="saveField('leader')"
+                              />
+                            </div>
                           </div>
-                          <div class="detail-item">
-                            <div class="detail-label">官网地址</div>
-                            <div class="detail-value">
-                              <a
-                                  v-if="universityInfo.web_address"
-                                  :href="universityInfo.web_address"
-                                  target="_blank"
-                                  class="website-link"
-                              >
-                                {{ universityInfo.web_address }}
-                              </a>
-                              <span v-else>未设置</span>
+                          <div class="detail-item" @click="startEditing('web_address')">
+                            <label class="detail-label">官网地址</label>
+                            <div class="detail-value" v-if="editingField !== 'web_address'">{{ universityInfo.web_address || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="universityInfo.web_address"
+                                  placeholder="请输入官网地址"
+                                  clearable
+                                  @blur="saveField('web_address')"
+                                  @keyup.enter="saveField('web_address')"
+                              />
                             </div>
                           </div>
                         </div>
@@ -187,192 +317,23 @@
                         学校地址
                       </h4>
                       <div class="detail-content">
-                        <div class="detail-text address-text">
-                          {{ universityInfo.address || '未设置学校地址...' }}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 编辑模式 -->
-              <div v-if="isEditing" class="info-edit-form">
-                <!-- 校徽和高校名称区域 -->
-                <div class="university-header-edit">
-                  <!-- 校徽预览区域 -->
-                  <div class="badge-preview-section">
-                    <div class="badge-preview-container">
-                      <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
-                        <div class="badge-preview-circle">
-                          <img
-                              v-if="universityInfo.logo"
-                              :src="universityInfo.logo"
-                              alt="校徽"
-                              class="badge-image"
-                          />
-                          <div v-else class="badge-placeholder">
-                            <el-icon><School /></el-icon>
-                            <span>暂无校徽</span>
+                        <div class="detail-item full-width" @click="startEditing('address')">
+                          <label class="detail-label">学校地址</label>
+                          <div class="detail-value" v-if="editingField !== 'address'">{{ universityInfo.address || '暂无' }}</div>
+                          <div class="detail-edit" v-else>
+                            <el-input
+                                v-model="universityInfo.address"
+                                type="textarea"
+                                :rows="2"
+                                placeholder="请输入学校地址"
+                                maxlength="100"
+                                show-word-limit
+                                @blur="saveField('address')"
+                                @keyup.enter="saveField('address')"
+                            />
                           </div>
                         </div>
-                        <!-- 更多按钮（悬停显示） -->
-                        <div v-if="showMoreButton" class="more-button-overlay">
-                          <el-button 
-                            type="primary" 
-                            class="more-button"
-                            @click="showBadgeDialog = true"
-                          >
-                            <el-icon><More /></el-icon>
-                            更多
-                          </el-button>
-                        </div>
                       </div>
-                      <!-- 一键导入按钮 -->
-                      <div class="import-action">
-                        <el-button type="primary" @click="handleQuickImport" class="import-btn">
-                          <el-icon><Download /></el-icon>
-                          一键导入
-                        </el-button>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <!-- 高校名称标题区域 -->
-                  <div class="university-name-section">
-                    <div class="university-name-display">
-                      <h2>广东外语外贸大学</h2>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="info-card">
-                  <div class="info-form">
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label" title="国际或统一的招生编号">高校编号</label>
-                        <el-input
-                            v-model="universityInfo.code"
-                            placeholder="请输入高校编号"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label" title="教育部，工信部等">所属部委</label>
-                        <el-input
-                            v-model="universityInfo.department"
-                            placeholder="请输入院校所属部委"
-                            clearable
-                        />
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label" title="教育部，工信部等">所属部委</label>
-                        <el-input
-                            v-model="universityInfo.department"
-                            placeholder="请输入院校所属部委"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label" title="本专科，中外合作">办学层次</label>
-                        <el-input
-                            v-model="universityInfo.eucational_level"
-                            placeholder="请输入办学层次"
-                            clearable
-                        />
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label" title="综合，理工，财经，政法等">院校类型</label>
-                        <el-input
-                            v-model="universityInfo.professional_type"
-                            placeholder="请输入院校类型"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label" title="公办或民办">办学类型</label>
-                        <el-input
-                            v-model="universityInfo.university_type"
-                            placeholder="请输入办学类型"
-                            clearable
-                        />
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">学校邮箱</label>
-                        <el-input
-                            v-model="universityInfo.email"
-                            placeholder="请输入邮箱"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label">学校电话</label>
-                        <el-input
-                            v-model="universityInfo.phone"
-                            placeholder="请输入电话"
-                            clearable
-                        />
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">学校官网</label>
-                        <el-input
-                            v-model="universityInfo.web_address"
-                            placeholder="请输入官网地址"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label" title="年份">创建时间</label>
-                        <el-input
-                            v-model="universityInfo.build_year"
-                            placeholder="请输入创建时间"
-                            clearable
-                        />
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-group">
-                        <label class="form-label">占地面积</label>
-                        <el-input
-                            v-model="universityInfo.area"
-                            placeholder="请输入占地面积"
-                            clearable
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label" title="如教育部等">主管部门</label>
-                        <el-input
-                            v-model="universityInfo.leader"
-                            placeholder="请输入主管部门"
-                            clearable
-                        />
-                      </div>
-                    </div>
-                    <div class="form-row">
-                      <div class="form-group full-width">
-                        <label class="form-label">学校地址</label>
-                        <el-input
-                            v-model="universityInfo.address"
-                            type="textarea"
-                            :rows="1"
-                            placeholder="请输入学校地址"
-                            maxlength="50"
-                            show-word-limit
-                        />
-                      </div>
-                    </div>
-
-                    <div class="form-actions">
-                      <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                      <el-button @click="cancelEditing">取消编辑</el-button>
                     </div>
                   </div>
                 </div>
@@ -473,10 +434,10 @@
                   <!-- 批量操作按钮 -->
                   <div class="batch-actions" v-if="selectedMessages.length > 0">
                     <el-button type="primary" @click="batchMarkAsRead">
-                      标记已读
+                      标记为已处理
                     </el-button>
                     <el-button type="info" @click="batchMarkAsUnread">
-                      标记未读
+                      标记为未处理
                     </el-button>
                     <el-button type="warning" @click="batchToggleImportant">
                       {{ getBatchImportantText }}
@@ -496,7 +457,7 @@
                         @click="markAllAsRead"
                         :disabled="unreadCount === 0"
                     >
-                      全部标记为已读
+                      全部标记为已处理
                     </el-button>
                     <el-button
                         type="info"
@@ -504,7 +465,7 @@
                         @click="markAllAsUnread"
                         :disabled="messages.length === unreadCount"
                     >
-                      全部标记为未读
+                      全部标记为未处理
                     </el-button>
                     <el-button
                         type="danger"
@@ -529,19 +490,27 @@
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'unread' }"
-                  @click="messageFilter = 'unread'"
+                  :class="{ active: messageFilter === 'processed' }"
+                  @click="messageFilter = 'processed'"
                 >
-                  <span class="stat-label">未读消息</span>
-                  <span class="stat-value unread">{{ unreadCount }}</span>
+                  <span class="stat-label">已处理消息</span>
+                  <span class="stat-value processed">{{ processedCount }}</span>
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'important' }"
-                  @click="messageFilter = 'important'"
+                  :class="{ active: messageFilter === 'unprocessed' }"
+                  @click="messageFilter = 'unprocessed'"
                 >
-                  <span class="stat-label">重要消息</span>
-                  <span class="stat-value important">{{ importantCount }}</span>
+                  <span class="stat-label">未处理消息</span>
+                  <span class="stat-value unprocessed">{{ unprocessedCount }}</span>
+                </div>
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'rejected' }"
+                  @click="messageFilter = 'rejected'"
+                >
+                  <span class="stat-label">不予处理消息</span>
+                  <span class="stat-value rejected">{{ rejectedCount }}</span>
                 </div>
               </div>
 
@@ -631,7 +600,7 @@
                             @click="approveMessage(message.id)"
                             class="approve-btn"
                         >
-                          通过
+                          同意参加
                         </el-button>
                         <el-button
                             type="danger"
@@ -639,7 +608,7 @@
                             @click="rejectMessage(message.id)"
                             class="reject-btn"
                         >
-                          拒绝
+                          拒绝参加
                         </el-button>
                       </div>
 
@@ -768,7 +737,13 @@ import {
   Location,
   School,
   Star,
-  Delete
+  Delete,
+  Picture,
+  Upload,
+  Refresh,
+  Check,
+  SuccessFilled,
+  WarningFilled
 } from '@element-plus/icons-vue'
 import LivestreamManage from '../university/components/livestreammanage.vue'
 import OpenDayManage from '../university/components/opendaymanage.vue'
@@ -793,8 +768,7 @@ const route = useRoute()
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
-// 编辑状态
-const isEditing = ref(false)
+
 
 // 认证状态 - 默认为未认证
 const authStatus = ref('unverified')
@@ -837,7 +811,7 @@ const replyContent = ref('')
 const replyingMessage = ref(null)
 
 // 消息过滤状态
-const messageFilter = ref('all') // 'all', 'unread', 'important'
+const messageFilter = ref('all') // 'all', 'processed', 'unprocessed', 'rejected'
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
@@ -845,6 +819,21 @@ const unreadCount = computed(() => userStore.unreadMessageCount)
 // 新增计算属性
 const importantCount = computed(() => {
   return messages.value.filter(msg => msg.important).length
+})
+
+// 已处理消息数量（已读且不是拒绝状态）
+const processedCount = computed(() => {
+  return messages.value.filter(msg => msg.read && msg.status !== 'rejected').length
+})
+
+// 未处理消息数量（未读且不是拒绝状态）
+const unprocessedCount = computed(() => {
+  return messages.value.filter(msg => !msg.read && msg.status !== 'rejected').length
+})
+
+// 不予处理消息数量（拒绝状态）
+const rejectedCount = computed(() => {
+  return messages.value.filter(msg => msg.status === 'rejected').length
 })
 
 const getBatchImportantText = computed(() => {
@@ -857,10 +846,12 @@ const getBatchImportantText = computed(() => {
 // 过滤后的消息列表
 const filteredMessages = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return messages.value.filter(msg => !msg.read)
-    case 'important':
-      return messages.value.filter(msg => msg.important)
+    case 'processed':
+      return messages.value.filter(msg => msg.read && msg.status !== 'rejected')
+    case 'unprocessed':
+      return messages.value.filter(msg => !msg.read && msg.status !== 'rejected')
+    case 'rejected':
+      return messages.value.filter(msg => msg.status === 'rejected')
     default:
       return messages.value
   }
@@ -869,10 +860,12 @@ const filteredMessages = computed(() => {
 // 空状态文本
 const getEmptyStateText = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return '暂无未读消息'
-    case 'important':
-      return '暂无重要消息'
+    case 'processed':
+      return '暂无已处理消息'
+    case 'unprocessed':
+      return '暂无未处理消息'
+    case 'rejected':
+      return '暂无不予处理消息'
     default:
       return '暂无消息通知'
   }
@@ -894,6 +887,26 @@ const getBoothStatusText = (status) => {
     'completed': '已结束'
   }
   return statusMap[status] || '未知状态'
+}
+
+// 编辑状态管理
+const editingField = ref('')
+
+// 开始编辑字段
+const startEditing = (fieldName) => {
+  editingField.value = fieldName
+}
+
+// 取消编辑
+const cancelEditing = () => {
+  editingField.value = ''
+}
+
+// 保存字段编辑
+const saveField = (fieldName) => {
+  // 这里可以添加字段验证逻辑
+  editingField.value = ''
+  ElMessage.success('修改已保存')
 }
 
 // 直播管理方法
@@ -1066,20 +1079,7 @@ const cancelReply = () => {
   replyingMessage.value = null
 }
 
-// 开始编辑
-const startEditing = () => {
-  // 备份当前高校信息
-  universityInfoBackup.value = JSON.parse(JSON.stringify(universityInfo))
-  isEditing.value = true
-}
 
-// 取消编辑
-const cancelEditing = () => {
-  // 恢复备份的高校信息
-  Object.assign(universityInfo, universityInfoBackup.value)
-  isEditing.value = false
-  ElMessage.info('已取消编辑')
-}
 
 const saveProfile = async () => {
   try {
@@ -1105,7 +1105,6 @@ const saveProfile = async () => {
     }
 
     // 成功提示
-    isEditing.value = false
     ElMessage.success('高校资料已成功保存')
   } catch (error) {
     console.error('保存高校资料失败:', error)
@@ -1319,6 +1318,26 @@ const handleAuthStatus = () => {
   }
 }
 
+// 更多按钮操作处理函数
+const handleMoreAction = (command) => {
+  switch (command) {
+    case 'upload':
+      triggerUpload()
+      break
+    case 'view':
+      if (universityInfo.logo) {
+        // 在新窗口中查看大图
+        window.open(universityInfo.logo, '_blank')
+      }
+      break
+    case 'remove':
+      handleDeleteBadge()
+      break
+    default:
+      console.log('未知操作:', command)
+  }
+}
+
 const handleDeleteBadge = async () => {
   try {
     ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
@@ -1489,6 +1508,41 @@ const handleDialogReset = () => {
     dialogFileInput.value.value = ''
   }
   ElMessage.info('已重置选择')
+}
+
+// 弹窗关闭处理
+const handleDialogClose = () => {
+  // 清理临时文件
+  if (dialogPreviewUrl.value) {
+    URL.revokeObjectURL(dialogPreviewUrl.value)
+    dialogPreviewUrl.value = ''
+  }
+  dialogTempFile.value = null
+  if (dialogFileInput.value) {
+    dialogFileInput.value.value = ''
+  }
+  showBadgeDialog.value = false
+}
+
+// 触发弹窗文件选择
+const triggerDialogFileInput = () => {
+  if (!dialogFileInput.value) {
+    ElMessage.warning('上传组件尚未初始化，请稍后再试')
+    return
+  }
+  dialogFileInput.value.click()
+}
+
+// 弹窗上传按钮处理
+const handleDialogUpload = () => {
+  triggerDialogFileInput()
+}
+
+// 查看大图处理
+const handleViewBadge = () => {
+  if (universityInfo.logo) {
+    window.open(universityInfo.logo, '_blank')
+  }
 }
 
 // 文件大小格式化函数
@@ -2326,6 +2380,18 @@ onMounted(() => {
 
 .university-details {
   padding: 32px;
+  position: relative;
+}
+
+/* 按钮区域样式 - 右上端 */
+.detail-actions {
+  position: absolute;
+  top: 32px;
+  right: 32px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 10;
 }
 
 .detail-section {
@@ -2340,7 +2406,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 25px;
   font-weight: 600;
   color: #333;
   margin: 0 0 20px 0;
@@ -2369,6 +2435,22 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.detail-item:hover {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+  transform: translateY(-1px);
+}
+
+.detail-item:active {
+  background-color: #e9ecef;
+  transform: translateY(0);
 }
 
 .detail-label {
@@ -2383,6 +2465,150 @@ onMounted(() => {
   font-size: 16px;
   color: #333;
   line-height: 1.5;
+  min-height: 24px;
+}
+
+.detail-edit {
+  width: 100%;
+}
+
+.detail-edit .el-input {
+  width: 100%;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.meta-item:hover {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+}
+
+.meta-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 600;
+}
+
+.meta-value {
+  font-size: 14px;
+  color: #333;
+  min-width: 60px;
+  min-height: 20px;
+}
+
+.meta-edit {
+  flex: 1;
+}
+
+.meta-edit .el-input {
+  width: 100%;
+}
+
+/* 校徽预览区域（悬停显示更多按钮） */
+.badge-preview {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.badge-preview:hover {
+  transform: scale(1.02);
+}
+
+.preview-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.badge-preview:hover .preview-circle {
+  border-color: #FF7800;
+  box-shadow: 0 4px 16px rgba(255, 120, 0, 0.2);
+}
+
+.more-button-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.badge-preview:hover .more-button-overlay {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.more-button {
+  background-color: #FF7800;
+  border-color: #FF7800;
+  color: white;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 12px;
+  pointer-events: auto;
+  transform: translateY(10px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s;
+}
+
+.badge-preview:hover .more-button {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.more-button:hover {
+  background-color: #e66a00;
+  border-color: #e66a00;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.3);
+}
+
+.university-name-display {
+  cursor: pointer;
+  padding: 12px 16px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.university-name-display:hover {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+}
+
+.name-edit {
+  width: 100%;
+}
+
+.name-edit .el-input {
+  width: 100%;
 }
 
 .website-link {
@@ -2435,7 +2661,7 @@ onMounted(() => {
 
 .form-label {
   flex-shrink: 0;
-  width: 70px;
+  width: 80px;
   font-weight: 800;
   color: #333333;
   text-align: left;
@@ -2560,6 +2786,18 @@ onMounted(() => {
 
 .stat-value.reservations {
   color: #FF7800;
+}
+
+.stat-value.processed {
+  color: #67C23A;
+}
+
+.stat-value.unprocessed {
+  color: #ff4d4f;
+}
+
+.stat-value.rejected {
+  color: #909399;
 }
 
 /* 空状态 */
@@ -3057,53 +3295,59 @@ onMounted(() => {
   }
 }
 
-/* 更多按钮样式 */
-.more-button-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
+
+
+/* 校徽弹窗样式 */
+.badge-dialog-content {
+  padding: 20px 0;
+}
+
+.current-badge-section {
+  margin-bottom: 30px;
+}
+
+.current-badge-section h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+.current-badge-display {
   display: flex;
   align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 10;
+  gap: 20px;
 }
 
-.badge-preview:hover .more-button-overlay {
-  opacity: 1;
+.upload-section {
+  border-top: 1px solid #e8e8e8;
+  padding-top: 20px;
 }
 
-.more-button {
-  background-color: rgba(255, 255, 255, 0.9);
-  border: none;
-  border-radius: 20px;
-  padding: 8px 16px;
+.upload-section h4 {
+  font-size: 16px;
+  font-weight: 600;
   color: #333;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  margin-bottom: 16px;
 }
 
-.more-button:hover {
-  background-color: rgba(255, 255, 255, 1);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+.upload-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-/* 校徽预览区域定位 */
-.badge-preview {
-  position: relative;
+.upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.preview-image {
   width: 120px;
   height: 120px;
-  border-radius: 50%;
   border: 1px solid #dcdfe6;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3111,14 +3355,53 @@ onMounted(() => {
   background-color: #f5f5f5;
 }
 
-.badge-preview img {
+.preview-image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.badge-actions {
+.upload-info {
+  flex: 1;
+}
+
+.upload-info p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.upload-actions {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.upload-tips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #67c23a;
+  background-color: #f0f9ff;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border-left: 4px solid #67c23a;
+}
+
+.file-size {
+  color: #999;
+}
+
+.preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+}
+
+.preview-placeholder .el-icon {
+  font-size: 48px;
 }
 </style>
