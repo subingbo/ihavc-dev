@@ -6,25 +6,18 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
- * ${subTable.functionName}对象 sys_college
+ * 学院信息对象 sys_college
  * 
- * @author subingbo
- * @date 2025-10-20
+ * @author ruoyi
+ * @date 2025-12-02
  */
 public class SysCollege extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    public Long getUniversity_id() {
-        return university_id;
-    }
-
-    public void setUniversity_id(Long university_id) {
-        this.university_id = university_id;
-    }
-
     /** 院校id */
-    private Long university_id;
+    @Excel(name = "院校id")
+    private Long universityId;
 
     /** 学院id */
     private Long collegeId;
@@ -49,6 +42,32 @@ public class SysCollege extends BaseEntity
     @Excel(name = "学院官网")
     private String collegeWebsite;
 
+    /** 学院院长 */
+    @Excel(name = "学院院长")
+    private String collegeLeader;
+
+    /** 学生数量 */
+    @Excel(name = "学生数量")
+    private Long studentNumber;
+
+    /** 优势学科 */
+    @Excel(name = "优势学科")
+    private String advancedSubject;
+
+    /** 学院简介 */
+    @Excel(name = "学院简介")
+    private String collegeIntroduction;
+
+    public void setUniversityId(Long universityId) 
+    {
+        this.universityId = universityId;
+    }
+
+    public Long getUniversityId() 
+    {
+        return universityId;
+    }
+
     public void setCollegeId(Long collegeId) 
     {
         this.collegeId = collegeId;
@@ -58,6 +77,7 @@ public class SysCollege extends BaseEntity
     {
         return collegeId;
     }
+
     public void setCollegeName(String collegeName) 
     {
         this.collegeName = collegeName;
@@ -67,6 +87,7 @@ public class SysCollege extends BaseEntity
     {
         return collegeName;
     }
+
     public void setCollegeEmail(String collegeEmail) 
     {
         this.collegeEmail = collegeEmail;
@@ -76,6 +97,7 @@ public class SysCollege extends BaseEntity
     {
         return collegeEmail;
     }
+
     public void setCollegePhone(String collegePhone) 
     {
         this.collegePhone = collegePhone;
@@ -85,6 +107,7 @@ public class SysCollege extends BaseEntity
     {
         return collegePhone;
     }
+
     public void setCollegeAddress(String collegeAddress) 
     {
         this.collegeAddress = collegeAddress;
@@ -94,6 +117,7 @@ public class SysCollege extends BaseEntity
     {
         return collegeAddress;
     }
+
     public void setCollegeWebsite(String collegeWebsite) 
     {
         this.collegeWebsite = collegeWebsite;
@@ -104,15 +128,60 @@ public class SysCollege extends BaseEntity
         return collegeWebsite;
     }
 
+    public void setCollegeLeader(String collegeLeader) 
+    {
+        this.collegeLeader = collegeLeader;
+    }
+
+    public String getCollegeLeader() 
+    {
+        return collegeLeader;
+    }
+
+    public void setStudentNumber(Long studentNumber) 
+    {
+        this.studentNumber = studentNumber;
+    }
+
+    public Long getStudentNumber() 
+    {
+        return studentNumber;
+    }
+
+    public void setAdvancedSubject(String advancedSubject) 
+    {
+        this.advancedSubject = advancedSubject;
+    }
+
+    public String getAdvancedSubject() 
+    {
+        return advancedSubject;
+    }
+
+    public void setCollegeIntroduction(String collegeIntroduction) 
+    {
+        this.collegeIntroduction = collegeIntroduction;
+    }
+
+    public String getCollegeIntroduction() 
+    {
+        return collegeIntroduction;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+            .append("universityId", getUniversityId())
             .append("collegeId", getCollegeId())
             .append("collegeName", getCollegeName())
             .append("collegeEmail", getCollegeEmail())
             .append("collegePhone", getCollegePhone())
             .append("collegeAddress", getCollegeAddress())
             .append("collegeWebsite", getCollegeWebsite())
+            .append("collegeLeader", getCollegeLeader())
+            .append("studentNumber", getStudentNumber())
+            .append("advancedSubject", getAdvancedSubject())
+            .append("collegeIntroduction", getCollegeIntroduction())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())
