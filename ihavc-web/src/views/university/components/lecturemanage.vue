@@ -60,148 +60,7 @@
 
 
 
-    <!-- 我的消息 -->
-    <div class="messages-section">
-<!--      <div class="messages-header">-->
-<!--        <h2 class="section-title">我的消息</h2>-->
-<!--        <div class="messages-actions">-->
-<!--          &lt;!&ndash; 批量操作按钮 &ndash;&gt;-->
-<!--          <div class="batch-actions" v-if="selectedMessages.length > 0">-->
-<!--            <el-button type="primary" @click="markSelectedAsRead">-->
-<!--              标记已读-->
-<!--            </el-button>-->
-<!--            <el-button type="warning" @click="markSelectedAsImportant">-->
-<!--              标记重要-->
-<!--            </el-button>-->
-<!--            <el-button type="danger" @click="deleteSelectedMessages">-->
-<!--              批量删除-->
-<!--            </el-button>-->
-<!--            <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>-->
-<!--            <el-button text @click="selectedMessages = []">取消选择</el-button>-->
-<!--          </div>-->
 
-<!--          &lt;!&ndash; 单个操作按钮 &ndash;&gt;-->
-<!--          <div v-else class="single-actions">-->
-<!--            <el-button-->
-<!--                :type="isBatchMode ? 'primary' : 'default'"-->
-<!--                @click="toggleBatchMode"-->
-<!--            >-->
-<!--              {{ isBatchMode ? '退出批量模式' : '批量操作' }}-->
-<!--            </el-button>-->
-<!--          </div>-->
-<!--        </div>-->
-<!--      </div>-->
-
-<!--      <div class="messages-stats">-->
-<!--        <div class="stat-item">-->
-<!--          <span class="stat-label">未读消息</span>-->
-<!--          <span class="stat-count">{{ messageStats.unread }}</span>-->
-<!--        </div>-->
-<!--        <div class="stat-item">-->
-<!--          <span class="stat-label">重要消息</span>-->
-<!--          <span class="stat-count">{{ messageStats.important }}</span>-->
-<!--        </div>-->
-<!--        <div class="stat-item">-->
-<!--          <span class="stat-label">总消息数</span>-->
-<!--          <span class="stat-count">{{ messageStats.total }}</span>-->
-<!--        </div>-->
-<!--      </div>-->
-
-<!--      <div class="messages-list">-->
-<!--        <div v-if="messages.length === 0" class="empty-state">-->
-<!--          <el-icon><ChatDotRound /></el-icon>-->
-<!--          <p>暂无消息通知</p>-->
-<!--        </div>-->
-
-<!--        <div-->
-<!--            v-else-->
-<!--            v-for="message in messages"-->
-<!--            :key="message.id"-->
-<!--            class="message-item"-->
-<!--            :class="{-->
-<!--            read: message.read,-->
-<!--            unread: !message.read,-->
-<!--            [message.type]: true,-->
-<!--            important: message.important,-->
-<!--            selected: selectedMessages.includes(message.id)-->
-<!--          }"-->
-<!--        >-->
-<!--          &lt;!&ndash; 选择框 &ndash;&gt;-->
-<!--          <div class="message-checkbox">-->
-<!--            <el-checkbox-->
-<!--                v-model="selectedMessages"-->
-<!--                :label="message.id"-->
-<!--                @click.stop-->
-<!--            />-->
-<!--          </div>-->
-
-<!--          <div class="message-content" @click="toggleMessageSelection(message.id)">-->
-<!--            <div class="message-header">-->
-<!--              <div class="message-title-wrapper">-->
-<!--                &lt;!&ndash; 重要标记 &ndash;&gt;-->
-<!--                <el-icon-->
-<!--                    v-if="message.important"-->
-<!--                    class="important-icon"-->
-<!--                    @click.stop="toggleMessageImportant(message.id)"-->
-<!--                >-->
-<!--                  <Star />-->
-<!--                </el-icon>-->
-<!--                <el-icon-->
-<!--                    v-else-->
-<!--                    class="not-important-icon"-->
-<!--                    @click.stop="toggleMessageImportant(message.id)"-->
-<!--                >-->
-<!--                  <Star />-->
-<!--                </el-icon>-->
-<!--                <span class="message-title">{{ message.title }}</span>-->
-<!--              </div>-->
-<!--              <span class="message-time">{{ message.time }}</span>-->
-<!--            </div>-->
-<!--            <div class="message-body">-->
-<!--              {{ message.content }}-->
-<!--            </div>-->
-<!--          </div>-->
-
-<!--          &lt;!&ndash; 操作按钮区域 - 悬停时显示 &ndash;&gt;-->
-<!--          <div class="message-actions">-->
-<!--            &lt;!&ndash; 单个消息操作按钮 &ndash;&gt;-->
-<!--            <div class="action-buttons">-->
-<!--              <el-button-->
-<!--                  v-if="!message.read"-->
-<!--                  type="success"-->
-<!--                  size="small"-->
-<!--                  @click="markMessageAsRead(message.id)"-->
-<!--                  class="read-btn"-->
-<!--              >-->
-<!--                标记已读-->
-<!--              </el-button>-->
-<!--              <el-button-->
-<!--                  v-else-->
-<!--                  type="info"-->
-<!--                  size="small"-->
-<!--                  @click="markMessageAsRead(message.id)"-->
-<!--                  class="unread-btn"-->
-<!--              >-->
-<!--                标记未读-->
-<!--              </el-button>-->
-
-<!--              &lt;!&ndash; 删除按钮 - 悬停显示 &ndash;&gt;-->
-<!--              <div class="delete-action">-->
-<!--                <el-tooltip content="删除消息" placement="top">-->
-<!--                  <el-button-->
-<!--                      type="danger"-->
-<!--                      text-->
-<!--                      size="small"-->
-<!--                      @click="deleteMessage(message.id)"-->
-<!--                      class="delete-btn"-->
-<!--                      :icon="Delete"-->
-<!--                  />-->
-<!--                </el-tooltip>-->
-<!--              </div>-->
-<!--          </div>-->
-<!--        </div>-->
-<!--      </div>-->
-<!--    </div>-->
 
     <!-- 我的在线咨询活动 -->
     <div class="section" v-if="filteredLectures.length > 0">
@@ -250,9 +109,6 @@
                     <el-dropdown-item command="view">
                       <el-icon><View /></el-icon>查看详情
                     </el-dropdown-item>
-                    <el-dropdown-item command="materials">
-                      <el-icon><Document /></el-icon>咨询材料
-                    </el-dropdown-item>
                     <el-dropdown-item command="person">
                       <el-icon><User /></el-icon>咨询负责人
                     </el-dropdown-item>
@@ -269,32 +125,6 @@
                 </template>
               </el-dropdown>
             </div>
-          </div>
-
-          <!-- 咨询材料信息 -->
-          <div class="materials-section" v-if="lecture.materials">
-            <div class="section-subtitle">咨询材料</div>
-            <div class="materials-list">
-              <div
-                v-for="material in lecture.materials"
-                :key="material.id"
-                class="material-item"
-              >
-                <el-icon><Document /></el-icon>
-                <span class="material-name">{{ material.name }}</span>
-                <el-button size="small" type="text" @click="downloadMaterial(material)">
-                  下载
-                </el-button>
-              </div>
-            </div>
-            <el-button
-              size="small"
-              type="text"
-              @click="uploadMaterials(lecture)"
-              :icon="Upload"
-            >
-              上传材料
-            </el-button>
           </div>
 
           <!-- 负责人信息 -->
@@ -345,42 +175,6 @@
       description="暂无在线咨询活动"
       :image-size="200"
     />
-
-    <!-- 咨询材料上传对话框 -->
-    <el-dialog
-      v-model="showMaterialsDialog"
-      title="上传咨询材料"
-      width="600px"
-    >
-      <el-upload
-        class="materials-uploader"
-        drag
-        action="#"
-        :auto-upload="false"
-        :on-change="handleMaterialChange"
-        :file-list="materialFiles"
-        multiple
-      >
-        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-        <div class="el-upload__text">
-          将文件拖到此处，或<em>点击上传</em>
-        </div>
-        <template #tip>
-          <div class="el-upload__tip">
-            支持 PDF、PPT、Word 文档，文件大小不超过 10MB
-          </div>
-        </template>
-      </el-upload>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="showMaterialsDialog = false">取消</el-button>
-          <el-button type="primary" @click="uploadMaterialsSubmit" :loading="uploadingMaterials">
-            上传材料
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
 
     <!-- 指派咨询负责人对话框 -->
     <el-dialog
@@ -513,7 +307,7 @@
       </template>
     </el-dialog>
   </div>
-  </div>
+
 </template>
 
 <script setup>
@@ -571,12 +365,9 @@ const searchKeyword = ref('')
 const statusFilter = ref('')
 const selectedCity = ref('')
 const selectedType = ref('')
-const showMaterialsDialog = ref(false)
 const showLecturerDialog = ref(false)
 const showAddLecturerDialog = ref(false)
 const currentLecture = ref(null)
-const materialFiles = ref([])
-const uploadingMaterials = ref(false)
 const assigningLecturer = ref(false)
 const loadingLecturers = ref(false)
 const lecturerSearchKeyword = ref('')
@@ -651,7 +442,6 @@ const lectureInvitations = computed(() => {
     contactPerson: msg.lectureData?.contactPerson || '未知联系人',
     contactPhone: msg.lectureData?.contactPhone || '未知电话',
     status: msg.lectureData?.status || 'pending',
-    materials: msg.lectureData?.materials || null,
     lecturer: msg.lectureData?.lecturer || null
   }))
 })
@@ -839,9 +629,6 @@ const handleLectureCommand = (command, lecture) => {
     case 'view':
       viewLectureDetails(lecture)
       break
-    case 'materials':
-      uploadMaterials(lecture)
-      break
     case 'person':
       // 修改为打开添加负责人弹窗
       addLecturer(lecture)
@@ -856,43 +643,6 @@ const handleLectureCommand = (command, lecture) => {
       deleteLecture(lecture)
       break
   }
-}
-
-const uploadMaterials = (lecture) => {
-  currentLecture.value = lecture
-  materialFiles.value = []
-  showMaterialsDialog.value = true
-}
-
-const handleMaterialChange = (file, fileList) => {
-  materialFiles.value = fileList
-}
-
-const uploadMaterialsSubmit = () => {
-  if (materialFiles.value.length === 0) {
-    ElMessage.warning('请选择要上传的材料文件')
-    return
-  }
-
-  uploadingMaterials.value = true
-
-  setTimeout(() => {
-    // 模拟上传成功
-    const materials = materialFiles.value.map((file, index) => ({
-      id: Date.now() + index,
-      name: file.name,
-      url: URL.createObjectURL(file.raw)
-    }))
-
-    if (!currentLecture.value.materials) {
-      currentLecture.value.materials = []
-    }
-    currentLecture.value.materials.push(...materials)
-
-    ElMessage.success('咨询材料上传成功')
-    showMaterialsDialog.value = false
-    uploadingMaterials.value = false
-  }, 1000)
 }
 
 const changeLecturer = (lecture) => {
@@ -936,11 +686,6 @@ const assignLecturer = () => {
     assigningLecturer.value = false
     selectedLecturer.value = null
   }, 500)
-}
-
-const downloadMaterial = (material) => {
-  ElMessage.info(`正在下载：${material.name}`)
-  // 实际下载逻辑
 }
 
 const viewLectureDetails = (lecture) => {
@@ -1237,10 +982,10 @@ const toggleBatchMode = () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   color: #303133;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 30px;
+  font-weight: 1000;
 }
 
 .lecture-list {
@@ -1308,29 +1053,13 @@ const toggleBatchMode = () => {
   font-size: 14px;
 }
 
-.materials-section,
 .person-section {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #ebeef5;
 }
 
-.material-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f2f5;
-}
 
-.material-item:last-child {
-  border-bottom: none;
-}
-
-.material-name {
-  flex: 1;
-  color: #606266;
-}
 
 .person-info {
   display: flex;
@@ -1460,354 +1189,7 @@ const toggleBatchMode = () => {
   }
 }
 
-/* 消息显示栏样式 */
-.messages-section {
-  margin-bottom: 30px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
 
-.messages-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  background: #f5f7fa;
-  border-bottom: 1px solid #ebeef5;
-}
 
-.messages-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #303133;
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.messages-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.messages-stats {
-  display: flex;
-  gap: 20px;
-  padding: 12px 20px;
-  background: #fafafa;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: #606266;
-  font-size: 14px;
-}
-
-.stat-count {
-  font-weight: 600;
-  color: #409eff;
-}
-
-.messages-list {
-  min-height: 200px;
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.messages-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.messages-list::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-.messages-list::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-.messages-list::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-.messages-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  color: #909399;
-  text-align: center;
-}
-
-.messages-empty-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-  color: #c0c4cc;
-}
-
-.messages-empty-text {
-  font-size: 14px;
-  margin-bottom: 8px;
-}
-
-.messages-empty-subtext {
-  font-size: 12px;
-  color: #c0c4cc;
-}
-
-.message-item {
-  display: flex;
-  align-items: flex-start;
-  padding: 16px 20px;
-  border-bottom: 1px solid #f0f2f5;
-  transition: background-color 0.2s;
-  cursor: pointer;
-}
-
-.message-item:last-child {
-  border-bottom: none;
-}
-
-.message-item:hover {
-  background-color: #f5f7fa;
-}
-
-.message-item.unread {
-  border-left: 3px solid #409eff;
-  background-color: #f0f9ff;
-}
-
-.message-item.important {
-  border-left: 3px solid #e6a23c;
-}
-
-.message-item.selected {
-  background-color: #ecf5ff;
-}
-
-.message-checkbox {
-  margin-right: 12px;
-  margin-top: 2px;
-}
-
-.message-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.message-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.message-title {
-  font-weight: 600;
-  color: #303133;
-  font-size: 14px;
-  margin: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.message-item.unread .message-title {
-  color: #409eff;
-}
-
-.message-time {
-  color: #909399;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.message-body {
-  color: #606266;
-  font-size: 13px;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.message-important {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 1px 6px;
-  background: #fdf6ec;
-  color: #e6a23c;
-  border-radius: 2px;
-  font-size: 11px;
-  margin-left: 8px;
-}
-
-.message-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: 12px;
-}
-
-.message-action-btn {
-  padding: 4px 8px;
-  font-size: 12px;
-  border-radius: 4px;
-  border: 1px solid #dcdfe6;
-  background: #fff;
-  color: #606266;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.message-action-btn:hover {
-  border-color: #409eff;
-  color: #409eff;
-}
-
-.message-type-system {
-  border-left-color: #67c23a;
-}
-
-.message-type-appointment {
-  border-left-color: #e6a23c;
-}
-
-.message-type-notice {
-  border-left-color: #909399;
-}
-
-/* 消息显示栏特殊样式 */
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #303133;
-  font-size: 16px;
-  font-weight: 600;
-  margin-top: 15px;
-  margin-bottom: 15px;
-}
-
-.batch-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.single-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.selected-count {
-  color: #606266;
-  font-size: 14px;
-  margin: 0 8px;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  color: #909399;
-  text-align: center;
-}
-
-.empty-state .el-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-  color: #c0c4cc;
-}
-
-.empty-state p {
-  font-size: 14px;
-  margin: 0;
-}
-
-.message-title-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-}
-
-.important-icon {
-  color: #e6a23c;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.important-icon:hover {
-  color: #d48806;
-}
-
-.not-important-icon {
-  color: #c0c4cc;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.not-important-icon:hover {
-  color: #909399;
-}
-
-.action-buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.delete-action {
-  margin-left: auto;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .messages-header {
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  
-  .messages-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-  
-  .message-item {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .message-checkbox {
-    align-self: flex-start;
-  }
-  
-  .message-actions {
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-end;
-  }
-  
-  .message-action-btn {
-    flex: 1;
-    text-align: center;
-  }
-}
 </style>
+
