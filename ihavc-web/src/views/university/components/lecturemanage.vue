@@ -130,30 +130,36 @@
           <!-- 负责人信息 -->
       <div class="person-section" v-if="lecture.lecturers && lecture.lecturers.length > 0">
         <div class="section-subtitle">咨询负责人</div>
-            <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
-              <el-avatar :size="32">{{ lecturer.name.charAt(0) }}</el-avatar>
-              <div class="person-details">
-                <div class="person-name">{{ lecturer.name }}</div>
-                <div class="person-contact">{{ lecturer.phone }}</div>
-              </div>
-              <el-button
-                size="small"
-                type="text"
-                @click="removeLecturer(lecture, lecturer)"
-                :icon="Delete"
-              >
-                移除
-              </el-button>
+        <div class="person-grid">
+          <div class="person-item" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
+            <div class="person-avatar">
+              <el-avatar :size="40">{{ lecturer.name.charAt(0) }}</el-avatar>
+            </div>
+            <div class="person-info">
+              <div class="person-name">{{ lecturer.name }}</div>
+              <div class="person-contact">{{ lecturer.phone }}</div>
             </div>
             <el-button
               size="small"
               type="text"
-              @click="addLecturer(lecture)"
-              :icon="Plus"
+              @click="removeLecturer(lecture, lecturer)"
+              :icon="Delete"
+              class="remove-btn"
             >
-              添加负责人
+              移除
             </el-button>
           </div>
+        </div>
+        <el-button
+          size="small"
+          type="text"
+          @click="addLecturer(lecture)"
+          :icon="Plus"
+          class="add-btn"
+        >
+          添加负责人
+        </el-button>
+      </div>
           <div class="person-section" v-else>
             <div class="section-subtitle">咨询负责人</div>
             <el-button
@@ -1059,33 +1065,68 @@ const toggleBatchMode = () => {
   border-top: 1px solid #ebeef5;
 }
 
+.person-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
 
-
-.person-info {
+.person-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f2f5;
+  gap: 2px;
+  padding: 3px 6px;
+  border: 1px solid #ebeef5;
+  border-radius: 3px;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+  min-width: 130px;
+  max-width: 150px;
+  flex: 1 0 auto;
 }
 
-.person-info:last-child {
-  border-bottom: none;
+.person-item:hover {
+  border-color: #409eff;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
 }
 
-.person-details {
+.person-avatar {
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+.person-avatar .el-avatar {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 12px !important;
+}
+
+.person-info {
   flex: 1;
 }
 
 .person-name {
   font-weight: 500;
   color: #303133;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
+  font-size: 11px;
 }
 
 .person-contact {
   color: #909399;
-  font-size: 12px;
+  font-size: 10px;
+}
+
+.remove-btn {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 2px 4px;
+  min-width: auto;
+}
+
+.add-btn {
+  margin-top: 8px;
 }
 
 .lecturer-selector {
@@ -1165,6 +1206,20 @@ const toggleBatchMode = () => {
   gap: 10px;
 }
 
+@media (max-width: 1200px) {
+  .person-item {
+    min-width: 120px;
+    max-width: 140px;
+  }
+}
+
+@media (max-width: 992px) {
+  .person-item {
+    min-width: 110px;
+    max-width: 130px;
+  }
+}
+
 @media (max-width: 768px) {
   .toolbar {
     flex-direction: column;
@@ -1186,6 +1241,46 @@ const toggleBatchMode = () => {
   
   .lecture-actions {
     align-self: flex-end;
+  }
+  
+  .person-item {
+    min-width: 90px;
+    max-width: 110px;
+    padding: 2px 4px;
+  }
+  
+  .person-name {
+    font-size: 10px;
+  }
+  
+  .person-contact {
+    font-size: 9px;
+  }
+  
+  .remove-btn {
+    font-size: 9px;
+    padding: 1px 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .person-item {
+    min-width: 70px;
+    max-width: 90px;
+    padding: 1px 3px;
+  }
+  
+  .person-name {
+    font-size: 9px;
+  }
+  
+  .person-contact {
+    font-size: 8px;
+  }
+  
+  .remove-btn {
+    font-size: 8px;
+    padding: 1px 2px;
   }
 }
 

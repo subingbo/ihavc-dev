@@ -255,10 +255,10 @@
             placeholder="请选择直播负责人"
             readonly
             style="cursor: pointer"
-            @click="showManagerSelector = true"
+            @click="openManagerSelector"
           >
             <template #suffix>
-              <el-icon style="cursor: pointer"><User /></el-icon>
+              <el-icon><User /></el-icon>
             </template>
           </el-input>
         </el-form-item>
@@ -299,7 +299,7 @@
         <!-- 负责人列表 -->
         <div class="manager-list">
           <div
-            v-for="manager in filteredManagers"
+            v-for="manager in paginatedManagers"
             :key="manager.id"
             class="manager-card"
             :class="{ 'selected': form.managerId === manager.id }"
@@ -332,6 +332,18 @@
           </div>
         </div>
 
+        <!-- 分页组件 -->
+        <div v-if="totalManagerPages > 1" class="manager-pagination">
+          <el-pagination
+            v-model:current-page="managerCurrentPage"
+            :page-size="managerPageSize"
+            :total="filteredManagers.length"
+            layout="prev, pager, next, jumper"
+            small
+            background
+          />
+        </div>
+
         <div v-if="filteredManagers.length === 0" class="empty-result">
           <el-empty description="未找到匹配的负责人" :image-size="120" />
         </div>
@@ -339,7 +351,7 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="showManagerSelector = false">取消</el-button>
+          <el-button @click="cancelManagerSelection">取消</el-button>
           <el-button type="primary" @click="confirmManagerSelection" :disabled="!form.managerId">
             确定
           </el-button>
@@ -379,6 +391,10 @@ const formRef = ref()
 const managerSearchKeyword = ref('')
 const selectedManagerName = ref('')
 const loading = ref(false)
+
+// 负责人分页相关数据
+const managerPageSize = ref(6)
+const managerCurrentPage = ref(1)
 
 // 消息管理相关数据
 const selectedMessages = ref([])
@@ -500,6 +516,9 @@ const rules = {
   ],
   type: [
     { required: true, message: '请选择直播类型', trigger: 'change' }
+  ],
+  managerId: [
+    { required: true, message: '请选择直播负责人', trigger: 'change' }
   ]
 }
 
@@ -524,16 +543,28 @@ const filteredStreams = computed(() => {
 })
 
 const filteredManagers = computed(() => {
-  if (!managerSearchKeyword.value) {
-    return availableManagers.value
+  let filtered = availableManagers.value
+
+  if (managerSearchKeyword.value) {
+    const keyword = managerSearchKeyword.value.toLowerCase()
+    filtered = filtered.filter(manager =>
+      manager.name.toLowerCase().includes(keyword) ||
+      manager.position.toLowerCase().includes(keyword) ||
+      manager.college.toLowerCase().includes(keyword)
+    )
   }
 
-  const keyword = managerSearchKeyword.value.toLowerCase()
-  return availableManagers.value.filter(manager =>
-    manager.name.toLowerCase().includes(keyword) ||
-    manager.position.toLowerCase().includes(keyword) ||
-    manager.college.toLowerCase().includes(keyword)
-  )
+  return filtered
+})
+
+const paginatedManagers = computed(() => {
+  const startIndex = (managerCurrentPage.value - 1) * managerPageSize.value
+  const endIndex = startIndex + managerPageSize.value
+  return filteredManagers.value.slice(startIndex, endIndex)
+})
+
+const totalManagerPages = computed(() => {
+  return Math.ceil(filteredManagers.value.length / managerPageSize.value)
 })
 
 // 方法
@@ -618,6 +649,22 @@ const confirmManagerSelection = () => {
     selectedManagerName.value = `${selectedManager.name} - ${selectedManager.position}`
   }
   showManagerSelector.value = false
+}
+
+const cancelManagerSelection = () => {
+  // 如果是编辑模式，保留原来的选择
+  if (!editingStream.value) {
+    form.managerId = null
+    selectedManagerName.value = ''
+  }
+  showManagerSelector.value = false
+}
+
+const openManagerSelector = () => {
+  // 重置分页状态
+  managerCurrentPage.value = 1
+  managerSearchKeyword.value = ''
+  showManagerSelector.value = true
 }
 
 const editStream = (stream) => {
@@ -1508,6 +1555,263 @@ onMounted(() => {
   100% {
     background-position: 0% 50%;
   }
+}
+
+/* 负责人选择器样式优化 */
+.manager-selector {
+  max-height: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.search-section {
+  padding: 0 8px;
+}
+
+.manager-list {
+  max-height: 400px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 16px;
+  padding: 8px;
+  margin-bottom: 20px;
+}
+
+.manager-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid #f0f0f0;
+  margin-top: 16px;
+}
+
+.manager-pagination .el-pagination {
+  justify-content: center;
+}
+
+.manager-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border: 2px solid #f0f0f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+  min-height: 120px;
+}
+
+.manager-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(64, 158, 255, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.manager-card:hover::before {
+  left: 100%;
+}
+
+.manager-card:hover {
+  border-color: #409eff;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 8px 25px rgba(64, 158, 255, 0.2);
+}
+
+.manager-card.selected {
+  border-color: #409eff;
+  background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+  box-shadow: 0 6px 25px rgba(64, 158, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.manager-card.selected::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 30px 30px 0;
+  border-color: transparent #409eff transparent transparent;
+}
+
+.manager-card.selected::before {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  z-index: 1;
+}
+
+.manager-avatar {
+  flex-shrink: 0;
+}
+
+.manager-avatar .el-avatar {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  font-weight: 600;
+  color: white;
+}
+
+.manager-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.manager-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.manager-position {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.manager-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-item .el-icon {
+  font-size: 14px;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.contact-item span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.manager-select {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.selected-icon {
+  color: #409eff;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.empty-result {
+  padding: 40px 0;
+}
+
+/* 负责人选择器滚动条样式 */
+.manager-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.manager-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.manager-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.manager-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 负责人选择器响应式设计 */
+@media (max-width: 768px) {
+  .manager-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+    padding: 16px;
+  }
+  
+  .manager-contact {
+    justify-content: center;
+    gap: 12px;
+  }
+  
+  .manager-details {
+    align-items: center;
+  }
+}
+
+/* 负责人选择器动画效果 */
+.manager-card {
+  animation: slideInUp 0.5s ease forwards;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 负责人选择器搜索框样式 */
+.search-section .el-input {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.search-section .el-input__wrapper {
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.search-section .el-input__wrapper:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.search-section .el-input__wrapper.is-focus {
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.2);
 }
 
 
