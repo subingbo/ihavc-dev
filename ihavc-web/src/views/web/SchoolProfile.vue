@@ -31,7 +31,7 @@
               <el-icon><VideoCamera /></el-icon>
               <span>在线咨询管理</span>
             </div>
-            </div>
+          </div>
         </div>
 
         <!-- 右侧内容区域 -->
@@ -41,231 +41,188 @@
             <!-- 中学资料 -->
             <div v-if="activeMenu === 'profile'" class="profile-info">
               <div class="section-header">
-                <h2 class="section-title"></h2>
-                <el-button
-                    v-if="!isEditing"
-                    type="primary"
-                    @click="startEditing"
-                    class="edit-btn"
-                >
-                  <el-icon><Edit /></el-icon>
-                  编辑资料
-                </el-button>
+                <h2 class="section-title">中学资料管理</h2>
               </div>
 
-              <!-- 查看模式 -->
-              <div v-if="!isEditing" class="info-display">
-                <div class="school-overview">
-                  <div class="school-header">
-                    <div class="school-info-basic">
-                      <!-- 校徽显示区域 -->
-                      <div class="badge-preview-container">
-                        <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
-                          <div class="preview-circle">
-                            <div v-if="schoolInfo.logo" class="logo-preview">
-                              <img :src="schoolInfo.logo" alt="校徽" class="logo-image" />
-                            </div>
-                            <div v-else class="logo-placeholder">
-                              <el-icon><School /></el-icon>
-                              <span class="placeholder-text">暂无校徽</span>
-                            </div>
+              <div class="school-overview">
+                <div class="school-header">
+                  <div class="school-info-basic">
+                    <!-- 校徽显示区域 -->
+                    <div class="badge-preview-container">
+                      <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
+                        <div class="preview-circle">
+                          <div v-if="schoolInfo.logo" class="logo-preview">
+                            <img :src="schoolInfo.logo" alt="校徽" class="logo-image" />
                           </div>
-                          <!-- 更多按钮（悬停显示） -->
-                          <div v-if="showMoreButton" class="more-button-overlay">
-                            <el-button 
-                              type="primary" 
-                              class="more-button"
-                              @click="openUploadDialog"
-                            >
-                              <el-icon><More /></el-icon>
-                              更多
-                            </el-button>
+                          <div v-else class="logo-placeholder">
+                            <el-icon><School /></el-icon>
+                            <span class="placeholder-text">暂无校徽</span>
                           </div>
                         </div>
-                      </div>
-                      <div class="school-info-text">
-                        <h3 class="school-name">{{ schoolInfo.name || '未设置学校名称' }}</h3>
+                        <!-- 更多按钮（悬停显示） -->
+                        <div v-if="showMoreButton" class="more-button-overlay">
+                          <el-button 
+                            type="primary" 
+                            class="more-button"
+                            @click="openUploadDialog"
+                          >
+                            <el-icon><More /></el-icon>
+                            更多
+                          </el-button>
+                        </div>
                       </div>
                     </div>
-                    <!-- 学校代码和地区信息 -->
-                    <div class="school-meta-bottom">
-                      <div class="meta-item">
-                        <span class="meta-label">学校代码</span>
-                        <span class="meta-value">{{ schoolInfo.code || '未设置' }}</span>
-                      </div>
-                      <div class="meta-item">
-                        <span class="meta-label">所在地区</span>
-                        <span class="meta-value">{{ schoolInfo.region || '未设置' }}</span>
-                      </div>
+                    <div class="school-info-text">
+                      <h3 class="school-name">{{ schoolInfo.name || '未设置学校名称' }}</h3>
                     </div>
                   </div>
+                  <!-- 学校代码和地区信息 -->
+                  <div class="school-meta-bottom">
+                    <div class="meta-item" @click="startEditing('code')">
+                      <span class="meta-label">学校代码</span>
+                      <span class="meta-value" v-if="editingField !== 'code'">{{ schoolInfo.code || '未设置' }}</span>
+                      <el-input
+                          v-else
+                          v-model="schoolInfo.code"
+                          placeholder="请输入学校代码"
+                          clearable
+                          size="small"
+                          @blur="saveField('code')"
+                          @keyup.enter="saveField('code')"
+                      />
+                    </div>
+                    <div class="meta-item" @click="startEditing('region')">
+                      <span class="meta-label">所在地区</span>
+                      <span class="meta-value" v-if="editingField !== 'region'">{{ schoolInfo.region || '未设置' }}</span>
+                      <el-input
+                          v-else
+                          v-model="schoolInfo.region"
+                          placeholder="请输入所在地区"
+                          clearable
+                          size="small"
+                          @blur="saveField('region')"
+                          @keyup.enter="saveField('region')"
+                      />
+                    </div>
+                  </div>
+                </div>
 
-                  <div class="school-details">
-                    <div class="detail-section">
+                <div class="school-details">
+                  <div class="detail-section">
+                    <div class="contact-header">
                       <h4 class="detail-title">
                         <el-icon><User /></el-icon>
                         联系信息
                       </h4>
-                      <div class="detail-content">
-                        <div class="detail-item">
+                      <div class="contact-actions">
+                        <el-button type="primary" @click="handleImport" class="import-btn">
+                          <el-icon><Upload /></el-icon>
+                          一键导入
+                        </el-button>
+                        <el-button 
+                          :type="schoolInfo.verified ? 'success' : 'warning'" 
+                          class="verify-btn"
+                          @click="toggleVerification"
+                        >
+                          <el-icon>
+                            <SuccessFilled v-if="schoolInfo.verified" />
+                            <WarningFilled v-else />
+                          </el-icon>
+                          {{ schoolInfo.verified ? '已认证' : '未认证' }}
+                        </el-button>
+                      </div>
+                    </div>
+                    <div class="detail-content">
+                      <div class="detail-grid">
+                        <div class="detail-item" @click="startEditing('contactPerson')">
                           <div class="detail-label">联系人</div>
-                          <div class="detail-value">{{ schoolInfo.contactPerson || '未设置' }}</div>
+                          <div class="detail-value" v-if="editingField !== 'contactPerson'">{{ schoolInfo.contactPerson || '未设置' }}</div>
+                          <el-input
+                              v-else
+                              v-model="schoolInfo.contactPerson"
+                              placeholder="请输入联系人姓名"
+                              clearable
+                              size="small"
+                              @blur="saveField('contactPerson')"
+                              @keyup.enter="saveField('contactPerson')"
+                          />
                         </div>
-                        <div class="detail-item">
+                        <div class="detail-item" @click="startEditing('phone')">
                           <div class="detail-label">联系电话</div>
-                          <div class="detail-value">{{ schoolInfo.phone || '未设置' }}</div>
+                          <div class="detail-value" v-if="editingField !== 'phone'">{{ schoolInfo.phone || '未设置' }}</div>
+                          <el-input
+                              v-else
+                              v-model="schoolInfo.phone"
+                              placeholder="请输入联系电话"
+                              clearable
+                              size="small"
+                              @blur="saveField('phone')"
+                              @keyup.enter="saveField('phone')"
+                          />
                         </div>
-                        <div class="detail-item">
+                        <div class="detail-item" @click="startEditing('email')">
                           <div class="detail-label">邮箱</div>
-                          <div class="detail-value">{{ schoolInfo.email || '未设置' }}</div>
+                          <div class="detail-value" v-if="editingField !== 'email'">{{ schoolInfo.email || '未设置' }}</div>
+                          <el-input
+                              v-else
+                              v-model="schoolInfo.email"
+                              placeholder="请输入邮箱"
+                              clearable
+                              size="small"
+                              @blur="saveField('email')"
+                              @keyup.enter="saveField('email')"
+                          />
                         </div>
                       </div>
                     </div>
+                  </div>
 
-                    <div class="detail-section">
-                      <h4 class="detail-title">
-                        <el-icon><InfoFilled /></el-icon>
-                        学校简介
-                      </h4>
-                      <div class="detail-content">
-                        <div class="detail-text description-text">
+                  <div class="detail-section">
+                    <h4 class="detail-title">
+                      <el-icon><InfoFilled /></el-icon>
+                      学校简介
+                    </h4>
+                    <div class="detail-content">
+                      <div class="detail-item full-width" @click="startEditing('description')">
+                        <div class="detail-text description-text" v-if="editingField !== 'description'">
                           {{ schoolInfo.description || '暂无学校简介...' }}
                         </div>
+                        <el-input
+                            v-else
+                            v-model="schoolInfo.description"
+                            type="textarea"
+                            :rows="3"
+                            placeholder="请输入学校简介"
+                            clearable
+                            @blur="saveField('description')"
+                            @keyup.enter="saveField('description')"
+                        />
                       </div>
                     </div>
+                  </div>
 
-                    <div class="detail-section">
-                      <h4 class="detail-title">
-                        <el-icon><ChatDotRound /></el-icon>
-                        毕业生情况
-                      </h4>
-                      <div class="detail-content">
-                        <div class="detail-text graduates-text">
+                  <div class="detail-section">
+                    <h4 class="detail-title">
+                      <el-icon><ChatDotRound /></el-icon>
+                      毕业生情况
+                    </h4>
+                    <div class="detail-content">
+                      <div class="detail-item full-width" @click="startEditing('graduates')">
+                        <div class="detail-text graduates-text" v-if="editingField !== 'graduates'">
                           {{ schoolInfo.graduates || '暂无毕业生情况信息...' }}
                         </div>
+                        <el-input
+                            v-else
+                            v-model="schoolInfo.graduates"
+                            type="textarea"
+                            :rows="3"
+                            placeholder="请输入毕业生情况"
+                            clearable
+                            @blur="saveField('graduates')"
+                            @keyup.enter="saveField('graduates')"
+                        />
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 编辑模式 -->
-              <div v-if="isEditing" class="info-card">
-                <div class="info-form">
-                  <!-- 校徽上传区域 -->
-                  <div class="form-row">
-                    <div class="form-group full-width">
-                      <label class="form-label"></label>
-                      <div class="badge-preview-container">
-                        <div class="badge-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
-                          <div class="preview-circle">
-                            <div v-if="schoolInfo.logo" class="logo-preview">
-                              <img :src="schoolInfo.logo" alt="校徽" class="logo-image" />
-                            </div>
-                            <div v-else class="logo-placeholder">
-                              <el-icon><School /></el-icon>
-                              <span class="placeholder-text">暂无校徽</span>
-                            </div>
-                          </div>
-                          <!-- 更多按钮（悬停显示） -->
-                          <div v-if="showMoreButton" class="more-button-overlay">
-                            <el-button 
-                              type="primary" 
-                              class="more-button"
-                              @click="openUploadDialog"
-                            >
-                              <el-icon><More /></el-icon>
-                              更多
-                            </el-button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">中学名称</label>
-                      <el-input
-                          v-model="schoolInfo.name"
-                          placeholder="请输入中学名称"
-                          clearable
-                      />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">学校代码</label>
-                      <el-input
-                          v-model="schoolInfo.code"
-                          placeholder="请输入学校代码"
-                          clearable
-                      />
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">联系人</label>
-                      <el-input
-                          v-model="schoolInfo.contactPerson"
-                          placeholder="请输入联系人姓名"
-                          clearable
-                      />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">联系电话</label>
-                      <el-input
-                          v-model="schoolInfo.phone"
-                          placeholder="请输入联系电话"
-                          clearable
-                      />
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">邮箱</label>
-                      <el-input
-                          v-model="schoolInfo.email"
-                          placeholder="请输入邮箱"
-                          clearable
-                      />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">所在地区</label>
-                      <el-input
-                          v-model="schoolInfo.region"
-                          placeholder="请输入所在地区"
-                          clearable
-                      />
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group full-width">
-                      <label class="form-label">中学简介</label>
-                      <el-input
-                          v-model="schoolInfo.description"
-                          type="textarea"
-                          :rows="4"
-                          placeholder="请输入中学简介"
-                          maxlength="500"
-                          show-word-limit
-                      />
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group full-width">
-                      <label class="form-label">毕业生情况</label>
-                      <el-input
-                          v-model="schoolInfo.graduates"
-                          type="textarea"
-                          :rows="3"
-                          placeholder="请输入毕业生情况和升学率等"
-                          maxlength="300"
-                          show-word-limit
-                      />
-                    </div>
-                  </div>
-                  <div class="form-actions">
-                    <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                    <el-button @click="cancelEditing">取消编辑</el-button>
                   </div>
                 </div>
               </div>
@@ -526,96 +483,90 @@
             <div v-if="activeMenu === 'stream-manage'" class="stream-manage-section">
               <SchoolStreamManage />
             </div>
-
-            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 校徽上传弹窗 -->
     <el-dialog
-        v-model="uploadDialogVisible"
+        v-model="showBadgeDialog"
         title="上传校徽"
-        width="600px"
-        :before-close="closeUploadDialog"
-        class="badge-upload-dialog"
+        width="500px"
+        :close-on-click-modal="false"
     >
-      <div class="upload-content">
+      <div class="badge-upload-dialog">
         <!-- 图片预览区域 -->
         <div class="preview-section">
+          <div class="preview-title">图片预览</div>
           <div class="preview-container">
-            <div class="preview-area">
-              <div v-if="dialogTempFile" class="image-preview">
-                <div class="preview-circle">
-                  <img :src="dialogTempFile.preview" alt="校徽预览" class="preview-image" />
-                </div>
-                <div class="file-info">
-                  <div class="file-name">{{ dialogTempFile.name }}</div>
-                  <div class="file-size">{{ formatFileSize(dialogTempFile.size) }}</div>
-                </div>
+            <div v-if="dialogPreviewUrl" class="preview-image">
+              <img :src="dialogPreviewUrl" alt="校徽预览" />
+              <div class="preview-info">
+                <div class="file-name">{{ dialogTempFile?.name }}</div>
+                <div class="file-size">{{ formatFileSize(dialogTempFile?.size) }}</div>
               </div>
-              <div v-else class="preview-placeholder">
-                <div class="preview-circle">
-                  <el-icon><Picture /></el-icon>
-                </div>
-                <span class="placeholder-text">请选择校徽图片</span>
-              </div>
+            </div>
+            <div v-else class="preview-placeholder">
+              <el-icon><Picture /></el-icon>
+              <span>请选择图片进行预览</span>
             </div>
           </div>
         </div>
 
         <!-- 上传操作区域 -->
         <div class="upload-section">
+          <div class="upload-title">上传操作</div>
           <div class="upload-actions">
-            <el-button type="primary" @click="triggerFileInput">
-              <el-icon><Upload /></el-icon>
+            <el-button type="primary" @click="$refs.dialogFileInput.click()">
+              <el-icon><FolderOpened /></el-icon>
               选择图片
             </el-button>
             <input
-                ref="fileInputRef"
                 type="file"
-                accept="image/jpeg,image/jpg,image/png,image/gif"
-                @change="handleFileSelect"
-                style="display: none;"
+                ref="dialogFileInput"
+                @change="handleDialogFileSelect"
+                accept=".jpg,.jpeg,.png,.gif"
+                style="display: none"
             />
-            <el-button
-                v-if="dialogTempFile"
-                type="success"
-                @click="submitDialogUpload"
-                :disabled="!dialogTempFile"
+            <el-button 
+              type="success" 
+              @click="submitDialogUpload" 
+              :disabled="!dialogTempFile"
             >
               <el-icon><Check /></el-icon>
               保存校徽
             </el-button>
-            <el-button
-                v-if="dialogTempFile"
-                type="info"
-                @click="handleDialogReset"
-            >
+            <el-button @click="handleDialogReset">
               <el-icon><Refresh /></el-icon>
               重新选择
             </el-button>
           </div>
+          <div v-if="dialogTempFile" class="upload-tips">
+            <el-icon><InfoFilled /></el-icon>
+            <span>已选择: {{ dialogTempFile.name }} ({{ formatFileSize(dialogTempFile.size) }})</span>
+          </div>
         </div>
 
         <!-- 上传要求 -->
-        <div class="requirements-section">
-          <h4>上传要求：</h4>
+        <div class="upload-requirements">
+          <div class="requirements-title">上传要求</div>
           <ul class="requirements-list">
             <li>支持格式：JPG、JPEG、PNG、GIF</li>
             <li>文件大小：不超过 2MB</li>
-            <li>建议尺寸：200×200 像素以上，1:1 比例</li>
+            <li>建议尺寸：200×200 像素以上</li>
+            <li>建议比例：1:1 正方形</li>
           </ul>
         </div>
       </div>
-      
+
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="closeUploadDialog">取消</el-button>
-          <el-button
-              type="primary"
-              @click="submitDialogUpload"
-              :disabled="!dialogTempFile"
+          <el-button @click="showBadgeDialog = false">取消</el-button>
+          <el-button 
+            type="primary" 
+            @click="submitDialogUpload" 
+            :disabled="!dialogTempFile"
           >
             确认上传
           </el-button>
@@ -652,7 +603,10 @@ import {
   Upload,
   Picture,
   Check,
-  Refresh
+  Refresh,
+  SuccessFilled,
+  WarningFilled,
+  More
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
@@ -688,29 +642,100 @@ const replyContent = ref('')
 const messageFilter = ref('all') // 'all', 'unread', 'important'
 
 // 校徽上传相关状态
-const uploadDialogVisible = ref(false)
-const fileInputRef = ref(null)
-const dialogTempFile = ref(null)
+const showBadgeDialog = ref(false)
+const fileInput = ref(null)
+const tempFile = ref(null)
 
 // 更多按钮显示状态
 const showMoreButton = ref(false)
+
+// 当前编辑的字段
+const editingField = ref('')
+
+// 一键导入功能
+const handleImport = () => {
+  ElMessageBox.confirm('确定要导入默认中学资料吗？这将覆盖当前所有设置', '一键导入', {
+    confirmButtonText: '确定导入',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    // 导入默认数据
+    Object.assign(schoolInfo, schoolProfileData.schoolInfo)
+    ElMessage.success('中学资料导入成功')
+  }).catch(() => {
+    ElMessage.info('已取消导入操作')
+  })
+}
+
+// 全部保存功能
+const handleSaveAll = () => {
+  // 保存所有当前编辑的字段
+  if (editingField.value) {
+    saveField(editingField.value)
+  }
+  
+  // 模拟保存到服务器
+  ElMessage.success('所有资料已保存成功')
+  
+  // 保存到本地存储
+  localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+}
+
+// 认证状态切换
+const toggleVerification = () => {
+  if (schoolInfo.verified) {
+    ElMessageBox.confirm('确定要取消认证吗？取消认证后学校资料将不再显示认证状态', '取消认证', {
+      confirmButtonText: '确定取消',
+      cancelButtonText: '保持认证',
+      type: 'warning'
+    }).then(() => {
+      schoolInfo.verified = false
+      ElMessage.success('认证已取消')
+    }).catch(() => {
+      ElMessage.info('保持认证状态')
+    })
+  } else {
+    ElMessageBox.confirm('确定要申请认证吗？认证通过后学校资料将显示认证状态', '申请认证', {
+      confirmButtonText: '确定申请',
+      cancelButtonText: '取消',
+      type: 'info'
+    }).then(() => {
+      schoolInfo.verified = true
+      ElMessage.success('认证申请已提交，请等待审核')
+    }).catch(() => {
+      ElMessage.info('已取消认证申请')
+    })
+  }
+}
 
 // 校徽上传相关函数
 
 // 打开上传弹窗
 const openUploadDialog = () => {
-  uploadDialogVisible.value = true
+  showBadgeDialog.value = true
 }
 
 // 关闭上传弹窗
 const closeUploadDialog = () => {
-  uploadDialogVisible.value = false
-  dialogTempFile.value = null
+  showBadgeDialog.value = false
+  tempFile.value = null
 }
 
 // 触发文件选择
-const triggerFileInput = () => {
-  fileInputRef.value?.click()
+const triggerUpload = () => {
+  try {
+    // 更安全的实现，避免直接访问$refs.input
+    if (!fileInput.value) {
+      ElMessage.warning('上传组件尚未初始化，请稍后再试')
+      return
+    }
+
+    fileInput.value.click()
+    console.log('已触发文件选择对话框')
+  } catch (error) {
+    console.error('触发文件上传失败:', error)
+    ElMessage.error('文件选择功能暂不可用，请稍后重试')
+  }
 }
 
 // 处理文件选择
@@ -718,52 +743,106 @@ const handleFileSelect = (event) => {
   const file = event.target.files[0]
   if (!file) return
 
-  // 检查文件类型
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
-  if (!allowedTypes.includes(file.type)) {
-    ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
-    return
-  }
+  try {
+    console.log('开始处理选择的文件:', file)
 
-  // 检查文件大小（2MB）
-  const maxSize = 2 * 1024 * 1024 // 2MB
-  if (file.size > maxSize) {
-    ElMessage.error('图片大小不能超过 2MB')
-    return
-  }
-
-  // 创建预览
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    dialogTempFile.value = {
-      file: file,
-      name: file.name,
-      size: file.size,
-      preview: e.target.result
+    // 文件格式验证
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+    if (!validTypes.includes(file.type)) {
+      ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+      return false
     }
+
+    // 文件大小验证 (2MB)
+    const maxSize = 2 * 1024 * 1024
+    if (file.size > maxSize) {
+      ElMessage.error('文件大小不能超过 2MB')
+      return false
+    }
+
+    // 保存文件
+    tempFile.value = file
+
+    // 创建预览URL
+    const blobUrl = URL.createObjectURL(file)
+    schoolInfo.previewLogo = blobUrl
+    schoolInfo.logo = blobUrl
+
+    // 提供明确的用户反馈
+    ElMessage.success('图片已选择并显示预览')
+    console.log('预览URL生成:', blobUrl)
+  } catch (error) {
+    console.error('图片预览生成失败:', error)
+    ElMessage.error('图片预览失败，请重试')
   }
-  reader.readAsDataURL(file)
 }
 
 // 处理弹窗重置
 const handleDialogReset = () => {
-  dialogTempFile.value = null
-  if (fileInputRef.value) {
-    fileInputRef.value.value = ''
+  tempFile.value = null
+  if (fileInput.value) {
+    fileInput.value.value = ''
   }
 }
 
 // 提交弹窗上传
-const submitDialogUpload = () => {
-  if (!dialogTempFile.value) {
-    ElMessage.warning('请先选择校徽图片')
+const submitUpload = async () => {
+  if (!tempFile.value) {
+    ElMessage.warning('请先选择图片')
     return
   }
 
-  // 模拟上传成功
-  schoolInfo.logo = dialogTempFile.value.preview
-  ElMessage.success('校徽上传成功')
-  closeUploadDialog()
+  try {
+    // 显示上传中状态
+    ElMessage.info('正在保存校徽，请稍候...')
+
+    console.log('开始保存校徽文件:', tempFile.value.name)
+
+    // 直接使用预览URL作为logo URL（模拟环境下）
+    schoolInfo.logo = schoolInfo.previewLogo
+
+    // 保存到本地存储 - 这是关键，确保用户能看到变更
+    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+
+    // 获取中学ID
+    const schoolId = schoolInfo.id || 1
+
+    // 尝试调用后端API（但无论成功失败都保持本地更新）
+    try {
+      if (schoolInfo.logo) {
+        // 更新校徽
+        console.log('尝试更新校徽到服务器...')
+        // await updateBadge(schoolId, tempFile.value)
+      } else {
+        // 新增校徽
+        console.log('尝试上传新校徽到服务器...')
+        // await uploadBadge(tempFile.value, schoolId)
+      }
+    } catch (apiError) {
+      console.log('服务器同步失败，使用本地模式:', apiError)
+    }
+
+    // 成功提示
+    ElMessage.success('校徽已成功保存')
+
+    // 清理预览URL避免内存泄漏
+    if (schoolInfo.previewLogo) {
+      URL.revokeObjectURL(schoolInfo.previewLogo)
+      schoolInfo.previewLogo = null
+      console.log('预览URL已清理')
+    }
+
+    // 确保上传按钮状态正确更新
+    tempFile.value = null
+    console.log('校徽保存完成，临时文件已清除')
+  } catch (error) {
+    console.error('校徽处理失败:', error)
+    ElMessage.error('校徽保存失败，请稍后重试')
+  } finally {
+    // 确保临时文件总是被重置
+    tempFile.value = null
+    console.log('保存操作结束，临时文件已重置')
+  }
 }
 
 // 删除校徽
@@ -989,33 +1068,29 @@ const cancelReply = () => {
   currentReplyMessage.value = null
 }
 
-// 开始编辑
-const startEditing = () => {
-  // 备份当前中学信息
-  schoolInfoBackup.value = JSON.parse(JSON.stringify(schoolInfo))
-  isEditing.value = true
+// 编辑状态管理
+
+// 开始编辑字段
+const startEditing = (fieldName) => {
+  editingField.value = fieldName
 }
 
 // 取消编辑
 const cancelEditing = () => {
-  // 恢复备份的中学信息
-  Object.assign(schoolInfo, schoolInfoBackup.value)
-  isEditing.value = false
-  ElMessage.info('已取消编辑')
+  editingField.value = ''
+}
+
+// 保存字段编辑
+const saveField = (fieldName) => {
+  // 这里可以添加字段验证逻辑
+  editingField.value = ''
+  localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+  ElMessage.success('修改已保存')
 }
 
 const saveProfile = () => {
   localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
-  isEditing.value = false
   ElMessage.success('中学资料保存成功')
-}
-
-const resetForm = () => {
-  // 重置为备份数据
-  if (Object.keys(schoolInfoBackup.value).length > 0) {
-    Object.assign(schoolInfo, schoolInfoBackup.value)
-    ElMessage.info('已重置表单')
-  }
 }
 
 // 导航到直播管理页面
@@ -1287,6 +1362,45 @@ onMounted(() => {
   border-bottom: none;
 }
 
+/* 操作按钮区域 */
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.action-buttons .el-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+
+.action-buttons .el-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.action-buttons .auth-btn.el-button--success {
+  background-color: #67C23A;
+  border-color: #67C23A;
+}
+
+.action-buttons .auth-btn.el-button--success:hover {
+  background-color: #5daf34;
+  border-color: #5daf34;
+}
+
+.action-buttons .auth-btn.el-button--warning {
+  background-color: #FF7800;
+  border-color: #FF7800;
+}
+
+.action-buttons .auth-btn.el-button--warning:hover {
+  background-color: #e66a00;
+  border-color: #e66a00;
+}
+
 .edit-btn {
   display: flex;
   align-items: center;
@@ -1331,6 +1445,22 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.meta-item:hover {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+  transform: translateY(-1px);
+}
+
+.meta-item:active {
+  background-color: #e9ecef;
+  transform: translateY(0);
 }
 
 .meta-label {
@@ -1338,11 +1468,33 @@ onMounted(() => {
   opacity: 0.9;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  transition: color 0.3s ease;
 }
 
 .meta-value {
   font-size: 16px;
   font-weight: 600;
+  min-height: 24px;
+  transition: color 0.3s ease;
+}
+
+.meta-item:hover .meta-value {
+  color: #FF7800;
+}
+
+/* 学校代码和地区编辑输入框样式 */
+.meta-item .el-input {
+  width: 100%;
+}
+
+.meta-item .el-input:hover {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1);
+}
+
+.meta-item .el-input:focus-within {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.2);
 }
 
 .school-details {
@@ -1357,21 +1509,46 @@ onMounted(() => {
   margin-bottom: 0;
 }
 
+/* 联系信息头部样式 */
+.contact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
 .detail-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 25px;
   font-weight: 600;
   color: #333;
-  margin: 0 0 20px 0;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #f0f0f0;
+  margin: 0;
+  transition: all 0.3s ease;
+}
+
+.detail-title:hover {
+  color: #FF7800;
+  border-bottom-color: #FF7800;
 }
 
 .detail-title .el-icon {
   color: #FF7800;
   font-size: 20px;
+  transition: transform 0.3s ease;
+}
+
+.detail-title:hover .el-icon {
+  transform: scale(1.1);
 }
 
 .detail-content {
@@ -1380,10 +1557,32 @@ onMounted(() => {
   gap: 16px;
 }
 
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+}
+
 .detail-item {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.detail-item:hover {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+  transform: translateY(-1px);
+}
+
+.detail-item:active {
+  background-color: #e9ecef;
+  transform: translateY(0);
 }
 
 .detail-label {
@@ -1397,7 +1596,34 @@ onMounted(() => {
 .detail-value {
   font-size: 16px;
   color: #333;
-  line-height: 1.5;
+  line-height: 3;
+  min-height: 24px;
+  transition: color 0.3s ease;
+}
+
+.detail-item:hover .detail-value {
+  color: #FF7800;
+}
+
+/* 编辑输入框样式 */
+.detail-edit {
+  width: 100%;
+  transition: all 0.3s ease;
+}
+
+.detail-edit .el-input {
+  width: 50%;
+  max-width: 500px;
+}
+
+.detail-edit .el-input:hover {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.1);
+}
+
+.detail-edit .el-input:focus-within {
+  border-color: #FF7800;
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.2);
 }
 
 .detail-text {
@@ -2133,7 +2359,7 @@ onMounted(() => {
 }
 
 /* 上传弹窗样式 */
-.upload-dialog-content {
+.dialog-content {
   padding: 0 20px;
 }
 
@@ -2223,6 +2449,91 @@ onMounted(() => {
 
 .upload-requirements li {
   margin-bottom: 4px;
+}
+
+/* 校徽上传区域样式 */
+.badge-upload-section {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.badge-actions {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.badge-actions .el-button {
+  padding: 8px 16px;
+}
+
+.avatar-uploader .el-upload {
+  border: 1px dashed #dcdfe6;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar-uploader .el-upload:hover {
+  border-color: #409eff;
+}
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #dcdfe6;
+}
+
+.avatar-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+  width: 120px;
+  height: 120px;
+  border: 1px dashed #dcdfe6;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  gap: 10px;
+}
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-uploader {
+  cursor: pointer;
+  display: inline-block;
+}
+
+.avatar-uploader-icon div {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.avatar-uploader-icon:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+
+.file-info {
+  margin-top: 10px;
+  font-size: 14px;
 }
 
 /* 响应式设计 */
@@ -2493,6 +2804,5 @@ onMounted(() => {
   .school-meta-bottom .meta-value {
     font-size: 12px;
   }
-
-  }
+}
 </style>

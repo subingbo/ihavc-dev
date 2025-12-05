@@ -1127,7 +1127,7 @@ onMounted(() => {
 }
 
 :deep(.el-input__inner) {
-  font-size: 14px;
+  font-size: 25px;
   color: #333;
 }
 
