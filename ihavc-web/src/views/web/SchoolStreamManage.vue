@@ -243,27 +243,29 @@
             </div>
             <div class="lecture-actions">
               
-              <el-dropdown @command="(command) => handleLectureCommand(command, lecture)">
-                <el-button type="primary" :icon="More">
-                  操作 <el-icon class="el-icon--right"><arrow-down /></el-icon>
-                </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="view">
-                      <el-icon><View /></el-icon>查看详情
-                    </el-dropdown-item>
-                    <el-dropdown-item command="accept" divided>
-                      <el-icon><Check /></el-icon>接受邀请
-                    </el-dropdown-item>
-                    <el-dropdown-item command="reject">
-                      <el-icon><Close /></el-icon>拒绝邀请
-                    </el-dropdown-item>
-                    <el-dropdown-item command="delete" divided>
-                      <el-icon><Delete /></el-icon>删除活动
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
+<!--              <el-dropdown @command="(command) => handleLectureCommand(command, lecture)">-->
+<!--                <el-button type="primary" :icon="More">-->
+<!--                  操作 <el-icon class="el-icon&#45;&#45;right"><arrow-down /></el-icon>-->
+<!--                </el-button>-->
+                <el-button type="success" @click="">接受邀请</el-button>
+                <el-button type="primary" @click="">拒绝邀请</el-button>
+<!--                <template #dropdown>-->
+<!--                  <el-dropdown-menu>-->
+<!--                    <el-dropdown-item command="view">-->
+<!--                      <el-icon><View /></el-icon>查看详情-->
+<!--                    </el-dropdown-item>-->
+<!--                    <el-dropdown-item command="accept" divided>-->
+<!--                      <el-icon><Check /></el-icon>接受邀请-->
+<!--                    </el-dropdown-item>-->
+<!--                    <el-dropdown-item command="reject">-->
+<!--                      <el-icon><Close /></el-icon>拒绝邀请-->
+<!--                    </el-dropdown-item>-->
+<!--                    <el-dropdown-item command="delete" divided>-->
+<!--                      <el-icon><Delete /></el-icon>删除活动-->
+<!--                    </el-dropdown-item>-->
+<!--                  </el-dropdown-menu>-->
+<!--                </template>-->
+<!--              </el-dropdown>-->
             </div>
           </div>
 

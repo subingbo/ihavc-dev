@@ -37,9 +37,6 @@
     </div>
  </div>
 
-
-
-
     <!-- 开放日列表 -->
     <div class="openday-list">
       <el-card
@@ -61,128 +58,130 @@
             </div>
           </div>
           <div class="openday-actions">
-            <el-dropdown @command="handleCommand">
-              <el-button type="primary" :icon="More">
-                操作 <el-icon class="el-icon--right"><arrow-down /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item :command="{ action: 'edit', data: openDay }">
-                    <el-icon><Edit /></el-icon>编辑活动
-                  </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'colleges', data: openDay }">
-                    <el-icon><OfficeBuilding /></el-icon>管理学院
-                  </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'view', data: openDay }">
-                    <el-icon><View /></el-icon>查看详情
-                  </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'pass', data: openDay }" divided>
-                    <el-icon><Ticket /></el-icon>通行证发放
-                  </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'status', data: openDay }">
-                    <el-icon><Switch /></el-icon>状态切换
-                  </el-dropdown-item>
-                  <el-dropdown-item :command="{ action: 'delete', data: openDay }">
-                    <el-icon><Delete /></el-icon>删除活动
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+              <el-button type="primary" @click="">指派学院</el-button>
+              <el-button type="primary" @click="editOpenDay">编辑开放日</el-button>
+              <el-button type="primary" @click="deleteOpenDay">删除开放日</el-button>
+<!--            <el-dropdown @command="handleCommand">-->
+<!--              <el-button type="primary" :icon="More">-->
+<!--                操作 <el-icon class="el-icon&#45;&#45;right"><arrow-down /></el-icon>-->
+<!--              </el-button>-->
+<!--              <template #dropdown>-->
+<!--                <el-dropdown-menu>-->
+<!--                  <el-dropdown-item :command="{ action: 'edit', data: openDay }">-->
+<!--                    <el-icon><Edit /></el-icon>编辑活动-->
+<!--                  </el-dropdown-item>-->
+<!--                  <el-dropdown-item :command="{ action: 'colleges', data: openDay }">-->
+<!--                    <el-icon><OfficeBuilding /></el-icon>管理学院-->
+<!--                  </el-dropdown-item>-->
+<!--                  <el-dropdown-item :command="{ action: 'view', data: openDay }">-->
+<!--                    <el-icon><View /></el-icon>查看详情-->
+<!--                  </el-dropdown-item>-->
+<!--                  <el-dropdown-item :command="{ action: 'pass', data: openDay }" divided>-->
+<!--                    <el-icon><Ticket /></el-icon>通行证发放-->
+<!--                  </el-dropdown-item>-->
+<!--                  <el-dropdown-item :command="{ action: 'status', data: openDay }">-->
+<!--                    <el-icon><Switch /></el-icon>状态切换-->
+<!--                  </el-dropdown-item>-->
+<!--                  <el-dropdown-item :command="{ action: 'delete', data: openDay }">-->
+<!--                    <el-icon><Delete /></el-icon>删除活动-->
+<!--                  </el-dropdown-item>-->
+<!--                </el-dropdown-menu>-->
+<!--              </template>-->
+<!--            </el-dropdown>-->
           </div>
         </div>
 
-        <!-- 参与学院信息 -->
-        <div class="colleges-section" v-if="openDay.status !== 'upcoming'">
-          <div class="section-title">
-            <el-icon><OfficeBuilding /></el-icon>
-            参与学院 ({{ openDay.colleges?.length || 0 }})
-          </div>
-          <div class="colleges-grid">
-            <div
-              v-for="college in openDay.colleges"
-              :key="college.id"
-              class="college-item"
-            >
-              <div class="college-avatar">
-                <el-avatar :size="40">{{ college.name.charAt(0) }}</el-avatar>
-              </div>
-              <div class="college-info">
-                <div class="college-name">{{ college.name }}</div>
-                <div class="college-person" v-if="college.personInCharge">
-                  负责人：{{ college.personInCharge }}
-                </div>
-              </div>
-              <div class="college-actions">
-                <el-button
-                  size="small"
-                  type="text"
-                  @click="assignPerson(college)"
-                  v-if="!college.personInCharge"
-                >
-                  指派负责人
-                </el-button>
-                <el-button
-                  size="small"
-                  type="text"
-                  @click="editPerson(college)"
-                  v-if="college.personInCharge"
-                >
-                  编辑负责人
-                </el-button>
-                <el-button
-                  size="small"
-                  type="danger"
-                  @click="removeCollege(openDay, college)"
-                >
-                  删除
-                </el-button>
-              </div>
-            </div>
-          </div>
-          <el-button
-            type="text"
-            @click="openAddCollegeDialog(openDay)"
-            :icon="Plus"
-            class="add-college-btn"
-          >
-            添加学院
-          </el-button>
-        </div>
+<!--        <div class="colleges-section" v-if="openDay.status !== 'upcoming'">-->
+<!--          <div class="section-title">-->
+<!--            <el-icon><OfficeBuilding /></el-icon>-->
+<!--            参与学院 ({{ openDay.colleges?.length || 0 }})-->
+<!--          </div>-->
+<!--          <div class="colleges-grid">-->
+<!--            <div-->
+<!--              v-for="college in openDay.colleges"-->
+<!--              :key="college.id"-->
+<!--              class="college-item"-->
+<!--            >-->
+<!--              <div class="college-avatar">-->
+<!--                <el-avatar :size="40">{{ college.name.charAt(0) }}</el-avatar>-->
+<!--              </div>-->
+<!--              <div class="college-info">-->
+<!--                <div class="college-name">{{ college.name }}</div>-->
+<!--                <div class="college-person" v-if="college.personInCharge">-->
+<!--                  负责人：{{ college.personInCharge }}-->
+<!--                </div>-->
+<!--              </div>-->
+<!--              <div class="college-actions">-->
+<!--                <el-button-->
+<!--                  size="small"-->
+<!--                  type="text"-->
+<!--                  @click="assignPerson(college)"-->
+<!--                  v-if="!college.personInCharge"-->
+<!--                >-->
+<!--                  指派负责人-->
+<!--                </el-button>-->
+<!--                <el-button-->
+<!--                  size="small"-->
+<!--                  type="text"-->
+<!--                  @click="editPerson(college)"-->
+<!--                  v-if="college.personInCharge"-->
+<!--                >-->
+<!--                  编辑负责人-->
+<!--                </el-button>-->
+<!--                <el-button-->
+<!--                  size="small"-->
+<!--                  type="danger"-->
+<!--                  @click="removeCollege(openDay, college)"-->
+<!--                >-->
+<!--                  删除-->
+<!--                </el-button>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--          <el-button-->
+<!--            type="text"-->
+<!--            @click="openAddCollegeDialog(openDay)"-->
+<!--            :icon="Plus"-->
+<!--            class="add-college-btn"-->
+<!--          >-->
+<!--            添加学院-->
+<!--          </el-button>-->
+<!--        </div>-->
 
-        <!-- 报名信息 -->
-        <div class="registration-info" v-if="openDay.capacity || openDay.registeredCount">
-          <div class="registration-item">
-            <span class="label">活动容量：</span>
-            <span class="value">{{ openDay.capacity || 0 }}人</span>
-          </div>
-          <div class="registration-item">
-            <span class="label">已报名：</span>
-            <span class="value">{{ openDay.registeredCount || 0 }}人</span>
-          </div>
-          <div class="registration-item">
-            <span class="label">剩余名额：</span>
-            <span class="value">{{ (openDay.capacity || 0) - (openDay.registeredCount || 0) }}人</span>
-          </div>
-        </div>
+<!--         报名信息-->
+<!--        <div class="registration-info" v-if="openDay.capacity || openDay.registeredCount">-->
+<!--          <div class="registration-item">-->
+<!--            <span class="label">活动容量：</span>-->
+<!--            <span class="value">{{ openDay.capacity || 0 }}人</span>-->
+<!--          </div>-->
+<!--          <div class="registration-item">-->
+<!--            <span class="label">已报名：</span>-->
+<!--            <span class="value">{{ openDay.registeredCount || 0 }}人</span>-->
+<!--          </div>-->
+<!--          <div class="registration-item">-->
+<!--            <span class="label">剩余名额：</span>-->
+<!--            <span class="value">{{ (openDay.capacity || 0) - (openDay.registeredCount || 0) }}人</span>-->
+<!--          </div>-->
+<!--        </div>-->
 
-        <!-- 活动亮点 -->
-        <div class="openday-highlights" v-if="openDay.highlights && openDay.highlights.length > 0">
-          <div class="highlights-title">活动亮点</div>
-          <div class="highlights-list">
-            <span
-              v-for="highlight in openDay.highlights"
-              :key="highlight"
-              class="highlight-tag"
-            >
-              {{ highlight }}
-            </span>
-          </div>
-        </div>
+<!--         活动亮点-->
+<!--        <div class="openday-highlights" v-if="openDay.highlights && openDay.highlights.length > 0">-->
+<!--          <div class="highlights-title">活动亮点</div>-->
+<!--          <div class="highlights-list">-->
+<!--            <span-->
+<!--              v-for="highlight in openDay.highlights"-->
+<!--              :key="highlight"-->
+<!--              class="highlight-tag"-->
+<!--            >-->
+<!--              {{ highlight }}-->
+<!--            </span>-->
+<!--          </div>-->
+<!--        </div>-->
 
-        <!-- 活动描述 -->
-        <div class="openday-description" v-if="openDay.description">
-          {{ openDay.description }}
-        </div>
+<!--        &lt;!&ndash; 活动描述 &ndash;&gt;-->
+<!--        <div class="openday-description" v-if="openDay.description">-->
+<!--          {{ openDay.description }}-->
+<!--        </div>-->
       </el-card>
     </div>
 
@@ -214,6 +213,8 @@
       v-model="showCreateDialog"
       :title="editingOpenDay ? '编辑开放日' : '创建开放日'"
       width="600px"
+      draggable
+      overflow
       @closed="resetForm"
     >
       <el-form
@@ -222,27 +223,27 @@
         :rules="rules"
         label-width="100px"
       >
-        <el-form-item label="活动标题" prop="title">
+        <el-form-item label="开放日主题" prop="title">
           <el-input
             v-model="form.title"
-            placeholder="请输入开放日标题"
+            placeholder="请输入开放日主题"
             maxlength="50"
             show-word-limit
           />
         </el-form-item>
 
-        <el-form-item label="活动描述" prop="description">
+        <el-form-item label="开放日描述" prop="description">
           <el-input
             v-model="form.description"
             type="textarea"
-            :rows="3"
+            :rows="2"
             placeholder="请输入开放日描述"
             maxlength="300"
             show-word-limit
           />
         </el-form-item>
 
-        <el-form-item label="活动时间" prop="dateRange">
+        <el-form-item label="开放日时间" prop="dateRange">
           <el-date-picker
             v-model="form.dateRange"
             type="datetimerange"
@@ -255,40 +256,51 @@
           />
         </el-form-item>
 
-        <el-form-item label="活动状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择活动状态" style="width: 100%">
-            <el-option label="即将开始" value="upcoming" />
-            <el-option label="进行中" value="active" />
-            <el-option label="已结束" value="ended" />
-          </el-select>
+        <el-form-item label="中学邀请" prop="">
+            <el-tree-select
+                    v-model="value"
+                    :data="data"
+                    multiple
+                    :render-after-expand="false"
+                    show-checkbox
+                    style="width: 100%"
+            />
         </el-form-item>
 
-        <el-form-item label="活动亮点" prop="highlights">
-          <el-input
-            v-model="highlightInput"
-            placeholder="请输入活动亮点，按回车键添加"
-            @keyup.enter="addHighlight"
-            style="width: 100%; margin-bottom: 10px"
-          >
-            <template #append>
-              <el-button @click="addHighlight">添加</el-button>
-            </template>
-          </el-input>
-          <div class="highlights-preview">
-            <el-tag
-              v-for="(highlight, index) in form.highlights"
-              :key="index"
-              closable
-              @close="removeHighlight(index)"
-              style="margin-right: 8px; margin-bottom: 8px"
-            >
-              {{ highlight }}
-            </el-tag>
-            <span v-if="form.highlights.length === 0" class="highlight-placeholder">
-              暂无活动亮点
-            </span>
-          </div>
-        </el-form-item>
+<!--        <el-form-item label="活动状态" prop="status">-->
+<!--          <el-select v-model="form.status" placeholder="请选择活动状态" style="width: 100%">-->
+<!--            <el-option label="即将开始" value="upcoming" />-->
+<!--            <el-option label="进行中" value="active" />-->
+<!--            <el-option label="已结束" value="ended" />-->
+<!--          </el-select>-->
+<!--        </el-form-item>-->
+
+<!--        <el-form-item label="活动亮点" prop="highlights">-->
+<!--          <el-input-->
+<!--            v-model="highlightInput"-->
+<!--            placeholder="请输入活动亮点，按回车键添加"-->
+<!--            @keyup.enter="addHighlight"-->
+<!--            style="width: 100%; margin-bottom: 10px"-->
+<!--          >-->
+<!--            <template #append>-->
+<!--              <el-button @click="addHighlight">添加</el-button>-->
+<!--            </template>-->
+<!--          </el-input>-->
+<!--          <div class="highlights-preview">-->
+<!--            <el-tag-->
+<!--              v-for="(highlight, index) in form.highlights"-->
+<!--              :key="index"-->
+<!--              closable-->
+<!--              @close="removeHighlight(index)"-->
+<!--              style="margin-right: 8px; margin-bottom: 8px"-->
+<!--            >-->
+<!--              {{ highlight }}-->
+<!--            </el-tag>-->
+<!--            <span v-if="form.highlights.length === 0" class="highlight-placeholder">-->
+<!--              暂无活动亮点-->
+<!--            </span>-->
+<!--          </div>-->
+<!--        </el-form-item>-->
       </el-form>
 
       <template #footer>
@@ -623,6 +635,36 @@ const allPersons = ref([
   { id: 15, name: '沈教授', employeeId: 'P015', college: '中国语言文学系', phone: '010-62751023', title: '教授', email: 'shen@university.edu.cn' }
 ])
 
+// 高校开放日向中学用户发送邀请
+const value = ref()
+
+const data = [
+    {
+        value: '1',
+        label: '示范性高中',
+        children: [
+            {
+                value: '1-1',
+                label: '华南师范大学附属中学',
+            },
+            {
+                value: '1-2',
+                label: '深圳中学',
+            },
+        ],
+    },
+    {
+        value: '2',
+        label: '重点中学',
+        children: [
+            {
+                value: '石门中学',
+                label: '石门中学',
+            },
+        ],
+    },
+]
+
 // 表单数据
 const form = reactive({
   title: '',
@@ -657,38 +699,38 @@ const rules = {
   dateRange: [
     { required: true, message: '请选择活动日期范围', trigger: 'change' }
   ],
-  location: [
-    { required: true, message: '请输入活动地点', trigger: 'blur' }
-  ],
-  expectedVisitors: [
-    { required: true, message: '请输入预计参观人数', trigger: 'blur' }
-  ],
-  capacity: [
-    { required: true, message: '请输入活动容量', trigger: 'blur' },
-    { 
-      validator: (rule, value, callback) => {
-        if (value < form.expectedVisitors) {
-          callback(new Error('活动容量不能小于预计参观人数'))
-        } else {
-          callback()
-        }
-      }, 
-      trigger: 'blur' 
-    }
-  ],
-  registeredCount: [
-    { required: true, message: '请输入已报名人数', trigger: 'blur' },
-    { 
-      validator: (rule, value, callback) => {
-        if (value > form.capacity) {
-          callback(new Error('已报名人数不能超过活动容量'))
-        } else {
-          callback()
-        }
-      }, 
-      trigger: 'blur' 
-    }
-  ]
+  // location: [
+  //   { required: true, message: '请输入活动地点', trigger: 'blur' }
+  // ],
+  // expectedVisitors: [
+  //   { required: true, message: '请输入预计参观人数', trigger: 'blur' }
+  // ],
+  // capacity: [
+  //   { required: true, message: '请输入活动容量', trigger: 'blur' },
+  //   {
+  //     validator: (rule, value, callback) => {
+  //       if (value < form.expectedVisitors) {
+  //         callback(new Error('活动容量不能小于预计参观人数'))
+  //       } else {
+  //         callback()
+  //       }
+  //     },
+  //     trigger: 'blur'
+  //   }
+  // ],
+  // registeredCount: [
+  //   { required: true, message: '请输入已报名人数', trigger: 'blur' },
+  //   {
+  //     validator: (rule, value, callback) => {
+  //       if (value > form.capacity) {
+  //         callback(new Error('已报名人数不能超过活动容量'))
+  //       } else {
+  //         callback()
+  //       }
+  //     },
+  //     trigger: 'blur'
+  //   }
+  // ]
 }
 
 // 计算属性
@@ -949,7 +991,7 @@ const manageColleges = (openDay) => {
 
 const deleteOpenDay = (openDay) => {
   ElMessageBox.confirm(
-    `确定要删除开放日活动"${openDay.title}"吗？此操作不可恢复。`,
+    `确定要删除开放日活动吗？此操作不可恢复`,
     '确认删除',
     {
       confirmButtonText: '确定删除',
