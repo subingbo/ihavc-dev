@@ -5,14 +5,12 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 中学在线咨询会信息对象 sys_midshcool_lecture
  * 
- * @author ruoyi
- * @date 2025-11-18
+ * @author ihavc
+ * @date 2025-11-15
  */
 public class SysMidshcoolLecture extends BaseEntity
 {
@@ -173,20 +171,4 @@ public class SysMidshcoolLecture extends BaseEntity
         return level;
     }
 
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("schoolName", getSchoolName())
-            .append("schoolLogo", getSchoolLogo())
-            .append("lectureTheme", getLectureTheme())
-            .append("startTime", getStartTime())
-            .append("endTime", getEndTime())
-            .append("status", getStatus())
-            .append("city", getCity())
-            .append("schoolType", getSchoolType())
-            .append("nature", getNature())
-            .append("level", getLevel())
-            .toString();
-    }
 }

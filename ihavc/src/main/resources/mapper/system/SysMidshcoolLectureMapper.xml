@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysMidshcoolLectureMapper">
+    
+    <resultMap type="SysMidshcoolLecture" id="SysMidshcoolLectureResult">
+        <result property="id"    column="id"    />
+        <result property="schoolName"    column="schoolName"    />
+        <result property="schoolLogo"    column="schoolLogo"    />
+        <result property="lectureTheme"    column="lectureTheme"    />
+        <result property="startTime"    column="startTime"    />
+        <result property="endTime"    column="endTime"    />
+        <result property="status"    column="status"    />
+        <result property="city"    column="city"    />
+        <result property="schoolType"    column="schoolType"    />
+        <result property="nature"    column="nature"    />
+        <result property="level"    column="level"    />
+    </resultMap>
+
+    <sql id="selectSysMidshcoolLectureVo">
+        select id, schoolName, schoolLogo, lectureTheme, startTime, endTime, status, city, schoolType, nature, level from sys_midshcool_lecture
+    </sql>
+
+    <select id="selectSysMidshcoolLectureList" parameterType="SysMidshcoolLecture" resultMap="SysMidshcoolLectureResult">
+        <include refid="selectSysMidshcoolLectureVo"/>
+        <where>  
+            <if test="schoolName != null  and schoolName != ''"> and schoolName like concat('%', #{schoolName}, '%')</if>
+            <if test="schoolLogo != null  and schoolLogo != ''"> and schoolLogo = #{schoolLogo}</if>
+            <if test="lectureTheme != null  and lectureTheme != ''"> and lectureTheme = #{lectureTheme}</if>
+            <if test="startTime != null "> and startTime = #{startTime}</if>
+            <if test="endTime != null "> and endTime = #{endTime}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="schoolType != null  and schoolType != ''"> and schoolType = #{schoolType}</if>
+            <if test="nature != null  and nature != ''"> and nature = #{nature}</if>
+            <if test="level != null  and level != ''"> and level = #{level}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysMidshcoolLectureById" parameterType="Long" resultMap="SysMidshcoolLectureResult">
+        <include refid="selectSysMidshcoolLectureVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSysMidshcoolLecture" parameterType="SysMidshcoolLecture" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_midshcool_lecture
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="schoolName != null and schoolName != ''">schoolName,</if>
+            <if test="schoolLogo != null">schoolLogo,</if>
+            <if test="lectureTheme != null and lectureTheme != ''">lectureTheme,</if>
+            <if test="startTime != null">startTime,</if>
+            <if test="endTime != null">endTime,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="city != null and city != ''">city,</if>
+            <if test="schoolType != null and schoolType != ''">schoolType,</if>
+            <if test="nature != null and nature != ''">nature,</if>
+            <if test="level != null and level != ''">level,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="schoolName != null and schoolName != ''">#{schoolName},</if>
+            <if test="schoolLogo != null">#{schoolLogo},</if>
+            <if test="lectureTheme != null and lectureTheme != ''">#{lectureTheme},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="city != null and city != ''">#{city},</if>
+            <if test="schoolType != null and schoolType != ''">#{schoolType},</if>
+            <if test="nature != null and nature != ''">#{nature},</if>
+            <if test="level != null and level != ''">#{level},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysMidshcoolLecture" parameterType="SysMidshcoolLecture">
+        update sys_midshcool_lecture
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="schoolName != null and schoolName != ''">schoolName = #{schoolName},</if>
+            <if test="schoolLogo != null">schoolLogo = #{schoolLogo},</if>
+            <if test="lectureTheme != null and lectureTheme != ''">lectureTheme = #{lectureTheme},</if>
+            <if test="startTime != null">startTime = #{startTime},</if>
+            <if test="endTime != null">endTime = #{endTime},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="city != null and city != ''">city = #{city},</if>
+            <if test="schoolType != null and schoolType != ''">schoolType = #{schoolType},</if>
+            <if test="nature != null and nature != ''">nature = #{nature},</if>
+            <if test="level != null and level != ''">level = #{level},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysMidshcoolLectureById" parameterType="Long">
+        delete from sys_midshcool_lecture where id = #{id}
+    </delete>
+
+    <delete id="deleteSysMidshcoolLectureByIds" parameterType="String">
+        delete from sys_midshcool_lecture where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

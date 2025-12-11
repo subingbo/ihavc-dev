@@ -73,19 +73,19 @@
         </div>
 
       <!-- 学院展示卡片 -->
-      <div class="college-card">
-        <h2 class="card-title">学院展示</h2>
+<!--      <div class="college-card">-->
+<!--        <h2 class="card-title">学院展示</h2>-->
 
-        <!-- 搜索框 -->
-        <div class="search-section">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="搜索学院名称或专业方向"
-            prefix-icon="Search"
-            class="search-input"
-            @keyup.enter="handleSearch"
-          />
-        </div>
+<!--        &lt;!&ndash; 搜索框 &ndash;&gt;-->
+<!--        <div class="search-section">-->
+<!--          <el-input-->
+<!--            v-model="searchKeyword"-->
+<!--            placeholder="搜索学院名称或专业方向"-->
+<!--            prefix-icon="Search"-->
+<!--            class="search-input"-->
+<!--            @keyup.enter="handleSearch"-->
+<!--          />-->
+<!--        </div>-->
 
   
         <!-- 学院列表 -->

@@ -8,8 +8,8 @@ import com.ruoyi.system.domain.SysMidshcoolLecture;
 /**
  * 中学在线咨询会信息Mapper接口
  * 
- * @author ruoyi
- * @date 2025-11-18
+ * @author ihavc
+ * @date 2025-11-15
  */
 public interface SysMidshcoolLectureMapper 
 {

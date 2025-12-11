@@ -9,6 +9,14 @@ export function listLecture(query) {
   })
 }
 
+// 查询中学在线咨询会信息列表
+export function getMidschoolLectureInfo() {
+  return request({
+    url: '/system/lecture/getMidschoolLectureInfo',
+    method: 'get',
+  })
+}
+
 // 查询中学在线咨询会信息详细
 export function getLecture(id) {
   return request({

@@ -86,7 +86,7 @@
             </div>
           </template>
         </el-table-column>
-        
+
         <el-table-column label="开始时间" width="160" align="center">
           <template #default="{ row }">
             <div class="time-cell">
@@ -95,7 +95,7 @@
             </div>
           </template>
         </el-table-column>
-        
+
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
             <div class="status-indicator" :class="row.status">

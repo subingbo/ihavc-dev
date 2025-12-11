@@ -428,56 +428,56 @@
 
             <!-- 我的消息 -->
             <div v-if="activeMenu === 'messages'" class="messages-section">
-              <div class="messages-header">
-                <h2 class="section-title">我的消息</h2>
-                <div class="messages-actions">
-                  <!-- 批量操作按钮 -->
-                  <div class="batch-actions" v-if="selectedMessages.length > 0">
-                    <el-button type="primary" @click="batchMarkAsRead">
-                      标记为已处理
-                    </el-button>
-                    <el-button type="info" @click="batchMarkAsUnread">
-                      标记为未处理
-                    </el-button>
-                    <el-button type="warning" @click="batchToggleImportant">
-                      {{ getBatchImportantText }}
-                    </el-button>
-                    <el-button type="danger" @click="batchDeleteMessages">
-                      批量删除
-                    </el-button>
-                    <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
-                    <el-button text @click="clearSelection">取消选择</el-button>
-                  </div>
+<!--              <div class="messages-header">-->
+<!--                <h2 class="section-title">我的消息</h2>-->
+<!--                <div class="messages-actions">-->
+<!--                  &lt;!&ndash; 批量操作按钮 &ndash;&gt;-->
+<!--                  <div class="batch-actions" v-if="selectedMessages.length > 0">-->
+<!--                    <el-button type="primary" @click="batchMarkAsRead">-->
+<!--                      标记为已处理-->
+<!--                    </el-button>-->
+<!--                    <el-button type="info" @click="batchMarkAsUnread">-->
+<!--                      标记为未处理-->
+<!--                    </el-button>-->
+<!--                    <el-button type="warning" @click="batchToggleImportant">-->
+<!--                      {{ getBatchImportantText }}-->
+<!--                    </el-button>-->
+<!--                    <el-button type="danger" @click="batchDeleteMessages">-->
+<!--                      批量删除-->
+<!--                    </el-button>-->
+<!--                    <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>-->
+<!--                    <el-button text @click="clearSelection">取消选择</el-button>-->
+<!--                  </div>-->
 
-                  <!-- 单个操作按钮 -->
-                  <div v-else class="single-actions">
-                    <el-button
-                        type="primary"
-                        text
-                        @click="markAllAsRead"
-                        :disabled="unreadCount === 0"
-                    >
-                      全部标记为已处理
-                    </el-button>
-                    <el-button
-                        type="info"
-                        text
-                        @click="markAllAsUnread"
-                        :disabled="messages.length === unreadCount"
-                    >
-                      全部标记为未处理
-                    </el-button>
-                    <el-button
-                        type="danger"
-                        text
-                        @click="clearAllMessages"
-                        :disabled="messages.length === 0"
-                    >
-                      清空消息
-                    </el-button>
-                  </div>
-                </div>
-              </div>
+<!--                  &lt;!&ndash; 单个操作按钮 &ndash;&gt;-->
+<!--                  <div v-else class="single-actions">-->
+<!--                    <el-button-->
+<!--                        type="primary"-->
+<!--                        text-->
+<!--                        @click="markAllAsRead"-->
+<!--                        :disabled="unreadCount === 0"-->
+<!--                    >-->
+<!--                      全部标记为已处理-->
+<!--                    </el-button>-->
+<!--                    <el-button-->
+<!--                        type="info"-->
+<!--                        text-->
+<!--                        @click="markAllAsUnread"-->
+<!--                        :disabled="messages.length === unreadCount"-->
+<!--                    >-->
+<!--                      全部标记为未处理-->
+<!--                    </el-button>-->
+<!--                    <el-button-->
+<!--                        type="danger"-->
+<!--                        text-->
+<!--                        @click="clearAllMessages"-->
+<!--                        :disabled="messages.length === 0"-->
+<!--                    >-->
+<!--                      清空消息-->
+<!--                    </el-button>-->
+<!--                  </div>-->
+<!--                </div>-->
+<!--              </div>-->
 
               <div class="messages-stats">
                 <div 

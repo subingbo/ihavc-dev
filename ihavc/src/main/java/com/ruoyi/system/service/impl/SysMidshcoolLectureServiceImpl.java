@@ -10,8 +10,8 @@ import com.ruoyi.system.service.ISysMidshcoolLectureService;
 /**
  * 中学在线咨询会信息Service业务层处理
  * 
- * @author ruoyi
- * @date 2025-11-18
+ * @author ihavc
+ * @date 2025-11-15
  */
 @Service
 public class SysMidshcoolLectureServiceImpl implements ISysMidshcoolLectureService 
