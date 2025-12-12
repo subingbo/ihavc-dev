@@ -1,8 +1,25 @@
 <template>
   <div class="live-stream-detail">
     <!-- 数据加载状态 -->
-    <div v-if="!streamData" class="loading-container">
-      <div class="loading-message">正在加载直播数据...</div>
+    <div v-if="loading" class="loading-container">
+      <div class="loading-spinner">
+        <el-icon class="loading-icon"><Loading /></el-icon>
+        <div class="loading-message">正在加载直播数据...</div>
+      </div>
+    </div>
+
+    <!-- 错误状态 -->
+    <div v-else-if="error" class="error-container">
+      <div class="error-content">
+        <div class="error-icon">❌</div>
+        <div class="error-message">{{ error }}</div>
+        <el-button type="primary" @click="fetchLiveRoomDetail" class="retry-btn">
+          重新加载
+        </el-button>
+        <el-button @click="router.push('/briefing-web')" class="back-btn">
+          返回直播列表
+        </el-button>
+      </div>
     </div>
 
     <!-- 主要内容 -->
@@ -282,39 +299,29 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { FullScreen, Aim, Clock, View } from '@element-plus/icons-vue'
+import { FullScreen, Aim, Clock, View, Loading } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
-import streamsData from '../../data/streams.json'
 import useMockUserStore from '@/store/modules/user-mock'
+import { getLiveRoomDetail } from '@/api/public/live'
 
 const route = useRoute()
 const router = useRouter()
 const mockUserStore = useMockUserStore()
 
-// 从路由参数获取直播信息
-const routeParam = computed(() => route.params.id.toString())
+// 加载状态
+const loading = ref(true)
+const error = ref(null)
 
-// 解析参数：如果是 "institutionId_sessionId" 格式，则为场次详情页；否则为高校详情页
-const parseRouteParam = (param) => {
-  const parts = param.split('_')
-  if (parts.length === 2 && !isNaN(parseInt(parts[0])) && !isNaN(parseInt(parts[1]))) {
-    return {
-      institutionId: parseInt(parts[0]),
-      sessionId: parseInt(parts[1]),
-      isSessionDetail: true
-    }
+// 从路由参数获取直播间ID
+const roomId = computed(() => {
+  const id = route.params.id
+  // 如果是 "institutionId_sessionId" 格式，取sessionId作为roomId
+  if (typeof id === 'string' && id.includes('_')) {
+    const parts = id.split('_')
+    return parseInt(parts[1]) || parseInt(parts[0])
   }
-  return {
-    institutionId: parseInt(param),
-    sessionId: null,
-    isSessionDetail: false
-  }
-}
-
-const parsedParams = computed(() => parseRouteParam(routeParam.value))
-const institutionId = computed(() => parsedParams.value.institutionId)
-const sessionId = computed(() => parsedParams.value.sessionId)
-const isSessionDetail = computed(() => parsedParams.value.isSessionDetail)
+  return parseInt(id)
+})
 
 // 状态管理
 const isFollowing = ref(false)
@@ -325,31 +332,72 @@ const danmakuText = ref('')
 const danmakuList = ref([])
 const danmakuContainer = ref(null)
 
-// 从JSON文件加载直播数据
-const allStreamsData = ref(streamsData.streams)
-
-// 直播数据（将通过loadStreamData函数动态加载）
+// 直播数据（将通过API动态加载）
 const streamData = ref(null)
 
 // 当前直播的场次信息
 const currentSession = ref(null)
 
-// 高校所有直播场次（用于左侧边栏）
+// 获取直播间详情数据
+const fetchLiveRoomDetail = async () => {
+  if (!roomId.value) {
+    error.value = '无效的直播间ID'
+    loading.value = false
+    return
+  }
+
+  try {
+    loading.value = true
+    error.value = null
+
+    const response = await getLiveRoomDetail(roomId.value)
+
+    // 将后端数据映射到前端期望的格式
+    streamData.value = {
+      id: response.id,
+      institution: response.universityName || '未知院校',
+      title: response.title,
+      logo: response.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      image: response.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      startTime: response.startTime || '未知时间',
+      viewers: response.viewCount || 0,
+      likes: response.likeCount || 0,
+      status: response.status === 1 ? '直播中' : response.status === 0 ? '即将开始' : '已结束',
+      description: response.title,
+      hlsUrl: response.hlsUrl || '',
+      flvUrl: response.flvUrl || '',
+      universityId: response.universityId,
+      userId: response.userId
+    }
+
+    // 设置当前场次信息
+    currentSession.value = {
+      sessionId: response.id,
+      title: response.title,
+      time: response.startTime || '未知时间',
+      status: streamData.value.status,
+      viewers: response.viewCount || 0,
+      duration: '',
+      url: response.hlsUrl || response.flvUrl || ''
+    }
+
+    console.log('成功获取直播间详情:', streamData.value.title)
+
+  } catch (err) {
+    console.error('获取直播间详情失败:', err)
+    error.value = '加载直播间详情失败，请稍后重试'
+    streamData.value = null
+    currentSession.value = null
+  } finally {
+    loading.value = false
+  }
+}
+
+// 简化版本的场次数据（基于单个直播间）
 const institutionSessions = computed(() => {
-  if (!streamData.value) return []
+  if (!currentSession.value) return []
 
-  // 找到同一高校的所有场次
-  const sameInstitution = allStreamsData.value.find(stream => stream.id === institutionId.value)
-  if (!sameInstitution || !sameInstitution.liveSessions) return []
-
-  return sameInstitution.liveSessions.sort((a, b) => {
-    // 按时间排序，正在直播的排在最前面
-    if (a.status === '直播中' && b.status !== '直播中') return -1
-    if (b.status === '直播中' && a.status !== '直播中') return 1
-    if (a.status === '即将开始' && b.status === '回放') return -1
-    if (b.status === '即将开始' && a.status === '回放') return 1
-    return 0
-  })
+  return [currentSession.value]
 })
 
 // 按状态分组的直播场次
@@ -375,25 +423,11 @@ const groupedSessions = computed(() => {
   return groups
 })
 
-// 相关推荐数据（动态计算）- 同一高校的其他直播场次
+// 相关推荐数据（暂时简化，因为API返回单个直播间详情）
 const relatedStreams = computed(() => {
-  if (!streamData.value || !currentSession.value) return []
-
-  return institutionSessions.value
-    .filter(session => session.sessionId !== currentSession.value.sessionId)
-    .slice(0, 6) // 最多显示6个相关直播
-    .map(session => ({
-      id: `${institutionId.value}_${session.sessionId}`, // 格式：institutionId_sessionId
-      institutionId: institutionId.value,
-      sessionId: session.sessionId,
-      title: session.title,
-      institution: streamData.value.institution,
-      image: streamData.value.image,
-      status: session.status,
-      statusText: session.status,
-      viewers: session.viewers,
-      time: session.time
-    }))
+  // 这里可以后续调用获取同院校其他直播间的接口
+  // 目前返回空数组，或者可以从当前直播间的院校信息推断
+  return []
 })
 
 // 检查当前用户是否可以管理该直播间
@@ -639,60 +673,11 @@ const formatNumber = (num) => {
   }
 }
 
-// 加载数据的函数
-const loadStreamData = () => {
-  const institutionData = allStreamsData.value.find(stream => stream.id === institutionId.value)
-  if (institutionData) {
-    let targetSession = null
-
-    if (isSessionDetail.value && sessionId.value) {
-      // 场次详情页：找到指定的场次
-      targetSession = institutionData.liveSessions && institutionData.liveSessions.length > 0
-        ? institutionData.liveSessions.find(session => session.sessionId === sessionId.value)
-        : null
-    } else {
-      // 高校详情页：找到第一个场次
-      targetSession = institutionData.liveSessions && institutionData.liveSessions.length > 0
-        ? institutionData.liveSessions[0]
-        : null
-    }
-
-    if (targetSession) {
-      currentSession.value = targetSession
-    }
-
-    // 扩展数据以包含详情页需要的额外字段
-    streamData.value = {
-      ...institutionData,
-      title: targetSession ? targetSession.title : institutionData.institution + '直播间',
-      startTime: targetSession ? targetSession.time : '2025-06-25 20:15',
-      viewers: targetSession ? targetSession.viewers : '1.2万',
-      likes: targetSession ? targetSession.viewers : '10万',
-      tags: ['招生政策', '专业介绍', '答疑解惑', institutionData.institution, '高考'],
-      hostName: institutionData.institution + '招生办',
-      hostDescription: '官方直播间',
-      hostAvatar: institutionData.logo || '/default-avatar.png',
-      followers: '8.6万'
-    }
-
-    const pageTitle = isSessionDetail.value
-      ? `${institutionData.institution} - ${targetSession?.title || '直播间'}`
-      : institutionData.institution + '直播间'
-
-    console.log('已加载直播数据:', pageTitle)
-    console.log('当前场次:', targetSession ? targetSession.title : '无场次')
-  } else {
-    console.error('未找到对应的直播数据，ID:', institutionId.value)
-    // 可以跳转到404页面或返回列表页
-    router.push('/briefing-web')
-  }
-}
-
 // 监听路由参数变化
-watch(routeParam, (newRouteParam) => {
-  if (newRouteParam) {
-    console.log('路由参数变化，重新加载数据:', newRouteParam)
-    loadStreamData()
+watch(roomId, (newRoomId) => {
+  if (newRoomId) {
+    console.log('路由参数变化，重新加载数据:', newRoomId)
+    fetchLiveRoomDetail()
   }
 }, { immediate: true })
 
@@ -723,8 +708,8 @@ onUnmounted(() => {
 })
 
 onMounted(() => {
-  console.log('直播详情页已加载，路由参数ID:', routeParam.value)
-  loadStreamData()
+  console.log('直播详情页已加载，直播间ID:', roomId.value)
+  fetchLiveRoomDetail()
 })
 </script>
 
@@ -742,14 +727,90 @@ onMounted(() => {
   min-height: 50vh;
 }
 
-.loading-message {
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   background: rgba(255, 255, 255, 0.9);
-  padding: 20px 40px;
+  padding: 40px 60px;
   border-radius: 15px;
-  font-size: 16px;
-  color: #ff6d00;
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.loading-icon {
+  font-size: 40px;
+  color: #ff6d00;
+  animation: rotating 2s linear infinite;
+}
+
+@keyframes rotating {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-message {
+  font-size: 16px;
+  color: #ff6d00;
+  font-weight: 500;
+}
+
+/* 错误状态样式 */
+.error-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}
+
+.error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 40px 60px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.error-icon {
+  font-size: 48px;
+}
+
+.error-message {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.retry-btn {
+  background: linear-gradient(45deg, #ff6d00, #ff8f00);
+  border: none;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.retry-btn:hover {
+  background: linear-gradient(45deg, #e65100, #f57c00);
+}
+
+.back-btn {
+  background: transparent;
+  border: 1px solid #ddd;
+  color: #666;
+  padding: 12px 24px;
+  border-radius: 8px;
+}
+
+.back-btn:hover {
+  background: #f5f5f5;
+  color: #333;
 }
 
 #app .main-container {
