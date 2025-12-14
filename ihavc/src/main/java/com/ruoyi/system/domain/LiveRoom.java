@@ -11,7 +11,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 直播间信息对象 live_room
- * 
+ *
  * @author ruoyi
  * @date 2025-12-02
  */
@@ -94,27 +94,27 @@ public class LiveRoom extends BaseEntity
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("title", getTitle())
-            .append("coverUrl", getCoverUrl())
-            .append("userId", getUserId())
-            .append("streamKey", getStreamKey())
-            .append("streamUrl", getStreamUrl())
-            .append("hlsUrl", getHlsUrl())
-            .append("flvUrl", getFlvUrl())
-            .append("status", getStatus())
-            .append("viewCount", getViewCount())
-            .append("likeCount", getLikeCount())
-            .append("startTime", getStartTime())
-            .append("endTime", getEndTime())
-            .append("createdAt", getCreatedAt())
-            .append("updatedAt", getUpdatedAt())
-            .append("universityName", getUniversityName())
-            .append("universityId", getUniversityId())
-            .append("createTime", getCreateTime())
-            .append("createBy", getCreateBy())
-            .append("updateTime", getUpdateTime())
-            .append("updateBy", getUpdateBy())
-            .toString();
+                .append("id", getId())
+                .append("title", getTitle())
+                .append("coverUrl", getCoverUrl())
+                .append("userId", getUserId())
+                .append("streamKey", getStreamKey())
+                .append("streamUrl", getStreamUrl())
+                .append("hlsUrl", getHlsUrl())
+                .append("flvUrl", getFlvUrl())
+                .append("status", getStatus())
+                .append("viewCount", getViewCount())
+                .append("likeCount", getLikeCount())
+                .append("startTime", getStartTime())
+                .append("endTime", getEndTime())
+                .append("createdAt", getCreatedAt())
+                .append("updatedAt", getUpdatedAt())
+                .append("universityName", getUniversityName())
+                .append("universityId", getUniversityId())
+                .append("createTime", getCreateTime())
+                .append("createBy", getCreateBy())
+                .append("updateTime", getUpdateTime())
+                .append("updateBy", getUpdateBy())
+                .toString();
     }
 }
