@@ -169,11 +169,27 @@
                 </el-icon>
               </button>
             </div>
-            <!-- 这里可以集成实际的播放器组件 -->
-            <div class="player-placeholder">
-              <img :src="streamData.image" :alt="streamData.title" class="stream-thumbnail">
-              <div class="play-overlay">
+            <!-- HLS视频播放器 -->
+            <div class="video-player-wrapper">
+              <video
+                ref="videoPlayer"
+                class="hls-video-player"
+                controls
+                playsinline
+                webkit-playsinline
+                preload="metadata"
+                :poster="streamData.image"
+              >
+                您的浏览器不支持视频播放
+              </video>
+              <!-- 自定义播放控制覆盖层 -->
+              <div v-if="!isPlaying" class="play-overlay" @click="togglePlay">
                 <button class="play-btn">▶️ 观看直播</button>
+              </div>
+              <!-- 加载状态指示器 -->
+              <div v-if="!isPlayerReady" class="loading-overlay">
+                <div class="loading-spinner"></div>
+                <span>正在加载直播流...</span>
               </div>
             </div>
           </div>
@@ -286,6 +302,7 @@ import { FullScreen, Aim, Clock, View } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
 import streamsData from '../../data/streams.json'
 import useMockUserStore from '@/store/modules/user-mock'
+import Hls from 'hls.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -319,6 +336,13 @@ const isSessionDetail = computed(() => parsedParams.value.isSessionDetail)
 // 状态管理
 const isFollowing = ref(false)
 const isFullscreen = ref(false)
+
+// 播放器相关数据
+const videoPlayer = ref(null)
+const hls = ref(null)
+const isPlaying = ref(false)
+const isPlayerReady = ref(false)
+const streamUrl = ref('http://localhost:1145/live/test.m3u8')
 
 // 弹幕相关数据
 const danmakuText = ref('')
@@ -569,6 +593,105 @@ const handleRelatedStreamClick = (stream) => {
   })
 }
 
+// 播放器初始化方法
+const initPlayer = () => {
+  if (!videoPlayer.value) return
+
+  // 检查浏览器是否原生支持HLS
+  if (videoPlayer.value.canPlayType('application/vnd.apple.mpegurl')) {
+    // 原生支持HLS（如Safari）
+    videoPlayer.value.src = streamUrl.value
+    videoPlayer.value.addEventListener('loadedmetadata', () => {
+      isPlayerReady.value = true
+    })
+  } else if (Hls.isSupported()) {
+    // 使用hls.js支持HLS
+    hls.value = new Hls({
+      enableWorker: false,
+      lowLatencyMode: true,
+      backBufferLength: 90
+    })
+    
+    hls.value.loadSource(streamUrl.value)
+    hls.value.attachMedia(videoPlayer.value)
+    
+    hls.value.on(Hls.Events.MANIFEST_PARSED, () => {
+      isPlayerReady.value = true
+    })
+    
+    hls.value.on(Hls.Events.ERROR, (event, data) => {
+      console.error('HLS播放器错误:', data)
+      if (data.fatal) {
+        switch (data.type) {
+          case Hls.ErrorTypes.NETWORK_ERROR:
+            console.error('网络错误，尝试重新加载')
+            hls.value.startLoad()
+            break
+          case Hls.ErrorTypes.MEDIA_ERROR:
+            console.error('媒体错误，尝试恢复')
+            hls.value.recoverMediaError()
+            break
+          default:
+            console.error('不可恢复的错误')
+            break
+        }
+      }
+    })
+  } else {
+    console.error('当前浏览器不支持HLS播放')
+  }
+}
+
+// 播放/暂停控制
+const togglePlay = () => {
+  if (!videoPlayer.value || !isPlayerReady.value) return
+  
+  if (isPlaying.value) {
+    videoPlayer.value.pause()
+  } else {
+    videoPlayer.value.play().catch(error => {
+      console.error('播放失败:', error)
+    })
+  }
+  isPlaying.value = !isPlaying.value
+}
+
+// 播放器事件监听
+const setupPlayerEvents = () => {
+  if (!videoPlayer.value) return
+  
+  videoPlayer.value.addEventListener('play', () => {
+    isPlaying.value = true
+  })
+  
+  videoPlayer.value.addEventListener('pause', () => {
+    isPlaying.value = false
+  })
+  
+  videoPlayer.value.addEventListener('ended', () => {
+    isPlaying.value = false
+  })
+  
+  videoPlayer.value.addEventListener('error', (e) => {
+    console.error('视频播放错误:', e)
+    isPlaying.value = false
+  })
+}
+
+// 清理播放器资源
+const destroyPlayer = () => {
+  if (hls.value) {
+    hls.value.destroy()
+    hls.value = null
+  }
+  if (videoPlayer.value) {
+    videoPlayer.value.pause()
+    videoPlayer.value.src = ''
+  }
+  isPlayerReady.value = false
+  isPlaying.value = false
+}
+
 // 弹幕发送方法
 const sendDanmaku = () => {
   const text = danmakuText.value.trim()
@@ -713,6 +836,12 @@ onMounted(() => {
   document.addEventListener('fullscreenchange', handleFullscreenChange)
   document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
   document.addEventListener('msfullscreenchange', handleFullscreenChange)
+  
+  // 初始化播放器
+  nextTick(() => {
+    setupPlayerEvents()
+    initPlayer()
+  })
 })
 
 // 组件卸载时清理监听器
@@ -720,6 +849,9 @@ onUnmounted(() => {
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
   document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
   document.removeEventListener('msfullscreenchange', handleFullscreenChange)
+  
+  // 清理播放器资源
+  destroyPlayer()
 })
 
 onMounted(() => {
@@ -866,6 +998,29 @@ onMounted(() => {
   backdrop-filter: blur(10px);
 }
 
+/* 视频播放器包装器 */
+.video-player-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+/* HLS视频播放器样式 */
+.hls-video-player {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* 隐藏原生播放器控制条，使用自定义控制 */
+.hls-video-player::-webkit-media-controls {
+  display: none !important;
+}
+
 .play-overlay {
   position: absolute;
   top: 0;
@@ -878,6 +1033,7 @@ onMounted(() => {
   background: rgba(0, 0, 0, 0.3);
   cursor: pointer;
   transition: background 0.3s ease;
+  z-index: 10;
 }
 
 .play-overlay:hover {
@@ -900,6 +1056,37 @@ onMounted(() => {
 .play-btn:hover {
   background: rgba(255, 109, 0, 1);
   transform: scale(1.05);
+}
+
+/* 加载状态覆盖层 */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  z-index: 5;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-top: 4px solid #ff6d00;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 @keyframes pulse {
