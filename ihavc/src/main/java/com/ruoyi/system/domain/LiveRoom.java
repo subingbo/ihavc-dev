@@ -3,7 +3,9 @@ package com.ruoyi.system.domain;
 import java.time.LocalDateTime;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.annotation.CreateTime;
 import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.annotation.UpdateTime;
 import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -65,20 +67,22 @@ public class LiveRoom extends BaseEntity
     private Long likeCount;
 
     /** 开播时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "开播时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "开播时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startTime;
 
     /** 结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
     /** $column.columnComment */
+    @CreateTime
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime createdAt;
 
     /** $column.columnComment */
+    @UpdateTime
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime updatedAt;
 
