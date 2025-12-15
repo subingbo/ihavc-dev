@@ -51,8 +51,14 @@
 
         <!-- 直播卡片网格 -->
         <div class="streams-grid">
+            <!-- 加载状态 -->
+            <div v-if="loading" class="loading-state">
+                <el-icon class="loading-icon"><Loading /></el-icon>
+                <span>正在加载直播数据...</span>
+            </div>
+
             <!-- 空状态提示 -->
-            <div v-if="allStreams.length === 0" class="empty-state">
+            <div v-else-if="allStreams.length === 0" class="empty-state">
                 <div class="empty-icon">📺</div>
                 <p class="empty-text">暂无相关直播内容</p>
                 <p class="empty-desc">请尝试切换其他标签或调整筛选条件</p>
@@ -111,14 +117,28 @@
                 </div>
             </div>
         </div>
+
+        <!-- 分页组件 -->
+        <div v-if="allStreamsData.length > 0" class="pagination-section">
+            <el-pagination
+                v-model:current-page="currentPage"
+                v-model:page-size="pageSize"
+                :page-sizes="[10, 20, 50, 100]"
+                :total="totalCount"
+                layout="total, sizes, prev, pager, next, jumper"
+                @size-change="handleSizeChange"
+                @current-change="handleCurrentChange"
+            />
+        </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 import router from '../../router'
 import UniversityFilterSection from '../../components/Common/UniversityFilterSection.vue'
-import streamsData from '../../data/streams.json'
 import useMockUserStore from '@/store/modules/user-mock'
+import { getActiveLiveRooms } from '@/api/public/live'
 
 // 顶部Tab数据
 const topTabs = ref([
@@ -180,11 +200,62 @@ const filters = ref({
 
 const searchQuery = ref('')
 
-// 从JSON文件加载直播数据
-const allStreamsData = ref(streamsData.streams)
+// 分页数据
+const currentPage = ref(1)
+const pageSize = ref(20)
+const totalCount = ref(0)
+const loading = ref(false)
+
+// 直播数据
+const allStreamsData = ref([])
 
 // 用户状态管理
 const mockUserStore = useMockUserStore()
+
+// 获取活跃直播间数据
+const fetchActiveLiveRooms = async () => {
+  try {
+    loading.value = true
+    const response = await getActiveLiveRooms({
+      page: currentPage.value,
+      size: pageSize.value
+    })
+
+    // 将后端数据映射到前端期望的格式
+    const mappedData = response.map(room => ({
+      id: room.id,
+      institution: room.universityName || '未知院校',
+      title: room.title,
+      logo: room.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      location: '', // 后端暂无地区信息，需要后续补充
+      nature: '未知', // 后端暂无办学性质信息，需要后续补充
+      category: '综合', // 默认值
+      level: '未知', // 后端暂无办学层次信息，需要后续补充
+      tags: [], // 后端暂无标签信息
+      department: '', // 后端暂无部委信息
+      description: room.title,
+      liveSessions: [{
+        sessionId: room.id,
+        title: room.title,
+        time: room.startTime || '', // 使用开播时间
+        status: room.status === 1 ? '直播中' : room.status === 0 ? '即将开始' : '回放',
+        viewers: room.viewCount || 0,
+        duration: '',
+        url: room.hlsUrl || room.flvUrl || ''
+      }]
+    }))
+
+    allStreamsData.value = mappedData
+    totalCount.value = mappedData.length // 由于后端返回数组，这里暂时使用数组长度
+
+  } catch (error) {
+    console.error('获取活跃直播间失败:', error)
+    allStreamsData.value = []
+    totalCount.value = 0
+  } finally {
+    loading.value = false
+  }
+}
 
 // 根据筛选条件和tab筛选直播数据
 const filteredStreams = computed(() => {
@@ -425,8 +496,22 @@ const handleLogoError = (event) => {
     event.target.src = 'https://static-data.gaokao.cn/upload/logo/default.jpg'
 }
 
+// 分页处理函数
+const handleSizeChange = (val) => {
+    pageSize.value = val
+    currentPage.value = 1
+    fetchActiveLiveRooms()
+}
+
+const handleCurrentChange = (val) => {
+    currentPage.value = val
+    fetchActiveLiveRooms()
+}
+
+// 生命周期
 onMounted(() => {
     console.log('BriefingWeb 组件已挂载')
+    fetchActiveLiveRooms()
 })
 </script>
 
@@ -1080,6 +1165,85 @@ filter
 
 :deep(.el-date-editor) {
     width: 100%;
+}
+
+/* 分页组件样式 */
+.pagination-section {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-top: 20px;
+}
+
+/* 加载状态样式 */
+.streams-grid {
+    position: relative;
+}
+
+.loading-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+    color: #666;
+}
+
+.loading-icon {
+    font-size: 32px;
+    margin-bottom: 16px;
+    animation: rotating 2s linear infinite;
+    color: #FF7800;
+}
+
+@keyframes rotating {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Element Plus 分页组件样式 */
+:deep(.el-pagination) {
+    --el-pagination-button-border-radius: 6px;
+    --el-pagination-hover-color: #FF7800;
+}
+
+:deep(.el-pagination .el-pager li) {
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+:deep(.el-pagination .el-pager li:hover) {
+    color: #FF7800;
+    background-color: #FFF4E6;
+}
+
+:deep(.el-pagination .el-pager li.is-active) {
+    background-color: #FF7800;
+    color: #FFFFFF;
+}
+
+:deep(.el-pagination .btn-prev),
+:deep(.el-pagination .btn-next) {
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+:deep(.el-pagination .btn-prev:hover),
+:deep(.el-pagination .btn-next:hover) {
+    color: #FF7800;
+}
+
+:deep(.el-pager li.is-active) {
+    background: linear-gradient(135deg, #FF7800, #FF9D4D) !important;
 }
 </style>
 

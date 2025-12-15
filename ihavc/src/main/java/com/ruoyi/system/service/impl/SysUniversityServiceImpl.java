@@ -60,8 +60,7 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     {
         return sysUniversityMapper.selectSysUniversityList(sysUniversity);
     }
-
-
+    
     /**
      * 新增大学信息
      * 
