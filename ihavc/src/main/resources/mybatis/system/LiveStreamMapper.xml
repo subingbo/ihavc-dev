@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.LiveStreamMapper">
+    
+    <resultMap type="LiveStream" id="LiveStreamResult">
+        <result property="id"    column="id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="streamId"    column="stream_id"    />
+        <result property="protocol"    column="protocol"    />
+        <result property="bitrate"    column="bitrate"    />
+        <result property="resolution"    column="resolution"    />
+        <result property="status"    column="status"    />
+        <result property="createdAt"    column="created_at"    />
+        <result property="updatedAt"    column="updated_at"    />
+    </resultMap>
+
+    <sql id="selectLiveStreamVo">
+        select id, room_id, stream_id, protocol, bitrate, resolution, status, created_at, updated_at from live_stream
+    </sql>
+
+    <select id="selectLiveStreamList" parameterType="LiveStream" resultMap="LiveStreamResult">
+        <include refid="selectLiveStreamVo"/>
+        <where>  
+            <if test="roomId != null "> and room_id = #{roomId}</if>
+            <if test="streamId != null  and streamId != ''"> and stream_id = #{streamId}</if>
+            <if test="protocol != null  and protocol != ''"> and protocol = #{protocol}</if>
+            <if test="bitrate != null "> and bitrate = #{bitrate}</if>
+            <if test="resolution != null  and resolution != ''"> and resolution = #{resolution}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="createdAt != null "> and created_at = #{createdAt}</if>
+            <if test="updatedAt != null "> and updated_at = #{updatedAt}</if>
+        </where>
+    </select>
+    
+    <select id="selectLiveStreamById" parameterType="Long" resultMap="LiveStreamResult">
+        <include refid="selectLiveStreamVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLiveStream" parameterType="LiveStream" useGeneratedKeys="true" keyProperty="id">
+        insert into live_stream
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">room_id,</if>
+            <if test="streamId != null and streamId != ''">stream_id,</if>
+            <if test="protocol != null and protocol != ''">protocol,</if>
+            <if test="bitrate != null">bitrate,</if>
+            <if test="resolution != null">resolution,</if>
+            <if test="status != null">status,</if>
+            <if test="createdAt != null">created_at,</if>
+            <if test="updatedAt != null">updated_at,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">#{roomId},</if>
+            <if test="streamId != null and streamId != ''">#{streamId},</if>
+            <if test="protocol != null and protocol != ''">#{protocol},</if>
+            <if test="bitrate != null">#{bitrate},</if>
+            <if test="resolution != null">#{resolution},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createdAt != null">#{createdAt},</if>
+            <if test="updatedAt != null">#{updatedAt},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLiveStream" parameterType="LiveStream">
+        update live_stream
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="streamId != null and streamId != ''">stream_id = #{streamId},</if>
+            <if test="protocol != null and protocol != ''">protocol = #{protocol},</if>
+            <if test="bitrate != null">bitrate = #{bitrate},</if>
+            <if test="resolution != null">resolution = #{resolution},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createdAt != null">created_at = #{createdAt},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLiveStreamById" parameterType="Long">
+        delete from live_stream where id = #{id}
+    </delete>
+
+    <delete id="deleteLiveStreamByIds" parameterType="String">
+        delete from live_stream where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

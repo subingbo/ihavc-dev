@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysUniversityTeacherMapper">
+    
+    <resultMap type="SysUniversityTeacher" id="SysUniversityTeacherResult">
+        <result property="teacherId"    column="teacher_id"    />
+        <result property="collegeId"    column="college_id"    />
+        <result property="universityId"    column="university_id"    />
+        <result property="teacherName"    column="teacher_name"    />
+        <result property="teacherPosition"    column="teacher_position"    />
+        <result property="teacherField"    column="teacher_field"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+    </resultMap>
+
+    <sql id="selectSysUniversityTeacherVo">
+        select teacher_id, college_id, university_id, teacher_name, teacher_position, teacher_field, status, create_time, create_by, update_time, update_by from sys_university_teacher
+    </sql>
+
+    <select id="selectSysUniversityTeacherList" parameterType="SysUniversityTeacher" resultMap="SysUniversityTeacherResult">
+        <include refid="selectSysUniversityTeacherVo"/>
+        <where>  
+            <if test="collegeId != null "> and college_id = #{collegeId}</if>
+            <if test="universityId != null "> and university_id = #{universityId}</if>
+            <if test="teacherName != null  and teacherName != ''"> and teacher_name like concat('%', #{teacherName}, '%')</if>
+            <if test="teacherPosition != null  and teacherPosition != ''"> and teacher_position = #{teacherPosition}</if>
+            <if test="teacherField != null  and teacherField != ''"> and teacher_field = #{teacherField}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysUniversityTeacherByTeacherId" parameterType="Long" resultMap="SysUniversityTeacherResult">
+        <include refid="selectSysUniversityTeacherVo"/>
+        where teacher_id = #{teacherId}
+    </select>
+
+    <insert id="insertSysUniversityTeacher" parameterType="SysUniversityTeacher">
+        insert into sys_university_teacher
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="teacherId != null">teacher_id,</if>
+            <if test="collegeId != null">college_id,</if>
+            <if test="universityId != null">university_id,</if>
+            <if test="teacherName != null">teacher_name,</if>
+            <if test="teacherPosition != null">teacher_position,</if>
+            <if test="teacherField != null">teacher_field,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="teacherId != null">#{teacherId},</if>
+            <if test="collegeId != null">#{collegeId},</if>
+            <if test="universityId != null">#{universityId},</if>
+            <if test="teacherName != null">#{teacherName},</if>
+            <if test="teacherPosition != null">#{teacherPosition},</if>
+            <if test="teacherField != null">#{teacherField},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysUniversityTeacher" parameterType="SysUniversityTeacher">
+        update sys_university_teacher
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="collegeId != null">college_id = #{collegeId},</if>
+            <if test="universityId != null">university_id = #{universityId},</if>
+            <if test="teacherName != null">teacher_name = #{teacherName},</if>
+            <if test="teacherPosition != null">teacher_position = #{teacherPosition},</if>
+            <if test="teacherField != null">teacher_field = #{teacherField},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where teacher_id = #{teacherId}
+    </update>
+
+    <delete id="deleteSysUniversityTeacherByTeacherId" parameterType="Long">
+        delete from sys_university_teacher where teacher_id = #{teacherId}
+    </delete>
+
+    <delete id="deleteSysUniversityTeacherByTeacherIds" parameterType="String">
+        delete from sys_university_teacher where teacher_id in 
+        <foreach item="teacherId" collection="array" open="(" separator="," close=")">
+            #{teacherId}
+        </foreach>
+    </delete>
+</mapper>
