@@ -56,10 +56,30 @@ service.interceptors.response.use(res => {
   // 未设置状态码则默认成功状态
   // console.log(res);
 
-  const code = res.data.code || 0
+  // 检查是否是直接的数组数据（开放接口）
+  if (Array.isArray(res.data)) {
+    // console.log('开放接口返回数组数据，直接返回')
+    return Promise.resolve(res.data)
+  }
+
+  // console.log('原始响应:', res)
+  // console.log('响应数据:', res.data)
+  // console.log('响应code:', res.data?.code)
+
+  // 检查响应数据结构
+  let code, msg
+
+  // 如果响应数据有 code 字段，说明是封装的响应格式
+  if (res.data && typeof res.data === 'object' && 'code' in res.data) {
+    code = res.data.code
+    msg = errorCode[code] || res.data.msg || errorCode['default']
+  } else {
+    // 如果没有 code 字段，说明是直接的数据或者 HTTP 状态码就是成功标识
+    code = res.status === 200 ? 200 : 0
+    msg = res.data?.msg || errorCode['default']
+  }
+
   // console.log(code);
-  // 获取错误信息
-  const msg = errorCode[code] || res.data.msg || errorCode['default']
   // 二进制数据则直接返回
   if (res.request.responseType === 'blob' || res.request.responseType === 'arraybuffer') {
     return res.data
@@ -74,9 +94,10 @@ service.interceptors.response.use(res => {
   } else if (code === 601) {
     ElMessage({ message: msg, type: 'warning' })
     return Promise.reject(res)
-  } else if (code !== 200) {
+  } else if (code !== 200 && code !== 0) {
+    // 只有当 code 不是 200（成功）也不是 0（无code字段的默认成功）时才报错
     ElNotification.error({ title: msg })
-    return Promise.reject('error')
+    return Promise.reject(res)
   } else {
     return Promise.resolve(res.data)
   }
