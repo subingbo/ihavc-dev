@@ -54,5 +54,4 @@ nbdist/
 !*/build/*.xml
 ihavc/src/main/resources/application*.yml
 #ihavc/src/main/resources
-
 /application-localhost.yml
