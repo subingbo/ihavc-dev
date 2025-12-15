@@ -1,5 +1,8 @@
 package com.ruoyi.system.controller;
 
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.system.domain.LiveRecording;
 import com.ruoyi.system.domain.LiveRoom;
 import com.ruoyi.system.mapper.LiveRoomMapper;
@@ -13,10 +16,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static com.ruoyi.common.core.domain.AjaxResult.error;
+import static com.ruoyi.common.core.domain.AjaxResult.success;
+
 @RestController
 @RequestMapping("/api/live")
 @Slf4j
-public class LiveController {
+public class LiveController extends BaseController {
 
     @Autowired
     private LiveStreamService liveStreamService;
@@ -31,13 +37,13 @@ public class LiveController {
      * 创建直播间
      */
     @PostMapping("/room")
-    public ResponseEntity<LiveRoom> createLiveRoom(@RequestBody LiveRoom liveRoom) {
+    public AjaxResult createLiveRoom(@RequestBody LiveRoom liveRoom) {
         try {
             LiveRoom createdRoom = liveStreamService.createLiveRoom(liveRoom);
-            return ResponseEntity.ok(createdRoom);
+            return success(createdRoom);
         } catch (Exception e) {
             log.error("创建直播间异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return error("创建直播间异常");
         }
     }
 
@@ -45,16 +51,16 @@ public class LiveController {
      * 获取直播间的详情
      */
     @GetMapping("/room/{roomId}")
-    public ResponseEntity<LiveRoom> getLiveRoom(@PathVariable Long roomId) {
+    public AjaxResult getLiveRoom(@PathVariable Long roomId) {
         try {
             LiveRoom liveRoom = liveRoomMapper.selectLiveRoomById(roomId);
             if (liveRoom == null) {
-                return ResponseEntity.notFound().build();
+                return error("没找到");
             }
-            return ResponseEntity.ok(liveRoom);
+            return success(liveRoom);
         } catch (Exception e) {
             log.error("获取直播间详情异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return error("获取直播间详情异常");
         }
     }
 
@@ -62,15 +68,15 @@ public class LiveController {
      * 开始直播
      */
     @PostMapping("/room/{roomId}/start")
-    public ResponseEntity<LiveRoom> startLiveStream(@PathVariable Long roomId) {
+    public AjaxResult startLiveStream(@PathVariable Long roomId) {
         try {
             LiveRoom liveRoom = liveStreamService.startLiveStream(roomId);
-            return ResponseEntity.ok(liveRoom);
+            return success(liveRoom);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return error("Bad Request");
         } catch (Exception e) {
             log.error("开始直播异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return error("开始直播异常");
         }
     }
 
@@ -78,15 +84,15 @@ public class LiveController {
      * 结束直播
      */
     @PostMapping("/room/{roomId}/end")
-    public ResponseEntity<LiveRoom> endLiveStream(@PathVariable Long roomId) {
+    public AjaxResult endLiveStream(@PathVariable Long roomId) {
         try {
             LiveRoom liveRoom = liveStreamService.endLiveStream(roomId);
-            return ResponseEntity.ok(liveRoom);
+            return success(liveRoom);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return error("Bad Request");
         } catch (Exception e) {
             log.error("结束直播异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return error("结束直播异常");
         }
     }
 
@@ -94,15 +100,18 @@ public class LiveController {
      * 获取活跃直播间列表
      */
     @GetMapping("/rooms/active")
-    public ResponseEntity<List<LiveRoom>> getActiveLiveRooms(
+    public TableDataInfo getActiveLiveRooms(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
         try {
             List<LiveRoom> rooms = liveStreamService.getActiveLiveRooms(page, size);
-            return ResponseEntity.ok(rooms);
+            return getDataTable(rooms);
         } catch (Exception e) {
             log.error("获取活跃直播间列表异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            TableDataInfo tableDataInfo = new TableDataInfo();
+            tableDataInfo.setCode(500);
+            tableDataInfo.setMsg("获取活跃直播间列表异常");
+            return  tableDataInfo;
         }
     }
 
@@ -110,14 +119,17 @@ public class LiveController {
      * 获取热门直播间
      */
     @GetMapping("/rooms/hot")
-    public ResponseEntity<List<LiveRoom>> getHotLiveRooms(
+    public TableDataInfo getHotLiveRooms(
             @RequestParam(defaultValue = "10") int limit) {
         try {
             List<LiveRoom> rooms = liveStreamService.getHotLiveRooms(limit);
-            return ResponseEntity.ok(rooms);
+            return getDataTable(rooms);
         } catch (Exception e) {
             log.error("获取热门直播间异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            TableDataInfo tableDataInfo = new TableDataInfo();
+            tableDataInfo.setCode(500);
+            tableDataInfo.setMsg("获取热门直播间异常");
+            return tableDataInfo;
         }
     }
 
@@ -125,13 +137,13 @@ public class LiveController {
      * 增加观看人数
      */
     @PostMapping("/room/{roomId}/view")
-    public ResponseEntity<Void> incrementViewCount(@PathVariable Long roomId) {
+    public AjaxResult incrementViewCount(@PathVariable Long roomId) {
         try {
             liveStreamService.incrementViewCount(roomId);
-            return ResponseEntity.ok().build();
+            return success();
         } catch (Exception e) {
             log.error("增加观看人数异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return error("增加观看人数异常");
         }
     }
 
@@ -139,15 +151,15 @@ public class LiveController {
      * 开始录制直播
      */
     @PostMapping("/room/{roomId}/record/start")
-    public ResponseEntity<LiveRecording> startRecording(@PathVariable Long roomId) {
+    public AjaxResult startRecording(@PathVariable Long roomId) {
         try {
             LiveRecording recording = recordingService.startRecording(roomId);
-            return ResponseEntity.ok(recording);
+            return success(recording);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return error("Bad Request");
         } catch (Exception e) {
             log.error("开始录制直播异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return error("开始录制直播异常");
         }
     }
 
@@ -155,15 +167,15 @@ public class LiveController {
      * 停止录制直播
      */
     @PostMapping("/record/{recordingId}/stop")
-    public ResponseEntity<LiveRecording> stopRecording(@PathVariable Long recordingId) {
+    public AjaxResult stopRecording(@PathVariable Long recordingId) {
         try {
             LiveRecording recording = recordingService.stopRecording(recordingId);
-            return ResponseEntity.ok(recording);
+            return success(recording);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return error("Bad Request");
         } catch (Exception e) {
             log.error("停止录制直播异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return error("停止录制直播异常");
         }
     }
 
@@ -171,16 +183,19 @@ public class LiveController {
      * 获取直播回放列表
      */
     @GetMapping("/room/{roomId}/recordings")
-    public ResponseEntity<List<LiveRecording>> getRecordings(
+    public TableDataInfo getRecordings(
             @PathVariable Long roomId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
         try {
             List<LiveRecording> recordings = recordingService.getRecordings(roomId, page, size);
-            return ResponseEntity.ok(recordings);
+            return getDataTable(recordings);
         } catch (Exception e) {
             log.error("获取直播回放列表异常", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            TableDataInfo tableDataInfo = new TableDataInfo();
+            tableDataInfo.setCode(500);
+            tableDataInfo.setMsg("获取直播回放列表异常");
+            return tableDataInfo;
         }
     }
 }
