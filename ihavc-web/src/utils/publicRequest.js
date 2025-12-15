@@ -56,6 +56,16 @@ service.interceptors.response.use(res => {
   // 未设置状态码则默认成功状态
   // console.log(res);
 
+  // 检查是否是直接的数组数据（开放接口）
+  if (Array.isArray(res.data)) {
+    // console.log('开放接口返回数组数据，直接返回')
+    return Promise.resolve(res.data)
+  }
+
+  // console.log('原始响应:', res)
+  // console.log('响应数据:', res.data)
+  // console.log('响应code:', res.data?.code)
+
   const code = res.data.code || 0
   // console.log(code);
   // 获取错误信息
@@ -76,7 +86,7 @@ service.interceptors.response.use(res => {
     return Promise.reject(res)
   } else if (code !== 200) {
     ElNotification.error({ title: msg })
-    return Promise.reject('error')
+    return Promise.reject(res)
   } else {
     return Promise.resolve(res.data)
   }

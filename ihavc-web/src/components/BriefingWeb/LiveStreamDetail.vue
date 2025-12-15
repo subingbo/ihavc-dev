@@ -343,6 +343,7 @@ const fetchLiveRoomDetail = async () => {
   if (!roomId.value) {
     error.value = '无效的直播间ID'
     loading.value = false
+    // console.log("找不到直播ID"+roomId.value)
     return
   }
 
@@ -350,6 +351,8 @@ const fetchLiveRoomDetail = async () => {
     loading.value = true
     error.value = null
 
+    console.log("id:->", roomId.value);
+    
     const response = await getLiveRoomDetail(roomId.value)
 
     // 将后端数据映射到前端期望的格式
@@ -385,6 +388,7 @@ const fetchLiveRoomDetail = async () => {
 
   } catch (err) {
     console.error('获取直播间详情失败:', err)
+    console.log('错误信息:', err)
     error.value = '加载直播间详情失败，请稍后重试'
     streamData.value = null
     currentSession.value = null

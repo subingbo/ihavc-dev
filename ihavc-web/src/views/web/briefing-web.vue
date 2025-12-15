@@ -221,22 +221,28 @@ const fetchActiveLiveRooms = async () => {
       size: pageSize.value
     })
 
+    // 检查响应数据格式
+    if (!response || !Array.isArray(response)) {
+      console.error('返回数据格式错误:', response)
+      throw new Error('返回数据格式错误')
+    }
+
     // 将后端数据映射到前端期望的格式
     const mappedData = response.map(room => ({
       id: room.id,
       institution: room.universityName || '未知院校',
-      title: room.title,
-      logo: room.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      title: room.title || '暂无标题',
+      logo: room.coverUrl,
       location: '', // 后端暂无地区信息，需要后续补充
       nature: '未知', // 后端暂无办学性质信息，需要后续补充
       category: '综合', // 默认值
       level: '未知', // 后端暂无办学层次信息，需要后续补充
       tags: [], // 后端暂无标签信息
       department: '', // 后端暂无部委信息
-      description: room.title,
+      description: room.title || '暂无描述',
       liveSessions: [{
         sessionId: room.id,
-        title: room.title,
+        title: room.title || '暂无标题',
         time: room.startTime || '', // 使用开播时间
         status: room.status === 1 ? '直播中' : room.status === 0 ? '即将开始' : '回放',
         viewers: room.viewCount || 0,
@@ -469,6 +475,7 @@ const handleSearch = () => {
 // 点击直播卡片跳转
 const goToLiveDetail = (liveID) => {
     // 找到该高校的第一个直播场次
+    console.log("跳转院校直播详情"+liveID)
     const institution = allStreamsData.value.find(stream => stream.id === liveID)
     if (institution && institution.liveSessions && institution.liveSessions.length > 0) {
         // 跳转到第一个场次的详情页，使用 institutionId_sessionId 格式
@@ -492,8 +499,15 @@ const goToLiveDetail = (liveID) => {
 
 // 处理校徽加载错误
 const handleLogoError = (event) => {
-    // 设置默认校徽图片
-    event.target.src = 'https://static-data.gaokao.cn/upload/logo/default.jpg'
+    // 防止无限循环：如果已经是默认图片，就不再设置
+    if (event.target.src.includes('default.jpg')) {
+        // 如果默认图片也加载失败，设置一个更简单的处理
+        event.target.style.display = 'none'
+        // 可以选择显示一个默认的图标或文字
+        return
+    }
+    // 设置一个能正常访问的默认图片，或者使用本地图片
+    event.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNmMGYwZjAiLz4KPHN2ZyB4PSIxMCIgeT0iMTAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjOTk5Ij4KPHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTMwbTAgMTRjLTIuNzYgMC01IDIuMjQtNSA1aDEwYzAtMi43Ni0yLjI0LTUtNS01eiIvPgo8L3N2Zz4KPC9zdmc+'
 }
 
 // 分页处理函数
