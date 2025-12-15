@@ -23,7 +23,8 @@ export function getHotLiveRooms(query) {
 export function getLiveRoomDetail(roomId) {
   return request({
     url: `/api/live/room/${roomId}`,
-    method: 'get'
+    method: 'get',
+    headers: { isToken: false }
   })
 }
 
