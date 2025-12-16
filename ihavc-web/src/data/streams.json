@@ -15,28 +15,32 @@
           "title": "北大2025年招生政策全面解读",
           "time": "2025-06-25 19:00-20:30",
           "status": "直播中",
-          "viewers": "5.2万"
+          "viewers": "5.2万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         },
         {
           "sessionId": 12,
           "title": "元培学院人才培养模式介绍",
           "time": "2025-06-26 15:00-16:30",
           "status": "即将开始",
-          "viewers": "0"
+          "viewers": "0",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         },
         {
           "sessionId": 13,
           "title": "光华管理学院专业优势分析",
           "time": "2025-06-24 14:00-15:30",
           "status": "回放",
-          "viewers": "3.8万"
+          "viewers": "3.8万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         },
         {
           "sessionId": 14,
           "title": "信息科学技术学科前沿动态",
           "time": "2025-06-27 16:00-17:30",
           "status": "即将开始",
-          "viewers": "0"
+          "viewers": "0",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         }
       ]
     },
@@ -55,21 +59,24 @@
           "title": "2025年招生政策解读",
           "time": "2025-06-25 20:15-21:15",
           "status": "直播中",
-          "viewers": "2.3万"
+          "viewers": "2.3万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         },
         {
           "sessionId": 2,
           "title": "专业特色介绍",
           "time": "2025-06-26 19:00-20:00",
           "status": "即将开始",
-          "viewers": "0"
+          "viewers": "0",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         },
         {
           "sessionId": 3,
           "title": "就业前景分析",
           "time": "2025-06-24 15:00-16:00",
           "status": "回放",
-          "viewers": "1.8万"
+          "viewers": "1.8万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         }
       ]
     },
@@ -88,14 +95,16 @@
           "title": "理工科专业介绍",
           "time": "2025-06-25 18:00-19:30",
           "status": "直播中",
-          "viewers": "3.5万"
+          "viewers": "3.5万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         },
         {
           "sessionId": 5,
           "title": "医学部招生说明",
           "time": "2025-06-26 14:00-15:30",
           "status": "即将开始",
-          "viewers": "0"
+          "viewers": "0",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         }
       ]
     },
@@ -114,7 +123,8 @@
           "title": "工科优势专业解读",
           "time": "2025-06-25 16:00-17:30",
           "status": "直播中",
-          "viewers": "2.8万"
+          "viewers": "2.8万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         }
       ]
     },
@@ -133,14 +143,16 @@
           "title": "国际化办学特色",
           "time": "2025-06-24 19:00-20:30",
           "status": "回放",
-          "viewers": "1.2万"
+          "viewers": "1.2万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         },
         {
           "sessionId": 8,
           "title": "华侨华人研究",
           "time": "2025-06-26 10:00-11:30",
           "status": "即将开始",
-          "viewers": "0"
+          "viewers": "0",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         }
       ]
     },
@@ -159,7 +171,8 @@
           "title": "师范类专业介绍",
           "time": "2025-06-25 15:00-16:30",
           "status": "直播中",
-          "viewers": "2.1万"
+          "viewers": "2.1万",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         }
       ]
     },
@@ -178,7 +191,8 @@
           "title": "创新创业教育特色",
           "time": "2025-06-26 16:00-17:30",
           "status": "即将开始",
-          "viewers": "0"
+          "viewers": "0",
+          "streamUrl": "http://localhost:1145/live/test.m3u8"
         }
       ]
     }
