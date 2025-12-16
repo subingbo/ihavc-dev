@@ -351,15 +351,15 @@ const fetchLiveRoomDetail = async () => {
     loading.value = true
     error.value = null
 
-    console.log("准备调用API，roomId:", roomId.value);
+    // console.log("准备调用API，roomId:", roomId.value);
 
     const response = await getLiveRoomDetail(roomId.value)
 
-    console.log('API调用成功，响应:', response)
+    // console.log('API调用成功，响应:', response)
 
     // 简化数据处理逻辑
     const data = response.data || response
-    console.log('提取的业务数据:', data)
+    // console.log('提取的业务数据:', data)
 
     if (!data || data.id === undefined) {
       throw new Error('响应数据格式不正确或缺少必要字段')
@@ -449,17 +449,17 @@ const isMyLivestream = () => {
   if (!streamData.value) return false
 
   // 调试信息
-  console.log('=== 管理权限调试信息 ===')
-  console.log('当前直播机构:', streamData.value.institution)
-  console.log('用户登录状态:', mockUserStore.isLoggedIn)
-  console.log('用户类型:', mockUserStore.userType)
-  console.log('是否高校相关用户:', mockUserStore.isUniversityRelated)
-  console.log('高校信息:', mockUserStore.universityInfo)
-  console.log('学院信息:', mockUserStore.collegeInfo)
+  // console.log('=== 管理权限调试信息 ===')
+  // console.log('当前直播机构:', streamData.value.institution)
+  // console.log('用户登录状态:', mockUserStore.isLoggedIn)
+  // console.log('用户类型:', mockUserStore.userType)
+  // console.log('是否高校相关用户:', mockUserStore.isUniversityRelated)
+  // console.log('高校信息:', mockUserStore.universityInfo)
+  // console.log('学院信息:', mockUserStore.collegeInfo)
 
   // 检查用户是否已登录且是高校相关用户
   if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
-    console.log('❌ 用户未登录或不是高校相关用户')
+    // console.log('❌ 用户未登录或不是高校相关用户')
     return false
   }
 
@@ -472,9 +472,9 @@ const isMyLivestream = () => {
 
     if (universityName) {
       const isMatch = streamData.value.institution === universityName
-      console.log('高校匹配结果:', streamData.value.institution, '===', universityName, '?', isMatch)
+      // console.log('高校匹配结果:', streamData.value.institution, '===', universityName, '?', isMatch)
       if (isMatch) {
-        console.log('✅ 高校用户可以管理该直播间')
+        // console.log('✅ 高校用户可以管理该直播间')
         return true
       }
     }
@@ -488,15 +488,15 @@ const isMyLivestream = () => {
 
     if (collegeName) {
       const isMatch = streamData.value.institution === collegeName
-      console.log('学院匹配结果:', streamData.value.institution, '===', collegeName, '?', isMatch)
+      // console.log('学院匹配结果:', streamData.value.institution, '===', collegeName, '?', isMatch)
       if (isMatch) {
-        console.log('✅ 学院用户可以管理该直播间')
+        // console.log('✅ 学院用户可以管理该直播间')
         return true
       }
     }
   }
 
-  console.log('❌ 权限检查失败，无法管理该直播间')
+  // console.log('❌ 权限检查失败，无法管理该直播间')
   return false
 }
 
@@ -607,7 +607,7 @@ const goToRelatedStream = (relatedStream) => {
 
 // 处理相关推荐直播卡片点击事件
 const handleRelatedStreamClick = (stream) => {
-  console.log('点击相关推荐直播:', stream.title)
+  // console.log('点击相关推荐直播:', stream.title)
   // 跳转到对应直播详情页
   router.push({
     name: 'LiveStreamDetail',
@@ -641,7 +641,7 @@ const sendDanmaku = () => {
     }
   })
 
-  console.log('发送弹幕:', text)
+  // console.log('发送弹幕:', text)
 }
 
 // 格式化时间
@@ -727,10 +727,10 @@ const loadStreamData = () => {
       ? `${institutionData.institution} - ${targetSession?.title || '直播间'}`
       : institutionData.institution + '直播间'
 
-    console.log('已加载直播数据:', pageTitle)
-    console.log('当前场次:', targetSession ? targetSession.title : '无场次')
+    // console.log('已加载直播数据:', pageTitle)
+    // console.log('当前场次:', targetSession ? targetSession.title : '无场次')
   } else {
-    console.error('未找到对应的直播数据，ID:', institutionId.value)
+    // console.error('未找到对应的直播数据，ID:', institutionId.value)
     // 可以跳转到404页面或返回列表页
     router.push('/briefing-web')
   }
@@ -739,7 +739,7 @@ const loadStreamData = () => {
 // 监听路由参数变化
 watch(roomId, (newRoomId) => {
   if (newRoomId) {
-    console.log('路由参数变化，重新加载数据:', newRoomId)
+    // console.log('路由参数变化，重新加载数据:', newRoomId)
     fetchLiveRoomDetail()
   }
 }, { immediate: true })
@@ -757,6 +757,7 @@ const handleFullscreenChange = () => {
 }
 
 onMounted(() => {
+  // console.log('liveStream 组件已挂载')
   // 添加全屏变化监听器
   document.addEventListener('fullscreenchange', handleFullscreenChange)
   document.addEventListener('webkitfullscreenchange', handleFullscreenChange)

@@ -135,10 +135,13 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Loading } from '@element-plus/icons-vue'
-import router from '../../router'
+// import router from '../../router' bug源头，使用了index.js生成了全局Router实例
+import { useRoute, useRouter } from 'vue-router'
 import UniversityFilterSection from '../../components/Common/UniversityFilterSection.vue'
 import useMockUserStore from '@/store/modules/user-mock'
 import { getActiveLiveRooms } from '@/api/public/live'
+
+const router = useRouter() // 正确调用
 
 // 顶部Tab数据
 const topTabs = ref([
@@ -221,14 +224,8 @@ const fetchActiveLiveRooms = async () => {
       size: pageSize.value
     })
 
-    // 检查响应数据格式
-    if (!response || !Array.isArray(response)) {
-      console.error('返回数据格式错误:', response)
-      throw new Error('返回数据格式错误')
-    }
-
     // 将后端数据映射到前端期望的格式
-    const mappedData = response.map(room => ({
+    const mappedData = response.rows.map(room => ({
       id: room.id,
       institution: room.universityName || '未知院校',
       title: room.title || '暂无标题',
@@ -456,16 +453,6 @@ const isMyLivestream = (stream) => {
 }
 
 
-// 跳转到直播管理页面
-const goToLivestreamManage = () => {
-    router.push({
-        name: 'UniversityProfile',
-        query: { activeMenu: 'livestream' }
-    }).catch(err => {
-        console.error('跳转失败:', err)
-    })
-}
-
 const handleSearch = () => {
     console.log('搜索关键词:', searchQuery.value)
     // 执行搜索逻辑
@@ -475,7 +462,6 @@ const handleSearch = () => {
 // 点击直播卡片跳转
 const goToLiveDetail = (liveID) => {
     // 找到该高校的第一个直播场次
-    console.log("跳转院校直播详情"+liveID)
     const institution = allStreamsData.value.find(stream => stream.id === liveID)
     if (institution && institution.liveSessions && institution.liveSessions.length > 0) {
         // 跳转到第一个场次的详情页，使用 institutionId_sessionId 格式
@@ -486,6 +472,7 @@ const goToLiveDetail = (liveID) => {
                 id: `${liveID}_${firstSession.sessionId}`
             }
         })
+    // console.log("跳转院校直播详情"+liveID)
     } else {
         // 如果没有场次，跳转到高校详情页
         router.push({
@@ -524,7 +511,7 @@ const handleCurrentChange = (val) => {
 
 // 生命周期
 onMounted(() => {
-    console.log('BriefingWeb 组件已挂载')
+    // console.log('BriefingWeb 组件已挂载')
     fetchActiveLiveRooms()
 })
 </script>
