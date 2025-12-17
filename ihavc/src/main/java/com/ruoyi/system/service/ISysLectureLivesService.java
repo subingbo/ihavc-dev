@@ -1,0 +1,69 @@
+package com.ruoyi.system.service;
+
+import java.util.List;
+import com.ruoyi.system.domain.SysLectureLives;
+import com.ruoyi.system.domain.vo.SysLectureLiveVo;
+
+/**
+ * 查询中学宣讲会的直播间Service接口
+ * 
+ * @author ruoyi
+ * @date 2025-12-17
+ */
+public interface ISysLectureLivesService 
+{
+    /**
+     * 查询查询中学宣讲会的直播间
+     * 
+     * @param id 查询中学宣讲会的直播间主键
+     * @return 查询中学宣讲会的直播间
+     */
+    public SysLectureLiveVo selectSysLectureLivesById(Long id);
+
+    /**
+     * 查询查询中学宣讲会的直播间列表
+     * 
+     * @param sysLectureLives 查询中学宣讲会的直播间
+     * @return 查询中学宣讲会的直播间集合
+     */
+    public List<SysLectureLives> selectSysLectureLivesList(SysLectureLives sysLectureLives);
+
+    /**
+     * 新增查询中学宣讲会的直播间
+     * 
+     * @param sysLectureLives 查询中学宣讲会的直播间
+     * @return 结果
+     */
+    public int insertSysLectureLives(SysLectureLives sysLectureLives);
+
+    /**
+     * 修改查询中学宣讲会的直播间
+     * 
+     * @param sysLectureLives 查询中学宣讲会的直播间
+     * @return 结果
+     */
+    public int updateSysLectureLives(SysLectureLives sysLectureLives);
+
+    /**
+     * 批量删除查询中学宣讲会的直播间
+     * 
+     * @param ids 需要删除的查询中学宣讲会的直播间主键集合
+     * @return 结果
+     */
+    public int deleteSysLectureLivesByIds(Long[] ids);
+
+    /**
+     * 删除查询中学宣讲会的直播间信息
+     * 
+     * @param id 查询中学宣讲会的直播间主键
+     * @return 结果
+     */
+    public int deleteSysLectureLivesById(Long id);
+
+    /**
+     * 根据id查询中学宣讲会下的所有院校直播间
+     * @param MidshcoolId
+     * @return
+     */
+    public List<SysLectureLives> selectSysLectureLivesByMidshcoolId(Long MidshcoolId);
+}
