@@ -2,7 +2,7 @@
   <div class="filter-section">
     <!-- 搜索框 -->
     <div v-if="showSearch" class="filter-item">
-      <span class="filter-label">{{ isBriefingPage ? '直播搜索:' : '开放日搜索:' }}</span>
+      <span class="filter-label f-search">{{ isBriefingPage ? '直播搜索:' : '开放日搜索:' }}</span>
       <div class="search-container">
         <el-input
           :model-value="modelValue.searchKeyword"
@@ -459,7 +459,7 @@ const handleSearch = () => {
 
 .filter-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .filter-label {
@@ -468,6 +468,10 @@ const handleSearch = () => {
   flex-shrink: 0;
   font-weight: 600;
 }
+
+/* .filter-label.f-search {
+  text-align: center;
+} */
 
 .filter-options {
   display: flex;
