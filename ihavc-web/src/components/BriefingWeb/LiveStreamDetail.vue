@@ -1,8 +1,25 @@
 <template>
   <div class="live-stream-detail">
     <!-- 数据加载状态 -->
-    <div v-if="!streamData" class="loading-container">
-      <div class="loading-message">正在加载直播数据...</div>
+    <div v-if="loading" class="loading-container">
+      <div class="loading-spinner">
+        <el-icon class="loading-icon"><Loading /></el-icon>
+        <div class="loading-message">正在加载直播数据...</div>
+      </div>
+    </div>
+
+    <!-- 错误状态 -->
+    <div v-else-if="error" class="error-container">
+      <div class="error-content">
+        <div class="error-icon">❌</div>
+        <div class="error-message">{{ error }}</div>
+        <el-button type="primary" @click="fetchLiveRoomDetail" class="retry-btn">
+          重新加载
+        </el-button>
+        <el-button @click="router.push('/briefing-web')" class="back-btn">
+          返回直播列表
+        </el-button>
+      </div>
     </div>
 
     <!-- 主要内容 -->
@@ -169,29 +186,36 @@
                 </el-icon>
               </button>
             </div>
-            <!-- 直播播放器 -->
-            <div class="video-player-wrapper">
+            <!-- 实际播放器组件 -->
+            <div class="video-player-container">
               <video
                 ref="videoPlayer"
-                :src="currentStreamUrl"
+                class="live-video-player"
                 controls
                 autoplay
                 muted
-                class="live-video-player"
+                playsinline
+                :src="currentStreamUrl"
                 @error="handleVideoError"
                 @loadstart="handleVideoLoadStart"
                 @canplay="handleVideoCanPlay"
+                @waiting="handleVideoWaiting"
+                @playing="handleVideoPlaying"
               >
                 您的浏览器不支持视频播放
               </video>
-              <div v-if="isLoading" class="video-loading">
-                <div class="loading-spinner"></div>
-                <span>正在连接直播流...</span>
+              <div v-if="isVideoLoading" class="video-loading-overlay">
+                <div class="loading-spinner">
+                  <el-icon class="loading-icon"><Loading /></el-icon>
+                  <div class="loading-text">正在加载直播流...</div>
+                </div>
               </div>
-              <div v-if="hasError" class="video-error">
-                <div class="error-icon">⚠️</div>
-                <span>{{ errorMessage }}</span>
-                <button class="retry-btn" @click="retryPlay">重试</button>
+              <div v-if="videoError" class="video-error-overlay">
+                <div class="error-content">
+                  <div class="error-icon">❌</div>
+                  <div class="error-message">{{ videoError }}</div>
+                  <button class="retry-btn" @click="retryPlayback">重新连接</button>
+                </div>
               </div>
             </div>
           </div>
@@ -300,40 +324,30 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { FullScreen, Aim, Clock, View } from '@element-plus/icons-vue'
+import { FullScreen, Aim, Clock, View, Loading } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
-import streamsData from '../../data/streams.json'
 import useMockUserStore from '@/store/modules/user-mock'
+import { getLiveRoomDetail } from '@/api/public/live'
 import Hls from 'hls.js'
 
 const route = useRoute()
 const router = useRouter()
 const mockUserStore = useMockUserStore()
 
-// 从路由参数获取直播信息
-const routeParam = computed(() => route.params.id.toString())
+// 加载状态
+const loading = ref(true)
+const error = ref(null)
 
-// 解析参数：如果是 "institutionId_sessionId" 格式，则为场次详情页；否则为高校详情页
-const parseRouteParam = (param) => {
-  const parts = param.split('_')
-  if (parts.length === 2 && !isNaN(parseInt(parts[0])) && !isNaN(parseInt(parts[1]))) {
-    return {
-      institutionId: parseInt(parts[0]),
-      sessionId: parseInt(parts[1]),
-      isSessionDetail: true
-    }
+// 从路由参数获取直播间ID
+const roomId = computed(() => {
+  const id = route.params.id
+  // 如果是 "institutionId_sessionId" 格式，取sessionId作为roomId
+  if (typeof id === 'string' && id.includes('_')) {
+    const parts = id.split('_')
+    return parseInt(parts[1]) || parseInt(parts[0])
   }
-  return {
-    institutionId: parseInt(param),
-    sessionId: null,
-    isSessionDetail: false
-  }
-}
-
-const parsedParams = computed(() => parseRouteParam(routeParam.value))
-const institutionId = computed(() => parsedParams.value.institutionId)
-const sessionId = computed(() => parsedParams.value.sessionId)
-const isSessionDetail = computed(() => parsedParams.value.isSessionDetail)
+  return parseInt(id)
+})
 
 // 状态管理
 const isFollowing = ref(false)
@@ -344,115 +358,96 @@ const danmakuText = ref('')
 const danmakuList = ref([])
 const danmakuContainer = ref(null)
 
-// 从JSON文件加载直播数据
-const allStreamsData = ref(streamsData.streams)
-
-// 直播数据（将通过loadStreamData函数动态加载）
+// 直播数据（将通过API动态加载）
 const streamData = ref(null)
 
 // 当前直播的场次信息
 const currentSession = ref(null)
 
-// 播放器相关数据
+// 视频播放相关状态
 const videoPlayer = ref(null)
-const isLoading = ref(false)
-const hasError = ref(false)
-const errorMessage = ref('')
+const isVideoPlaying = ref(false)
+const videoError = ref(null)
+const isVideoLoading = ref(false)
 const hls = ref(null)
 
-// 当前直播流URL
-const currentStreamUrl = computed(() => {
-  if (!currentSession.value || !currentSession.value.streamUrl) {
-    return ''
-  }
-  
-  const streamUrl = currentSession.value.streamUrl
-  console.log('当前直播流URL:', streamUrl)
-  
-  return streamUrl
-})
+// 直播流URL - 使用指定的URL
+const currentStreamUrl = ref('http://localhost:1145/live/test.m3u8')
 
-// 初始化HLS播放器
-const initHlsPlayer = () => {
-  if (!videoPlayer.value || !currentStreamUrl.value) return
-  
-  // 清理之前的HLS实例
-  if (hls.value) {
-    hls.value.destroy()
-    hls.value = null
+// 获取直播间详情数据
+const fetchLiveRoomDetail = async () => {
+  if (!roomId.value) {
+    error.value = '无效的直播间ID'
+    loading.value = false
+    // console.log("找不到直播ID"+roomId.value)
+    return
   }
-  
-  const video = videoPlayer.value
-  
-  if (Hls.isSupported()) {
-    // 使用HLS.js播放HLS流
-    hls.value = new Hls({
-      enableWorker: false,
-      lowLatencyMode: true,
-      backBufferLength: 90
-    })
-    
-    hls.value.loadSource(currentStreamUrl.value)
-    hls.value.attachMedia(video)
-    
-    hls.value.on(Hls.Events.MANIFEST_PARSED, () => {
-      console.log('HLS流解析成功，开始播放')
-      video.play().catch(err => {
-        console.error('自动播放失败:', err)
-        errorMessage.value = '自动播放被阻止，请手动点击播放按钮'
-        hasError.value = true
-      })
-    })
-    
-    hls.value.on(Hls.Events.ERROR, (event, data) => {
-      console.error('HLS错误:', data)
-      if (data.fatal) {
-        switch (data.type) {
-          case Hls.ErrorTypes.NETWORK_ERROR:
-            errorMessage.value = '网络错误，无法连接到直播服务器'
-            break
-          case Hls.ErrorTypes.MEDIA_ERROR:
-            errorMessage.value = '媒体错误，直播流格式可能有问题'
-            break
-          default:
-            errorMessage.value = '直播流播放错误'
-        }
-        hasError.value = true
-        isLoading.value = false
-      }
-    })
-  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    // Safari等原生支持HLS的浏览器
-    video.src = currentStreamUrl.value
-    video.addEventListener('loadedmetadata', () => {
-      video.play().catch(err => {
-        console.error('自动播放失败:', err)
-        errorMessage.value = '自动播放被阻止，请手动点击播放按钮'
-        hasError.value = true
-      })
-    })
-  } else {
-    errorMessage.value = '您的浏览器不支持HLS直播流播放'
-    hasError.value = true
+
+  try {
+    loading.value = true
+    error.value = null
+
+    // console.log("准备调用API，roomId:", roomId.value);
+
+    const response = await getLiveRoomDetail(roomId.value)
+
+    // console.log('API调用成功，响应:', response)
+
+    // 简化数据处理逻辑
+    const data = response.data || response
+    // console.log('提取的业务数据:', data)
+
+    if (!data || data.id === undefined) {
+      throw new Error('响应数据格式不正确或缺少必要字段')
+    }
+
+    // 将后端数据映射到前端期望的格式
+    streamData.value = {
+      id: data.id,
+      institution: data.universityName || '未知院校',
+      title: data.title || '暂无标题',
+      logo: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      image: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      startTime: data.startTime || '未知时间',
+      viewers: data.viewCount || 0,
+      likes: data.likeCount || 0,
+      status: data.status === 1 ? '直播中' : data.status === 0 ? '即将开始' : '已结束',
+      description: data.title || '暂无描述',
+      hlsUrl: data.hlsUrl || '',
+      flvUrl: data.flvUrl || '',
+      universityId: data.universityId,
+      userId: data.userId
+    }
+
+    // 设置当前场次信息
+    currentSession.value = {
+      sessionId: data.id,
+      title: data.title || '暂无标题',
+      time: data.startTime || '未知时间',
+      status: streamData.value.status,
+      viewers: data.viewCount || 0,
+      duration: '',
+      url: data.hlsUrl || data.flvUrl || ''
+    }
+
+    console.log('成功获取直播间详情:', streamData.value.title)
+
+  } catch (err) {
+    console.error('获取直播间详情失败:', err)
+    console.log('错误信息:', err)
+    error.value = '加载直播间详情失败，请稍后重试'
+    streamData.value = null
+    currentSession.value = null
+  } finally {
+    loading.value = false
   }
 }
 
-// 高校所有直播场次（用于左侧边栏）
+// 简化版本的场次数据（基于单个直播间）
 const institutionSessions = computed(() => {
-  if (!streamData.value) return []
+  if (!currentSession.value) return []
 
-  // 找到同一高校的所有场次
-  const sameInstitution = allStreamsData.value.find(stream => stream.id === institutionId.value)
-  if (!sameInstitution || !sameInstitution.liveSessions) return []
-
-  return sameInstitution.liveSessions.sort((a, b) => {
-    // 按时间排序，正在直播的排在最前面
-    if (a.status === '直播中' && b.status !== '直播中') return -1
-    if (b.status === '直播中' && a.status !== '直播中') return 1
-    if (a.status === '即将开始' && b.status === '回放') return -1
-    if (b.status === '即将开始' && a.status === '回放') return 1
-    return 0
-  })
+  return [currentSession.value]
 })
 
 // 按状态分组的直播场次
@@ -478,25 +473,11 @@ const groupedSessions = computed(() => {
   return groups
 })
 
-// 相关推荐数据（动态计算）- 同一高校的其他直播场次
+// 相关推荐数据（暂时简化，因为API返回单个直播间详情）
 const relatedStreams = computed(() => {
-  if (!streamData.value || !currentSession.value) return []
-
-  return institutionSessions.value
-    .filter(session => session.sessionId !== currentSession.value.sessionId)
-    .slice(0, 6) // 最多显示6个相关直播
-    .map(session => ({
-      id: `${institutionId.value}_${session.sessionId}`, // 格式：institutionId_sessionId
-      institutionId: institutionId.value,
-      sessionId: session.sessionId,
-      title: session.title,
-      institution: streamData.value.institution,
-      image: streamData.value.image,
-      status: session.status,
-      statusText: session.status,
-      viewers: session.viewers,
-      time: session.time
-    }))
+  // 这里可以后续调用获取同院校其他直播间的接口
+  // 目前返回空数组，或者可以从当前直播间的院校信息推断
+  return []
 })
 
 // 检查当前用户是否可以管理该直播间
@@ -504,17 +485,17 @@ const isMyLivestream = () => {
   if (!streamData.value) return false
 
   // 调试信息
-  console.log('=== 管理权限调试信息 ===')
-  console.log('当前直播机构:', streamData.value.institution)
-  console.log('用户登录状态:', mockUserStore.isLoggedIn)
-  console.log('用户类型:', mockUserStore.userType)
-  console.log('是否高校相关用户:', mockUserStore.isUniversityRelated)
-  console.log('高校信息:', mockUserStore.universityInfo)
-  console.log('学院信息:', mockUserStore.collegeInfo)
+  // console.log('=== 管理权限调试信息 ===')
+  // console.log('当前直播机构:', streamData.value.institution)
+  // console.log('用户登录状态:', mockUserStore.isLoggedIn)
+  // console.log('用户类型:', mockUserStore.userType)
+  // console.log('是否高校相关用户:', mockUserStore.isUniversityRelated)
+  // console.log('高校信息:', mockUserStore.universityInfo)
+  // console.log('学院信息:', mockUserStore.collegeInfo)
 
   // 检查用户是否已登录且是高校相关用户
   if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
-    console.log('❌ 用户未登录或不是高校相关用户')
+    // console.log('❌ 用户未登录或不是高校相关用户')
     return false
   }
 
@@ -527,9 +508,9 @@ const isMyLivestream = () => {
 
     if (universityName) {
       const isMatch = streamData.value.institution === universityName
-      console.log('高校匹配结果:', streamData.value.institution, '===', universityName, '?', isMatch)
+      // console.log('高校匹配结果:', streamData.value.institution, '===', universityName, '?', isMatch)
       if (isMatch) {
-        console.log('✅ 高校用户可以管理该直播间')
+        // console.log('✅ 高校用户可以管理该直播间')
         return true
       }
     }
@@ -543,15 +524,15 @@ const isMyLivestream = () => {
 
     if (collegeName) {
       const isMatch = streamData.value.institution === collegeName
-      console.log('学院匹配结果:', streamData.value.institution, '===', collegeName, '?', isMatch)
+      // console.log('学院匹配结果:', streamData.value.institution, '===', collegeName, '?', isMatch)
       if (isMatch) {
-        console.log('✅ 学院用户可以管理该直播间')
+        // console.log('✅ 学院用户可以管理该直播间')
         return true
       }
     }
   }
 
-  console.log('❌ 权限检查失败，无法管理该直播间')
+  // console.log('❌ 权限检查失败，无法管理该直播间')
   return false
 }
 
@@ -662,7 +643,7 @@ const goToRelatedStream = (relatedStream) => {
 
 // 处理相关推荐直播卡片点击事件
 const handleRelatedStreamClick = (stream) => {
-  console.log('点击相关推荐直播:', stream.title)
+  // console.log('点击相关推荐直播:', stream.title)
   // 跳转到对应直播详情页
   router.push({
     name: 'LiveStreamDetail',
@@ -670,58 +651,6 @@ const handleRelatedStreamClick = (stream) => {
       id: stream.id
     }
   })
-}
-
-// 播放器相关方法
-const handleVideoLoadStart = () => {
-  isLoading.value = true
-  hasError.value = false
-  console.log('开始加载视频流...', currentStreamUrl.value)
-}
-
-const handleVideoCanPlay = () => {
-  isLoading.value = false
-  hasError.value = false
-  console.log('视频流可以播放')
-}
-
-const handleVideoError = (event) => {
-  isLoading.value = false
-  hasError.value = true
-  
-  const video = event.target
-  const error = video.error
-  
-  if (error) {
-    switch (error.code) {
-      case error.MEDIA_ERR_ABORTED:
-        errorMessage.value = '视频加载被中止'
-        break
-      case error.MEDIA_ERR_NETWORK:
-        errorMessage.value = '网络错误，请检查网络连接'
-        break
-      case error.MEDIA_ERR_DECODE:
-        errorMessage.value = '视频解码错误'
-        break
-      case error.MEDIA_ERR_SRC_NOT_SUPPORTED:
-        errorMessage.value = '视频格式不支持或文件损坏'
-        break
-      default:
-        errorMessage.value = '视频播放错误'
-    }
-  } else {
-    errorMessage.value = '无法连接到直播流，请检查直播服务器是否正常运行'
-  }
-  
-  console.error('视频播放错误:', errorMessage.value, 'URL:', currentStreamUrl.value)
-}
-
-const retryPlay = () => {
-  if (videoPlayer.value) {
-    isLoading.value = true
-    hasError.value = false
-    initHlsPlayer()
-  }
 }
 
 // 弹幕发送方法
@@ -748,7 +677,7 @@ const sendDanmaku = () => {
     }
   })
 
-  console.log('发送弹幕:', text)
+  // console.log('发送弹幕:', text)
 }
 
 // 格式化时间
@@ -834,41 +763,22 @@ const loadStreamData = () => {
       ? `${institutionData.institution} - ${targetSession?.title || '直播间'}`
       : institutionData.institution + '直播间'
 
-    console.log('已加载直播数据:', pageTitle)
-    console.log('当前场次:', targetSession ? targetSession.title : '无场次')
+    // console.log('已加载直播数据:', pageTitle)
+    // console.log('当前场次:', targetSession ? targetSession.title : '无场次')
   } else {
-    console.error('未找到对应的直播数据，ID:', institutionId.value)
+    // console.error('未找到对应的直播数据，ID:', institutionId.value)
     // 可以跳转到404页面或返回列表页
     router.push('/briefing-web')
   }
 }
 
 // 监听路由参数变化
-watch(routeParam, (newRouteParam) => {
-  if (newRouteParam) {
-    console.log('路由参数变化，重新加载数据:', newRouteParam)
-    loadStreamData()
+watch(roomId, (newRoomId) => {
+  if (newRoomId) {
+    // console.log('路由参数变化，重新加载数据:', newRoomId)
+    fetchLiveRoomDetail()
   }
 }, { immediate: true })
-
-// 监听当前场次变化
-watch(currentSession, (newSession) => {
-  if (newSession) {
-    console.log('切换到直播场次:', newSession.title)
-    // 重新初始化播放器
-    nextTick(() => {
-      initHlsPlayer()
-    })
-  }
-})
-
-// 监听播放器元素变化
-watch(videoPlayer, (newPlayer) => {
-  if (newPlayer && currentStreamUrl.value) {
-    console.log('播放器元素已挂载，初始化HLS播放器')
-    initHlsPlayer()
-  }
-})
 
 // 监听全屏状态变化
 const handleFullscreenChange = () => {
@@ -883,11 +793,122 @@ const handleFullscreenChange = () => {
 }
 
 onMounted(() => {
+  // console.log('liveStream 组件已挂载')
   // 添加全屏变化监听器
   document.addEventListener('fullscreenchange', handleFullscreenChange)
   document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
   document.addEventListener('msfullscreenchange', handleFullscreenChange)
+  
+  // 初始化播放器
+  nextTick(() => {
+    initHlsPlayer()
+  })
 })
+
+// 初始化HLS播放器
+const initHlsPlayer = () => {
+  if (!videoPlayer.value) return
+  
+  // 检查浏览器是否原生支持HLS
+  if (videoPlayer.value.canPlayType('application/vnd.apple.mpegurl')) {
+    console.log('浏览器原生支持HLS')
+    // 使用原生HLS支持
+    videoPlayer.value.src = currentStreamUrl.value
+    return
+  }
+  
+  // 使用hls.js
+  if (Hls.isSupported()) {
+    console.log('使用hls.js播放HLS流')
+    hls.value = new Hls({
+      enableWorker: false,
+      lowLatencyMode: true,
+      backBufferLength: 90
+    })
+    
+    hls.value.loadSource(currentStreamUrl.value)
+    hls.value.attachMedia(videoPlayer.value)
+    
+    hls.value.on(Hls.Events.MANIFEST_PARSED, () => {
+      console.log('HLS流解析完成，开始播放')
+      videoPlayer.value.play().catch(err => {
+        console.error('自动播放失败:', err)
+        videoError.value = '自动播放被阻止，请手动点击播放'
+      })
+    })
+    
+    hls.value.on(Hls.Events.ERROR, (event, data) => {
+      console.error('HLS播放错误:', data)
+      if (data.fatal) {
+        switch (data.type) {
+          case Hls.ErrorTypes.NETWORK_ERROR:
+            videoError.value = '网络错误，请检查网络连接'
+            hls.value.startLoad()
+            break
+          case Hls.ErrorTypes.MEDIA_ERROR:
+            videoError.value = '媒体错误，尝试重新加载'
+            hls.value.recoverMediaError()
+            break
+          default:
+            videoError.value = '播放器错误，请刷新页面重试'
+            hls.value.destroy()
+            break
+        }
+      }
+    })
+  } else {
+    videoError.value = '您的浏览器不支持HLS视频播放'
+  }
+}
+
+// 视频播放相关方法
+const handleVideoError = (event) => {
+  console.error('视频播放错误:', event)
+  videoError.value = '视频播放失败，请检查网络连接或直播流状态'
+  isVideoPlaying.value = false
+  isVideoLoading.value = false
+}
+
+const handleVideoLoadStart = () => {
+  console.log('开始加载视频流...')
+  isVideoLoading.value = true
+  videoError.value = null
+}
+
+const handleVideoCanPlay = () => {
+  console.log('视频可以播放了')
+  isVideoPlaying.value = true
+  isVideoLoading.value = false
+  videoError.value = null
+}
+
+const handleVideoPlaying = () => {
+  console.log('视频开始播放')
+  isVideoPlaying.value = true
+  isVideoLoading.value = false
+  videoError.value = null
+}
+
+const handleVideoWaiting = () => {
+  console.log('视频缓冲中...')
+  isVideoLoading.value = true
+}
+
+const retryPlayback = () => {
+  console.log('重新尝试播放...')
+  videoError.value = null
+  isVideoLoading.value = true
+  
+  if (hls.value) {
+    hls.value.destroy()
+    hls.value = null
+  }
+  
+  // 重新初始化播放器
+  nextTick(() => {
+    initHlsPlayer()
+  })
+}
 
 // 组件卸载时清理监听器
 onUnmounted(() => {
@@ -896,10 +917,7 @@ onUnmounted(() => {
   document.removeEventListener('msfullscreenchange', handleFullscreenChange)
 })
 
-onMounted(() => {
-  console.log('直播详情页已加载，路由参数ID:', routeParam.value)
-  loadStreamData()
-})
+// onMounted 不需要再调用，因为 watch 已经设置了 immediate: true
 </script>
 
 <style scoped>
@@ -916,14 +934,90 @@ onMounted(() => {
   min-height: 50vh;
 }
 
-.loading-message {
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   background: rgba(255, 255, 255, 0.9);
-  padding: 20px 40px;
+  padding: 40px 60px;
   border-radius: 15px;
-  font-size: 16px;
-  color: #ff6d00;
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.loading-icon {
+  font-size: 40px;
+  color: #ff6d00;
+  animation: rotating 2s linear infinite;
+}
+
+@keyframes rotating {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-message {
+  font-size: 16px;
+  color: #ff6d00;
+  font-weight: 500;
+}
+
+/* 错误状态样式 */
+.error-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}
+
+.error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 40px 60px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.error-icon {
+  font-size: 48px;
+}
+
+.error-message {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.retry-btn {
+  background: linear-gradient(45deg, #ff6d00, #ff8f00);
+  border: none;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.retry-btn:hover {
+  background: linear-gradient(45deg, #e65100, #f57c00);
+}
+
+.back-btn {
+  background: transparent;
+  border: 1px solid #ddd;
+  color: #666;
+  padding: 12px 24px;
+  border-radius: 8px;
+}
+
+.back-btn:hover {
+  background: #f5f5f5;
+  color: #333;
 }
 
 #app .main-container {
@@ -1076,14 +1170,14 @@ onMounted(() => {
   transform: scale(1.05);
 }
 
-/* 播放器样式 */
-.video-player-wrapper {
+/* 视频播放器容器 */
+.video-player-container {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: #000;
+  overflow: hidden;
 }
 
 .live-video-player {
@@ -1093,66 +1187,85 @@ onMounted(() => {
   background: #000;
 }
 
-.video-loading {
+/* 视频加载状态覆盖层 */
+.video-loading-overlay {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 15px;
-  color: white;
+  justify-content: center;
   z-index: 10;
 }
 
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid rgba(255, 255, 255, 0.3);
-  border-left: 4px solid #ff6d00;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-.video-error {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.video-loading-overlay .loading-spinner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
+  color: white;
+}
+
+.video-loading-overlay .loading-icon {
+  font-size: 32px;
+  color: #ff6d00;
+  animation: rotating 2s linear infinite;
+}
+
+.video-loading-overlay .loading-text {
+  font-size: 14px;
+  color: white;
+}
+
+/* 视频错误状态覆盖层 */
+.video-error-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.video-error-overlay .error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   color: white;
   text-align: center;
-  z-index: 10;
+  max-width: 80%;
 }
 
-.error-icon {
+.video-error-overlay .error-icon {
   font-size: 48px;
-  margin-bottom: 10px;
 }
 
-.retry-btn {
+.video-error-overlay .error-message {
+  font-size: 14px;
+  color: #ff6d00;
+}
+
+.video-error-overlay .retry-btn {
   background: #ff6d00;
   border: none;
   color: white;
   padding: 10px 20px;
-  border-radius: 20px;
+  border-radius: 6px;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background 0.3s ease;
 }
 
-.retry-btn:hover {
-  background: #ff8c00;
-  transform: scale(1.05);
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.video-error-overlay .retry-btn:hover {
+  background: #e65100;
 }
 
 @keyframes pulse {
