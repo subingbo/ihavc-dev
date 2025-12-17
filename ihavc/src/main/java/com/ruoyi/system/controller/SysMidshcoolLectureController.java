@@ -69,7 +69,7 @@ public class SysMidshcoolLectureController extends BaseController
      * 获取中学在线咨询会信息详细信息
      */
     @ApiOperation("获取中学在线咨询会信息详细信息")
-    @PreAuthorize("@ss.hasPermi('system:lecture:query')")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
