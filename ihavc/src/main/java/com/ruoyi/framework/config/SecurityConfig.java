@@ -117,6 +117,7 @@ public class SecurityConfig
                     .antMatchers("/swagger-ui.html", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").permitAll()
                         .antMatchers("/api/live/**").permitAll()
                         .antMatchers("/system/lecture/list").permitAll()
+                        .antMatchers(HttpMethod.GET, "/system/lecture/{id:[0-9]+}").permitAll()
                         // 除上面外的所有请求全部需要鉴权认证
                     .anyRequest().authenticated();
             })

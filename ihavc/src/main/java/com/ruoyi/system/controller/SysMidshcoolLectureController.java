@@ -3,6 +3,8 @@ package com.ruoyi.system.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.system.domain.SysLectureLives;
+import com.ruoyi.system.service.ISysLectureLivesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,6 +40,9 @@ public class SysMidshcoolLectureController extends BaseController
     @Autowired
     private ISysMidshcoolLectureService sysMidshcoolLectureService;
 
+    @Autowired
+    private ISysLectureLivesService sysLectureLivesService;
+
     /**
      * 查询中学在线咨询会信息列表
      */
@@ -69,7 +74,7 @@ public class SysMidshcoolLectureController extends BaseController
      * 获取中学在线咨询会信息详细信息
      */
     @ApiOperation("获取中学在线咨询会信息详细信息")
-    @PreAuthorize("@ss.hasPermi('system:lecture:query')")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -175,6 +180,17 @@ public class SysMidshcoolLectureController extends BaseController
         startPage();
         List<SysMidshcoolLecture> list = sysMidshcoolLectureService.selectSysMidshcoolLectureByEndTime(endTime);
         return getDataTable(list);
+    }
+
+    /**
+     * 查询中学宣讲会下的所有院校直播间
+     */
+    @ApiOperation("查询中学宣讲会下的所有院校直播间")
+    @GetMapping("/school/{id}")
+    public TableDataInfo listSchool(@PathVariable Long id){
+        startPage();
+        List<SysLectureLives> sysLectureLives = sysLectureLivesService.selectSysLectureLivesByMidshcoolId(id);
+        return getDataTable((List<SysLectureLives>) sysLectureLives);
     }
 
 }
