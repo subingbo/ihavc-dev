@@ -800,7 +800,7 @@ onMounted(() => {
 
 .filter-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .filter-label {
@@ -1127,7 +1127,7 @@ onMounted(() => {
 }
 
 :deep(.el-input__inner) {
-  font-size: 25px;
+  /* font-size: 25px; */
   color: #333;
 }
 

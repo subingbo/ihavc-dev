@@ -125,6 +125,90 @@ aside {
   padding: 20px;
 }
 
+/* Element Plus Select 组件橙色主题全局样式 */
+.el-select .el-input__wrapper {
+  transition: all 0.3s ease !important;
+}
+
+.el-select:hover .el-input__wrapper,
+.el-select .el-input__wrapper:hover {
+  border-color: #FFB366 !important;
+  box-shadow: 0 0 0 1px #FFB366 inset !important;
+}
+
+.el-select.is-focus .el-input__wrapper {
+  border-color: #FF7800 !important;
+  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+}
+
+/* 处理点击后的蓝色边框问题 */
+.el-select.is-focused .el-input__wrapper {
+  border-color: #FF7800 !important;
+  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+}
+
+.el-select .el-input__wrapper.is-focus {
+  border-color: #FF7800 !important;
+  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+}
+
+/* 针对具体的类名 .el-select__wrapper.is-focused */
+.el-select__wrapper.is-focused {
+  border-color: #FF7800 !important;
+  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+}
+
+/* 覆盖Element Plus的默认CSS变量 */
+.el-select {
+  --el-input-focus-border-color: #FF7800 !important;
+  --el-input-hover-border-color: #FFB366 !important;
+}
+
+/* 强制覆盖所有可能的聚焦状态 */
+.el-select .el-select__wrapper.is-focused,
+.el-select.is-focused .el-select__wrapper,
+.el-select:focus .el-select__wrapper,
+.el-select:focus-within .el-select__wrapper {
+  border-color: #FF7800 !important;
+  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+}
+
+/* 下拉箭头样式 */
+.el-select .el-input__suffix,
+.el-select .el-select__caret,
+.el-select .el-icon {
+  color: #FF7800 !important;
+}
+
+.el-select:hover .el-input__suffix,
+.el-select:hover .el-select__caret,
+.el-select:hover .el-icon {
+  color: #FF6600 !important;
+}
+
+/* 下拉面板样式 - 去掉边框和阴影 */
+.el-select-dropdown {
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  margin-top: 4px !important;
+}
+
+.el-select-dropdown__item {
+  transition: all 0.2s ease !important;
+}
+
+.el-select-dropdown__item:hover {
+  background-color: #fff5f0 !important;
+  color: #FF7800 !important;
+}
+
+.el-select-dropdown__item.selected,
+.el-select-dropdown__item.is-selected {
+  background-color: #fff2e8 !important;
+  color: #FF7800 !important;
+  font-weight: 600 !important;
+}
+
 .components-container {
   margin: 30px 50px;
   position: relative;

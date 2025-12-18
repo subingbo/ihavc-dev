@@ -20,7 +20,7 @@ const useMockUserStore = defineStore(
       // 移除token，只使用Cookie存储
     },
     state: () => ({
-      token: getToken(),
+      token: '',
       id: '',
       name: '',
       nickName: '',
@@ -114,7 +114,7 @@ const useMockUserStore = defineStore(
         this.messages = [];
         this.unreadMessageCount = 0;
       },
-      
+
       // 模拟登录
       mockLogin(userInfo) {
         const username = userInfo.username.trim()
@@ -174,7 +174,7 @@ const useMockUserStore = defineStore(
 
             // 根据用户类型加载不同的消息数据
             let userMessages = []
-            
+
             switch (this.userType) {
               case USER_TYPES.UNIVERSITY:
                 if (universityMessagesData && universityMessagesData.messages) {
@@ -203,30 +203,30 @@ const useMockUserStore = defineStore(
                   userMessages = messagesData.messages
                 }
             }
-            
+
             this.messages = userMessages
             this.unreadMessageCount = this.messages.filter(msg => !msg.read).length
 
             /* 初始密码提示 */
-            if(res.isDefaultModifyPwd) {
-              ElMessageBox.confirm('您的密码还是初始密码，请修改密码！',  '安全提示', {
+            if (res.isDefaultModifyPwd) {
+              ElMessageBox.confirm('您的密码还是初始密码，请修改密码！', '安全提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
               }).then(() => {
                 router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
-              }).catch(() => {})
+              }).catch(() => { })
             }
 
             /* 过期密码提示 */
-            if(!res.isDefaultModifyPwd && res.isPasswordExpired) {
-              ElMessageBox.confirm('您的密码已过期，请尽快修改密码！',  '安全提示', {
+            if (!res.isDefaultModifyPwd && res.isPasswordExpired) {
+              ElMessageBox.confirm('您的密码已过期，请尽快修改密码！', '安全提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
               }).then(() => {
                 router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
-              }).catch(() => {})
+              }).catch(() => { })
             }
 
             resolve(res)
@@ -333,7 +333,7 @@ const useMockUserStore = defineStore(
       },
 
       // 消息管理相关actions
-      
+
       // 设置消息列表
       setMessages(messages) {
         this.messages = messages || [];
@@ -345,14 +345,14 @@ const useMockUserStore = defineStore(
         if (!this.messages) {
           this.messages = [];
         }
-        
+
         // 确保消息有唯一ID
         const newMessage = {
           id: Date.now() + Math.random(),
           ...message,
           time: message.time || new Date().toLocaleString('zh-CN')
         };
-        
+
         this.messages.unshift(newMessage); // 新消息放在最前面
         this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
       },
@@ -360,7 +360,7 @@ const useMockUserStore = defineStore(
       // 标记消息为已读
       markMessageAsRead(messageId) {
         if (!this.messages) return;
-        
+
         const message = this.messages.find(msg => msg.id === messageId);
         if (message && !message.read) {
           message.read = true;
@@ -371,7 +371,7 @@ const useMockUserStore = defineStore(
       // 标记所有消息为已读
       markAllMessagesAsRead() {
         if (!this.messages) return;
-        
+
         this.messages.forEach(msg => {
           msg.read = true;
         });
@@ -381,7 +381,7 @@ const useMockUserStore = defineStore(
       // 删除消息
       deleteMessage(messageId) {
         if (!this.messages) return;
-        
+
         this.messages = this.messages.filter(msg => msg.id !== messageId);
         this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
       },
@@ -400,10 +400,10 @@ const useMockUserStore = defineStore(
       // 回复消息
       replyToMessage(messageId, replyContent) {
         if (!this.messages) return;
-        
+
         const originalMessage = this.messages.find(msg => msg.id === messageId);
         if (!originalMessage) return;
-        
+
         // 创建回复消息
         const replyMessage = {
           id: Date.now() + Math.random(),
@@ -415,11 +415,11 @@ const useMockUserStore = defineStore(
           originalMessageId: messageId,
           replyTo: originalMessage.title
         };
-        
+
         // 将回复消息添加到消息列表
         this.messages.unshift(replyMessage);
         this.unreadMessageCount = this.messages.filter(msg => !msg.read).length;
-        
+
         return replyMessage;
       }
     }

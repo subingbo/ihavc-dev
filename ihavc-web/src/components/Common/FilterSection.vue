@@ -272,6 +272,7 @@ const clearAllFilters = () => {
   color: #666666;
   flex-shrink: 0;
   font-weight: 600;
+  margin-top: 20%;
 }
 
 .filter-options {

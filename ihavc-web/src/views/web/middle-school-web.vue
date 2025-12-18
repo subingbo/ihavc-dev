@@ -695,7 +695,7 @@ onMounted(() => {
 
 .filter-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .filter-label {
