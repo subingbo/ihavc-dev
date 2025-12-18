@@ -45,13 +45,13 @@ public class LiveRecording extends BaseEntity
     private Long duration;
 
     /** 开始时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startTime;
 
     /** 结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
     /** 状态：0录制中 1录制完成 2处理中 3可用 4删除 */
@@ -59,10 +59,12 @@ public class LiveRecording extends BaseEntity
     private Long status;
 
     /** $column.columnComment */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime createdAt;
 
     /** $column.columnComment */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime updatedAt;
 

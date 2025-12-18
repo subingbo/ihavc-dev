@@ -49,16 +49,22 @@ public class LiveStream extends BaseEntity
     private Long status;
 
     /** $column.columnComment */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime createdAt;
 
     /** $column.columnComment */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime updatedAt;
 
-    private LocalDateTime startTime;  // 开播时间
+    /** 开播时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime startTime;
 
-    private LocalDateTime endTime;    // 结束时间
+    /** 结束时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime endTime;
 
     @Override
     public String toString() {

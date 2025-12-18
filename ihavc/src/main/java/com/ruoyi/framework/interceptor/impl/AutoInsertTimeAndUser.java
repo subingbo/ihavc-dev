@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.apache.ibatis.executor.Executor;
 
 import java.lang.reflect.Field;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
@@ -92,7 +93,12 @@ public class AutoInsertTimeAndUser implements Interceptor {
                 if (SqlCommandType.INSERT.equals(sqlCommandType)) {
                     System.out.println("🕒 设置CreateTime字段值");
                     field.setAccessible(true);
-                    field.set(parameter, new Date());
+                    // 根据字段类型设置相应的时间值
+                    if (field.getType().equals(LocalDateTime.class)) {
+                        field.set(parameter, LocalDateTime.now());
+                    } else if (field.getType().equals(Date.class)) {
+                        field.set(parameter, new Date());
+                    }
                 }
             }
             if (Objects.nonNull(field.getAnnotation(CreateBy.class))) {
@@ -106,7 +112,12 @@ public class AutoInsertTimeAndUser implements Interceptor {
                 // 修改
                 if (SqlCommandType.UPDATE.equals(sqlCommandType) || SqlCommandType.INSERT.equals(sqlCommandType)) {
                     field.setAccessible(true);
-                    field.set(parameter, new Date());
+                    // 根据字段类型设置相应的时间值
+                    if (field.getType().equals(LocalDateTime.class)) {
+                        field.set(parameter, LocalDateTime.now());
+                    } else if (field.getType().equals(Date.class)) {
+                        field.set(parameter, new Date());
+                    }
                 }
             }
             if (Objects.nonNull(field.getAnnotation(UpdateBy.class))) {

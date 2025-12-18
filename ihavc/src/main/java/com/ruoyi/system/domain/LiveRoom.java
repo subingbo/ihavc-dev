@@ -78,11 +78,13 @@ public class LiveRoom extends BaseEntity
 
     /** $column.columnComment */
     @CreateTime
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime createdAt;
 
     /** $column.columnComment */
     @UpdateTime
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
     private LocalDateTime updatedAt;
 
