@@ -76,11 +76,37 @@
               </div>
               <p class="stream-description">{{ row.description }}</p>
               <!-- 负责人信息 -->
-              <div class="stream-manager" v-if="row.manager">
+              <!-- <div class="stream-manager" v-if="row.manager">
                 <div class="manager-info">
                   <el-avatar :size="20">{{ row.manager.name.charAt(0) }}</el-avatar>
                   <span class="manager-name">{{ row.manager.name }}</span>
                   <el-tag size="small" type="info">{{ row.manager.position }}</el-tag>
+                </div>
+              </div> -->
+              <!-- 主播信息 -->
+              <div class="stream-anchor" v-if="row.anchor">
+                <div class="anchor-info">
+                  <div class="anchor-name">
+                    <el-icon><User /></el-icon>
+                    <span>主播：{{ row.anchor.realName }}</span>
+                  </div>
+                  <div class="anchor-department">
+                    <el-icon><OfficeBuilding /></el-icon>
+                    <span>{{ row.anchor.department }}</span>
+                  </div>
+                  <div class="anchor-pass" v-if="row.anchor.pass">
+                    <el-icon><CollectionTag /></el-icon>
+                    <span class="pass-text">{{ row.anchor.pass }}</span>
+                    <el-button
+                      type="text"
+                      @click="copyStreamPass(row.anchor.pass)"
+                      class="copy-stream-pass-btn"
+                      size="small"
+                      title="复制通行证"
+                    >
+                      <el-icon><DocumentCopy /></el-icon>
+                    </el-button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -169,7 +195,7 @@
     <el-dialog
       v-model="showCreateDialog"
       :title="editingStream ? '编辑直播' : '创建直播'"
-      width="600px"
+      width="800px"
       @closed="resetForm"
     >
       <el-form
@@ -185,6 +211,50 @@
             maxlength="50"
             show-word-limit
           />
+        </el-form-item>
+
+        <el-form-item label="主播信息" required>
+          <div class="anchor-info-section">
+            <el-input
+              v-model="form.anchorRealName"
+              placeholder="请输入主播真实姓名"
+              clearable
+              style="margin-bottom: 12px"
+              @input="handleAnchorInfoChange"
+            />
+            <el-input
+              v-model="form.anchorDepartment"
+              placeholder="请输入主播所属单位"
+              clearable
+              style="margin-bottom: 12px"
+              @input="handleAnchorInfoChange"
+            />
+            <div class="pass-section">
+              <el-button
+                type="primary"
+                :disabled="!canGeneratePass"
+                @click="generatePass"
+                :loading="generatingPass"
+                style="margin-bottom: 12px"
+              >
+                {{ passButtonText }}
+              </el-button>
+              <div v-if="form.anchorPass" class="pass-display">
+                <div class="pass-content">
+                  <span class="pass-label">通行证：</span>
+                  <span class="pass-text">{{ form.anchorPass }}</span>
+                </div>
+                <el-button
+                  type="text"
+                  @click="copyPass"
+                  class="copy-btn"
+                  title="复制通行证"
+                >
+                  <el-icon><DocumentCopy /></el-icon>
+                </el-button>
+              </div>
+            </div>
+          </div>
         </el-form-item>
 
         <el-form-item label="直播描述" prop="description">
@@ -278,7 +348,7 @@
     <el-dialog
       v-model="showManagerSelector"
       title="选择直播负责人"
-      width="800px"
+      width="1000px"
       :close-on-click-modal="false"
     >
       <div class="manager-selector">
@@ -367,7 +437,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, VideoPlay, Edit, Delete, Calendar, User,
-  OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star
+  OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star, DocumentCopy
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -391,6 +461,8 @@ const formRef = ref()
 const managerSearchKeyword = ref('')
 const selectedManagerName = ref('')
 const loading = ref(false)
+const generatingPass = ref(false)
+const originalAnchorInfo = ref({ realName: '', department: '' })
 
 // 负责人分页相关数据
 const managerPageSize = ref(6)
@@ -449,7 +521,12 @@ const livestreams = ref([
     viewerCount: 23000,
     type: 'policy',
     coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
-    manager: { id: 1, name: '张教授', position: '招生办主任' }
+    manager: { id: 1, name: '张教授', position: '招生办主任' },
+    anchor: {
+      realName: '王小明',
+      department: '招生办公室',
+      pass: 'STREAM-WA2-6gd4f8-9JHK'
+    }
   },
   {
     id: 2,
@@ -460,7 +537,12 @@ const livestreams = ref([
     viewerCount: 0,
     type: 'major',
     coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
-    manager: { id: 2, name: '李老师', position: '宣传部部长' }
+    manager: { id: 2, name: '李老师', position: '宣传部部长' },
+    anchor: {
+      realName: '李明',
+      department: '计算机学院',
+      pass: 'STREAM-LIJ2-7h8k3m-KMNP'
+    }
   },
   {
     id: 3,
@@ -471,7 +553,12 @@ const livestreams = ref([
     viewerCount: 18000,
     type: 'campus',
     coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
-    manager: { id: 3, name: '王主任', position: '学生处处长' }
+    manager: { id: 3, name: '王主任', position: '学生处处长' },
+    anchor: {
+      realName: '赵雪',
+      department: '宣传部',
+      pass: 'STREAM-ZHX1-5l6n8o-QRST'
+    }
   }
 ])
 
@@ -495,7 +582,10 @@ const form = reactive({
   duration: 60,
   coverImage: '',
   type: '',
-  managerId: null
+  managerId: null,
+  anchorRealName: '',
+  anchorDepartment: '',
+  anchorPass: ''
 })
 
 // 表单验证规则
@@ -565,6 +655,30 @@ const paginatedManagers = computed(() => {
 
 const totalManagerPages = computed(() => {
   return Math.ceil(filteredManagers.value.length / managerPageSize.value)
+})
+
+// 主播信息相关计算属性
+const canGeneratePass = computed(() => {
+  return form.anchorRealName.trim() && form.anchorDepartment.trim()
+})
+
+const passButtonText = computed(() => {
+  if (generatingPass.value) return '生成中...'
+
+  const currentInfo = {
+    realName: form.anchorRealName.trim(),
+    department: form.anchorDepartment.trim()
+  }
+
+  const originalInfo = originalAnchorInfo.value
+
+  if (currentInfo.realName === originalInfo.realName &&
+      currentInfo.department === originalInfo.department &&
+      form.anchorPass) {
+    return '重新生成'
+  }
+
+  return '生成通行证'
 })
 
 // 方法
@@ -676,7 +790,10 @@ const editStream = (stream) => {
     duration: stream.duration || 60,
     coverImage: stream.coverImage,
     type: stream.type,
-    managerId: stream.manager?.id || null
+    managerId: stream.manager?.id || null,
+    anchorRealName: stream.anchor?.realName || '',
+    anchorDepartment: stream.anchor?.department || '',
+    anchorPass: stream.anchor?.pass || ''
   })
 
   // 设置负责人名称显示
@@ -684,6 +801,16 @@ const editStream = (stream) => {
     selectedManagerName.value = `${stream.manager.name} - ${stream.manager.position}`
   } else {
     selectedManagerName.value = ''
+  }
+
+  // 保存主播信息用于按钮状态判断
+  if (stream.anchor) {
+    originalAnchorInfo.value = {
+      realName: stream.anchor.realName || '',
+      department: stream.anchor.department || ''
+    }
+  } else {
+    originalAnchorInfo.value = { realName: '', department: '' }
   }
 
   showCreateDialog.value = true
@@ -721,6 +848,20 @@ const submitForm = async () => {
   if (!formRef.value) return
 
   try {
+    // 自定义验证主播信息
+    if (!form.anchorRealName.trim()) {
+      ElMessage.error('请输入主播真实姓名')
+      return
+    }
+    if (!form.anchorDepartment.trim()) {
+      ElMessage.error('请输入主播所属单位')
+      return
+    }
+    if (!form.anchorPass.trim()) {
+      ElMessage.error('请生成主播通行证')
+      return
+    }
+
     await formRef.value.validate()
     submitting.value = true
 
@@ -730,6 +871,13 @@ const submitForm = async () => {
     // 获取负责人信息
     const manager = form.managerId ? availableManagers.value.find(m => m.id === form.managerId) : null
 
+    // 获取主播信息
+    const anchor = form.anchorRealName ? {
+      realName: form.anchorRealName,
+      department: form.anchorDepartment,
+      pass: form.anchorPass
+    } : null
+
     if (editingStream.value) {
       // 更新直播
       const index = livestreams.value.findIndex(item => item.id === editingStream.value.id)
@@ -737,7 +885,8 @@ const submitForm = async () => {
         livestreams.value[index] = {
           ...livestreams.value[index],
           ...form,
-          manager: manager
+          manager: manager,
+          anchor: anchor
         }
       }
       ElMessage.success('直播更新成功')
@@ -749,7 +898,8 @@ const submitForm = async () => {
         status: 'upcoming',
         viewerCount: 0,
         universityId: mockUserStore.universityInfo?.universityId,
-        manager: manager
+        manager: manager,
+        anchor: anchor
       }
       livestreams.value.unshift(newStream)
       ElMessage.success('直播创建成功')
@@ -772,12 +922,115 @@ const resetForm = () => {
     duration: 60,
     coverImage: '',
     type: '',
-    managerId: null
+    managerId: null,
+    anchorRealName: '',
+    anchorDepartment: '',
+    anchorPass: ''
   })
   selectedManagerName.value = ''
   managerSearchKeyword.value = ''
+  originalAnchorInfo.value = { realName: '', department: '' }
+  generatingPass.value = false
   if (formRef.value) {
     formRef.value.resetFields()
+  }
+}
+
+// 主播信息相关方法
+const handleAnchorInfoChange = () => {
+  // 如果主播信息发生变化，且已有通行证，则清除通行证
+  if (form.anchorPass) {
+    const currentInfo = {
+      realName: form.anchorRealName.trim(),
+      department: form.anchorDepartment.trim()
+    }
+
+    if (currentInfo.realName !== originalAnchorInfo.value.realName ||
+        currentInfo.department !== originalAnchorInfo.value.department) {
+      form.anchorPass = ''
+    }
+  }
+}
+
+const generatePass = async () => {
+  if (!canGeneratePass.value) return
+
+  generatingPass.value = true
+
+  try {
+    // 模拟API调用生成通行证
+    await new Promise(resolve => setTimeout(resolve, 1500))
+
+    // 生成通行证逻辑
+    const timestamp = Date.now().toString(36)
+    const nameCode = form.anchorRealName.substring(0, 2).toUpperCase()
+    const deptCode = form.anchorDepartment.substring(0, 2).toUpperCase()
+    const randomNum = Math.random().toString(36).substring(2, 6).toUpperCase()
+
+    form.anchorPass = `STREAM-${nameCode}${deptCode}-${timestamp}-${randomNum}`
+
+    // 保存当前主播信息
+    originalAnchorInfo.value = {
+      realName: form.anchorRealName.trim(),
+      department: form.anchorDepartment.trim()
+    }
+
+    ElMessage.success('通行证生成成功')
+  } catch (error) {
+    console.error('生成通行证失败:', error)
+    ElMessage.error('生成通行证失败，请重试')
+  } finally {
+    generatingPass.value = false
+  }
+}
+
+const copyPass = async () => {
+  if (!form.anchorPass) return
+
+  try {
+    await navigator.clipboard.writeText(form.anchorPass)
+    ElMessage.success('通行证已复制到剪贴板')
+  } catch (error) {
+    // 降级方案：使用传统复制方法
+    try {
+      const textArea = document.createElement('textarea')
+      textArea.value = form.anchorPass
+      textArea.style.position = 'fixed'
+      textArea.style.opacity = '0'
+      document.body.appendChild(textArea)
+      textArea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textArea)
+      ElMessage.success('通行证已复制到剪贴板')
+    } catch (fallbackError) {
+      console.error('复制失败:', fallbackError)
+      ElMessage.error('复制失败，请手动复制')
+    }
+  }
+}
+
+const copyStreamPass = async (pass) => {
+  if (!pass) return
+
+  try {
+    await navigator.clipboard.writeText(pass)
+    ElMessage.success('通行证已复制到剪贴板')
+  } catch (error) {
+    // 降级方案：使用传统复制方法
+    try {
+      const textArea = document.createElement('textarea')
+      textArea.value = pass
+      textArea.style.position = 'fixed'
+      textArea.style.opacity = '0'
+      document.body.appendChild(textArea)
+      textArea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textArea)
+      ElMessage.success('通行证已复制到剪贴板')
+    } catch (fallbackError) {
+      console.error('复制失败:', fallbackError)
+      ElMessage.error('复制失败，请手动复制')
+    }
   }
 }
 
@@ -1028,7 +1281,7 @@ onMounted(() => {
 }
 
 .cover-uploader:hover {
-  border-color: #409eff;
+  border-color: #FF7800;
   background-color: #f5f7fa;
 }
 
@@ -1047,7 +1300,7 @@ onMounted(() => {
 }
 
 .cover-uploader:hover .cover-uploader-icon {
-  color: #409eff;
+  color: #FF7800;
   transform: scale(1.1);
 }
 
@@ -1183,7 +1436,7 @@ onMounted(() => {
 
 .meta-item .el-icon {
   font-size: 16px;
-  color: #999;
+  color: #FF7800;
 }
 
 /* 状态指示器样式优化 */
@@ -1262,7 +1515,7 @@ onMounted(() => {
 }
 
 .time-cell .el-icon {
-  color: #409eff;
+  color: #FF7800;
   font-size: 16px;
 }
 
@@ -1623,16 +1876,16 @@ onMounted(() => {
 }
 
 .manager-card:hover {
-  border-color: #409eff;
+  border-color: #FF7800;
   background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
   transform: translateY(-3px) scale(1.01);
-  box-shadow: 0 8px 25px rgba(64, 158, 255, 0.2);
+  box-shadow: 0 8px 25px rgba(255, 120, 0, 0.2);
 }
 
 .manager-card.selected {
-  border-color: #409eff;
-  background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
-  box-shadow: 0 6px 25px rgba(64, 158, 255, 0.25);
+  border-color: #FF7800;
+  background: linear-gradient(135deg, #fff5f0 0%, #ffffff 100%);
+  box-shadow: 0 6px 25px rgba(255, 120, 0, 0.25);
   transform: translateY(-1px);
 }
 
@@ -1645,7 +1898,7 @@ onMounted(() => {
   height: 0;
   border-style: solid;
   border-width: 0 30px 30px 0;
-  border-color: transparent #409eff transparent transparent;
+  border-color: transparent #FF7800 transparent transparent;
 }
 
 .manager-card.selected::before {
@@ -1664,7 +1917,7 @@ onMounted(() => {
 }
 
 .manager-avatar .el-avatar {
-  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
   font-weight: 600;
   color: white;
 }
@@ -1710,7 +1963,7 @@ onMounted(() => {
 
 .contact-item .el-icon {
   font-size: 14px;
-  color: #999;
+  color: #FF7800;
   flex-shrink: 0;
 }
 
@@ -1731,7 +1984,7 @@ onMounted(() => {
 }
 
 .selected-icon {
-  color: #409eff;
+  color: #FF7800;
   font-size: 20px;
   font-weight: bold;
 }
@@ -1811,10 +2064,248 @@ onMounted(() => {
 }
 
 .search-section .el-input__wrapper.is-focus {
-  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.2);
+  box-shadow: 0 4px 16px rgba(255, 120, 0, 0.2);
 }
 
 
+
+/* 弹窗文字大小优化 */
+:deep(.el-dialog) {
+  font-size: 16px;
+}
+
+:deep(.el-dialog__title) {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+:deep(.el-form-item__label) {
+  font-size: 16px !important;
+  font-weight: 500;
+}
+
+:deep(.el-input__inner) {
+  font-size: 15px !important;
+}
+
+:deep(.el-textarea__inner) {
+  font-size: 15px !important;
+}
+
+:deep(.el-select__wrapper) {
+  font-size: 15px !important;
+}
+
+:deep(.el-date-editor) {
+  font-size: 15px !important;
+}
+
+:deep(.el-input-number) {
+  font-size: 15px !important;
+}
+
+:deep(.form-tip) {
+  font-size: 14px;
+}
+
+/* 主播信息样式 */
+.anchor-info-section {
+  width: 100%;
+  max-width: 500px;
+}
+
+.pass-section {
+  margin-top: 8px;
+}
+
+.pass-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background-color: #f0f8ff;
+  border: 1px solid #91d5ff;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.pass-display:hover {
+  background-color: #e6f7ff;
+  border-color: #40a9ff;
+}
+
+.pass-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pass-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #FF7800;
+  white-space: nowrap;
+}
+
+.pass-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  font-family: 'Courier New', monospace;
+  background: linear-gradient(135deg, #1890ff, #40a9ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.copy-btn {
+  flex-shrink: 0;
+  margin-left: 12px;
+  padding: 6px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.copy-btn:hover {
+  background-color: #FF7800;
+  color: white;
+  transform: scale(1.1);
+}
+
+/* 直播列表中的主播信息样式 */
+.stream-anchor {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.anchor-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+  transition: all 0.3s ease;
+}
+
+.anchor-info:hover {
+  background: linear-gradient(135deg, #f1f3f4 0%, #ffffff 100%);
+  border-color: #d6d9dc;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.anchor-name,
+.anchor-department,
+.anchor-pass {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.anchor-name .el-icon {
+  color: #FF7800;
+  font-size: 16px;
+}
+
+.anchor-department .el-icon {
+  color: #FF7800;
+  font-size: 16px;
+}
+
+.anchor-name span {
+  font-weight: 500;
+  color: #333;
+}
+
+.anchor-department span {
+  color: #666;
+}
+
+.anchor-pass {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #fff5f0 0%, #ffffff 100%);
+  border: 1px solid #ffccc7;
+  border-radius: 6px;
+}
+
+.anchor-pass .el-icon:not(.copy-stream-pass-btn .el-icon) {
+  color: #FF7800;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.anchor-pass .pass-text {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d46b08;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.copy-stream-pass-btn {
+  flex-shrink: 0;
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.copy-stream-pass-btn:hover {
+  background-color: #FF7800;
+  color: white;
+  transform: scale(1.1);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .anchor-info-section {
+    max-width: 100%;
+  }
+
+  .pass-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .copy-btn {
+    margin-left: 0;
+    align-self: flex-end;
+  }
+
+  .anchor-pass {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .copy-stream-pass-btn {
+    margin-left: 0;
+    align-self: flex-end;
+  }
+}
 
 </style>
 
