@@ -50,125 +50,164 @@
             <div v-if="activeMenu === 'profile'" class="profile-info">
               <div class="section-header">
                 <h2 class="section-title">个人资料</h2>
-                <el-button
-                    v-if="!isEditing"
-                    type="primary"
-                    @click="startEditing"
-                    class="edit-btn"
-                >
-                  <el-icon><Edit /></el-icon>
-                  编辑资料
-                </el-button>
-              </div>
-
-              <!-- 查看模式 -->
-              <div v-if="!isEditing" class="info-display">
-                <div class="profile-overview">
-                  <div class="avatar-section">
-                    <div class="avatar-container">
-                      <img :src="userInfo.avatar" alt="头像" class="avatar" />
-                      <div class="avatar-status"></div>
-                    </div>
-                  </div>
-
-                  <div class="basic-info">
-                    <div class="info-item">
-                      <div class="info-label">用户名</div>
-                      <div class="info-value">{{ userInfo.name || '未设置' }}</div>
-                    </div>
-
-                    <div class="info-item">
-                      <div class="info-label">邮箱</div>
-                      <div class="info-value">{{ userInfo.email || '未设置' }}</div>
-                    </div>
-
-                    <div class="info-item">
-                      <div class="info-label">手机号码</div>
-                      <div class="info-value">{{ userInfo.phone || '未设置' }}</div>
-                    </div>
-
-                    <div class="info-item">
-                      <div class="info-label">身份</div>
-                      <div class="info-value">
-                        <el-tag
-                            :type="getIdentityTagType(userInfo.identity)"
-                            size="small"
-                        >
-                          {{ getIdentityLabel(userInfo.identity) }}
-                        </el-tag>
-                      </div>
-                    </div>
-
-                    <div class="info-item full-width">
-                      <div class="info-label">个人简介</div>
-                      <div class="info-value bio-text">{{ userInfo.bio || '这个人很懒，什么都没有留下...' }}</div>
-                    </div>
-                  </div>
+                <div class="header-actions">
+                  <!-- 认证状态按钮已移动到 user-details 区域 -->
                 </div>
               </div>
 
-              <!-- 编辑模式 -->
-              <div v-if="isEditing" class="info-card">
-                <div class="info-form">
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">用户名</label>
-                      <el-input
-                          v-model="userInfo.name"
-                          placeholder="请输入用户名"
-                          clearable
-                      />
+              <!-- 直接编辑模式 -->
+              <div class="info-display">
+                <div class="user-overview">
+                  <!-- 头像展示和上传 -->
+                  <div class="user-header">
+                    <div class="user-avatar-section">
+                      <div class="avatar-container">
+                        <div class="avatar-preview" @mouseenter="showMoreButton = true" @mouseleave="showMoreButton = false">
+                          <div class="preview-circle">
+                            <img
+                                v-if="userInfo.avatar"
+                                :src="userInfo.avatar"
+                                alt="头像"
+                                class="user-avatar"
+                            />
+                            <div v-else class="avatar-placeholder">
+                              <el-icon><User /></el-icon>
+                              <span>暂无头像</span>
+                            </div>
+                          </div>
+                          <!-- 更多按钮（悬停显示） -->
+                          <div v-if="showMoreButton" class="more-button-overlay">
+                            <el-button 
+                              type="primary" 
+                              class="more-button"
+                              @click="showAvatarDialog = true"
+                            >
+                              <el-icon><More /></el-icon>
+                              更多
+                            </el-button>
+                          </div>
+                          <input
+                              type="file"
+                              ref="avatarInput"
+                              @change="handleAvatarSelect"
+                              accept=".jpg,.jpeg,.png,.gif"
+                              style="display: none"
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div class="form-group">
-                      <label class="form-label">邮箱</label>
-                      <el-input
-                          v-model="userInfo.email"
-                          placeholder="请输入邮箱"
-                          clearable
-                      />
+                    <div class="user-title-section">
+                      <div class="user-name-display">
+                        <h2>{{ userInfo.name || '高校用户资料' }}</h2>
+                        <el-button
+                            v-if="!isEditing"
+                            :type="authStatus === 'verified' ? 'success' : 'warning'"
+                            @click="handleAuthStatus"
+                            class="auth-btn"
+                        >
+                          <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
+                          <el-icon v-else><WarningFilled /></el-icon>
+                          {{ authStatus === 'verified' ? '已认证' : '未认证' }}
+                        </el-button>
+                      </div>
+                      <div class="user-meta">
+                        <div class="meta-item" @click="startEditing('identity')">
+                          <span class="meta-label">身份：</span>
+                          <span class="meta-value" v-if="editingField !== 'identity'">{{ getIdentityLabel(userInfo.identity) || '暂无' }}</span>
+                          <div class="meta-edit" v-else>
+                            <el-select
+                                v-model="userInfo.identity"
+                                placeholder="请选择身份"
+                                style="width: 100%"
+                            >
+                              <el-option
+                                  v-for="item in identityOptions"
+                                  :key="item.value"
+                                  :label="item.label"
+                                  :value="item.value"
+                              />
+                            </el-select>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label">手机号码</label>
-                      <el-input
-                          v-model="userInfo.phone"
-                          placeholder="请输入手机号码"
-                          clearable
-                      />
+                  
+                  <div class="user-details">
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><InfoFilled /></el-icon>
+                        基本信息
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-grid">
+                          <div class="detail-item" @click="startEditing('name')">
+                            <label class="detail-label">用户名</label>
+                            <div class="detail-value" v-if="editingField !== 'name'">{{ userInfo.name || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="userInfo.name"
+                                  placeholder="请输入用户名"
+                                  clearable
+                                  @blur="saveField('name')"
+                                  @keyup.enter="saveField('name')"
+                              />
+                            </div>
+                          </div>
+                          <div class="detail-item" @click="startEditing('email')">
+                            <label class="detail-label">邮箱</label>
+                            <div class="detail-value" v-if="editingField !== 'email'">{{ userInfo.email || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="userInfo.email"
+                                  placeholder="请输入邮箱"
+                                  clearable
+                                  @blur="saveField('email')"
+                                  @keyup.enter="saveField('email')"
+                              />
+                            </div>
+                          </div>
+                          <div class="detail-item" @click="startEditing('phone')">
+                            <label class="detail-label">手机号码</label>
+                            <div class="detail-value" v-if="editingField !== 'phone'">{{ userInfo.phone || '暂无' }}</div>
+                            <div class="detail-edit" v-else>
+                              <el-input
+                                  v-model="userInfo.phone"
+                                  placeholder="请输入手机号码"
+                                  clearable
+                                  @blur="saveField('phone')"
+                                  @keyup.enter="saveField('phone')"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div class="form-group">
-                      <label class="form-label">身份</label>
-                      <el-select
-                          v-model="userInfo.identity"
-                          placeholder="请选择身份"
-                          style="width: 100%"
-                      >
-                        <el-option
-                            v-for="item in identityOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
-                        />
-                      </el-select>
+
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><Document /></el-icon>
+                        个人简介
+                      </h4>
+                      <div class="detail-content">
+                        <div class="detail-item full-width" @click="startEditing('bio')">
+                          <label class="detail-label">个人简介</label>
+                          <div class="detail-value" v-if="editingField !== 'bio'">{{ userInfo.bio || '这个人很懒，什么都没有留下...' }}</div>
+                          <div class="detail-edit" v-else>
+                            <el-input
+                                v-model="userInfo.bio"
+                                type="textarea"
+                                :rows="4"
+                                placeholder="请输入个人简介"
+                                maxlength="200"
+                                show-word-limit
+                                @blur="saveField('bio')"
+                                @keyup.enter="saveField('bio')"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group full-width">
-                      <label class="form-label">个人简介</label>
-                      <el-input
-                          v-model="userInfo.bio"
-                          type="textarea"
-                          :rows="4"
-                          placeholder="请输入个人简介"
-                          maxlength="200"
-                          show-word-limit
-                      />
-                    </div>
-                  </div>
-                  <div class="form-actions">
-                    <el-button type="primary" @click="saveProfile">保存修改</el-button>
-                    <el-button @click="cancelEditing">取消编辑</el-button>
                   </div>
                 </div>
               </div>
@@ -507,6 +546,64 @@
         </div>
       </div>
     </div>
+
+    <!-- 头像上传弹窗 -->
+    <el-dialog
+        v-model="showAvatarDialog"
+        title="上传头像"
+        width="500px"
+        :close-on-click-modal="false"
+    >
+      <div class="avatar-upload-dialog">
+        <!-- 图片预览区域 -->
+        <div class="preview-section">
+          <div class="preview-title">图片预览</div>
+          <div class="preview-container">
+            <div v-if="dialogPreviewUrl" class="preview-image">
+              <img :src="dialogPreviewUrl" alt="头像预览" />
+            </div>
+            <div v-else class="preview-placeholder">
+              <el-icon><Picture /></el-icon>
+              <span>请选择图片</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 上传操作区域 -->
+        <div class="upload-section">
+          <div class="upload-tip">支持 JPG、JPEG、PNG、GIF 格式，文件大小不超过 2MB</div>
+          <div class="upload-actions">
+            <el-button 
+              type="primary" 
+              @click="triggerAvatarUpload"
+            >
+              <el-icon><Upload /></el-icon>
+              选择图片
+            </el-button>
+            <input
+                type="file"
+                ref="dialogFileInput"
+                @change="handleDialogFileSelect"
+                accept=".jpg,.jpeg,.png,.gif"
+                style="display: none"
+            />
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="closeAvatarDialog">取消</el-button>
+          <el-button 
+            type="primary" 
+            @click="submitAvatarUpload" 
+            :disabled="!dialogTempFile"
+          >
+            确认上传
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -524,7 +621,11 @@ import {
   Bell,
   Edit,
   Star,
-  Delete
+  Delete,
+  More,
+  SuccessFilled,
+  WarningFilled,
+  Document
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -534,28 +635,207 @@ const userStore = useMockUserStore()
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
-// 编辑状态
-const isEditing = ref(false)
+// 编辑状态管理
+const editingField = ref('')
 
-// 备份用户信息，用于取消编辑时恢复
-const userInfoBackup = ref({})
+// 认证状态 - 默认为未认证
+const authStatus = ref('unverified')
+
+// 更多按钮显示状态
+const showMoreButton = ref(false)
+
+// 头像上传相关
+const avatarInput = ref(null)
+const showAvatarDialog = ref(false)
+const dialogTempFile = ref(null)
+const dialogPreviewUrl = ref('')
+const dialogFileInput = ref(null)
 
 // 用户信息
 const userInfo = reactive({
   name: '用户昵称',
   email: 'user@example.com',
   phone: '138****8888',
-  identity: 'individual',
+  identity: 'high_school_student',
   bio: '这个人很懒，什么都没有留下...',
   avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
 })
 
 // 身份选项
 const identityOptions = [
-  { value: 'university', label: '大学团体' },
-  { value: 'school', label: '中学团体' },
-  { value: 'individual', label: '个人' }
+  { value: 'high_school_student', label: '高中学生' },
+  { value: 'junior_high_student', label: '初中学生' },
+  { value: 'parent', label: '家长' },
+  { value: 'teacher', label: '老师' }
 ]
+
+// 开始编辑字段
+const startEditing = (fieldName) => {
+  editingField.value = fieldName
+}
+
+// 保存字段编辑
+const saveField = (fieldName) => {
+  // 这里可以添加字段验证逻辑
+  editingField.value = ''
+  ElMessage.success('修改已保存')
+}
+
+// 处理认证状态
+const handleAuthStatus = () => {
+  if (authStatus.value === 'unverified') {
+    ElMessageBox.confirm('确定要申请认证吗？', '认证申请', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      authStatus.value = 'pending'
+      ElMessage.success('认证申请已提交，请等待审核')
+    })
+  } else if (authStatus.value === 'pending') {
+    ElMessage.info('认证申请已提交，请等待审核')
+  } else {
+    ElMessage.info('您已通过认证')
+  }
+}
+
+// 处理头像选择
+const handleAvatarSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  try {
+    console.log('开始处理选择的文件:', file)
+
+    // 文件格式验证
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+    if (!validTypes.includes(file.type)) {
+      ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+      return false
+    }
+
+    // 文件大小验证 (2MB)
+    const maxSize = 2 * 1024 * 1024
+    if (file.size > maxSize) {
+      ElMessage.error('文件大小不能超过 2MB')
+      return false
+    }
+
+    // 创建预览URL
+    const blobUrl = URL.createObjectURL(file)
+    userInfo.avatar = blobUrl
+
+    // 提供明确的用户反馈
+    ElMessage.success('图片已选择并显示预览')
+    console.log('预览URL生成:', blobUrl)
+  } catch (error) {
+    console.error('图片预览生成失败:', error)
+    ElMessage.error('图片预览失败，请重试')
+  }
+}
+
+// 头像上传对话框相关函数
+const triggerAvatarUpload = () => {
+  try {
+    if (!dialogFileInput.value) {
+      ElMessage.warning('上传组件尚未初始化，请稍后再试')
+      return
+    }
+
+    dialogFileInput.value.click()
+    console.log('已触发文件选择对话框')
+  } catch (error) {
+    console.error('触发文件上传失败:', error)
+    ElMessage.error('文件选择功能暂不可用，请稍后重试')
+  }
+}
+
+const handleDialogFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  try {
+    console.log('开始处理选择的文件:', file)
+
+    // 文件格式验证
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+    if (!validTypes.includes(file.type)) {
+      ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+      return false
+    }
+
+    // 文件大小验证 (2MB)
+    const maxSize = 2 * 1024 * 1024
+    if (file.size > maxSize) {
+      ElMessage.error('文件大小不能超过 2MB')
+      return false
+    }
+
+    // 保存文件
+    dialogTempFile.value = file
+
+    // 创建预览URL
+    const blobUrl = URL.createObjectURL(file)
+    dialogPreviewUrl.value = blobUrl
+
+    // 提供明确的用户反馈
+    ElMessage.success('图片已选择并显示预览')
+    console.log('预览URL生成:', blobUrl)
+  } catch (error) {
+    console.error('图片预览生成失败:', error)
+    ElMessage.error('图片预览失败，请重试')
+  }
+}
+
+const submitAvatarUpload = async () => {
+  if (!dialogTempFile.value) {
+    ElMessage.warning('请先选择图片')
+    return
+  }
+
+  try {
+    // 显示上传中状态
+    ElMessage.info('正在保存头像，请稍候...')
+
+    console.log('开始保存头像文件:', dialogTempFile.value.name)
+
+    // 这里可以添加实际的上传逻辑
+    // 例如调用API上传文件到服务器
+
+    // 模拟上传延迟
+    await new Promise(resolve => setTimeout(resolve, 1000))
+
+    // 更新用户头像
+    const blobUrl = URL.createObjectURL(dialogTempFile.value)
+    userInfo.avatar = blobUrl
+
+    // 成功提示
+    ElMessage.success('头像已成功保存')
+
+    // 关闭弹窗
+    closeAvatarDialog()
+  } catch (error) {
+    console.error('头像上传失败:', error)
+    ElMessage.error('头像上传失败，请重试')
+  }
+}
+
+const closeAvatarDialog = () => {
+  showAvatarDialog.value = false
+  
+  // 清理临时文件和预览URL
+  if (dialogPreviewUrl.value) {
+    URL.revokeObjectURL(dialogPreviewUrl.value)
+    dialogPreviewUrl.value = ''
+  }
+  
+  dialogTempFile.value = null
+  
+  // 重置文件输入
+  if (dialogFileInput.value) {
+    dialogFileInput.value.value = ''
+  }
+}
 
 // 预约数据
 const reservations = ref([])
@@ -791,28 +1071,7 @@ const cancelReply = () => {
   replyContent.value = ''
 }
 
-// 开始编辑
-const startEditing = () => {
-  // 备份当前用户信息
-  userInfoBackup.value = JSON.parse(JSON.stringify(userInfo))
-  isEditing.value = true
-}
 
-// 取消编辑
-const cancelEditing = () => {
-  // 恢复备份的用户信息
-  Object.assign(userInfo, userInfoBackup.value)
-  isEditing.value = false
-  ElMessage.info('已取消编辑')
-}
-
-// 保存个人资料
-const saveProfile = () => {
-  // 保存到本地存储
-  localStorage.setItem('userInfo', JSON.stringify(userInfo))
-  isEditing.value = false
-  ElMessage.success('个人资料保存成功')
-}
 
 // 重置表单
 const resetForm = () => {
@@ -832,9 +1091,10 @@ const getIdentityLabel = (identity) => {
 // 获取身份标签类型
 const getIdentityTagType = (identity) => {
   const typeMap = {
-    'university': 'primary',
-    'school': 'success',
-    'individual': 'info'
+    'high_school_student': 'primary',
+    'junior_high_student': 'success',
+    'parent': 'warning',
+    'teacher': 'info'
   }
   return typeMap[identity] || 'info'
 }
@@ -1788,4 +2048,357 @@ onMounted(() => {
     font-size: 20px;
   }
 }
-</style>
+
+/* 与UniversityProfile.vue完全一致的profile-info样式 */
+.info-display {
+  max-width: 1200px;
+}
+
+.user-overview {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.user-header {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 32px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.user-avatar-section {
+  flex-shrink: 0;
+}
+
+.avatar-container {
+  position: relative;
+}
+
+.avatar-preview {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.avatar-preview:hover {
+  transform: scale(1.02);
+}
+
+.preview-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.avatar-preview:hover .preview-circle {
+  border-color: #FF7800;
+  box-shadow: 0 4px 16px rgba(255, 120, 0, 0.2);
+}
+
+.user-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+}
+
+.avatar-placeholder .el-icon {
+  font-size: 32px;
+}
+
+.more-button-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.more-button {
+  color: white !important;
+  border-color: white !important;
+}
+
+.avatar-preview:hover .more-button-overlay {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.user-title-section {
+  flex: 1;
+}
+
+.user-name-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.user-name-display h2 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #333333;
+  margin: 0;
+}
+
+.auth-btn {
+  font-size: 14px;
+  padding: 6px 12px;
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.meta-item:hover {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+}
+
+.meta-label {
+  font-weight: 600;
+  color: #666;
+  min-width: 60px;
+}
+
+.meta-value {
+  color: #333;
+  flex: 1;
+}
+
+.meta-edit {
+  flex: 1;
+}
+
+.user-details {
+  padding: 24px 32px;
+}
+
+.detail-section {
+  margin-bottom: 32px;
+}
+
+.detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.detail-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 25px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 20px 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.detail-title .el-icon {
+  color: #FF7800;
+  font-size: 20px;
+}
+
+.detail-content {
+  margin-top: 16px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.detail-item:hover {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+  transform: translateY(-1px);
+}
+
+.detail-item:active {
+  background-color: #e9ecef;
+  transform: translateY(0);
+}
+
+.detail-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.detail-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.5;
+  min-height: 24px;
+}
+
+.detail-edit {
+  width: 100%;
+}
+
+.detail-edit .el-input,
+.detail-edit .el-textarea {
+  width: 100%;
+}
+
+.detail-edit .el-textarea .el-textarea__inner {
+  min-height: 80px;
+}
+
+/* 响应式样式 */
+@media (max-width: 768px) {
+  .user-header {
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .user-details {
+    padding: 24px 20px;
+  }
+
+  .detail-section {
+    margin-bottom: 24px;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* 头像上传对话框样式 */
+.avatar-upload-dialog {
+  text-align: center;
+}
+
+.preview-section {
+  margin-bottom: 24px;
+}
+
+.preview-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.preview-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 200px;
+  height: 200px;
+  border: 2px dashed #e5e5e5;
+  border-radius: 50%;
+  background-color: #fafafa;
+  transition: border-color 0.3s ease;
+  margin: 0 auto;
+}
+
+.preview-container:hover {
+  border-color: #FF7800;
+}
+
+.preview-image {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #FF7800;
+}
+
+.preview-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+}
+
+.preview-placeholder .el-icon {
+  font-size: 48px;
+}
+
+.upload-section {
+  margin-bottom: 24px;
+}
+
+.upload-tip {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 16px;
+}
+
+.upload-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}</style>

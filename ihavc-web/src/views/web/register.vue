@@ -143,18 +143,6 @@
             />
           </div>
 
-          <!-- 统一认证通道 -->
-          <div v-if="showUnifiedAuth" class="form-item">
-            <el-button
-                type="info"
-                class="auth-btn"
-                @click="handleUnifiedAuth"
-                icon="Link"
-            >
-              统一认证通道
-            </el-button>
-          </div>
-
           <!-- 注册按钮 -->
           <div class="form-item">
             <el-button
@@ -223,12 +211,6 @@ const registerForm = reactive({
 // 计算属性
 const showOrganizationFields = computed(() => {
   return registerForm.identity && registerForm.identity !== 'individual'
-})
-
-const showUnifiedAuth = computed(() => {
-  return registerForm.identity === 'university' ||
-      registerForm.identity === 'college' ||
-      registerForm.identity === 'school'
 })
 
 // 从路由参数初始化表单数据
@@ -413,29 +395,6 @@ const rules = reactive({
   ]
 })
 
-// 统一认证通道处理
-const handleUnifiedAuth = () => {
-  // 这里可以根据不同身份跳转到不同的统一认证页面
-  let authUrl = '/unified-auth'
-
-  // 根据身份设置不同的认证参数
-  const authParams = {
-    identity: registerForm.identity,
-    organizationName: registerForm.organizationName || '',
-    organizationCode: registerForm.organizationCode || ''
-  }
-
-  // 构建带参数的URL
-  const queryString = new URLSearchParams(authParams).toString()
-  const fullAuthUrl = `${authUrl}?${queryString}`
-
-  console.log('跳转到统一认证通道:', fullAuthUrl)
-  ElMessage.info('正在跳转到统一认证通道...')
-
-  // 跳转到统一认证页面
-  router.push(fullAuthUrl)
-}
-
 // 提交表单
 const handleSubmit = async () => {
   if (!registerForm.identity) {
@@ -616,26 +575,6 @@ const handleSubmit = async () => {
 
 :deep(.el-select-dropdown__item.hover) {
   background-color: rgba(255, 120, 0, 0.05);
-}
-
-/* 统一认证按钮 */
-.auth-btn {
-  width: 100%;
-  height: 48px;
-  font-size: 16px;
-  font-weight: 600;
-  border-radius: 8px;
-  background-color: #409EFF;
-  border-color: #409EFF;
-  transition: all 0.3s ease;
-  margin: auto;
-}
-
-.auth-btn:hover {
-  background-color: #66B1FF;
-  border-color: #66B1FF;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
 }
 
 /* 注册按钮 */
