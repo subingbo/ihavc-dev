@@ -129,11 +129,24 @@
           <!-- 负责人信息 -->
       <div class="person-section" v-if="lecture.lecturers && lecture.lecturers.length > 0">
         <div class="section-subtitle">咨询负责人</div>
-            <div class="person-info" v-for="lecturer in lecturerForm" :key="lecturer.id">
+            <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
               <el-avatar :size="32">{{ lecturer.name.charAt(0) }}</el-avatar>
               <div class="person-details">
                 <div class="person-name">{{ lecturer.name }}</div>
                 <div class="person-contact">{{ lecturer.phone }}</div>
+                <div class="person-pass" v-if="lecturer.pass">
+                  <span class="pass-label">通行证：</span>
+                  <span class="pass-text">{{ lecturer.pass }}</span>
+                  <el-button
+                    type="text"
+                    @click="copyPass(lecturer.pass)"
+                    class="copy-pass-btn"
+                    title="复制通行证"
+                    size="small"
+                  >
+                    <el-icon><DocumentCopy /></el-icon>
+                  </el-button>
+                </div>
               </div>
               <el-button
                 size="small"
@@ -266,7 +279,7 @@
     <el-dialog
       v-model="showAddLecturerDialog"
       title="添加咨询老师"
-      width="700px"
+      width="1000px"
       draggable
     >
         <div>
@@ -278,6 +291,7 @@
                                 v-if="scope.row.isEdit"
                                 v-model="scope.row.name"
                                 placeholder="请输入咨询老师姓名"
+                                @input="handlePersonInfoChange(scope.row)"
                         ></el-input>
                         <span v-else>{{ scope.row.name }}</span>
                     </template>
@@ -291,6 +305,63 @@
                                 placeholder="请输入联系电话"
                         ></el-input>
                         <span v-else>{{ scope.row.age }}</span>
+                    </template>
+                </el-table-column>
+
+                <el-table-column prop="department" label="所属单位">
+                    <template #default="scope">
+                        <el-input
+                                v-if="scope.row.isEdit"
+                                v-model="scope.row.department"
+                                placeholder="请输入所属单位"
+                                @input="handlePersonInfoChange(scope.row)"
+                        ></el-input>
+                        <span v-else>{{ scope.row.department }}</span>
+                    </template>
+                </el-table-column>
+
+                <el-table-column label="通行证" width="200">
+                    <template #default="scope">
+                        <div v-if="scope.row.isEdit" class="pass-section">
+                            <el-button
+                                type="primary"
+                                size="small"
+                                :disabled="!canGeneratePass(scope.row)"
+                                @click="generatePass(scope.row)"
+                                :loading="scope.row.generatingPass"
+                                style="margin-bottom: 8px"
+                            >
+                                {{ getPassButtonText(scope.row) }}
+                            </el-button>
+                            <div v-if="scope.row.pass" class="pass-display">
+                                <div class="pass-content">
+                                    <span class="pass-text">{{ scope.row.pass }}</span>
+                                </div>
+                                <el-button
+                                    type="text"
+                                    @click="copyPass(scope.row.pass)"
+                                    class="copy-btn"
+                                    title="复制通行证"
+                                    size="small"
+                                >
+                                    <el-icon><DocumentCopy /></el-icon>
+                                </el-button>
+                            </div>
+                        </div>
+                        <div v-else-if="scope.row.pass" class="person-pass">
+                            <span class="pass-label">通行证：</span>
+                            <span class="pass-text">{{ scope.row.pass }}</span>
+                            <el-button
+                                type="text"
+                                @click="copyPass(scope.row.pass)"
+                                class="copy-pass-btn"
+                                title="复制通行证"
+                                size="small"
+                            >
+                                <el-icon><DocumentCopy /></el-icon>
+                            </el-button>
+                        </div>
+                        <span v-else>-</span>
                     </template>
                 </el-table-column>
 
@@ -372,7 +443,8 @@ import {
   Upload,
   UploadFilled,
   Timer,
-  Star
+  Star,
+  DocumentCopy
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -511,6 +583,10 @@ const addRow = () => {
     const newRow = {
         name: '',
         phone: '',
+        department: '',
+        pass: '',
+        generatingPass: false,
+        originalInfo: { name: '', department: '' },
         isEdit: true
     }
     lecturerForm.value.push(newRow)
@@ -528,7 +604,7 @@ const saveRow = (row) => {
 
 // 取消编辑
 const cancelRow = (row) => {
-    if (!row.name && !row.age && !row.address) {
+    if (!row.name && !row.phone && !row.department) {
         // 如果是空的新增行，直接删除
         const index = lecturerForm.value.indexOf(row)
         if (index > -1) {
@@ -536,6 +612,104 @@ const cancelRow = (row) => {
         }
     } else {
         row.isEdit = false
+    }
+}
+
+// 通行证相关方法
+const canGeneratePass = (row) => {
+    return row.name?.trim() && row.department?.trim()
+}
+
+const getPassButtonText = (row) => {
+    if (row.generatingPass) return '生成中...'
+
+    const currentInfo = {
+        name: row.name?.trim() || '',
+        department: row.department?.trim() || ''
+    }
+
+    const originalInfo = row.originalInfo || { name: '', department: '' }
+
+    if (currentInfo.name === originalInfo.name &&
+        currentInfo.department === originalInfo.department &&
+        row.pass) {
+        return '重新生成'
+    }
+
+    return '生成通行证'
+}
+
+const handlePersonInfoChange = (row) => {
+    // 如果个人信息发生变化，且已有通行证，则清除通行证
+    if (row.pass) {
+        const currentInfo = {
+            name: row.name?.trim() || '',
+            department: row.department?.trim() || ''
+        }
+
+        const originalInfo = row.originalInfo || { name: '', department: '' }
+
+        if (currentInfo.name !== originalInfo.name ||
+            currentInfo.department !== originalInfo.department) {
+            row.pass = ''
+        }
+    }
+}
+
+const generatePass = async (row) => {
+    if (!canGeneratePass(row)) return
+
+    row.generatingPass = true
+
+    try {
+        // 模拟API调用生成通行证
+        await new Promise(resolve => setTimeout(resolve, 1500))
+
+        // 生成通行证逻辑
+        const timestamp = Date.now().toString(36)
+        const nameCode = row.name.substring(0, 2).toUpperCase()
+        const deptCode = row.department.substring(0, 2).toUpperCase()
+        const randomNum = Math.random().toString(36).substring(2, 6).toUpperCase()
+
+        row.pass = `LECTURE-${nameCode}${deptCode}-${timestamp}-${randomNum}`
+
+        // 保存当前个人信息
+        row.originalInfo = {
+            name: row.name.trim(),
+            department: row.department.trim()
+        }
+
+        ElMessage.success('通行证生成成功')
+    } catch (error) {
+        console.error('生成通行证失败:', error)
+        ElMessage.error('生成通行证失败，请重试')
+    } finally {
+        row.generatingPass = false
+    }
+}
+
+const copyPass = async (pass) => {
+    if (!pass) return
+
+    try {
+        await navigator.clipboard.writeText(pass)
+        ElMessage.success('通行证已复制到剪贴板')
+    } catch (error) {
+        // 降级方案：使用传统复制方法
+        try {
+            const textArea = document.createElement('textarea')
+            textArea.value = pass
+            textArea.style.position = 'fixed'
+            textArea.style.opacity = '0'
+            document.body.appendChild(textArea)
+            textArea.select()
+            document.execCommand('copy')
+            document.body.removeChild(textArea)
+            ElMessage.success('通行证已复制到剪贴板')
+        } catch (fallbackError) {
+            console.error('复制失败:', fallbackError)
+            ElMessage.error('复制失败，请手动复制')
+        }
     }
 }
 
@@ -859,21 +1033,54 @@ const addLecturer = (lecture) => {
 
 // 保存负责人
 const saveLecturer = () => {
-  // if (!lecturerForm.name.trim()) {
-  //   ElMessage.warning('请输入负责人姓名')
-  //   return
-  // }
-  //
-  // if (!lecturerForm.phone.trim()) {
-  //   ElMessage.warning('请输入联系电话')
-  //   return
-  // }
+  console.log('=== 开始保存负责人 ===')
+  console.log('当前表单数据:', lecturerForm.value)
+  console.log('表单长度:', lecturerForm.value?.length || 0)
 
-  // 创建新的负责人对象
-  const newLecturer = {
-    // id: Date.now(),
-    // name: lecturerForm.value.name,
-    // phone: lecturerForm.value.phone,
+  // 重写判断逻辑：只要存在非空行就认为是有效的
+  if (!lecturerForm.value || lecturerForm.value.length === 0) {
+    ElMessage.warning('请先点击"新增咨询老师"按钮添加负责人')
+    return
+  }
+
+  // 修改验证：只要姓名和单位的基本信息就通过（电话改为可选）
+  let validCount = 0
+  const processedLecturers = []
+
+  lecturerForm.value.forEach((row, index) => {
+    console.log(`--- 处理第${index + 1}行 ---`)
+    console.log('行数据:', row)
+
+    const nameValid = row.name && typeof row.name === 'string' && row.name.trim().length > 0
+    const departmentValid = row.department && typeof row.department === 'string' && row.department.trim().length > 0
+    const phoneValid = row.phone && typeof row.phone === 'string' && row.phone.trim().length > 0 // 电话改为可选
+
+    console.log('姓名有效:', nameValid, '值:', row.name)
+    console.log('单位有效:', departmentValid, '值:', row.department)
+    console.log('电话有效:', phoneValid, '值:', row.phone)
+
+    if (nameValid && departmentValid) {
+      validCount++
+      const lecturerData = {
+        id: Date.now() + Math.random() + index, // 确保唯一性
+        name: row.name.trim(),
+        department: row.department.trim(),
+        phone: row.phone ? row.phone.trim() : '', // 电话改为可选字段
+        pass: row.pass ? row.pass.trim() : ''
+      }
+      processedLecturers.push(lecturerData)
+      console.log('有效负责人:', lecturerData)
+    } else {
+      console.log(`第${index + 1}行数据不完整，跳过`)
+    }
+  })
+
+  console.log('总有效负责人数量:', validCount)
+  console.log('处理的负责人数据:', processedLecturers)
+
+  if (validCount === 0) {
+    ElMessage.error('请至少完整填写一个负责人的姓名和所属单位')
+    return
   }
 
   // 初始化lecturers数组（如果不存在）
@@ -881,26 +1088,35 @@ const saveLecturer = () => {
     currentLecture.value.lecturers = []
   }
 
-  // 检查是否已存在相同姓名的负责人
-  // const existingLecturer = currentLecture.value.lecturers.find(
-  //   l => l.name === newLecturer.name && l.phone === newLecturer.phone
-  // )
-  //
-  // if (existingLecturer) {
-  //   ElMessage.warning('该负责人已存在')
-  //   return
-  // }
+  // 添加负责人
+  let addedCount = 0
+  processedLecturers.forEach(lecturer => {
+    // 检查重复（基于姓名和电话）
+    const isDuplicate = currentLecture.value.lecturers.some(existing =>
+      existing.name === lecturer.name && existing.phone === lecturer.phone
+    )
 
-  // 添加新负责人
-  currentLecture.value.lecturers.push(newLecturer)
+    if (!isDuplicate) {
+      currentLecture.value.lecturers.push(lecturer)
+      addedCount++
+      console.log('成功添加负责人:', lecturer.name)
+    } else {
+      console.log('跳过重复负责人:', lecturer.name)
+    }
+  })
 
-  ElMessage.success('负责人添加成功')
-  showAddLecturerDialog.value = false
+  console.log('最终添加数量:', addedCount)
 
-  // 清空表单
-  lecturerForm.name = ''
-  lecturerForm.phone = ''
-  lecturerForm.position = ''
+  if (addedCount > 0) {
+    ElMessage.success(`成功添加 ${addedCount} 个负责人`)
+    showAddLecturerDialog.value = false
+    // 清空表单
+    lecturerForm.value = []
+  } else {
+    ElMessage.warning('所有负责人都已存在，未添加新的负责人')
+  }
+
+  console.log('=== 保存负责人结束 ===')
 }
 
 // 移除负责人
@@ -1547,6 +1763,118 @@ const toggleBatchMode = () => {
     flex: 1;
     text-align: center;
   }
+}
+
+/* 通行证相关样式 */
+.pass-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pass-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #fff8e1 0%, #ffffff 100%);
+  border: 1px solid #ffb74d;
+  border-radius: 6px;
+  max-width: 100%;
+}
+
+.pass-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.pass-text {
+  font-size: 12px;
+  color: #f57c00;
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+  word-break: break-all;
+}
+
+.pass-label {
+  font-size: 12px;
+  color: #666;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.copy-btn {
+  color: #FF7800 !important;
+  padding: 4px;
+  min-height: auto;
+}
+
+.copy-btn .el-icon {
+  color: inherit !important;
+}
+
+.copy-pass-btn {
+  color: #FF7800 !important;
+  padding: 2px 4px;
+  min-height: auto;
+  font-size: 12px;
+}
+
+.copy-pass-btn .el-icon {
+  color: inherit !important;
+}
+
+.person-pass {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: linear-gradient(135deg, #fff8e1 0%, #ffffff 100%);
+  border: 1px solid #ffb74d;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.person-pass .pass-label {
+  color: #666;
+  font-weight: 500;
+}
+
+.person-pass .pass-text {
+  color: #f57c00;
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+  word-break: break-all;
+}
+
+/* 表格中的通行证样式优化 */
+.el-table .pass-section {
+  padding: 4px 0;
+}
+
+.el-table .pass-display {
+  margin-top: 4px;
+}
+
+/* 表格输入框样式优化 */
+.el-table .el-input {
+  width: 100%;
+}
+
+/* 表格列宽调整 */
+.el-table-column {
+  min-width: 120px;
+}
+
+/* 姓名列稍微宽一些 */
+.el-table-column:first-child {
+  min-width: 150px;
+}
+
+/* 通行证列更宽 */
+.el-table-column[label="通行证"] {
+  min-width: 250px;
 }
 </style>
 

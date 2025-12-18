@@ -2270,12 +2270,17 @@ onMounted(() => {
   padding: 4px 8px;
   border-radius: 4px;
   transition: all 0.3s ease;
+  color: #FF7800 !important;
 }
 
 .copy-stream-pass-btn:hover {
   background-color: #FF7800;
-  color: white;
+  color: white !important;
   transform: scale(1.1);
+}
+
+.copy-stream-pass-btn .el-icon {
+  color: inherit !important;
 }
 
 /* 响应式设计 */

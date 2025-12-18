@@ -156,7 +156,7 @@
                     <!-- 按钮区域 - 右上端 -->
                     <div class="detail-actions">
                       <el-button
-                          v-if="!isEditing"
+                          v-if="!editingField"
                           :type="authStatus === 'verified' ? 'success' : 'warning'"
                           @click="handleAuthStatus"
                           class="auth-btn"
