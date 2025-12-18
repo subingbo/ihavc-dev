@@ -417,6 +417,40 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 自定义删除确认弹窗 -->
+    <el-dialog
+      v-model="showDeleteConfirmDialog"
+      :title="deleteConfirmData.title"
+      width="400px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      class="custom-delete-dialog"
+    >
+      <div class="delete-confirm-content">
+        <div class="warning-icon">
+          <el-icon size="48" color="#F56C6C">
+            <WarningFilled />
+          </el-icon>
+        </div>
+        <div class="delete-message">
+          {{ deleteConfirmData.message }}
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="delete-dialog-footer">
+          <el-button
+            type="primary"
+            @click="confirmDelete"
+            class="confirm-delete-btn"
+          >
+            确定移除
+          </el-button>
+          <el-button @click="cancelDelete" class="cancel-btn">取消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 
 </template>
@@ -444,7 +478,8 @@ import {
   UploadFilled,
   Timer,
   Star,
-  DocumentCopy
+  DocumentCopy,
+  WarningFilled
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
 
@@ -1033,10 +1068,6 @@ const addLecturer = (lecture) => {
 
 // 保存负责人
 const saveLecturer = () => {
-  console.log('=== 开始保存负责人 ===')
-  console.log('当前表单数据:', lecturerForm.value)
-  console.log('表单长度:', lecturerForm.value?.length || 0)
-
   // 重写判断逻辑：只要存在非空行就认为是有效的
   if (!lecturerForm.value || lecturerForm.value.length === 0) {
     ElMessage.warning('请先点击"新增咨询老师"按钮添加负责人')
@@ -1048,16 +1079,8 @@ const saveLecturer = () => {
   const processedLecturers = []
 
   lecturerForm.value.forEach((row, index) => {
-    console.log(`--- 处理第${index + 1}行 ---`)
-    console.log('行数据:', row)
-
     const nameValid = row.name && typeof row.name === 'string' && row.name.trim().length > 0
     const departmentValid = row.department && typeof row.department === 'string' && row.department.trim().length > 0
-    const phoneValid = row.phone && typeof row.phone === 'string' && row.phone.trim().length > 0 // 电话改为可选
-
-    console.log('姓名有效:', nameValid, '值:', row.name)
-    console.log('单位有效:', departmentValid, '值:', row.department)
-    console.log('电话有效:', phoneValid, '值:', row.phone)
 
     if (nameValid && departmentValid) {
       validCount++
@@ -1069,14 +1092,8 @@ const saveLecturer = () => {
         pass: row.pass ? row.pass.trim() : ''
       }
       processedLecturers.push(lecturerData)
-      console.log('有效负责人:', lecturerData)
-    } else {
-      console.log(`第${index + 1}行数据不完整，跳过`)
     }
   })
-
-  console.log('总有效负责人数量:', validCount)
-  console.log('处理的负责人数据:', processedLecturers)
 
   if (validCount === 0) {
     ElMessage.error('请至少完整填写一个负责人的姓名和所属单位')
@@ -1099,13 +1116,8 @@ const saveLecturer = () => {
     if (!isDuplicate) {
       currentLecture.value.lecturers.push(lecturer)
       addedCount++
-      console.log('成功添加负责人:', lecturer.name)
-    } else {
-      console.log('跳过重复负责人:', lecturer.name)
     }
   })
-
-  console.log('最终添加数量:', addedCount)
 
   if (addedCount > 0) {
     ElMessage.success(`成功添加 ${addedCount} 个负责人`)
@@ -1115,29 +1127,42 @@ const saveLecturer = () => {
   } else {
     ElMessage.warning('所有负责人都已存在，未添加新的负责人')
   }
-
-  console.log('=== 保存负责人结束 ===')
 }
 
 // 移除负责人
 const removeLecturer = (lecture, lecturer) => {
-  ElMessageBox.confirm(
-    `确定要移除负责人"${lecturer.name}"吗？`,
-    '确认移除',
-    {
-      confirmButtonText: '确定移除',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  ).then(() => {
-    const index = lecture.lecturers.findIndex(l => l.id === lecturer.id)
-    if (index > -1) {
-      lecture.lecturers.splice(index, 1)
-      ElMessage.success('负责人已移除')
-    }
-  }).catch(() => {
-    // 用户取消
-  })
+  // 显示自定义删除确认弹窗
+  showDeleteConfirmDialog.value = true
+  deleteConfirmData.value = {
+    lecture: lecture,
+    lecturer: lecturer,
+    title: '确认移除',
+    message: `确定要移除负责人"${lecturer.name}"吗？`
+  }
+}
+
+// 删除确认弹窗相关数据
+const showDeleteConfirmDialog = ref(false)
+const deleteConfirmData = ref({})
+
+// 确认删除
+const confirmDelete = () => {
+  const { lecture, lecturer } = deleteConfirmData.value
+
+  const index = lecture.lecturers.findIndex(l => l.id === lecturer.id)
+  if (index > -1) {
+    lecture.lecturers.splice(index, 1)
+    ElMessage.success('负责人已移除')
+  }
+
+  showDeleteConfirmDialog.value = false
+  deleteConfirmData.value = {}
+}
+
+// 取消删除
+const cancelDelete = () => {
+  showDeleteConfirmDialog.value = false
+  deleteConfirmData.value = {}
 }
 
 // 消息管理相关计算属性和方法
@@ -1875,6 +1900,75 @@ const toggleBatchMode = () => {
 /* 通行证列更宽 */
 .el-table-column[label="通行证"] {
   min-width: 250px;
+}
+
+/* 自定义删除确认弹窗样式 */
+.custom-delete-dialog {
+  .el-dialog__header {
+    text-align: center;
+    font-weight: 600;
+    color: #303133;
+  }
+
+  .delete-confirm-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+
+    .warning-icon {
+      margin-bottom: 16px;
+    }
+
+    .delete-message {
+      font-size: 16px;
+      color: #606266;
+      text-align: center;
+      line-height: 1.6;
+    }
+  }
+
+  .delete-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+
+    .cancel-btn {
+      padding: 10px 20px;
+      border: 1px solid #dcdfe6;
+      color: #606266;
+
+      &:hover {
+        color: #409eff;
+        border-color: #c6e2ff;
+        background-color: #ecf5ff;
+      }
+    }
+
+    .confirm-delete-btn {
+      padding: 10px 20px;
+      background-color: #FF7800 !important;
+      border-color: #FF7800 !important;
+      color: #ffffff !important;
+
+      &:hover {
+        background-color: #ff6600 !important;
+        border-color: #ff6600 !important;
+      }
+
+      &:active {
+        background-color: #e65a00 !important;
+        border-color: #e65a00 !important;
+      }
+
+      &:focus {
+        background-color: #FF7800 !important;
+        border-color: #FF7800 !important;
+        color: #ffffff !important;
+      }
+    }
+  }
 }
 </style>
 

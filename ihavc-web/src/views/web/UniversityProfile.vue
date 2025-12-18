@@ -107,6 +107,16 @@
                     <div class="university-title-section">
                       <div class="university-name-display">
                         <h2>广东外语外贸大学 </h2>
+                        <el-button
+                            v-if="!isEditing"
+                            :type="authStatus === 'verified' ? 'success' : 'warning'"
+                            @click="handleAuthStatus"
+                            class="auth-btn"
+                        >
+                          <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
+                          <el-icon v-else><WarningFilled /></el-icon>
+                          {{ authStatus === 'verified' ? '已认证' : '未认证' }}
+                        </el-button>
                       </div>
                       <div class="university-meta">
                         <div class="meta-item" @click="startEditing('university_type')">
@@ -147,43 +157,12 @@
                                 @keyup.enter="saveField('eucational_level')"
                             />
                           </div>
+                           </div> 
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-
-                  <div class="university-details">
-                    <!-- 按钮区域 - 右上端 -->
-                    <div class="detail-actions">
-                      <el-button
-                          v-if="!editingField"
-                          :type="authStatus === 'verified' ? 'success' : 'warning'"
-                          @click="handleAuthStatus"
-                          class="auth-btn"
-                      >
-                        <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
-                        <el-icon v-else><WarningFilled /></el-icon>
-                        {{ authStatus === 'verified' ? '已认证' : '未认证' }}
-                      </el-button>
-                      
-                      <el-button
-                          type="primary"
-                          @click="handleQuickImport"
-                          class="quick-import-btn"
-                      >
-                        <el-icon><Upload /></el-icon>
-                        一键导入
-                      </el-button>
-                      
-                      <el-button
-                          type="primary"
-                          @click="saveProfile"
-                          class="save-all-btn"
-                      >
-                        <el-icon><Check /></el-icon>
-                        全部保存
-                      </el-button>
-                    </div>
+                  
+                      <div class="university-details">
                     
                     <div class="detail-section">
                       <h4 class="detail-title">
@@ -334,6 +313,114 @@
                           </div>
                         </div>
                       </div>
+                    </div>
+
+                    <!-- 高校资料上传 -->
+                    <div class="detail-section">
+                      <h4 class="detail-title">
+                        <el-icon><Document /></el-icon>
+                        高校资料
+                      </h4>
+                      <div class="detail-content">
+                        <div class="file-upload-section">
+                          <!-- 文件上传区域 -->
+                          <div class="upload-area">
+                            <el-upload
+                                class="upload-demo"
+                                action="#"
+                                :multiple="true"
+                                :show-file-list="false"
+                                :before-upload="beforeFileUpload"
+                                :http-request="handleFileUpload"
+                            >
+                              <el-button type="primary">
+                                <el-icon><Plus /></el-icon>
+                                上传文件
+                              </el-button>
+                              <template #tip>
+                                <div class="upload-tip">
+                                  支持格式：PDF、JPG、JPEG、PNG，单个文件不超过10MB
+                                </div>
+                              </template>
+                            </el-upload>
+                          </div>
+                          
+                          <!-- 文件列表 -->
+                          <div class="file-list" v-if="uploadedFiles.length > 0">
+                            <div class="file-list-title">已上传文件：</div>
+                            <div class="file-items">
+                              <div 
+                                  v-for="(file, index) in uploadedFiles" 
+                                  :key="index" 
+                                  class="file-item"
+                              >
+                                <div class="file-info">
+                                  <el-icon class="file-icon">
+                                    <Document v-if="file.type === 'pdf'" />
+                                    <Picture v-else />
+                                  </el-icon>
+                                  <div class="file-details">
+                                    <div class="file-name">{{ file.name }}</div>
+                                    <div class="file-size">{{ formatFileSize(file.size) }}</div>
+                                  </div>
+                                </div>
+                                <div class="file-actions">
+                                  <el-button 
+                                      type="primary" 
+                                      link 
+                                      @click="previewFile(file)"
+                                  >
+                                    预览
+                                  </el-button>
+                                  <el-button 
+                                      type="danger" 
+                                      link 
+                                      @click="deleteFile(index)"
+                                  >
+                                    删除
+                                  </el-button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <!-- 提交按钮 -->
+                          <div class="submit-section" v-if="uploadedFiles.length > 0">
+                            <el-button 
+                                type="primary" 
+                                @click="submitFiles"
+                                class="submit-btn"
+                            >
+                              <el-icon><Check /></el-icon>
+                              提交资料
+                            </el-button>
+                            <div class="submit-tip">
+                              点击提交将保存所有上传的文件信息
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <!-- 右下角按钮区域 -->
+                    <div class="bottom-actions">
+                      <el-button
+                          type="primary"
+                          @click="handleQuickImport"
+                          class="quick-import-btn"
+                      >
+                        <el-icon><Upload /></el-icon>
+                        一键导入
+                      </el-button>
+                      
+                      <el-button
+                          type="primary"
+                          @click="saveProfile"
+                          class="save-all-btn"
+                      >
+                        <el-icon><Check /></el-icon>
+                        提交
+                      </el-button>
                     </div>
                   </div>
                 </div>
@@ -743,7 +830,8 @@ import {
   Refresh,
   Check,
   SuccessFilled,
-  WarningFilled
+  WarningFilled,
+  Document
 } from '@element-plus/icons-vue'
 import LivestreamManage from '../university/components/livestreammanage.vue'
 import OpenDayManage from '../university/components/opendaymanage.vue'
@@ -812,6 +900,133 @@ const replyingMessage = ref(null)
 
 // 消息过滤状态
 const messageFilter = ref('all') // 'all', 'processed', 'unprocessed', 'rejected'
+
+// 高校资料上传相关
+const uploadedFiles = ref([])
+
+// 文件上传前的验证
+const beforeFileUpload = (file) => {
+  const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png']
+  const isLt10M = file.size / 1024 / 1024 < 10
+  
+  if (!allowedTypes.includes(file.type)) {
+    ElMessage.error('只能上传PDF、JPG、JPEG、PNG格式的文件!')
+    return false
+  }
+  
+  if (!isLt10M) {
+    ElMessage.error('文件大小不能超过10MB!')
+    return false
+  }
+  
+  return true
+}
+
+// 处理文件上传
+const handleFileUpload = (options) => {
+  const { file } = options
+  
+  // 检查文件是否已存在
+  const fileExists = uploadedFiles.value.some(f => f.name === file.name && f.size === file.size)
+  if (fileExists) {
+    ElMessage.warning('文件已存在，请勿重复上传!')
+    return
+  }
+  
+  // 添加文件到列表
+  const fileType = file.type === 'application/pdf' ? 'pdf' : 'image'
+  uploadedFiles.value.push({
+    name: file.name,
+    size: file.size,
+    type: fileType,
+    file: file,
+    uploadTime: new Date().toLocaleString()
+  })
+  
+  ElMessage.success('文件上传成功!')
+}
+
+// 预览文件
+const previewFile = (file) => {
+  if (file.type === 'pdf') {
+    // PDF文件预览 - 在新窗口打开
+    const fileURL = URL.createObjectURL(file.file)
+    window.open(fileURL, '_blank')
+  } else {
+    // 图片文件预览 - 使用Element Plus的图片预览组件
+    const fileURL = URL.createObjectURL(file.file)
+    // 这里可以添加图片预览逻辑
+    ElMessage.info('图片预览功能待实现')
+  }
+}
+
+// 删除文件
+const deleteFile = (index) => {
+  ElMessageBox.confirm('确定要删除这个文件吗?', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    uploadedFiles.value.splice(index, 1)
+    ElMessage.success('文件删除成功!')
+  }).catch(() => {
+    // 用户取消删除
+  })
+}
+
+// 格式化文件大小
+const formatFileSize = (bytes) => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
+// 提交文件
+const submitFiles = async () => {
+  if (uploadedFiles.value.length === 0) {
+    ElMessage.warning('请先上传文件再提交!')
+    return
+  }
+  
+  try {
+    // 显示加载状态
+    const loading = ElMessage.loading('正在提交文件...', 0)
+    
+    // 模拟API调用 - 实际项目中这里应该调用后端接口
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    
+    // 构建提交数据
+    const submitData = {
+      universityId: universityInfo.id || 'default-id',
+      files: uploadedFiles.value.map(file => ({
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        uploadTime: file.uploadTime
+      })),
+      submitTime: new Date().toLocaleString()
+    }
+    
+    // 这里可以添加实际的后端API调用
+    // await api.submitUniversityFiles(submitData)
+    
+    // 关闭加载提示
+    loading.close()
+    
+    ElMessage.success(`成功提交 ${uploadedFiles.value.length} 个文件!`)
+    
+    // 提交成功后可以清空文件列表或保持显示
+    // uploadedFiles.value = []
+    
+    console.log('提交的文件信息:', submitData)
+    
+  } catch (error) {
+    ElMessage.error('提交失败，请重试!')
+    console.error('提交文件失败:', error)
+  }
+}
 
 // 计算属性
 const unreadCount = computed(() => userStore.unreadMessageCount)
@@ -1545,15 +1760,6 @@ const handleViewBadge = () => {
   }
 }
 
-// 文件大小格式化函数
-const formatFileSize = (bytes) => {
-  if (!bytes || bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-}
-
 // 新增方法
 const toggleMessageSelect = (messageId) => {
   const index = selectedMessages.value.indexOf(messageId)
@@ -1959,6 +2165,115 @@ onMounted(() => {
   line-height: 1.5;
   word-wrap: break-word;
   word-break: break-word;
+}
+
+/* 高校资料上传样式 */
+.file-upload-section {
+  margin-top: 16px;
+}
+
+.upload-area {
+  margin-bottom: 24px;
+  border: 2px dashed #dcdfe6;
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+  border-color: #ff7800;
+  background-color: #f5f5f5;
+}
+
+.upload-tip {
+  font-size: 12px;
+  color: #999;
+  margin-top: 8px;
+}
+
+.file-list {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 16px;
+  background-color: #fafafa;
+}
+
+.file-list-title {
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #333;
+}
+
+.file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background-color: white;
+  transition: all 0.3s ease;
+}
+
+.file-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-color: #ff7800;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.file-icon {
+  font-size: 24px;
+  color: #ff7800;
+}
+
+.file-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.file-name {
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.file-size {
+  font-size: 12px;
+  color: #999;
+}
+
+.file-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 提交按钮样式 */
+.submit-section {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e8e8e8;
+  text-align: center;
+}
+
+.submit-btn {
+  padding: 12px 32px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.submit-tip {
+  font-size: 12px;
+  color: #999;
+  margin-top: 8px;
 }
 
 /* 响应式调整 */
@@ -2921,6 +3236,12 @@ onMounted(() => {
   width: 100%;
 }
 
+.university-name-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .university-name-display h2 {
   margin: 0;
   font-size: 32px;
@@ -2928,9 +3249,23 @@ onMounted(() => {
   color: #333;
   line-height: 1.2;
   padding: 0;
+  min-height: 120px;
   display: flex;
   align-items: center;
-  min-height: 120px;
+}
+
+.university-name-display .auth-btn {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
 }
 
 /* Element Plus 主题色覆盖 */
