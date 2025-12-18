@@ -1908,7 +1908,7 @@ const toggleBatchMode = () => {
   --el-input-focus-border-color: #ffa348;
 }
 
-:deep(.el-button span) {
+:deep(.person-section .el-button span) {
   color: #f57c00;
 }
 
