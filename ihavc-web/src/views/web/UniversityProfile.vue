@@ -108,7 +108,6 @@
                       <div class="university-name-display">
                         <h2>广东外语外贸大学 </h2>
                         <el-button
-                            v-if="!isEditing"
                             :type="authStatus === 'verified' ? 'success' : 'warning'"
                             @click="handleAuthStatus"
                             class="auth-btn"
@@ -840,6 +839,7 @@ import LectureManage from '../university/components/lecturemanage.vue'
 import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
 import useMockUserStore from '@/store/modules/user-mock'
 import { useRoute } from 'vue-router'
+import { addLiveRoom } from '../../api/system/addLiveRoom'
 
 // 导入JSON数据
 import universityProfileData from '@/data/university-data/universityProfileData.json'
@@ -855,8 +855,6 @@ const route = useRoute()
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
-
-
 
 // 认证状态 - 默认为未认证
 const authStatus = ref('unverified')
@@ -2505,10 +2503,11 @@ onMounted(() => {
   transform: translateY(-50%);
   background-color: #ff4d4f;
   color: white;
-  border-radius: 10px;
-  padding: 2px 6px;
+  border-radius: 50%;
+  padding: 1px;
   font-size: 12px;
-  min-width: 18px;
+  min-width: 21px;
+  min-height: 21px;
   text-align: center;
 }
 
@@ -3277,6 +3276,54 @@ onMounted(() => {
 :deep(.el-button--primary:hover) {
   background-color: #FF6600;
   border-color: #FF6600;
+}
+
+/* Element Plus Select 组件橙色主题 - 全局样式 */
+:deep(.el-select) {
+  --el-select-input-focus-border-color: #FF7800 !important;
+}
+
+:deep(.el-select .el-input__wrapper) {
+  &:hover {
+    border-color: #FFB366 !important;
+  }
+
+  &.is-focus {
+    border-color: #FF7800 !important;
+    box-shadow: 0 0 0 1px #FF7800 inset !important;
+  }
+}
+
+:deep(.el-select .el-input__suffix) {
+  color: #FF7800 !important;
+}
+
+:deep(.el-select .el-input__suffix .el-icon) {
+  color: #FF7800 !important;
+}
+
+:deep(.el-select-dropdown) {
+  border: 1px solid #FF7800 !important;
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.15) !important;
+}
+
+:deep(.el-select-dropdown__item) {
+  &:hover {
+    background-color: #fff5f0 !important;
+    color: #FF7800 !important;
+  }
+
+  &.selected {
+    background-color: #fff2e8 !important;
+    color: #FF7800 !important;
+    font-weight: 600 !important;
+  }
+
+  &.is-selected {
+    background-color: #fff2e8 !important;
+    color: #FF7800 !important;
+    font-weight: 600 !important;
+  }
 }
 
 /* 响应式设计 */

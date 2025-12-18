@@ -1902,6 +1902,138 @@ const toggleBatchMode = () => {
   min-width: 250px;
 }
 
+/* 样式穿透 */
+
+:deep(.el-input) {
+  --el-input-focus-border-color: #ffa348;
+}
+
+:deep(.el-button span) {
+  color: #f57c00;
+}
+
+:deep(.el-icon) {
+  fill: #f57c00;
+  color: #f57c00;
+}
+
+:deep(.el-select-dropdown__item.is-selected) {
+  color: #f57c00;
+}
+
+/* Element Plus Select 组件橙色主题样式 - 使用全局样式强制覆盖 */
+/* 直接针对所有相关元素 */
+.el-select .el-input__wrapper {
+  transition: all 0.3s ease !important;
+}
+
+.el-select:hover .el-input__wrapper,
+.el-select .el-input__wrapper:hover {
+  border-color: #FFB366 !important;
+  box-shadow: 0 0 0 1px #FFB366 inset !important;
+}
+
+.el-select.is-focus .el-input__wrapper {
+  border-color: #FF7800 !important;
+  /* box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important; */
+}
+
+/* 下拉箭头样式 */
+.el-select .el-input__suffix,
+.el-select .el-select__caret,
+.el-select .el-icon {
+  color: #FF7800 !important;
+}
+
+.el-select:hover .el-input__suffix,
+.el-select:hover .el-select__caret,
+.el-select:hover .el-icon {
+  color: #FF6600 !important;
+}
+
+/* 下拉面板样式 - 去掉边框和阴影 */
+.el-select-dropdown {
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  margin-top: 4px !important;
+}
+
+.el-select-dropdown__item {
+  transition: all 0.2s ease !important;
+}
+
+.el-select-dropdown__item:hover {
+  background-color: #fff5f0 !important;
+  color: #FF7800 !important;
+}
+
+.el-select-dropdown__item.selected,
+.el-select-dropdown__item.is-selected {
+  background-color: #fff2e8 !important;
+  color: #FF7800 !important;
+  font-weight: 600 !important;
+}
+
+/* 使用deep样式作为备用 */
+:deep(.el-select .el-input__wrapper) {
+  transition: all 0.3s ease !important;
+}
+
+:deep(.el-select:hover .el-input__wrapper),
+:deep(.el-select .el-input__wrapper:hover) {
+  border-color: #FFB366 !important;
+  box-shadow: 0 0 0 1px #FFB366 inset !important;
+}
+
+:deep(.el-select.is-focus .el-input__wrapper) {
+  border-color: #FF7800 !important;
+  /* box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important; */
+}
+
+/* 针对具体的类名 .el-select__wrapper.is-focused */
+:deep(.el-select__wrapper.is-focused) {
+  border-color: #FF7800 !important;
+  /* box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important; */
+}
+
+/* 强制覆盖所有可能的聚焦状态 */
+:deep(.el-select .el-select__wrapper.is-focused),
+:deep(.el-select.is-focused .el-select__wrapper),
+:deep(.el-select:focus .el-select__wrapper),
+:deep(.el-select:focus-within .el-select__wrapper) {
+  border-color: #FF7800 !important;
+  /* box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important; */
+}
+
+:deep(.el-select .el-input__suffix),
+:deep(.el-select .el-select__caret),
+:deep(.el-select .el-icon) {
+  color: #FF7800 !important;
+}
+
+:deep(.el-select:hover .el-input__suffix),
+:deep(.el-select:hover .el-select__caret),
+:deep(.el-select:hover .el-icon) {
+  color: #FF6600 !important;
+}
+
+:deep(.el-select-dropdown) {
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+:deep(.el-select-dropdown__item:hover) {
+  background-color: #fff5f0 !important;
+  color: #FF7800 !important;
+}
+
+:deep(.el-select-dropdown__item.selected),
+:deep(.el-select-dropdown__item.is-selected) {
+  background-color: #fff2e8 !important;
+  color: #FF7800 !important;
+  font-weight: 600 !important;
+}
+
 /* 自定义删除确认弹窗样式 */
 .custom-delete-dialog {
   .el-dialog__header {

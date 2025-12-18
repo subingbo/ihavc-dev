@@ -440,6 +440,7 @@ import {
   OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star, DocumentCopy
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
+import { addLiveRoom } from '../../../api/system/addLiveRoom'
 
 // 组件名称
 defineOptions({
@@ -682,6 +683,38 @@ const passButtonText = computed(() => {
 })
 
 // 方法
+
+// !!!DANGER 下面的代码用于登录接口未完成时的临时调试获取token，登录完成后必须删除
+import { login } from "@/api/login"
+
+const setToken = async () => {
+  try {
+    console.log('测试：获取token');
+    
+    const resToken = await login("admin", "admin123")
+    mockUserStore.token = resToken.token
+    console.log("测试能否正确获取token :", mockUserStore.token == resToken.token);
+  }catch(err) {
+    console.error("UniversityProfile.vue获取token失败")
+    console.error(err)
+  }
+}
+
+// 绕开登录直接获取token
+setToken()
+
+// 创建直播间
+const createLiveRoom = async (query) => {
+  try {
+    const res = await addLiveRoom(query)
+    console.log(res);
+    console.log("成功创建直播间");
+  }catch (err) {
+    console.error("创建直播间失败")
+    console.log(err);
+  }
+}
+
 const getStatusText = (status) => {
   const statusMap = {
     'live': '直播中',
@@ -901,6 +934,25 @@ const submitForm = async () => {
         manager: manager,
         anchor: anchor
       }
+      // 映射到后端数据
+      const liveRoomData = {
+        title: newStream.title,
+        coverUrl: newStream.coverImage || '',
+        userId: newStream.universityId || 1001,
+        createBy: newStream.anchor.realName,
+        streamKey: `stream_${newStream.id}`,
+        streamUrl: `rtmp://example.com/live/${newStream.id}`,
+        hlsUrl: `https://example.com/live/${newStream.id}.m3u8`,
+        flvUrl: `https://example.com/live/${newStream.id}.flv`,
+        status: 0, // 0-即将开始, 1-直播中, 2-已结束
+        viewCount: 0,
+        likeCount: 0,
+        startTime: newStream.startTime || null,
+        endTime: null, // 暂时为空，直播开始时设置
+        universityName: mockUserStore.universityInfo?.universityName || '示例大学',
+        universityId: newStream.universityId || 1001
+      }
+      await createLiveRoom(liveRoomData)
       livestreams.value.unshift(newStream)
       ElMessage.success('直播创建成功')
     }
