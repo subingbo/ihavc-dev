@@ -79,6 +79,11 @@ public class SysRegisterService
             sysUser.setNickName(username);
             sysUser.setPwdUpdateDate(DateUtils.getNowDate());
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            // 设置部门ID
+            if (registerBody.getDeptId() != null)
+            {
+                sysUser.setDeptId(registerBody.getDeptId());
+            }
             boolean regFlag = userService.registerUser(sysUser);
             if (!regFlag)
             {
