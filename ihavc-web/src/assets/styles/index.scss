@@ -138,24 +138,24 @@ aside {
 
 .el-select.is-focus .el-input__wrapper {
   border-color: #FF7800 !important;
-  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+  box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
 }
 
 /* 处理点击后的蓝色边框问题 */
 .el-select.is-focused .el-input__wrapper {
   border-color: #FF7800 !important;
-  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+  box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
 }
 
 .el-select .el-input__wrapper.is-focus {
   border-color: #FF7800 !important;
-  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+  box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
 }
 
 /* 针对具体的类名 .el-select__wrapper.is-focused */
 .el-select__wrapper.is-focused {
   border-color: #FF7800 !important;
-  // box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
+  box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
 }
 
 /* 覆盖Element Plus的默认CSS变量 */

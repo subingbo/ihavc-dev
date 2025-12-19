@@ -2160,6 +2160,12 @@ onMounted(() => {
   font-size: 14px;
 }
 
+:deep(.el-input__wrapper.is-focus) {
+  border-color:#FF7800 !important;
+  box-shadow: 0 0 0 1px #FF7800 inset;
+}
+
+
 /* 主播信息样式 */
 .anchor-info-section {
   width: 100%;
