@@ -1,5 +1,6 @@
 {
   "universityInfo": {
+    "id": "",
     "name": "",
     "code": "",
     "department": "",
@@ -11,7 +12,9 @@
     "web_address": "",
     "build_year": "",
     "area": "",
-    "leader": ""
+    "leader": "",
+    "address": "",
+    "logo": ""
   },
   "messages": [
     {
