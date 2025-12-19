@@ -1,17 +1,11 @@
 import Cookies from 'js-cookie'
-import useMockUserStore from '../store/modules/user-mock'
+import useUserStore from '../store/modules/user'
 
 const TokenKey = 'Admin-Token'
 
-// export function getToken() {
-//   return Cookies.get(TokenKey)
-// }
-
 export function getToken() {
-  const userStore = useMockUserStore()
-  return userStore.token
+  return Cookies.get(TokenKey)
 }
-
 
 export function setToken(token) {
   return Cookies.set(TokenKey, token)

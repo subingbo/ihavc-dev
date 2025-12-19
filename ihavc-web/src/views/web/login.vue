@@ -445,11 +445,11 @@ import {
   InfoFilled,
   Document
 } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import lectureDataJson from '@/data/lectureData.json'
 
 const router = useRouter()
-const userStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 登录方式选项卡
 const activeLoginMethod = ref('password')
@@ -614,14 +614,16 @@ const handlePasswordLogin = async () => {
     const loginData = {
       username: passwordLoginForm.username,
       password: passwordLoginForm.password,
+      code: '',
+      uuid: '',
       identity: passwordLoginForm.identity
     }
 
     console.log('密码登录信息：', loginData)
 
-    // 使用模拟store进行登录
+    // 调用真正的登录接口
     try {
-      await userStore.mockLogin(loginData)
+      await userStore.login(loginData)
 
       ElMessage.success('登录成功！')
 
@@ -636,9 +638,28 @@ const handlePasswordLogin = async () => {
         localStorage.removeItem('identity')
       }
 
-      // 根据用户类型跳转到对应的首页
-      const redirectPath = userStore.getHomeRoute()
-      console.log('跳转路径:', redirectPath)
+      // 获取用户信息后跳转
+      await userStore.getInfo()
+
+      // 根据用户身份跳转到不同页面
+      let redirectPath = '/'
+      switch (userStore.identity) {
+        case 'university':
+          redirectPath = '/university-profile'
+          break
+        case 'college':
+          redirectPath = '/college-profile'
+          break
+        case 'middle_school':
+          redirectPath = '/school-profile'
+          break
+        case 'reviewer':
+          redirectPath = '/university-profile'
+          break
+        default:
+          redirectPath = '/'
+      }
+
       router.push(redirectPath)
 
     } catch (loginError) {
@@ -845,9 +866,7 @@ const handleSubmitPasscodeInfo = async () => {
         passcode: passcodeLoginForm.passcode
       }
 
-      // 使用模拟store进行登录
-      await userStore.mockLogin(tempUserData)
-      
+      // 模拟登录成功
       ElMessage.success('临时账号创建成功！欢迎参加高校开放日')
       
       // 关闭弹窗

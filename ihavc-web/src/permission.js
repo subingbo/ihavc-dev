@@ -1,7 +1,7 @@
 import router from './router'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import { getToken } from '@/utils/auth'
 
 NProgress.configure({ showSpinner: false })
@@ -12,23 +12,15 @@ const whiteList = ['/login', '/register', '/forgot-password']
 router.beforeEach(async (to, from, next) => {
   NProgress.start()
 
-  const userStore = useMockUserStore()
+  const userStore = useUserStore()
 
-  // 检查是否有token，如果有则初始化用户状态
-  if (getToken() && !userStore.isLoggedIn) {
-    await userStore.initState()
-  }
+  // 判断用户是否已登录
+  const hasToken = getToken()
 
-  // 判断用户是否已登录 - 优先检查isLoggedIn状态，token作为辅助验证
-  const isLoggedIn = userStore.isLoggedIn
-  const hasToken = userStore.token
-  const isAuthenticated = isLoggedIn && hasToken
-
-  if (isAuthenticated) {
-    // 已登录状态下，访问登录页会重定向到首页
+  if (hasToken) {
     if (to.path === '/login') {
-      const redirectPath = userStore.getHomeRoute()
-      next({ path: redirectPath })
+      // 已登录状态下，访问登录页会重定向到首页
+      next({ path: '/' })
       NProgress.done()
     } else {
       // 已登录状态，直接放行

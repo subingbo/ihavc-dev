@@ -685,23 +685,23 @@ const passButtonText = computed(() => {
 // 方法
 
 // !!!DANGER 下面的代码用于登录接口未完成时的临时调试获取token，登录完成后必须删除
-import { login } from "@/api/login"
+// import { login } from "@/api/login"
 
-const setToken = async () => {
-  try {
-    console.log('测试：获取token');
+// const setToken = async () => {
+//   try {
+//     console.log('测试：获取token');
     
-    const resToken = await login("admin", "admin123")
-    mockUserStore.token = resToken.token
-    console.log("测试能否正确获取token :", mockUserStore.token == resToken.token);
-  }catch(err) {
-    console.error("UniversityProfile.vue获取token失败")
-    console.error(err)
-  }
-}
+//     const resToken = await login("admin", "admin123")
+//     mockUserStore.token = resToken.token
+//     console.log("测试能否正确获取token :", mockUserStore.token == resToken.token);
+//   }catch(err) {
+//     console.error("UniversityProfile.vue获取token失败")
+//     console.error(err)
+//   }
+// }
 
-// 绕开登录直接获取token
-setToken()
+// // 绕开登录直接获取token
+// setToken()
 
 // 创建直播间
 const createLiveRoom = async (query) => {

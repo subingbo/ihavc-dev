@@ -4,9 +4,7 @@ import request from '@/utils/request'
 export function login(username, password, code, uuid) {
   const data = {
     username,
-    password,
-    code,
-    uuid
+    password
   }
   return request({
     url: '/login',
