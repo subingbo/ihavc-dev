@@ -131,8 +131,8 @@
                   <el-dropdown-menu>
                     <el-dropdown-item command="profile">个人资料</el-dropdown-item>
                     <!-- 中学用户管理入口 -->
+                    <!-- 中学用户管理入口 -->
                     <el-dropdown-item
-                      v-if="userStore.userType === 'middle_school'"
                       command="school-manage"
                       :icon="Setting"
                     >
@@ -164,11 +164,12 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { BellFilled, ArrowDown, Setting, ChatDotRound, More } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
+import { getToken } from '@/utils/auth'
 
 const route = useRoute()
 const router = useRouter()
-const userStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 响应式数据
 const isDarkMode = ref(false)
@@ -179,16 +180,22 @@ const searchKeyword = ref('')
 const userInfo = ref({})
 
 // 加载用户信息
-const loadUserInfo = () => {
+const loadUserInfo = async () => {
   try {
+    // 如果有token但没有用户信息，尝试获取用户信息
+    if (getToken() && !(userStore.name || userStore.nickName)) {
+      await userStore.getInfo()
+    }
+
     // 从userStore获取用户信息
-    if (userStore.isLoggedIn && (userStore.nickName || userStore.name)) {
+    if (getToken() && (userStore.nickName || userStore.name)) {
       userInfo.value = {
         name: userStore.name,
         nickName: userStore.nickName,
         avatar: userStore.avatar,
-        userType: userStore.userType,
-        ...userStore
+        id: userStore.id,
+        roles: userStore.roles,
+        identity: userStore.identity
       }
     }
   } catch (error) {
@@ -200,26 +207,11 @@ const loadUserInfo = () => {
 onMounted(() => {
   loadUserInfo()
 
-  // 监听localStorage变化（Pinia持久化数据）
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'mock-user-state') {
-      loadUserInfo()
-    }
   })
-})
-
-// 监听userStore状态变化
-watch(() => userStore.isLoggedIn, (newValue) => {
-  if (newValue) {
-    loadUserInfo()
-  } else {
-    userInfo.value = {}
-  }
-})
 
 // 监听userStore用户信息变化
 watch(() => [userStore.nickName, userStore.name, userStore.avatar], () => {
-  if (userStore.isLoggedIn) {
+  if (getToken()) {
     loadUserInfo()
   }
 }, { deep: true })
@@ -235,24 +227,22 @@ const profilePaths = [
 // 计算属性：判断是否已经登录
 const isLoggedIn = computed(() => {
   // 确保token和登录状态的一致性
-  return userStore.isLoggedIn && userStore.token
+  const hasToken = !!getToken()
+  const hasUserInfo = !!(userStore.name || userStore.nickName)
+  return hasToken && hasUserInfo
 })
 
-// 消息相关计算属性
+// 消息相关计算属性（暂时为空，新store中暂未实现消息功能）
 const unreadMessageCount = computed(() => {
-  return userStore.unreadMessageCount || 0
+  return 0
 })
 
 const totalMessageCount = computed(() => {
-  return userStore.messages?.length || 0
+  return 0
 })
 
 const recentMessages = computed(() => {
-  if (!userStore.messages || userStore.messages.length === 0) {
-    return []
-  }
-  // 返回最新的5条消息
-  return userStore.messages.slice(-5).reverse()
+  return []
 })
 
 // 根据当前路由路径设置导航状态
@@ -280,13 +270,23 @@ const handleUserCommand = (command) => {
   if (command === 'logout') {
     handleLogout()
   } else if (command === 'profile') {
-    // 根据用户类型跳转到对应的个人资料页面
-    if (userStore.userType === 'middle_school') {
-      router.push('/school-profile')
-    } else if (userStore.isUniversityRelated) {
-      router.push('/university-profile')
-    } else {
-      router.push('/profile')
+    // 根据用户身份跳转到对应的资料页面
+    const identity = userInfo.value.identity || userStore.identity
+    switch (identity) {
+      case 'university':
+        router.push('/university-profile')
+        break
+      case 'college':
+        router.push('/college-profile')
+        break
+      case 'middle_school':
+        router.push('/school-profile')
+        break
+      case 'reviewer':
+        router.push('/university-profile')
+        break
+      default:
+        router.push('/university-profile')
     }
   } else if (command === 'manage') {
     router.push('/university-manage')
@@ -303,17 +303,18 @@ const handleLogout = () => {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    // 清除store中的状态（这会自动清理Cookie和Pinia持久化数据）
-    if (userStore && typeof userStore.mockLogout === 'function') {
-      userStore.mockLogout()
+  }).then(async () => {
+    // 调用logout方法
+    try {
+      await userStore.logOut()
+      // 手动重置用户信息
+      userInfo.value = {}
+      ElMessage.success('退出登录成功')
+      router.push('/login')
+    } catch (error) {
+      console.error('退出登录失败:', error)
+      ElMessage.error('退出登录失败')
     }
-
-    // 手动重置用户信息
-    userInfo.value = {}
-
-    ElMessage.success('退出登录成功')
-    router.push('/login')
   }).catch(() => {
     // 用户取消操作
   })
@@ -325,35 +326,28 @@ const handleMessageCommand = (command) => {
 }
 
 const handleMessageClick = (message) => {
-  // 标记消息为已读
-  if (!message.read) {
-    userStore.markMessageAsRead(message.id)
-  }
-  
-  // 根据消息类型处理点击事件
-  switch (message.type) {
-    case 'system':
-      ElMessage.info(`系统消息: ${message.content}`)
-      break
-    case 'notification':
-      ElMessage.info(`通知消息: ${message.content}`)
-      break
-    case 'reminder':
-      ElMessage.info(`提醒消息: ${message.content}`)
-      break
-    default:
-      ElMessage.info(`消息内容: ${message.content}`)
-  }
+  // 暂时不处理消息点击，新store中暂未实现消息功能
+  ElMessage.info('消息功能暂未实现')
 }
 
 const goToMessagesPage = () => {
-  // 根据用户类型跳转到对应的消息页面
-  if (userStore.userType === 'middle_school') {
-    router.push('/school-profile')
-  } else if (userStore.isUniversityRelated) {
-    router.push('/university-profile')
-  } else {
-    router.push('/profile')
+  // 根据用户身份跳转到对应的资料页面
+  const identity = userInfo.value.identity || userStore.identity
+  switch (identity) {
+    case 'university':
+      router.push('/university-profile')
+      break
+    case 'college':
+      router.push('/college-profile')
+      break
+    case 'middle_school':
+      router.push('/school-profile')
+      break
+    case 'reviewer':
+      router.push('/university-profile')
+      break
+    default:
+      router.push('/university-profile')
   }
 }
 

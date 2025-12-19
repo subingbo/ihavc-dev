@@ -1987,13 +1987,13 @@ const toggleBatchMode = () => {
 
 :deep(.el-select.is-focus .el-input__wrapper) {
   border-color: #FF7800 !important;
-  /* box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important; */
+  box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
 }
 
 /* 针对具体的类名 .el-select__wrapper.is-focused */
 :deep(.el-select__wrapper.is-focused) {
   border-color: #FF7800 !important;
-  /* box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important; */
+  box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
 }
 
 /* 强制覆盖所有可能的聚焦状态 */
@@ -2002,8 +2002,13 @@ const toggleBatchMode = () => {
 :deep(.el-select:focus .el-select__wrapper),
 :deep(.el-select:focus-within .el-select__wrapper) {
   border-color: #FF7800 !important;
-  /* box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important; */
+  box-shadow: 0 0 0 1px #FF7800 inset, 0 0 0 2px rgba(255, 120, 0, 0.2) !important;
 }
+
+:deep(.el-input__wrapper.is-focus) {
+  border-color:#FF7800 !important;
+}
+
 
 :deep(.el-select .el-input__suffix),
 :deep(.el-select .el-select__caret),

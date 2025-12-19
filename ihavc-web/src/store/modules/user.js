@@ -15,7 +15,9 @@ const useUserStore = defineStore(
       nickName: '',
       avatar: '',
       roles: [],
-      permissions: []
+      permissions: [],
+      // 用户身份
+      identity: '' // university, college, middle_school, ordinary, reviewer
     }),
     actions: {
       // 登录
@@ -26,13 +28,27 @@ const useUserStore = defineStore(
         const uuid = userInfo.uuid
         return new Promise((resolve, reject) => {
           login(username, password, code, uuid).then(res => {
-            setToken(res.token)
-            this.token = res.token
-            resolve()
+            // 根据响应格式处理
+            if (res.code === 200 && res.token) {
+              setToken(res.token)
+              this.token = res.token
+              // 保存用户身份
+              if (userInfo.identity) {
+                this.identity = userInfo.identity
+              }
+              resolve()
+            } else {
+              reject(new Error(res.msg || '登录失败'))
+            }
           }).catch(error => {
             reject(error)
           })
         })
+      },
+
+      // 设置用户身份
+      setIdentity(identity) {
+        this.identity = identity
       },
       // 获取用户信息
       getInfo() {
@@ -76,8 +92,13 @@ const useUserStore = defineStore(
         return new Promise((resolve, reject) => {
           logout(this.token).then(() => {
             this.token = ''
+            this.id = ''
+            this.name = ''
+            this.nickName = ''
+            this.avatar = ''
             this.roles = []
             this.permissions = []
+            this.identity = ''
             removeToken()
             resolve()
           }).catch(error => {

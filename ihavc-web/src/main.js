@@ -13,7 +13,6 @@ import App from './App'
 import store from './store'
 import router from './router'
 import directive from './directive' // directive
-import useMockUserStore from '@/store/modules/user-mock'
 
 // 注册指令
 import plugins from './plugins' // plugins
@@ -84,7 +83,3 @@ app.use(ElementPlus, {
 
 // 挂载应用
 app.mount('#app')
-
-// 初始化用户状态
-const userStore = useMockUserStore()
-userStore.initState()

@@ -1,7 +1,6 @@
 import { ElMessage } from 'element-plus'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import { getToken } from '@/utils/auth'
-import { canAccessRoute, getUserHomeRoute } from '@/utils/permission-mock'
 
 /**
  * 设置路由守卫
@@ -40,7 +39,7 @@ export function setupRouterGuards(routerInstance) {
 
     // 获取token
     const token = getToken()
-    const mockUserStore = useMockUserStore()
+    const userStore = useUserStore()
 
     // 如果有token，说明用户已登录
     if (token) {
@@ -49,30 +48,14 @@ export function setupRouterGuards(routerInstance) {
         next({ path: '/' })
       } else {
         // 确保用户信息已加载
-        if (!mockUserStore.isLoggedIn) {
+        if (!userStore.name) {
           try {
-            await mockUserStore.mockGetInfo()
+            await userStore.getInfo()
           } catch (error) {
             // 获取用户信息失败，可能是token过期
             ElMessage.error('登录状态已过期，请重新登录')
-            mockUserStore.mockLogout()
+            await userStore.logOut()
             next(`/login?redirect=${to.path}`)
-            return
-          }
-        }
-
-        // 检查路由是否需要特定的用户权限
-        if (to.meta && to.meta.requiresAuth) {
-          // 需要权限的页面，检查用户权限
-          if (!canAccessRoute(to)) {
-            ElMessage.error('您没有权限访问此页面')
-            // 避免死循环：如果目标页面已经是用户首页，则不进行重定向
-            const homeRoute = getUserHomeRoute()
-            if (to.path === homeRoute) {
-              next(false) // 取消导航
-              return
-            }
-            next({ path: homeRoute, replace: true })
             return
           }
         }
