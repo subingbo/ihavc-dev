@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.service.ISysUniversityService;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +58,8 @@ public class SysLoginController
     @Autowired
     private ISysUniversityService universityService;
 
+    @Autowired
+    private SysUserMapper userMapper;
 
     /**
      * 登录方法
@@ -73,14 +76,17 @@ public class SysLoginController
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
 
-        //TODO: 获取院校信息
         // 根据用户名查询院校信息
-        SysUniversity sysUniversity = new SysUniversity();
-        sysUniversity.setName(loginBody.getUsername());
-        List<SysUniversity> sysUniversities = universityService.selectSysUniversityList(sysUniversity);
-        if (sysUniversities != null && !sysUniversities.isEmpty()) {
-            Long universityId = sysUniversities.get(0).getId();
-            ajax.put("universityId", universityId);
+//        SysUniversity sysUniversity = new SysUniversity();
+//        sysUniversity.setName(loginBody.getUsername());
+//        List<SysUniversity> sysUniversities = universityService.selectSysUniversityList(sysUniversity);
+
+        //根据用户名称来查询用户信息，要返回用户的dept_id
+        // 直接通过mapper查询用户信息，绕过数据权限验证
+        SysUser sysUser = userMapper.selectUserByUserName(loginBody.getUsername());
+        if (sysUser != null) {
+            Long deptId = sysUser.getDeptId();
+            ajax.put("dept_id", deptId);
         }
         return ajax;
     }
