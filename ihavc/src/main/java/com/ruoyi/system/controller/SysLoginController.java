@@ -73,12 +73,14 @@ public class SysLoginController
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
 
+        // 根据用户名查询院校信息
         SysUniversity sysUniversity = new SysUniversity();
         sysUniversity.setName(loginBody.getUsername());
         List<SysUniversity> sysUniversities = universityService.selectSysUniversityList(sysUniversity);
-        sysUniversity = sysUniversities.get(0);
-        Long universityId = sysUniversity.getId();
-        ajax.put("universityId", universityId);
+        if (sysUniversities != null && !sysUniversities.isEmpty()) {
+            Long universityId = sysUniversities.get(0).getId();
+            ajax.put("universityId", universityId);
+        }
         return ajax;
     }
 

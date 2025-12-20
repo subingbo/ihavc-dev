@@ -56,21 +56,21 @@
     <select id="selectSysUniversityList" parameterType="SysUniversity" resultMap="SysUniversityResult">
         <include refid="selectSysUniversityVo"/>
         <where>
-            <if test="name != null and name != ''">and name like concat('%', #{name}, '%')</if>
-            <if test="provinceId != null ">and province_id = #{provinceId}</if>
-            <if test="department != null and department != ''">and department = #{department}</if>
-            <if test="eucationalLevel != null and eucationalLevel != ''">and eucational_level = #{eucationalLevel}</if>
-            <if test="professionalType != null and professionalType != ''">and professional_type = #{professionalType}
+            <if test="name != null and name != ''">and su.name like concat('%', #{name}, '%')</if>
+            <if test="provinceId != null ">and su.province_id = #{provinceId}</if>
+            <if test="department != null and department != ''">and su.department = #{department}</if>
+            <if test="eucationalLevel != null and eucationalLevel != ''">and su.eucational_level = #{eucationalLevel}</if>
+            <if test="professionalType != null and professionalType != ''">and su.professional_type = #{professionalType}
             </if>
-            <if test="universityType != null and universityType != ''">and university_type = #{universityType}</if>
-            <if test="address != null and address != ''">and address = #{address}</if>
-            <if test="email != null and email != ''">and email = #{email}</if>
-            <if test="phone != null and phone != ''">and phone = #{phone}</if>
-            <if test="webAddress != null and webAddress != ''">and web_address = #{webAddress}</if>
-            <if test="buildYear != null and buildYear != ''">and build_year = #{buildYear}</if>
-            <if test="area != null and area != ''">and area = #{area}</if>
-            <if test="leader != null and leader != ''">and leader = #{leader}</if>
-            <if test="logo != null and logo != ''">and logo = #{logo}</if>
+            <if test="universityType != null and universityType != ''">and su.university_type = #{universityType}</if>
+            <if test="address != null and address != ''">and su.address = #{address}</if>
+            <if test="email != null and email != ''">and su.email = #{email}</if>
+            <if test="phone != null and phone != ''">and su.phone = #{phone}</if>
+            <if test="webAddress != null and webAddress != ''">and su.web_address = #{webAddress}</if>
+            <if test="buildYear != null and buildYear != ''">and su.build_year = #{buildYear}</if>
+            <if test="area != null and area != ''">and su.area = #{area}</if>
+            <if test="leader != null and leader != ''">and su.leader = #{leader}</if>
+            <if test="logo != null and logo != ''">and su.logo = #{logo}</if>
         </where>
     </select>
     <select id="selectSysUniversityById" parameterType="Long" resultMap="SysUniversityResult">
