@@ -439,8 +439,9 @@ import {
   Plus, Search, VideoPlay, Edit, Delete, Calendar, User,
   OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star, DocumentCopy
 } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import { addLiveRoom } from '../../../api/system/addLiveRoom'
+import { getUniversityLiveRooms } from '../../../api/university/liveRooms'
 
 // 组件名称
 defineOptions({
@@ -448,7 +449,7 @@ defineOptions({
 })
 
 // 状态管理
-const mockUserStore = useMockUserStore()
+const userStore = useUserStore()
 const router = useRouter()
 
 // 响应式数据
@@ -511,57 +512,8 @@ const messages = ref([
   }
 ])
 
-// 直播间列表数据（模拟数据）
-const livestreams = ref([
-  {
-    id: 1,
-    title: '2025年招生政策解读',
-    description: '详细解读2025年招生政策和录取要求',
-    startTime: '2025-06-25 20:15:00',
-    status: 'live',
-    viewerCount: 23000,
-    type: 'policy',
-    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
-    manager: { id: 1, name: '张教授', position: '招生办主任' },
-    anchor: {
-      realName: '王小明',
-      department: '招生办公室',
-      pass: 'STREAM-WA2-6gd4f8-9JHK'
-    }
-  },
-  {
-    id: 2,
-    title: '计算机科学与技术专业介绍',
-    description: '介绍计算机专业的课程设置和发展前景',
-    startTime: '2025-06-26 19:00:00',
-    status: 'upcoming',
-    viewerCount: 0,
-    type: 'major',
-    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
-    manager: { id: 2, name: '李老师', position: '宣传部部长' },
-    anchor: {
-      realName: '李明',
-      department: '计算机学院',
-      pass: 'STREAM-LIJ2-7h8k3m-KMNP'
-    }
-  },
-  {
-    id: 3,
-    title: '校园风光展示',
-    description: '带您领略美丽的校园环境',
-    startTime: '2025-06-24 15:00:00',
-    status: 'ended',
-    viewerCount: 18000,
-    type: 'campus',
-    coverImage: 'https://static-gkcx.gaokao.cn//upload/live/gkcx_1683698084_6108_thumb.jpg',
-    manager: { id: 3, name: '王主任', position: '学生处处长' },
-    anchor: {
-      realName: '赵雪',
-      department: '宣传部',
-      pass: 'STREAM-ZHX1-5l6n8o-QRST'
-    }
-  }
-])
+// 直播间列表数据
+const livestreams = ref([])
 
 // 可选负责人列表（模拟数据）
 const availableManagers = ref([
@@ -703,6 +655,46 @@ const passButtonText = computed(() => {
 // // 绕开登录直接获取token
 // setToken()
 
+// 获取直播间列表
+const fetchLiveRooms = async () => {
+  if (!userStore.universityId) {
+    ElMessage.error('未找到高校ID，无法获取直播间列表')
+    return
+  }
+
+  try {
+    loading.value = true
+    const res = await getUniversityLiveRooms(userStore.universityId)
+    console.log('获取直播间列表成功:', res)
+
+    if (res.code === 200 && res.rows) {
+      // 映射后端数据到前端格式
+      livestreams.value = res.rows.map(room => ({
+        id: room.id || room.liveRoomId,
+        title: room.liveTitle || room.title,
+        description: room.description || '',
+        startTime: room.liveTime || room.startTime,
+        status: mapStatusFromBackend(room.status),
+        viewerCount: room.viewerCount || 0,
+        type: mapTypeFromBackend(room.type),
+        coverImage: room.coverUrl || room.liveUrl || '/default-stream-cover.jpg',
+        manager: room.manager || null,
+        anchor: room.anchor || null,
+        universityId: room.universityId
+      }))
+    } else {
+      livestreams.value = []
+      ElMessage.warning(res.msg || '未获取到直播间数据')
+    }
+  } catch (error) {
+    console.error('获取直播间列表失败:', error)
+    livestreams.value = []
+    ElMessage.error('获取直播间列表失败，请稍后重试')
+  } finally {
+    loading.value = false
+  }
+}
+
 // 创建直播间
 const createLiveRoom = async (query) => {
   try {
@@ -713,6 +705,28 @@ const createLiveRoom = async (query) => {
     console.error("创建直播间失败")
     console.log(err);
   }
+}
+
+// 映射后端状态到前端状态
+const mapStatusFromBackend = (backendStatus) => {
+  const statusMap = {
+    0: 'upcoming',  // 即将开始
+    1: 'live',      // 直播中
+    2: 'ended'      // 已结束
+  }
+  return statusMap[backendStatus] || 'upcoming'
+}
+
+// 映射后端类型到前端类型
+const mapTypeFromBackend = (backendType) => {
+  const typeMap = {
+    'policy': 'policy',
+    'major': 'major',
+    'campus': 'campus',
+    'career': 'career',
+    'qa': 'qa'
+  }
+  return typeMap[backendType] || 'policy'
 }
 
 const getStatusText = (status) => {
@@ -753,8 +767,8 @@ const enterLivestream = (stream) => {
   ElMessage.success(`正在进入直播：${stream.title}`)
 
   // 根据用户学校信息找到对应的学校直播
-  if (mockUserStore.universityInfo) {
-    const universityName = mockUserStore.universityInfo.universityName
+  if (userStore.username) {
+    const universityName = userStore.username
 
     // 导入streams数据
     import('@/data/streams.json').then(({ default: streamsData }) => {
@@ -930,7 +944,7 @@ const submitForm = async () => {
         ...form,
         status: 'upcoming',
         viewerCount: 0,
-        universityId: mockUserStore.universityInfo?.universityId,
+        universityId: userStore.universityId,
         manager: manager,
         anchor: anchor
       }
@@ -949,11 +963,12 @@ const submitForm = async () => {
         likeCount: 0,
         startTime: newStream.startTime || null,
         endTime: null, // 暂时为空，直播开始时设置
-        universityName: mockUserStore.universityInfo?.universityName || '示例大学',
+        universityName: userStore.username || '示例大学',
         universityId: newStream.universityId || 1001
       }
       await createLiveRoom(liveRoomData)
-      livestreams.value.unshift(newStream)
+      // 重新获取直播间列表
+      await fetchLiveRooms()
       ElMessage.success('直播创建成功')
     }
 
@@ -1197,8 +1212,9 @@ const toggleBatchMode = () => {
 
 // 生命周期
 onMounted(() => {
-  // 初始化数据
+  // 初始化数据，获取直播间列表
   console.log('直播管理组件已加载')
+  fetchLiveRooms()
 })
 </script>
 
