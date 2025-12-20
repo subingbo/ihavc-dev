@@ -3,6 +3,10 @@ package com.ruoyi.system.controller;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+
+import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.system.service.ISysUniversityService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,6 +51,13 @@ public class SysLoginController
     @Autowired
     private ISysConfigService configService;
 
+    @Autowired
+    private ISysUserService userService;
+
+    @Autowired
+    private ISysUniversityService universityService;
+
+
     /**
      * 登录方法
      * 
@@ -61,6 +72,13 @@ public class SysLoginController
         String token = loginService.login(loginBody.getUsername(), loginBody.getPassword(), loginBody.getCode(),
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
+
+        SysUniversity sysUniversity = new SysUniversity();
+        sysUniversity.setName(loginBody.getUsername());
+        List<SysUniversity> sysUniversities = universityService.selectSysUniversityList(sysUniversity);
+        sysUniversity = sysUniversities.get(0);
+        Long universityId = sysUniversity.getId();
+        ajax.put("universityId", universityId);
         return ajax;
     }
 
