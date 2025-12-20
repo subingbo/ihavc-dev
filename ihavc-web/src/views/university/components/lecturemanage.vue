@@ -59,13 +59,13 @@
     </div>
 
     <!-- 我的在线咨询活动 -->
-    <div class="section" v-if="filteredLectures.length > 0">
-      <h3 class="section-title">
+    <div class="section" v-loading="loading">
+      <h3 class="section-title" v-if="filteredLectures.length > 0 || !loading">
         <el-icon><Promotion /></el-icon>
         同意参加的在线咨询会 ({{ filteredLectures.length }})
       </h3>
 
-      <div class="lecture-list">
+      <div class="lecture-list" v-if="filteredLectures.length > 0">
         <el-card
           v-for="lecture in filteredLectures"
           :key="lecture.id"
@@ -183,7 +183,7 @@
 
     <!-- 空状态 -->
     <el-empty
-      v-if="filteredInvitations.length === 0 && acceptedLectures.length === 0"
+      v-if="filteredInvitations.length === 0 && acceptedLectures.length === 0 && !loading"
       description="暂无在线咨询活动"
       :image-size="200"
     />
@@ -456,7 +456,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Promotion,
@@ -482,6 +482,7 @@ import {
   WarningFilled
 } from '@element-plus/icons-vue'
 import useMockUserStore from '@/store/modules/user-mock'
+import { listLectureLives } from '@/api/system/lectureLive'
 
 // 组件名称
 defineOptions({
@@ -520,6 +521,10 @@ const assigningLecturer = ref(false)
 const loadingLecturers = ref(false)
 const lecturerSearchKeyword = ref('')
 const selectedLecturer = ref(null)
+
+// API相关数据
+const lectureLives = ref([]) // 存储从API获取的咨询会数据
+const loading = ref(false) // 加载状态
 
 const dialogTableVisible = ref(false)
 const dialogFormVisible = ref(false)
@@ -766,12 +771,17 @@ const pendingLectures = computed(() => {
 })
 
 const acceptedLectures = computed(() => {
-  // 优先使用从props传入的在线咨询活动数据
+  // 优先使用从API获取的数据
+  if (lectureLives.value && lectureLives.value.length > 0) {
+    return lectureLives.value
+  }
+
+  // 其次使用从props传入的在线咨询活动数据
   if (props.lectureActivities && props.lectureActivities.length > 0) {
     return props.lectureActivities
   }
 
-  // 如果没有传入在线咨询活动数据，则从邀请数据中筛选已接受的在线咨询
+  // 最后从邀请数据中筛选已接受的在线咨询
   return lectureInvitations.value.filter(lecture => lecture.status === 'accepted')
 })
 
@@ -846,6 +856,47 @@ const filteredLecturers = computed(() => {
 })
 
 // 方法
+// 获取咨询会数据
+const fetchLectureLives = async () => {
+  loading.value = true
+  try {
+    const params = {
+      pageNum: 1,
+      pageSize: 100
+      // 可以根据需要添加其他筛选参数
+    }
+
+    const response = await listLectureLives(params)
+
+    if (response.code === 200 && response.rows) {
+      // 将API返回的数据转换为组件需要的格式
+      lectureLives.value = response.rows.map(item => ({
+        id: item.id,
+        schoolName: item.middleSchoolName || '未知中学',
+        schoolLogo: '',
+        title: item.liveTitle || item.liveTopic || '在线咨询会',
+        description: item.description || '',
+        lectureTime: item.liveTime || item.startTime,
+        contactPerson: '', // API中没有这个字段
+        contactPhone: '', // API中没有这个字段
+        status: item.status || 'pending',
+        lecturer: null,
+        lecturers: [], // 初始化为空数组，后续可以添加负责人
+        // 保留原始数据以备后续使用
+        rawData: item
+      }))
+    } else {
+      ElMessage.error('获取咨询会数据失败')
+      lectureLives.value = []
+    }
+  } catch (error) {
+    ElMessage.error('获取咨询会数据失败')
+    lectureLives.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
 const getStatusType = (status) => {
   const typeMap = {
     'pending': 'warning',
@@ -1273,6 +1324,11 @@ const toggleBatchMode = () => {
     selectedMessages.value = []
   }
 }
+
+// 组件挂载时获取咨询会数据
+onMounted(() => {
+  fetchLectureLives()
+})
 </script>
 
 <style scoped>

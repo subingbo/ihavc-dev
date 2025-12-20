@@ -47,11 +47,11 @@
                                             c.name as characteristics_name,
                                             li.label as label_name
                                      from sys_university su
-                                              left join ruoyi.university_label ul on ul.university_id = su.id
-                                              left join ruoyi.label_info li on ul.label_id = li.id
-                                              left join ruoyi.university_characteristics uc on uc.university_id = su.id
-                                              left join ruoyi.characteristics c on uc.characteristics_id = c.id
-                                              left join ruoyi.province p on p.id = su.province_id
+                                              left join university_label ul on ul.university_id = su.id
+                                              left join label_info li on ul.label_id = li.id
+                                              left join university_characteristics uc on uc.university_id = su.id
+                                              left join characteristics c on uc.characteristics_id = c.id
+                                              left join province p on p.id = su.province_id
      </sql>
     <select id="selectSysUniversityList" parameterType="SysUniversity" resultMap="SysUniversityResult">
         <include refid="selectSysUniversityVo"/>
