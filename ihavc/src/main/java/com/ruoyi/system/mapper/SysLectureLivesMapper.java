@@ -66,4 +66,11 @@ public interface SysLectureLivesMapper
      * @return
      */
     List<SysLectureLives> selectSysLectureLivesByMidshcoolId(Long MidshcoolId);
+
+    /**
+     * 查询直播间列表（包含中学信息）
+     * @param sysLectureLives 查询条件
+     * @return 直播间集合（包含中学详细信息）
+     */
+    List<SysLectureLiveVo> selectSysLectureLivesListWithMiddleSchool(SysLectureLives sysLectureLives);
 }

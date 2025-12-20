@@ -20,6 +20,7 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.system.domain.SysLectureLives;
+import com.ruoyi.system.domain.vo.SysLectureLiveVo;
 import com.ruoyi.system.service.ISysLectureLivesService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -39,7 +40,7 @@ public class SysLectureLivesController extends BaseController
     private ISysLectureLivesService sysLectureLivesService;
 
     /**
-     * 查询查询中学宣讲会的直播间列表
+     * 查询查询中学宣讲会的直播间列表（包含中学信息）
      */
     @ApiOperation("查询查询中学宣讲会的直播间列表")
     @PreAuthorize("@ss.hasPermi('system:lives:list')")
@@ -47,7 +48,7 @@ public class SysLectureLivesController extends BaseController
     public TableDataInfo list(SysLectureLives sysLectureLives)
     {
         startPage();
-        List<SysLectureLives> list = sysLectureLivesService.selectSysLectureLivesList(sysLectureLives);
+        List<SysLectureLiveVo> list = sysLectureLivesService.selectSysLectureLivesListWithMiddleSchool(sysLectureLives);
         return getDataTable(list);
     }
 
