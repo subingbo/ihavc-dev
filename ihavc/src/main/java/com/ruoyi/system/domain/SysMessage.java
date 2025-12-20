@@ -18,6 +18,7 @@ public class SysMessage extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 消息id */
+    @Excel(name = "消息id")
     private Long messageId;
 
     /** 消息标题 */
@@ -31,6 +32,10 @@ public class SysMessage extends BaseEntity
     /** 消息类型 */
     @Excel(name = "消息类型")
     private String type;
+
+    /** 消息是否重要(0 非重要， 1 重要) */
+    @Excel(name = "消息是否重要(0 非重要， 1 重要)")
+    private String important;
 
     /** 消息状态（0未读 1已读） */
     @Excel(name = "消息状态", readConverterExp = "0=未读,1=已读")
@@ -108,6 +113,16 @@ public class SysMessage extends BaseEntity
     public String getType() 
     {
         return type;
+    }
+
+    public void setImportant(String important) 
+    {
+        this.important = important;
+    }
+
+    public String getImportant() 
+    {
+        return important;
     }
 
     public void setStatus(String status) 
@@ -207,6 +222,7 @@ public class SysMessage extends BaseEntity
             .append("title", getTitle())
             .append("content", getContent())
             .append("type", getType())
+            .append("important", getImportant())
             .append("status", getStatus())
             .append("handleStatus", getHandleStatus())
             .append("toDept", getToDept())
