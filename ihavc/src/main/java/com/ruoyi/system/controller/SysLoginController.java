@@ -73,6 +73,7 @@ public class SysLoginController
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
 
+        //TODO: 获取院校信息
         // 根据用户名查询院校信息
         SysUniversity sysUniversity = new SysUniversity();
         sysUniversity.setName(loginBody.getUsername());
