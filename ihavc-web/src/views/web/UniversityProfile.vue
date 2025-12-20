@@ -841,6 +841,7 @@ import useMockUserStore from '@/store/modules/user-mock'
 import { useRoute } from 'vue-router'
 import { addLiveRoom } from '../../api/system/addLiveRoom'
 import request from '@/utils/request'
+import { getToken } from '@/utils/auth'
 
 // 导入JSON数据
 import universityProfileData from '@/data/university-data/universityProfileData.json'
@@ -1325,8 +1326,11 @@ const saveProfile = async () => {
 
     // 完全按照测试文件实现API调用
     // 使用秒级时间戳作为唯一ID，避免主键冲突
+    const tempId = Math.floor(Date.now() / 1000)
+    universityInfo.id = tempId // 保存ID到本地信息
+    
     const apiData = {
-      id: Math.floor(Date.now() / 1000), // 使用秒级时间戳作为唯一ID
+      id: tempId, // 使用相同的ID
       name: universityInfo.name || '',
       university_type: universityInfo.university_type || '',
       professional_type: universityInfo.professional_type || '',
@@ -1489,6 +1493,13 @@ const submitUpload = async () => {
   }
 
   try {
+    // 检查 token 是否有效
+    const token = getToken()
+    if (!token) {
+      ElMessage.error('请先登录系统获取有效的 token')
+      return
+    }
+
     // 显示上传中状态
     ElMessage.info('正在保存校徽，请稍候...')
 
@@ -1500,22 +1511,37 @@ const submitUpload = async () => {
     // 保存到本地存储 - 这是关键，确保用户能看到变更
     localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
 
-    // 获取大学ID
-    const universityId = universityInfo.id || 1
+    // 获取大学ID - 必须使用保存大学信息时生成的ID
+    const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
+      ElMessage.error('请先保存高校资料获取ID')
+      throw new Error('未获取到大学ID，请先保存高校资料')
+    })()
 
-    // 尝试调用后端API（但无论成功失败都保持本地更新）
+    // 尝试调用后端API并检查响应结果
     try {
+      let apiResult
       if (universityInfo.logo) {
-        // 更新校徽
+        // 更新校徽 - 使用包含 token 认证的请求
         console.log('尝试更新校徽到服务器...')
-        await updateBadge(universityId, tempFile.value)
+        apiResult = await updateBadgeWithToken(universityId, tempFile.value, token)
       } else {
-        // 新增校徽
+        // 新增校徽 - 使用包含 token 认证的请求
         console.log('尝试上传新校徽到服务器...')
-        await uploadBadge(tempFile.value, universityId)
+        apiResult = await uploadBadgeWithToken(tempFile.value, universityId, token)
+      }
+      
+      // 检查API响应结果
+      console.log('API响应:', apiResult)
+      if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+        console.log('数据库更新成功')
+        ElMessage.success('校徽已成功保存到数据库')
+      } else {
+        console.log('API调用成功但数据库可能未更新:', apiResult)
+        ElMessage.warning('校徽已保存到本地，但数据库同步可能失败')
       }
     } catch (apiError) {
       console.log('服务器同步失败，使用本地模式:', apiError)
+      ElMessage.warning('校徽已保存到本地，但服务器同步失败')
     }
 
     // 成功提示
@@ -1618,6 +1644,13 @@ const handleMoreAction = (command) => {
 
 const handleDeleteBadge = async () => {
   try {
+    // 检查 token 是否有效
+    const token = getToken()
+    if (!token) {
+      ElMessage.error('请先登录系统获取有效的 token')
+      return
+    }
+
     ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
@@ -1631,9 +1664,14 @@ const handleDeleteBadge = async () => {
         // 立即在本地清除校徽，提供即时反馈
         universityInfo.logo = ''
 
-        // 假设大学ID为1
-        const universityId = universityInfo.id || 1
-        const result = await deleteBadge(universityId)
+        // 获取大学ID - 必须使用保存大学信息时生成的ID
+        const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
+          ElMessage.error('请先保存高校资料获取ID')
+          throw new Error('未获取到大学ID，请先保存高校资料')
+        })()
+        
+        // 使用包含 token 认证的删除请求
+        const result = await deleteBadgeWithToken(universityId, token)
 
         console.log('删除校徽结果:', result)
         if (result.code === 200 || result.success) {
@@ -1646,10 +1684,15 @@ const handleDeleteBadge = async () => {
         ElMessage.error('校徽删除失败，请稍后重试')
       }
 
-      const universityId = universityInfo.id || 1
+      // 获取大学ID - 必须使用保存大学信息时生成的ID
+      const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
+        ElMessage.error('请先保存高校资料获取ID')
+        throw new Error('未获取到大学ID，请先保存高校资料')
+      })()
 
       try {
-        const result = await deleteBadge(universityId)
+        // 使用包含 token 认证的删除请求
+        const result = await deleteBadgeWithToken(universityId, token)
 
         if (result.code === 200) {
           // 更新独立的校徽状态
@@ -1719,6 +1762,13 @@ const submitDialogUpload = async () => {
   }
 
   try {
+    // 检查 token 是否有效
+    const token = getToken()
+    if (!token) {
+      ElMessage.error('请先登录系统获取有效的 token')
+      return
+    }
+
     // 显示上传中状态
     ElMessage.info('正在保存校徽，请稍候...')
 
@@ -1733,22 +1783,37 @@ const submitDialogUpload = async () => {
     // 保存到本地存储
     localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
 
-    // 获取大学ID
-    const universityId = universityInfo.id || 1
+    // 获取大学ID - 必须使用保存大学信息时生成的ID
+    const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
+      ElMessage.error('请先保存高校资料获取ID')
+      throw new Error('未获取到大学ID，请先保存高校资料')
+    })()
 
-    // 尝试调用后端API（但无论成功失败都保持本地更新）
+    // 尝试调用后端API并检查响应结果
     try {
+      let apiResult
       if (universityInfo.logo) {
-        // 更新校徽
+        // 更新校徽 - 使用包含 token 认证的请求
         console.log('尝试更新校徽到服务器...')
-        await updateBadge(universityId, dialogTempFile.value)
+        apiResult = await updateBadgeWithToken(universityId, dialogTempFile.value, token)
       } else {
-        // 新增校徽
+        // 新增校徽 - 使用包含 token 认证的请求
         console.log('尝试上传新校徽到服务器...')
-        await uploadBadge(dialogTempFile.value, universityId)
+        apiResult = await uploadBadgeWithToken(dialogTempFile.value, universityId, token)
+      }
+      
+      // 检查API响应结果
+      console.log('API响应:', apiResult)
+      if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+        console.log('数据库更新成功')
+        ElMessage.success('校徽已成功保存到数据库')
+      } else {
+        console.log('API调用成功但数据库可能未更新:', apiResult)
+        ElMessage.warning('校徽已保存到本地，但数据库同步可能失败')
       }
     } catch (apiError) {
       console.log('服务器同步失败，使用本地模式:', apiError)
+      ElMessage.warning('校徽已保存到本地，但服务器同步失败')
     }
 
     // 成功提示
@@ -1821,6 +1886,62 @@ const handleViewBadge = () => {
   if (universityInfo.logo) {
     window.open(universityInfo.logo, '_blank')
   }
+}
+
+// 包含 token 认证的校徽上传函数 - 使用 request 工具函数
+const uploadBadgeWithToken = async (file, universityId, token) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('id', universityId)
+  
+  // 使用 request 工具函数，设置 isToken: false 并手动添加认证头
+  const response = await request({
+    url: '/system/university/uploadBadge',
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data',
+      'Authorization': 'Bearer ' + token
+    },
+    isToken: false // 禁用自动 token 处理，手动添加认证头
+  })
+  
+  return response
+}
+
+// 包含 token 认证的校徽更新函数 - 使用 request 工具函数
+const updateBadgeWithToken = async (universityId, file, token) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  
+  // 使用 request 工具函数，设置 isToken: false 并手动添加认证头
+  const response = await request({
+    url: `/system/university/updateBadge/${universityId}`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data',
+      'Authorization': 'Bearer ' + token
+    },
+    isToken: false // 禁用自动 token 处理，手动添加认证头
+  })
+  
+  return response
+}
+
+// 包含 token 认证的校徽删除函数 - 使用 request 工具函数
+const deleteBadgeWithToken = async (universityId, token) => {
+  // 使用 request 工具函数，设置 isToken: false 并手动添加认证头
+  const response = await request({
+    url: `/system/university/deleteBadge/${universityId}`,
+    method: 'delete',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    isToken: false // 禁用自动 token 处理，手动添加认证头
+  })
+  
+  return response
 }
 
 // 新增方法

@@ -22,10 +22,8 @@ export function addUniversity(data) {
     return request({
         url: '/system/university/add',
         method: 'post',
-        data: data,
-        headers: {
-            'isToken': false // 临时绕过token验证
-        }
+        data: data
+        
     })
 }
 
