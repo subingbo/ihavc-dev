@@ -144,7 +144,7 @@ public class SysUniversityController extends BaseController
     @ApiOperation("实现批量上传")
     @Log(title = "实现批量上传", businessType = BusinessType.UPDATE)
     @PostMapping("/excelUpload")
-    public AjaxResult excelUpload(MultipartFile file) throws Exception {
+    public AjaxResult excelUpload(@RequestParam("file") MultipartFile file) throws Exception {
 //        if (file.isEmpty()) {
 //            return AjaxResult.error("上传文件为空");
 //        }
