@@ -997,12 +997,10 @@ const submitFiles = async () => {
     // 显示加载状态
     const loading = ElMessage.loading('正在提交文件...', 0)
     
-    // 模拟API调用 - 实际项目中这里应该调用后端接口
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    // 构建提交数据
+    // 构建提交数据 - 使用updateUniversity接口更新高校资料
     const submitData = {
-      universityId: universityInfo.id || 'default-id',
+      id: userStore.universityId || null,
+      name: universityInfo.name || userStore.username || '大学用户',
       files: uploadedFiles.value.map(file => ({
         name: file.name,
         size: file.size,
@@ -1012,18 +1010,24 @@ const submitFiles = async () => {
       submitTime: new Date().toLocaleString()
     }
     
-    // 这里可以添加实际的后端API调用
-    // await api.submitUniversityFiles(submitData)
+    // 调用实际的后端API - 使用updateUniversity接口（因为id已存在）
+    const response = await updateUniversity(submitData)
     
     // 关闭加载提示
     loading.close()
     
-    ElMessage.success(`成功提交 ${uploadedFiles.value.length} 个文件!`)
-    
-    // 提交成功后可以清空文件列表或保持显示
-    // uploadedFiles.value = []
-    
-    console.log('提交的文件信息:', submitData)
+    // 检查响应是否成功
+    if (response && (response.code === 200 || response.success)) {
+      ElMessage.success(`成功提交 ${uploadedFiles.value.length} 个文件!`)
+      
+      // 提交成功后清空文件列表
+      uploadedFiles.value = []
+      
+      console.log('文件提交成功，响应信息:', response)
+    } else {
+      ElMessage.error('提交失败，请检查网络连接或联系管理员!')
+      console.error('文件提交失败，响应信息:', response)
+    }
     
   } catch (error) {
     ElMessage.error('提交失败，请重试!')
@@ -1347,12 +1351,11 @@ const saveProfile = async () => {
     localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
 
     // 完全按照测试文件实现API调用
-    // 使用秒级时间戳作为唯一ID，避免主键冲突
-    const tempId = Math.floor(Date.now() / 1000)
-    universityInfo.id = tempId // 保存ID到本地信息
+    // 使用登录后获得的universityId
+    const universityId = userStore.universityId
     
     const apiData = {
-      id: tempId, // 使用相同的ID
+      id: universityId, // 使用登录后获得的ID
       name: universityInfo.name || '',
       university_type: universityInfo.university_type || '',
       professional_type: universityInfo.professional_type || '',
@@ -1369,12 +1372,12 @@ const saveProfile = async () => {
       logo: universityInfo.logo || ''
     }
     
-    const apiUrl = '/system/university/add'
+    const apiUrl = '/system/university'
     
     try {
       const response = await request({
         url: apiUrl,
-        method: 'post',
+        method: 'put',
         data: apiData
       })
       
@@ -1387,11 +1390,8 @@ const saveProfile = async () => {
         response.status === 200
       
       if (isSuccess) {
-        // 如果后端返回了ID，更新本地ID
-        const responseData = response.data?.data || response.data || response
-        if (responseData && responseData.id) {
-          universityInfo.id = responseData.id
-        }
+        // 后端不返回ID，我们使用前端生成的临时ID
+        // 确保大学信息保存和校徽上传使用相同的ID
         ElMessage.success('高校资料已成功保存')
       }
     } catch (error) {
@@ -1533,10 +1533,10 @@ const submitUpload = async () => {
     // 保存到本地存储 - 这是关键，确保用户能看到变更
     localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
 
-    // 获取大学ID - 必须使用保存大学信息时生成的ID
-    const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
-      ElMessage.error('请先保存高校资料获取ID')
-      throw new Error('未获取到大学ID，请先保存高校资料')
+    // 获取大学ID - 使用登录后获得的universityId
+    const universityId = userStore.universityId || (() => {
+      ElMessage.error('请先登录获取大学ID')
+      throw new Error('未获取到大学ID，请先登录')
     })()
 
     // 尝试调用后端API并检查响应结果
@@ -1686,10 +1686,10 @@ const handleDeleteBadge = async () => {
         // 立即在本地清除校徽，提供即时反馈
         universityInfo.logo = ''
 
-        // 获取大学ID - 必须使用保存大学信息时生成的ID
-        const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
-          ElMessage.error('请先保存高校资料获取ID')
-          throw new Error('未获取到大学ID，请先保存高校资料')
+        // 获取大学ID - 使用登录后获得的universityId
+        const universityId = userStore.universityId || (() => {
+          ElMessage.error('请先登录获取大学ID')
+          throw new Error('未获取到大学ID，请先登录')
         })()
         
         // 使用包含 token 认证的删除请求
@@ -1706,10 +1706,10 @@ const handleDeleteBadge = async () => {
         ElMessage.error('校徽删除失败，请稍后重试')
       }
 
-      // 获取大学ID - 必须使用保存大学信息时生成的ID
-      const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
-        ElMessage.error('请先保存高校资料获取ID')
-        throw new Error('未获取到大学ID，请先保存高校资料')
+      // 获取大学ID - 使用登录后获得的universityId
+      const universityId = userStore.universityId || (() => {
+        ElMessage.error('请先登录获取大学ID')
+        throw new Error('未获取到大学ID，请先登录')
       })()
 
       try {
@@ -1805,10 +1805,10 @@ const submitDialogUpload = async () => {
     // 保存到本地存储
     localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
 
-    // 获取大学ID - 必须使用保存大学信息时生成的ID
-    const universityId = universityInfo.id && universityInfo.id !== '' ? universityInfo.id : (() => {
-      ElMessage.error('请先保存高校资料获取ID')
-      throw new Error('未获取到大学ID，请先保存高校资料')
+    // 获取大学ID - 使用登录后获得的universityId
+    const universityId = userStore.universityId || (() => {
+      ElMessage.error('请先登录获取大学ID')
+      throw new Error('未获取到大学ID，请先登录')
     })()
 
     // 尝试调用后端API并检查响应结果
