@@ -107,6 +107,34 @@ public class SysLectureLiveVo extends BaseEntity {
     @Excel(name = "老师状态", readConverterExp = "已=离线，在线，忙碌")
     private String teacherStatus;
 
+    /** 中学名称 */
+    @Excel(name = "中学名称")
+    private String middleSchoolName;
+
+    /** 中学地址 */
+    @Excel(name = "中学地址")
+    private String middleSchoolAddress;
+
+    /** 中学电话 */
+    @Excel(name = "中学电话")
+    private String middleSchoolPhone;
+
+    /** 中学邮箱 */
+    @Excel(name = "中学邮箱")
+    private String middleSchoolEmail;
+
+    /** 中学校徽 */
+    @Excel(name = "中学校徽")
+    private String middleSchoolLogo;
+
+    /** 中学创建年份 */
+    @Excel(name = "中学创建年份")
+    private Integer middleSchoolBuildYear;
+
+    /** 中学所在城市 */
+    @Excel(name = "中学所在城市")
+    private String middleSchoolCity;
+
     // ========== Getter and Setter 方法 ==========
 
     public Long getId() {
@@ -285,6 +313,62 @@ public class SysLectureLiveVo extends BaseEntity {
         this.teacherStatus = teacherStatus;
     }
 
+    public String getMiddleSchoolName() {
+        return middleSchoolName;
+    }
+
+    public void setMiddleSchoolName(String middleSchoolName) {
+        this.middleSchoolName = middleSchoolName;
+    }
+
+    public String getMiddleSchoolAddress() {
+        return middleSchoolAddress;
+    }
+
+    public void setMiddleSchoolAddress(String middleSchoolAddress) {
+        this.middleSchoolAddress = middleSchoolAddress;
+    }
+
+    public String getMiddleSchoolPhone() {
+        return middleSchoolPhone;
+    }
+
+    public void setMiddleSchoolPhone(String middleSchoolPhone) {
+        this.middleSchoolPhone = middleSchoolPhone;
+    }
+
+    public String getMiddleSchoolEmail() {
+        return middleSchoolEmail;
+    }
+
+    public void setMiddleSchoolEmail(String middleSchoolEmail) {
+        this.middleSchoolEmail = middleSchoolEmail;
+    }
+
+    public String getMiddleSchoolLogo() {
+        return middleSchoolLogo;
+    }
+
+    public void setMiddleSchoolLogo(String middleSchoolLogo) {
+        this.middleSchoolLogo = middleSchoolLogo;
+    }
+
+    public Integer getMiddleSchoolBuildYear() {
+        return middleSchoolBuildYear;
+    }
+
+    public void setMiddleSchoolBuildYear(Integer middleSchoolBuildYear) {
+        this.middleSchoolBuildYear = middleSchoolBuildYear;
+    }
+
+    public String getMiddleSchoolCity() {
+        return middleSchoolCity;
+    }
+
+    public void setMiddleSchoolCity(String middleSchoolCity) {
+        this.middleSchoolCity = middleSchoolCity;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -315,6 +399,13 @@ public class SysLectureLiveVo extends BaseEntity {
                 .append("teacherPosition", getTeacherPosition())
                 .append("teacherField", getTeacherField())
                 .append("teacherStatus", getTeacherStatus())
+                .append("middleSchoolName", getMiddleSchoolName())
+                .append("middleSchoolAddress", getMiddleSchoolAddress())
+                .append("middleSchoolPhone", getMiddleSchoolPhone())
+                .append("middleSchoolEmail", getMiddleSchoolEmail())
+                .append("middleSchoolLogo", getMiddleSchoolLogo())
+                .append("middleSchoolBuildYear", getMiddleSchoolBuildYear())
+                .append("middleSchoolCity", getMiddleSchoolCity())
                 .toString();
     }
 }

@@ -144,4 +144,5 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     public int insertSysUniversityBatch(List<SysUniversity> sysUniversityList) {
         return sysUniversityMapper.insertSysUniversityBatch(sysUniversityList);
     }
+
 }
