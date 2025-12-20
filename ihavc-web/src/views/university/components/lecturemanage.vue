@@ -481,7 +481,7 @@ import {
   DocumentCopy,
   WarningFilled
 } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import { listLectureLives } from '@/api/system/lectureLive'
 
 // 组件名称
@@ -507,7 +507,7 @@ const props = defineProps({
 const emit = defineEmits(['accept-lecture', 'reject-lecture'])
 
 // 状态管理
-const mockUserStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 响应式数据
 const searchKeyword = ref('')
