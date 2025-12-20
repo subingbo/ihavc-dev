@@ -11,10 +11,10 @@ import com.ruoyi.common.utils.file.FileUploadUtils;
 import com.ruoyi.common.utils.file.FileUtils;
 import com.ruoyi.common.utils.file.MimeTypeUtils;
 import com.ruoyi.framework.web.service.TokenService;
+import com.ruoyi.system.domain.SysMessage;
 import com.ruoyi.system.domain.vo.SysUniversityVo;
-import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.service.*;
 import com.ruoyi.system.domain.LiveRoom;
-import com.ruoyi.system.service.ILiveRoomService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,7 +26,6 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.system.domain.SysUniversity;
-import com.ruoyi.system.service.ISysUniversityService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,6 +46,8 @@ public class SysUniversityController extends BaseController
 
     @Autowired
     private ILiveRoomService liveRoomService;
+
+    private ISysMessageService sysMessageService;
 
 
     /**
@@ -344,6 +345,19 @@ public class SysUniversityController extends BaseController
         int result = sysUniversityService.updateSysUniversity(university);
 
         if (result > 0) {
+            new Thread(() -> {
+                // 发送消息
+                SysMessage sysMessage = new SysMessage();
+                sysMessage.setTitle(university.getName() + "更新校徽成功");
+                sysMessage.setContent(university.getName() + "成功更新了校徽。");
+                sysMessage.setImportant("1");
+                sysMessage.setHandleStatus("0");
+                sysMessage.setFromUser(getUsername());
+                sysMessage.setToDept("4");
+                sysMessage.setToName("管理员");
+                sysMessage.setStatus("0");
+                sysMessageService.insertSysMessage(sysMessage);
+            }).start();
             return success("校徽更新成功");
         } else {
             // 如果数据库更新失败，删除刚上传的文件
