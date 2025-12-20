@@ -1598,7 +1598,7 @@ const handleQuickImport = () => {
   }).then(() => {
     // 模拟导入预设数据
     const presetData = {
-      name: '示例大学',
+      name: '',
       code: 'UNI001',
       department: '教育部',
       eucational_level: '本科',
