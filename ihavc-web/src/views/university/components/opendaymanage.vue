@@ -443,7 +443,7 @@ import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
   View, Switch, ChatDotRound, Refresh, Star, Ticket
 } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 
 // 组件名称
 defineOptions({
@@ -451,7 +451,7 @@ defineOptions({
 })
 
 // 状态管理
-const mockUserStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 响应式数据
 const searchKeyword = ref('')
@@ -1172,7 +1172,7 @@ const submitForm = async () => {
         registeredCount: form.registeredCount,
         status: form.status,
         highlights: [...form.highlights],
-        universityId: mockUserStore.universityInfo?.universityId,
+        universityId: userStore.universityId,
         colleges: []
       }
       openDays.value.unshift(newOpenDay)

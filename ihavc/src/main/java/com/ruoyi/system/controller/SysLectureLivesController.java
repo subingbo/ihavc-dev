@@ -43,7 +43,7 @@ public class SysLectureLivesController extends BaseController
      * 查询查询中学宣讲会的直播间列表（包含中学信息）
      */
     @ApiOperation("查询查询中学宣讲会的直播间列表")
-//    @PreAuthorize("@ss.hasPermi('system:lives:list')")
+    @PreAuthorize("@ss.hasPermi('system:lives:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysLectureLives sysLectureLives)
     {

@@ -8,6 +8,12 @@ import defAva from '@/assets/images/profile.jpg'
 const useUserStore = defineStore(
   'user',
   {
+    persist: {
+      key: 'user-state',
+      storage: localStorage,
+      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId']
+      // 不持久化token，因为token存储在cookie中
+    },
     state: () => ({
       token: getToken(),
       id: '',
