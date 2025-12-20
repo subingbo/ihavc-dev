@@ -29,10 +29,15 @@ public class RepeatableFilter implements Filter
             throws IOException, ServletException
     {
         ServletRequest requestWrapper = null;
-        if (request instanceof HttpServletRequest
-                && StringUtils.startsWithIgnoreCase(request.getContentType(), MediaType.APPLICATION_JSON_VALUE))
+        if (request instanceof HttpServletRequest)
         {
-            requestWrapper = new RepeatedlyRequestWrapper((HttpServletRequest) request, response);
+            String contentType = request.getContentType();
+            // 只对application/json类型的请求进行包装，排除文件上传等multipart请求
+            if (StringUtils.isNotNull(contentType) 
+                    && StringUtils.startsWithIgnoreCase(contentType, MediaType.APPLICATION_JSON_VALUE))
+            {
+                requestWrapper = new RepeatedlyRequestWrapper((HttpServletRequest) request, response);
+            }
         }
         if (null == requestWrapper)
         {

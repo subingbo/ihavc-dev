@@ -13,6 +13,8 @@ import com.ruoyi.common.utils.file.MimeTypeUtils;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.domain.vo.SysUniversityVo;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.domain.LiveRoom;
+import com.ruoyi.system.service.ILiveRoomService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,6 +44,9 @@ public class SysUniversityController extends BaseController
 {
     @Autowired
     private ISysUniversityService sysUniversityService;
+
+    @Autowired
+    private ILiveRoomService liveRoomService;
 
 
     /**
@@ -139,7 +144,7 @@ public class SysUniversityController extends BaseController
     @ApiOperation("实现批量上传")
     @Log(title = "实现批量上传", businessType = BusinessType.UPDATE)
     @PostMapping("/excelUpload")
-    public AjaxResult excelUpload(MultipartFile file) throws Exception {
+    public AjaxResult excelUpload(@RequestParam("file") MultipartFile file) throws Exception {
 //        if (file.isEmpty()) {
 //            return AjaxResult.error("上传文件为空");
 //        }
@@ -393,4 +398,18 @@ public class SysUniversityController extends BaseController
         }
     }
 
+    /**
+     * 查询院校底下的所有直播间
+     */
+    @ApiOperation("查询院校底下的所有直播间")
+    @PreAuthorize("@ss.hasPermi('system:university:query')")
+    @GetMapping("/liveRooms/{universityId}")
+    public TableDataInfo getLiveRoomsByUniversityId(@PathVariable("universityId") Long universityId)
+    {
+        startPage();
+        LiveRoom liveRoom = new LiveRoom();
+        liveRoom.setUniversityId(universityId);
+        List<LiveRoom> list = liveRoomService.selectLiveRoomList(liveRoom);
+        return getDataTable(list);
+    }
 }

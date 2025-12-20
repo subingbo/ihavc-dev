@@ -1,5 +1,7 @@
 package com.ruoyi.framework.web.service;
 
+import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.system.service.ISysDeptService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import com.ruoyi.common.constant.CacheConstants;
@@ -35,6 +37,9 @@ public class SysRegisterService
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private ISysDeptService deptService;
 
     /**
      * 注册
@@ -74,17 +79,42 @@ public class SysRegisterService
         {
             msg = "保存用户'" + username + "'失败，注册账号已存在";
         }
+        else if (registerBody.getDeptId() != null)
+        {
+            // 判断部门ID是否在sys_dept表中存在
+            SysDept dept = deptService.selectDeptById(registerBody.getDeptId());
+            if (dept == null)
+            {
+                msg = "注册失败，所选部门不存在";
+            }
+            else
+            {
+                sysUser.setNickName(username);
+                sysUser.setPwdUpdateDate(DateUtils.getNowDate());
+                sysUser.setPassword(SecurityUtils.encryptPassword(password));
+                sysUser.setDeptId(registerBody.getDeptId());
+
+                boolean regFlag = userService.registerUser(sysUser);
+
+                if (!regFlag)
+                {
+                    msg = "注册失败,请联系系统管理人员";
+                }
+                else
+                {
+                    AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+                }
+            }
+        }
         else
         {
+            // 未提供部门ID的情况
             sysUser.setNickName(username);
             sysUser.setPwdUpdateDate(DateUtils.getNowDate());
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
-            // 设置部门ID
-            if (registerBody.getDeptId() != null)
-            {
-                sysUser.setDeptId(registerBody.getDeptId());
-            }
+
             boolean regFlag = userService.registerUser(sysUser);
+
             if (!regFlag)
             {
                 msg = "注册失败,请联系系统管理人员";

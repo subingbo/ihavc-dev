@@ -25,24 +25,24 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'livestream' }"
-                @click="activeMenu = 'livestream'"
+                :class="{ active: activeMenu === 'livestream', disabled: authStatus !== 'verified' }"
+                @click="handleMenuClick('livestream')"
             >
               <el-icon><VideoCamera /></el-icon>
               <span>直播管理</span>
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'lecture' }"
-                @click="activeMenu = 'lecture'"
+                :class="{ active: activeMenu === 'lecture', disabled: authStatus !== 'verified' }"
+                @click="handleMenuClick('lecture')"
             >
               <el-icon><Promotion /></el-icon>
               <span>中学在线咨询管理</span>
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'openday' }"
-                @click="activeMenu = 'openday'"
+                :class="{ active: activeMenu === 'openday', disabled: authStatus !== 'verified' }"
+                @click="handleMenuClick('openday')"
             >
               <el-icon><Calendar /></el-icon>
               <span>高校开放日管理</span>
@@ -318,7 +318,7 @@
                     <div class="detail-section">
                       <h4 class="detail-title">
                         <el-icon><Document /></el-icon>
-                        高校资料
+                        高校认证资料上传
                       </h4>
                       <div class="detail-content">
                         <div class="file-upload-section">
@@ -1106,6 +1106,19 @@ const getBoothStatusText = (status) => {
   return statusMap[status] || '未知状态'
 }
 
+// 菜单点击处理
+const handleMenuClick = (menuName) => {
+  // 需要认证的菜单项
+  const authRequiredMenus = ['livestream', 'lecture', 'openday']
+  
+  if (authRequiredMenus.includes(menuName) && authStatus.value !== 'verified') {
+    ElMessage.warning('请先完成学校认证才能使用此功能')
+    return
+  }
+  
+  activeMenu.value = menuName
+}
+
 // 编辑状态管理
 const editingField = ref('')
 
@@ -1127,67 +1140,8 @@ const saveField = async (fieldName) => {
   // 保存到本地存储
   localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
   
-  // 完全按照测试文件实现API调用
-  // 使用自增ID，避免主键冲突和范围溢出
-  const apiData = {
-    id: generateUniversityId(), // 使用自增ID
-    name: universityInfo.name || '',
-    university_type: universityInfo.university_type || '',
-    professional_type: universityInfo.professional_type || '',
-    eucational_level: universityInfo.eucational_level || '',
-    address: universityInfo.address || '',
-    email: universityInfo.email || '',
-    phone: universityInfo.phone || '',
-    web_address: universityInfo.web_address || '',
-    build_year: universityInfo.build_year || '',
-    area: universityInfo.area || '',
-    leader: universityInfo.leader || '',
-    department: universityInfo.department || '',
-    code: universityInfo.code || '',
-    logo: universityInfo.logo || ''
-  }
-  
-  const apiUrl = '/system/university/add'
-  
-  try {
-    const response = await request({
-      url: apiUrl,
-      method: 'post',
-      data: apiData
-    })
-    
-    console.log('保存高校资料结果:', response)
-
-    if (response.data.code === 200 || response.data.success) {
-      // 如果后端返回了ID，更新本地ID
-      if (response.data.data && response.data.data.id) {
-        universityInfo.id = response.data.data.id
-      }
-      ElMessage.success('高校资料已成功保存')
-    }
-  } catch (error) {
-    let errorMessage = ''
-    
-    if (error.response) {
-      // 服务器返回了错误状态码
-      if (error.response.status === 401) {
-        errorMessage = `认证失败 (401): ${error.response.data?.msg || 'Token可能已过期，请重新登录获取新token'}`
-        ElMessage.error('认证失败，请检查token是否有效或重新登录')
-      } else {
-        errorMessage = `请求失败，状态码: ${error.response.status}，错误信息: ${error.response.data?.msg || error.response.data?.message || '未知错误'}`
-      }
-    } else if (error.request) {
-      // 请求已发送但没有收到响应
-      errorMessage = '网络错误：无法连接到服务器，请检查网络连接和服务器地址'
-      ElMessage.error('无法连接到服务器，请检查后端服务是否运行')
-    } else {
-      // 其他错误
-      errorMessage = `请求配置错误: ${error.message}`
-    }
-    
-    console.log('服务器同步失败，使用本地模式:', errorMessage)
-    ElMessage.success('修改已保存（本地模式）')
-  }
+  // 只做本地保存，不调用后端API
+  ElMessage.success('修改已保存（本地模式）')
 }
 
 // 直播管理方法
@@ -1624,16 +1578,15 @@ const handleQuickImport = () => {
 // 认证状态处理函数
 const handleAuthStatus = () => {
   if (authStatus.value === 'unverified') {
-    // 未认证状态，跳转到认证页面
-    ElMessageBox.confirm('您的学校资料尚未认证，是否前往认证页面？', '认证提示', {
-      confirmButtonText: '前往认证',
+    // 未认证状态，点击前往认证后立即完成认证
+    ElMessageBox.confirm('您的学校资料尚未认证，是否立即完成认证？', '认证提示', {
+      confirmButtonText: '立即认证',
       cancelButtonText: '暂不认证',
       type: 'warning'
     }).then(() => {
-      // 模拟跳转到认证页面
-      ElMessage.info('正在跳转到认证页面...')
-      // 这里可以添加实际的路由跳转逻辑
-      // router.push('/unified-auth')
+      // 立即完成认证
+      authStatus.value = 'verified'
+      ElMessage.success('认证成功！您的学校资料已通过认证')
     }).catch(() => {
       ElMessage.info('您可以选择稍后认证')
     })
@@ -2606,6 +2559,16 @@ const generateUniversityId = () => {
   color: #FF7800;
   border-left-color: #FF7800;
   font-weight: 500;
+}
+
+.menu-item.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.menu-item.disabled:hover {
+  background-color: transparent;
 }
 
 .menu-item .el-icon {
