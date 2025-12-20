@@ -625,6 +625,13 @@ const handlePasswordLogin = async () => {
     try {
       await userStore.login(loginData)
 
+      // 检查是否保存了universityId（仅高校用户）
+      if (userStore.identity === 'university' && userStore.universityId) {
+        console.log('高校用户登录成功，已保存universityId:', userStore.universityId)
+      } else if (userStore.identity === 'university') {
+        console.log('高校用户登录成功，但后端未返回universityId')
+      }
+
       ElMessage.success('登录成功！')
 
       // 保存登录状态

@@ -17,7 +17,11 @@ const useUserStore = defineStore(
       roles: [],
       permissions: [],
       // 用户身份
-      identity: '' // university, college, middle_school, ordinary, reviewer
+      identity: '', // university, college, middle_school, ordinary, reviewer
+      // 登录用户名（登录时用户填写的）
+      username: '',
+      // 高校用户ID（仅高校用户有）
+      universityId: null
     }),
     actions: {
       // 登录
@@ -26,6 +30,9 @@ const useUserStore = defineStore(
         const password = userInfo.password
         const code = userInfo.code
         const uuid = userInfo.uuid
+
+        // 保存登录时用户填写的用户名
+        this.username = username
         return new Promise((resolve, reject) => {
           login(username, password, code, uuid).then(res => {
             // 根据响应格式处理
@@ -35,6 +42,10 @@ const useUserStore = defineStore(
               // 保存用户身份
               if (userInfo.identity) {
                 this.identity = userInfo.identity
+              }
+              // 保存高校用户ID（如果返回了universityId且用户是高校用户）
+              if (userInfo.identity === 'university' && res.universityId) {
+                this.universityId = res.universityId
               }
               resolve()
             } else {
@@ -49,6 +60,11 @@ const useUserStore = defineStore(
       // 设置用户身份
       setIdentity(identity) {
         this.identity = identity
+      },
+
+      // 设置高校用户ID
+      setUniversityId(universityId) {
+        this.universityId = universityId
       },
       // 获取用户信息
       getInfo() {
@@ -69,6 +85,14 @@ const useUserStore = defineStore(
             this.name = user.userName
             this.nickName = user.nickName
             this.avatar = avatar
+
+            // 保存高校用户ID（如果当前用户是高校用户且后端返回了universityId）
+            if (this.identity === 'university' && res.universityId) {
+              this.universityId = res.universityId
+              console.log('从getInfo接口获取到universityId:', this.universityId)
+            } else if (this.identity === 'university') {
+              console.log('用户是高校身份，但getInfo接口未返回universityId')
+            }
             /* 初始密码提示 */
             if(res.isDefaultModifyPwd) {
               ElMessageBox.confirm('您的密码还是初始密码，请修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
@@ -99,6 +123,8 @@ const useUserStore = defineStore(
             this.roles = []
             this.permissions = []
             this.identity = ''
+            this.username = ''
+            this.universityId = null
             removeToken()
             resolve()
           }).catch(error => {

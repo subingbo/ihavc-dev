@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>广东外语外贸大学</span>
+              <span>{{ userStore.username || '大学用户' }}</span>
             </div>
             <div
                 class="menu-item"
@@ -106,7 +106,7 @@
                     </div>
                     <div class="university-title-section">
                       <div class="university-name-display">
-                        <h2>{{ universityInfo.name || '广东外语外贸大学' }}</h2>
+                        <h2>{{ universityInfo.name || userStore.username || '大学用户' }}</h2>
                         <el-button
                             :type="authStatus === 'verified' ? 'success' : 'warning'"
                             @click="handleAuthStatus"
@@ -837,7 +837,7 @@ import OpenDayManage from '../university/components/opendaymanage.vue'
 import LectureManage from '../university/components/lecturemanage.vue'
 
 import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import { useRoute } from 'vue-router'
 import { addLiveRoom } from '../../api/system/addLiveRoom'
 import request from '@/utils/request'
@@ -850,7 +850,7 @@ import universityLectureData from '@/data/university-data/universityLectureData.
 import universityMessages from '@/data/university-data/universityMessages.json'
 
 // 用户存储
-const userStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 路由实例
 const route = useRoute()
@@ -867,7 +867,7 @@ const universityInfoBackup = ref({})
 // 高校信息 - 从JSON文件导入初始数据
 const universityInfo = reactive({ 
   ...universityProfileData.universityInfo,
-  name: universityProfileData.universityInfo.name || '广东外语外贸大学' // 设置默认学校名称
+  name: universityProfileData.universityInfo.name || userStore.username || '大学用户' // 设置默认学校名称
 })
 
 // 文件上传相关
@@ -883,8 +883,8 @@ const dialogPreviewUrl = ref('')
 // 更多按钮显示状态
 const showMoreButton = ref(false)
 
-// 消息数据 - 从用户存储获取
-const messages = computed(() => userStore.messages)
+// 消息数据 - 从本地JSON文件获取
+const messages = ref([...universityMessages.messages])
 
 // 直播数据 - 从JSON文件导入
 const booths = ref([...universityBoothData.booths])
@@ -1032,7 +1032,7 @@ const submitFiles = async () => {
 }
 
 // 计算属性
-const unreadCount = computed(() => userStore.unreadMessageCount)
+const unreadCount = computed(() => messages.value.filter(msg => !msg.read).length)
 
 // 新增计算属性
 const importantCount = computed(() => {
@@ -1185,7 +1185,7 @@ const deleteBooth = (id) => {
 
 // 消息处理方法
 const approveMessage = (messageId) => {
-  const message = userStore.messages.find(msg => msg.id === messageId)
+  const message = messages.value.find(msg => msg.id === messageId)
   if (message && message.type === 'lecture') {
     // 处理宣讲邀请消息
     if (message.lectureData) {
@@ -1210,11 +1210,11 @@ const approveMessage = (messageId) => {
   } else {
     ElMessage.success('申请已通过')
   }
-  userStore.markMessageAsRead(messageId)
+  message.read = true
 }
 
 const rejectMessage = (messageId) => {
-  const message = userStore.messages.find(msg => msg.id === messageId)
+  const message = messages.value.find(msg => msg.id === messageId)
   if (message && message.type === 'lecture') {
     // 处理宣讲邀请消息
     if (message.lectureData) {
@@ -1224,26 +1224,36 @@ const rejectMessage = (messageId) => {
   } else {
     ElMessage.success('申请已拒绝')
   }
-  userStore.markMessageAsRead(messageId)
+  message.read = true
 }
 
 const markAsRead = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('消息已标记为已读')
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    message.read = true
+    ElMessage.success('消息已标记为已读')
+  }
 }
 
 const markAsUnread = (messageId) => {
-  userStore.markMessageAsUnread(messageId)
-  ElMessage.success('消息已标记为未读')
+  const message = messages.value.find(msg => msg.id === messageId)
+  if (message) {
+    message.read = false
+    ElMessage.success('消息已标记为未读')
+  }
 }
 
 const markAllAsRead = () => {
-  userStore.markAllMessagesAsRead()
+  messages.value.forEach(msg => {
+    msg.read = true
+  })
   ElMessage.success('所有消息已标记为已读')
 }
 
 const markAllAsUnread = () => {
-  userStore.markAllMessagesAsUnread()
+  messages.value.forEach(msg => {
+    msg.read = false
+  })
   ElMessage.success('所有消息已标记为未读')
 }
 
@@ -1253,11 +1263,14 @@ const deleteMessage = (messageId) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    userStore.deleteMessage(messageId)
-    // 从选中列表中移除
-    const index = selectedMessages.value.indexOf(messageId)
+    const index = messages.value.findIndex(msg => msg.id === messageId)
     if (index > -1) {
-      selectedMessages.value.splice(index, 1)
+      messages.value.splice(index, 1)
+    }
+    // 从选中列表中移除
+    const selectedIndex = selectedMessages.value.indexOf(messageId)
+    if (selectedIndex > -1) {
+      selectedMessages.value.splice(selectedIndex, 1)
     }
     ElMessage.success('消息删除成功')
   })
@@ -1269,7 +1282,7 @@ const clearAllMessages = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    userStore.clearAllMessages()
+    messages.value = []
     selectedMessages.value = []
     ElMessage.success('所有消息已清空')
   })
@@ -1294,14 +1307,23 @@ const submitReply = () => {
   }
   
   try {
-    // 调用store中的回复方法
-    userStore.replyToMessage(replyingMessage.value.id, replyContent.value.trim())
-    
+    // 找到对应的消息并添加回复
+    const message = messages.value.find(msg => msg.id === replyingMessage.value.id)
+    if (message) {
+      if (!message.replies) {
+        message.replies = []
+      }
+      message.replies.push({
+        content: replyContent.value.trim(),
+        timestamp: new Date().toISOString()
+      })
+    }
+
     // 关闭对话框
     replyDialogVisible.value = false
     replyContent.value = ''
     replyingMessage.value = null
-    
+
     ElMessage.success('回复已发送')
   } catch (error) {
     console.error('回复失败:', error)
@@ -1960,7 +1982,10 @@ const clearSelection = () => {
 
 const batchMarkAsRead = () => {
   selectedMessages.value.forEach(messageId => {
-    userStore.markMessageAsRead(messageId)
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      message.read = true
+    }
   })
   ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
   selectedMessages.value = []
@@ -1968,7 +1993,10 @@ const batchMarkAsRead = () => {
 
 const batchMarkAsUnread = () => {
   selectedMessages.value.forEach(messageId => {
-    userStore.markMessageAsUnread(messageId)
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      message.read = false
+    }
   })
   ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
   selectedMessages.value = []
@@ -1996,10 +2024,15 @@ const batchDeleteMessages = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    selectedMessages.value.forEach(messageId => {
-      userStore.deleteMessage(messageId)
+    // 从后往前删除，避免索引变化问题
+    const messageIdsToDelete = [...selectedMessages.value]
+    messageIdsToDelete.reverse().forEach(messageId => {
+      const index = messages.value.findIndex(msg => msg.id === messageId)
+      if (index > -1) {
+        messages.value.splice(index, 1)
+      }
     })
-    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
+    ElMessage.success(`已删除 ${messageIdsToDelete.length} 条消息`)
     selectedMessages.value = []
   })
 }
@@ -2025,7 +2058,7 @@ const handleRejectLecture = (lectureId, rejectReason) => {
 
   // 如果有拒绝理由，可以记录到消息中
   if (rejectReason) {
-    const message = userStore.messages.find(msg => msg.id === lectureId)
+    const message = messages.value.find(msg => msg.id === lectureId)
     if (message && message.type === 'lecture') {
       message.rejectReason = rejectReason
     }
@@ -2050,13 +2083,13 @@ onMounted(() => {
     Object.assign(universityInfo, JSON.parse(savedInfo))
   }
 
-  // 初始化消息数据 - 只有在用户存储中没有消息时才加载
-  if (userStore.messages.length === 0 && universityMessages.messages.length > 0) {
-    userStore.messages = [...universityMessages.messages]
+  // 初始化消息数据 - 从本地JSON文件加载
+  if (messages.value.length === 0 && universityMessages.messages.length > 0) {
+    messages.value = [...universityMessages.messages]
   }
 
   // 为现有消息添加important属性（如果缺失）
-  userStore.messages.forEach(msg => {
+  messages.value.forEach(msg => {
     if (msg.important === undefined) {
       msg.important = false
     }
