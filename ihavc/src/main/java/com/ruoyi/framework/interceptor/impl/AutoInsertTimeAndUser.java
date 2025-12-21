@@ -42,7 +42,7 @@ public class AutoInsertTimeAndUser implements Interceptor {
         // 线程安全
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        System.out.println("👤 认证信息: " + (authentication != null ? authentication.getName() : "未认证"));
+//        System.out.println("👤 认证信息: " + (authentication != null ? authentication.getName() : "未认证"));
 
         // 获取一个MappedStatement
         MappedStatement mappedStatement = (MappedStatement) invocation.getArgs()[0];
@@ -51,8 +51,8 @@ public class AutoInsertTimeAndUser implements Interceptor {
         // 获取参数
         Object parameter = invocation.getArgs()[1];
 
-        System.out.println("📊 SQL命令类型: " + sqlCommandType);
-        System.out.println("📦 参数类型: " + (parameter != null ? parameter.getClass().getName() : "null"));
+//        System.out.println("📊 SQL命令类型: " + sqlCommandType);
+//        System.out.println("📦 参数类型: " + (parameter != null ? parameter.getClass().getName() : "null"));
 
 
         if (parameter == null || parameter.getClass().getName().startsWith("java.")) {
@@ -63,13 +63,13 @@ public class AutoInsertTimeAndUser implements Interceptor {
         // 获取私有成员变量
         Field[] declaredFields = parameter.getClass().getDeclaredFields();
 
-        System.out.println("🔍 实体类字段数量: " + declaredFields.length);
+//        System.out.println("🔍 实体类字段数量: " + declaredFields.length);
         boolean hasCreateTimeAnnotation = false;
 
         for (Field field : declaredFields) {
 
-            System.out.println("📋 检查字段: " + field.getName() +
-                    " 类型: " + field.getType().getSimpleName());
+//            System.out.println("📋 检查字段: " + field.getName() +
+//                    " 类型: " + field.getType().getSimpleName());
 
 
             // 详细检查每个注解

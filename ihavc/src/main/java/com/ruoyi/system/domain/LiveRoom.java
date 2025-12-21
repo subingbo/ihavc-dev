@@ -3,9 +3,7 @@ package com.ruoyi.system.domain;
 import java.time.LocalDateTime;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.annotation.CreateTime;
 import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.annotation.UpdateTime;
 import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -13,9 +11,9 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 直播间信息对象 live_room
- *
+ * 
  * @author ruoyi
- * @date 2025-12-02
+ * @date 2025-12-21
  */
 
 @Data
@@ -23,8 +21,36 @@ public class LiveRoom extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** $column.columnComment */
+    /** 直播间id */
     private Long id;
+
+    /** 院校id */
+    @Excel(name = "院校id")
+    private Long universityId;
+
+    /** 院校名称(所属单位名称) */
+    @Excel(name = "院校名称(所属单位名称)")
+    private String universityName;
+
+    /** 直播类型 */
+    @Excel(name = "直播类型")
+    private String liveType;
+
+    /** 直播负责人 */
+    @Excel(name = "直播负责人")
+    private String leader;
+
+    /** 直播描述 */
+    @Excel(name = "直播描述")
+    private String description;
+
+    /** 主播姓名 */
+    @Excel(name = "主播姓名")
+    private String userName;
+
+    /** 主播用户ID */
+    @Excel(name = "主播用户ID")
+    private Long userId;
 
     /** 直播标题 */
     @Excel(name = "直播标题")
@@ -33,10 +59,6 @@ public class LiveRoom extends BaseEntity
     /** 封面URL */
     @Excel(name = "封面URL")
     private String coverUrl;
-
-    /** 主播用户ID */
-    @Excel(name = "主播用户ID")
-    private Long userId;
 
     /** 推流密钥 */
     @Excel(name = "推流密钥")
@@ -76,51 +98,44 @@ public class LiveRoom extends BaseEntity
     @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
-    /** $column.columnComment */
-    @CreateTime
+    /**  */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
+    @Excel(name = "", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
 
-    /** $column.columnComment */
-    @UpdateTime
+    /**  */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
+    @Excel(name = "", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
-
-    /** 院校名称 */
-    @Excel(name = "院校名称")
-    private String universityName;
-
-    /** 院校id */
-    @Excel(name = "院校id")
-    private Long universityId;
-
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("id", getId())
-                .append("title", getTitle())
-                .append("coverUrl", getCoverUrl())
-                .append("userId", getUserId())
-                .append("streamKey", getStreamKey())
-                .append("streamUrl", getStreamUrl())
-                .append("hlsUrl", getHlsUrl())
-                .append("flvUrl", getFlvUrl())
-                .append("status", getStatus())
-                .append("viewCount", getViewCount())
-                .append("likeCount", getLikeCount())
-                .append("startTime", getStartTime())
-                .append("endTime", getEndTime())
-                .append("createdAt", getCreatedAt())
-                .append("updatedAt", getUpdatedAt())
-                .append("universityName", getUniversityName())
-                .append("universityId", getUniversityId())
-                .append("createTime", getCreateTime())
-                .append("createBy", getCreateBy())
-                .append("updateTime", getUpdateTime())
-                .append("updateBy", getUpdateBy())
-                .toString();
+            .append("id", getId())
+            .append("universityId", getUniversityId())
+            .append("universityName", getUniversityName())
+            .append("liveType", getLiveType())
+            .append("leader", getLeader())
+            .append("desc", getDescription())
+            .append("userName", getUserName())
+            .append("userId", getUserId())
+            .append("title", getTitle())
+            .append("coverUrl", getCoverUrl())
+            .append("streamKey", getStreamKey())
+            .append("streamUrl", getStreamUrl())
+            .append("hlsUrl", getHlsUrl())
+            .append("flvUrl", getFlvUrl())
+            .append("status", getStatus())
+            .append("viewCount", getViewCount())
+            .append("likeCount", getLikeCount())
+            .append("startTime", getStartTime())
+            .append("endTime", getEndTime())
+            .append("createdAt", getCreatedAt())
+            .append("updatedAt", getUpdatedAt())
+            .append("createTime", getCreateTime())
+            .append("createBy", getCreateBy())
+            .append("updateTime", getUpdateTime())
+            .append("updateBy", getUpdateBy())
+            .toString();
     }
 }
