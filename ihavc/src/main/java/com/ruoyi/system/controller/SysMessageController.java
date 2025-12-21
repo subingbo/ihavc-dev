@@ -25,7 +25,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
- * 消息Controller
+ * SysMessageController
  * 
  * @author ruoyi
  * @date 2025-12-20
@@ -73,7 +73,7 @@ public class SysMessageController extends BaseController
     @GetMapping(value = "/{messageId}")
     public AjaxResult getInfo(@PathVariable("messageId") Long messageId)
     {
-        return success(sysMessageService.selectSysMessageByMessageId(messageId));
+        return success(sysMessageService.selectSysMessageVoByMessageId(messageId));
     }
 
     /**

@@ -2,6 +2,7 @@ package com.ruoyi.system.mapper;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysMessage;
+import com.ruoyi.system.domain.vo.SysMessageVo;
 
 /**
  * 消息Mapper接口
@@ -18,6 +19,14 @@ public interface SysMessageMapper
      * @return 消息
      */
     public SysMessage selectSysMessageByMessageId(Long messageId);
+
+    /**
+     * 查询消息详细信息（包含认证资料）
+     * 
+     * @param messageId 消息主键
+     * @return 消息VO
+     */
+    public SysMessageVo selectSysMessageVoByMessageId(Long messageId);
 
     /**
      * 查询消息列表
