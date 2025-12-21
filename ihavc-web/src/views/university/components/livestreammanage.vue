@@ -442,6 +442,7 @@ import {
 import useUserStore from '@/store/modules/user'
 import { addLiveRoom } from '../../../api/system/addLiveRoom'
 import { getUniversityLiveRooms } from '../../../api/university/liveRooms'
+import request from '../../../utils/request'
 
 // 组件名称
 defineOptions({
@@ -717,6 +718,16 @@ const mapStatusFromBackend = (backendStatus) => {
   return statusMap[backendStatus] || 'upcoming'
 }
 
+// 映射前端状态到后端状态
+const mapStatusToBackend = (frontendStatus) => {
+  const statusMap = {
+    'upcoming': 0,  // 即将开始
+    'live': 1,      // 直播中
+    'ended': 2      // 已结束
+  }
+  return statusMap[frontendStatus] || 0
+}
+
 // 映射后端类型到前端类型
 const mapTypeFromBackend = (backendType) => {
   const typeMap = {
@@ -872,11 +883,34 @@ const deleteStream = (stream) => {
       cancelButtonText: '取消',
       type: 'warning',
     }
-  ).then(() => {
-    const index = livestreams.value.findIndex(item => item.id === stream.id)
-    if (index > -1) {
-      livestreams.value.splice(index, 1)
-      ElMessage.success('直播已删除')
+  ).then(async () => {
+    try {
+      // 调用删除API
+      const response = await request({
+        url: `/system/room/${stream.id}`,
+        method: 'delete'
+      })
+
+      console.log('删除直播间响应:', response)
+
+      if (response.code === 200 || response.success) {
+        // 从本地数据中删除
+        const index = livestreams.value.findIndex(item => item.id === stream.id)
+        if (index > -1) {
+          livestreams.value.splice(index, 1)
+        }
+        ElMessage.success('直播已删除')
+      } else {
+        ElMessage.error(response.msg || '删除失败')
+      }
+    } catch (apiError) {
+      console.error('删除直播间API调用失败:', apiError)
+      // 如果API调用失败，仍然从本地删除（作为降级处理）
+      const index = livestreams.value.findIndex(item => item.id === stream.id)
+      if (index > -1) {
+        livestreams.value.splice(index, 1)
+      }
+      ElMessage.warning('网络错误，已从本地删除')
     }
   }).catch(() => {
     // 用户取消删除
@@ -912,9 +946,6 @@ const submitForm = async () => {
     await formRef.value.validate()
     submitting.value = true
 
-    // 模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
     // 获取负责人信息
     const manager = form.managerId ? availableManagers.value.find(m => m.id === form.managerId) : null
 
@@ -926,17 +957,59 @@ const submitForm = async () => {
     } : null
 
     if (editingStream.value) {
-      // 更新直播
-      const index = livestreams.value.findIndex(item => item.id === editingStream.value.id)
-      if (index > -1) {
-        livestreams.value[index] = {
-          ...livestreams.value[index],
-          ...form,
-          manager: manager,
-          anchor: anchor
-        }
+      // 更新直播 - 调用真实的API
+      const updateData = {
+        id: editingStream.value.id,
+        title: form.title,
+        coverUrl: form.coverImage || '',
+        userId: userStore.universityId || editingStream.value.universityId,
+        streamKey: editingStream.value.streamKey || `stream_${editingStream.value.id}`,
+        streamUrl: editingStream.value.streamUrl || `rtmp://example.com/live/${editingStream.value.id}`,
+        hlsUrl: editingStream.value.hlsUrl || `https://example.com/live/${editingStream.value.id}.m3u8`,
+        flvUrl: editingStream.value.flvUrl || `https://example.com/live/${editingStream.value.id}.flv`,
+        status: mapStatusToBackend(editingStream.value.status),
+        viewCount: editingStream.value.viewerCount || 0,
+        likeCount: editingStream.value.likeCount || 0,
+        startTime: form.startTime,
+        endTime: editingStream.value.endTime,
+        universityName: userStore.username || '示例大学',
+        universityId: userStore.universityId || editingStream.value.universityId,
+        description: form.description,
+        type: form.type,
+        duration: form.duration,
+        managerId: form.managerId,
+        manager: manager,
+        anchor: anchor
       }
-      ElMessage.success('直播更新成功')
+
+      try {
+        const response = await request({
+          url: '/system/room',
+          method: 'put',
+          data: updateData
+        })
+
+        console.log('更新直播间响应:', response)
+
+        if (response.code === 200 || response.success) {
+          // 更新本地数据
+          const index = livestreams.value.findIndex(item => item.id === editingStream.value.id)
+          if (index > -1) {
+            livestreams.value[index] = {
+              ...livestreams.value[index],
+              ...form,
+              manager: manager,
+              anchor: anchor
+            }
+          }
+          ElMessage.success('直播更新成功')
+        } else {
+          ElMessage.error(response.msg || '更新失败')
+        }
+      } catch (apiError) {
+        console.error('更新直播间API调用失败:', apiError)
+        ElMessage.error('更新失败，请稍后重试')
+      }
     } else {
       // 创建新直播
       const newStream = {

@@ -49,9 +49,9 @@ const useUserStore = defineStore(
               if (userInfo.identity) {
                 this.identity = userInfo.identity
               }
-              // 保存高校用户ID（如果返回了universityId且用户是高校用户）
-              if (userInfo.identity === 'university' && res.universityId) {
-                this.universityId = res.universityId
+              // 保存高校用户ID（如果返回了dept_id且用户是高校用户）
+              if (userInfo.identity === 'university' && res.dept_id) {
+                this.universityId = res.dept_id
               }
               resolve()
             } else {
@@ -92,13 +92,14 @@ const useUserStore = defineStore(
             this.nickName = user.nickName
             this.avatar = avatar
 
-            // 保存高校用户ID（如果当前用户是高校用户且后端返回了universityId）
-            if (this.identity === 'university' && res.universityId) {
-              this.universityId = res.universityId
-              console.log('从getInfo接口获取到universityId:', this.universityId)
-            } else if (this.identity === 'university') {
-              console.log('用户是高校身份，但getInfo接口未返回universityId')
-            }
+            // 保存高校用户ID（如果当前用户是高校用户且后端返回了dept_id）
+            // 注释：getInfo接口后端还未实现dept_id字段返回
+            // if (this.identity === 'university' && res.dept_id) {
+            //   this.universityId = res.dept_id
+            //   console.log('从getInfo接口获取到dept_id，已保存为universityId:', this.universityId)
+            // } else if (this.identity === 'university') {
+            //   console.log('用户是高校身份，但getInfo接口未返回dept_id')
+            // }
             /* 初始密码提示 */
             if(res.isDefaultModifyPwd) {
               ElMessageBox.confirm('您的密码还是初始密码，请修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
