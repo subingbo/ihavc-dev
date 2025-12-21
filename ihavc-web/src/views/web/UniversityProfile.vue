@@ -850,6 +850,7 @@ import { listMessage, markAsRead, batchMarkAsRead, delMessage } from '@/api/syst
 import useUserStore from '@/store/modules/user'
 import { useRoute } from 'vue-router'
 import { addLiveRoom } from '../../api/system/addLiveRoom'
+import { addCertification } from '../../api/system/certification'
 import { getToken } from '@/utils/auth'
 
 // 不再导入本地JSON数据，改为从API获取
@@ -1020,52 +1021,83 @@ const formatFileSize = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
-// 提交文件
+// 提交认证资料文件
 const submitFiles = async () => {
   if (uploadedFiles.value.length === 0) {
     ElMessage.warning('请先上传文件再提交!')
     return
   }
   
+  // 检查 token 是否有效
+  const token = getToken()
+  if (!token) {
+    ElMessage.error('请先登录系统获取有效的 token')
+    return
+  }
+  
   try {
-    // 显示加载状态
-    const loading = ElMessage.loading('正在提交文件...', 0)
+    // 显示上传中状态
+    ElMessage.info('正在提交认证资料，请稍候...')
     
-    // 构建提交数据 - 使用updateUniversity接口更新高校资料
-    const submitData = {
-      id: userStore.universityId || null,
-      name: universityInfo.name || userStore.username || '大学用户',
-      files: uploadedFiles.value.map(file => ({
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        uploadTime: file.uploadTime
-      })),
-      submitTime: new Date().toLocaleString()
-    }
+    console.log('开始提交认证资料文件，数量:', uploadedFiles.value.length)
     
-    // 调用实际的后端API - 使用updateUniversity接口（因为id已存在）
-    const response = await updateUniversity(submitData)
+    // 使用addCertification API上传每个文件
+    const uploadPromises = uploadedFiles.value.map(async (file) => {
+      try {
+        console.log('开始上传文件:', file.name)
+        
+        // 调用认证资料上传API
+        const response = await addCertification(
+          file.file, // 文件对象
+          userStore.universityId || 0, // messageId使用高校ID
+          file.name // 使用文件名作为认证资料名称
+        )
+        
+        // 检查API响应结果
+        console.log('文件上传API响应:', response)
+        if (response && (response.code === 200 || response.success)) {
+          console.log(`文件 ${file.name} 上传成功:`, response)
+          return { success: true, file: file.name, response }
+        } else {
+          console.log(`文件 ${file.name} API调用成功但可能未完全处理:`, response)
+          return { success: false, file: file.name, error: response }
+        }
+      } catch (error) {
+        console.error(`文件 ${file.name} 上传异常:`, error)
+        return { success: false, file: file.name, error }
+      }
+    })
     
-    // 关闭加载提示
-    loading.close()
+    // 等待所有文件上传完成
+    const results = await Promise.all(uploadPromises)
     
-    // 检查响应是否成功
-    if (response && (response.code === 200 || response.success)) {
-      ElMessage.success(`成功提交 ${uploadedFiles.value.length} 个文件!`)
+    // 统计上传结果
+    const successCount = results.filter(r => r.success).length
+    const failCount = results.filter(r => !r.success).length
+    
+    if (failCount === 0) {
+      console.log('所有认证资料文件上传成功')
+      ElMessage.success(`成功提交 ${successCount} 个认证资料文件!`)
       
       // 提交成功后清空文件列表
       uploadedFiles.value = []
+    } else if (successCount > 0) {
+      console.log(`部分文件上传成功: ${successCount} 成功, ${failCount} 失败`)
+      ElMessage.warning(`成功提交 ${successCount} 个文件，${failCount} 个文件提交失败!`)
       
-      console.log('文件提交成功，响应信息:', response)
+      // 只清空成功上传的文件
+      const failedFiles = results.filter(r => !r.success).map(r => r.file)
+      uploadedFiles.value = uploadedFiles.value.filter(file => 
+        failedFiles.includes(file.name)
+      )
     } else {
-      ElMessage.error('提交失败，请检查网络连接或联系管理员!')
-      console.error('文件提交失败，响应信息:', response)
+      console.log('所有文件上传失败')
+      ElMessage.error('所有文件提交失败，请重试!')
     }
     
   } catch (error) {
+    console.error('提交认证资料失败:', error)
     ElMessage.error('提交失败，请重试!')
-    console.error('提交文件失败:', error)
   }
 }
 
