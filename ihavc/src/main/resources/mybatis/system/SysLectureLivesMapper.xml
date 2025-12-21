@@ -28,7 +28,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <resultMap type="com.ruoyi.system.domain.vo.SysLectureLiveVo" id="SysLectureLiveVoResult">
-        <result property="id"    column="id"    />
+        <id property="id"    column="id"    />
         <result property="middleSchoolId"    column="middle_school_id"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
@@ -55,7 +55,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="teacherField"    column="teacher_field"    />
         <result property="teacherStatus"    column="teacher_status"    />
         <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher">
-            <result property="teacherId"    column="teacher_id"    />
+            <id property="teacherId"    column="teacher_id"    />
             <result property="collegeId"    column="college_id"    />
             <result property="universityId"    column="university_id"    />
             <result property="teacherName"    column="teacher_name"    />
@@ -66,7 +66,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <resultMap type="com.ruoyi.system.domain.vo.SysLectureLiveVo" id="SysLectureLiveVoWithMiddleSchoolResult">
-        <result property="id"    column="id"    />
+        <id property="id"    column="id"    />
         <result property="middleSchoolId"    column="middle_school_id"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
@@ -99,6 +99,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="middleSchoolLogo"    column="middle_school_logo"    />
         <result property="middleSchoolBuildYear"    column="middle_school_build_year"    />
         <result property="middleSchoolCity"    column="middle_school_city"    />
+        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher">
+            <id property="teacherId"    column="teacher_id"    />
+            <result property="collegeId"    column="college_id"    />
+            <result property="universityId"    column="university_id"    />
+            <result property="teacherName"    column="teacher_name"    />
+            <result property="teacherPosition"    column="teacher_position"    />
+            <result property="teacherField"    column="teacher_field"    />
+            <result property="status"    column="teacher_status"    />
+        </collection>
     </resultMap>
 
     <sql id="selectSysLectureLivesVo">
@@ -226,9 +235,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sms.email as middle_school_email,
             sms.logo as middle_school_logo,
             sms.build_year as middle_school_build_year,
-            sms.city as middle_school_city
+            sms.city as middle_school_city,
+            sut.teacher_id,
+            sut.college_id,
+            sut.university_id,
+            sut.teacher_name,
+            sut.teacher_position,
+            sut.teacher_field,
+            sut.status as teacher_status
         from sys_lecture_lives sll
         left join sys_middle_school sms on sll.middle_school_id = sms.id
+        left join sys_university_teacher sut on sll.university_id = sut.university_id
         <where>  
             <if test="middleSchoolId != null "> and sll.middle_school_id = #{middleSchoolId}</if>
             <if test="universityId != null "> and sll.university_id = #{universityId}</if>
