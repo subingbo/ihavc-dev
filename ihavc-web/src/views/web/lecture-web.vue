@@ -275,13 +275,13 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close, Search } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
 import { listLecture } from '@/api/public/lecture'
+import useUserStore from '@/store/modules/user'
 
 const router = useRouter()
 
 // 用户状态管理
-const mockUserStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 响应式数据
 const searchKeyword = ref('')
@@ -582,7 +582,7 @@ const getStatusClass = (status) => {
 
 // 检查用户是否为高校用户
 const isUniversityUser = () => {
-  return mockUserStore.isLoggedIn && mockUserStore.isUniversityRelated
+  return userStore.name && ['university', 'college'].includes(userStore.identity)
 }
 
 // 检查宣讲会是否已结束（基于截止时间）

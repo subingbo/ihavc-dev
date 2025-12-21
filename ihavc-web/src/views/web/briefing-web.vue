@@ -138,8 +138,8 @@ import { Loading } from '@element-plus/icons-vue'
 // import router from '../../router' bug源头，使用了index.js生成了全局Router实例
 import { useRoute, useRouter } from 'vue-router'
 import UniversityFilterSection from '../../components/Common/UniversityFilterSection.vue'
-import useMockUserStore from '@/store/modules/user-mock'
 import { getActiveLiveRooms } from '@/api/public/live'
+import useUserStore from '@/store/modules/user'
 
 const router = useRouter() // 正确调用
 
@@ -213,7 +213,7 @@ const loading = ref(false)
 const allStreamsData = ref([])
 
 // 用户状态管理
-const mockUserStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 获取活跃直播间数据
 const fetchActiveLiveRooms = async () => {
@@ -435,21 +435,14 @@ const getSessionCountByStatus = (liveSessions, status) => {
 
 // 检查直播是否属于当前用户
 const isMyLivestream = (stream) => {
-    if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+    if (!userStore.name || !['university', 'college'].includes(userStore.identity)) {
         return false
     }
 
-    // 如果用户有高校信息，检查是否匹配
-    if (mockUserStore.universityInfo) {
-        return stream.institution === mockUserStore.universityInfo.universityName
-    }
-
-    // 如果用户有学院信息，检查是否匹配
-    if (mockUserStore.collegeInfo) {
-        return stream.institution === mockUserStore.collegeInfo.collegeName
-    }
-
-    return false
+    // 根据用户身份检查是否匹配
+    // 注意：这里可能需要根据实际的 userStore 结构进行调整
+    // 目前使用用户名进行简单匹配，如果需要更精确的匹配，请修改逻辑
+    return stream.institution.includes(userStore.name) || userStore.name.includes(stream.institution)
 }
 
 

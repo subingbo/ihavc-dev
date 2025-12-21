@@ -50,3 +50,11 @@ export function delLecture(id) {
     method: 'delete'
   })
 }
+
+// 查询中学宣讲会下的所有院校直播间
+export function getUniversityLecturesBySchool(schoolId) {
+  return request({
+    url: `/system/lecture/school/${schoolId}`,
+    method: 'get'
+  })
+}
