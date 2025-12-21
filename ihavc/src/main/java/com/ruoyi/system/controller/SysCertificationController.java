@@ -3,18 +3,16 @@ package com.ruoyi.system.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.common.config.RuoYiConfig;
+import com.ruoyi.common.utils.file.FileUploadUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -23,6 +21,7 @@ import com.ruoyi.system.domain.SysCertification;
 import com.ruoyi.system.service.ISysCertificationService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 认证资料Controller
@@ -35,6 +34,8 @@ import com.ruoyi.common.core.page.TableDataInfo;
 @RequestMapping("/system/certification")
 public class SysCertificationController extends BaseController
 {
+    private static final Logger logger = LoggerFactory.getLogger(SysCertificationController.class);
+
     @Autowired
     private ISysCertificationService sysCertificationService;
 
@@ -79,13 +80,48 @@ public class SysCertificationController extends BaseController
     /**
      * 新增认证资料
      */
+    @Transactional(rollbackFor = Exception.class)
     @ApiOperation("新增认证资料")
     @PreAuthorize("@ss.hasPermi('system:certification:add')")
     @Log(title = "认证资料", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody SysCertification sysCertification)
+    public AjaxResult add(@RequestParam("file") MultipartFile file,
+                          @RequestParam Long messageId,
+                          @RequestParam(required = false) String certName) throws Exception
     {
-        return toAjax(sysCertificationService.insertSysCertification(sysCertification));
+        if (file.isEmpty())
+        {
+            return error("上传文件不能为空");
+        }
+
+        try {
+            // 使用认证资料目录
+            String certificationPath = RuoYiConfig.getCertificationPath();
+            String path = FileUploadUtils.upload(certificationPath, file);
+
+            logger.info("认证资料文件保存成功: {}", path);
+
+            // 创建认证资料对象
+            SysCertification sysCertification = new SysCertification();
+            sysCertification.setMessageId(messageId);
+            sysCertification.setCertName(certName != null ? certName : file.getOriginalFilename());
+            sysCertification.setFilePath(path);
+            sysCertification.setFileType(FileUploadUtils.getExtension(file));
+            
+            // 保存到数据库
+            int result = sysCertificationService.insertSysCertification(sysCertification);
+
+            AjaxResult ajax = AjaxResult.success();
+            ajax.put("certId", sysCertification.getCertId());
+            ajax.put("filePath", path);
+            ajax.put("fileName", file.getOriginalFilename());
+            ajax.put("fileType", sysCertification.getFileType());
+            return ajax;
+
+        } catch (Exception e) {
+            logger.error("认证资料上传失败", e);
+            return error("上传失败: " + e.getMessage());
+        }
     }
 
     /**

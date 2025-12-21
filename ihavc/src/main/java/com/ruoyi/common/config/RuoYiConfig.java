@@ -119,4 +119,12 @@ public class RuoYiConfig
     {
         return getProfile() + "/upload";
     }
+
+    /**
+     * 获取认证资料上传路径
+     */
+    public static String getCertificationPath()
+    {
+        return getProfile() + "/certification";
+    }
 }
