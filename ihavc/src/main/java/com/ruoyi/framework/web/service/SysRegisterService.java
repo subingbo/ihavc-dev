@@ -79,6 +79,14 @@ public class SysRegisterService
         {
             msg = "保存用户'" + username + "'失败，注册账号已存在";
         }
+        else if (StringUtils.isEmpty(registerBody.getUserType()))
+        {
+            msg = "用户类型不能为空";
+        }
+        else if (!isValidUserType(registerBody.getUserType()))
+        {
+            msg = "用户类型不合法，必须为0-4之间";
+        }
         else if (registerBody.getDeptId() != null)
         {
             // 判断部门ID是否在sys_dept表中存在
@@ -93,6 +101,7 @@ public class SysRegisterService
                 sysUser.setPwdUpdateDate(DateUtils.getNowDate());
                 sysUser.setPassword(SecurityUtils.encryptPassword(password));
                 sysUser.setDeptId(registerBody.getDeptId());
+                sysUser.setUserType(registerBody.getUserType());
 
                 boolean regFlag = userService.registerUser(sysUser);
 
@@ -112,6 +121,7 @@ public class SysRegisterService
             sysUser.setNickName(username);
             sysUser.setPwdUpdateDate(DateUtils.getNowDate());
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            sysUser.setUserType(registerBody.getUserType());
 
             boolean regFlag = userService.registerUser(sysUser);
 
@@ -125,6 +135,17 @@ public class SysRegisterService
             }
         }
         return msg;
+    }
+
+    /**
+     * 校验用户类型是否合法
+     * @param userType 用户类型（0高校用户，1学院用户，2中学用户，3个人用户，4资料审核员）
+     * @return 是否合法
+     */
+    private boolean isValidUserType(String userType)
+    {
+        return "0".equals(userType) || "1".equals(userType) || "2".equals(userType) 
+                || "3".equals(userType) || "4".equals(userType);
     }
 
     /**

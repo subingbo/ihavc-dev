@@ -37,7 +37,7 @@ public class SysUser extends BaseEntity
     @Excel(name = "用户名称")
     private String nickName;
 
-    /** 用户类型 */
+    /** 用户类型 （0 高校用户，1 学院用户，2 中学用户，3 个人用户，4 资料审核员） */
     private String userType;
 
     /** 用户邮箱 */
