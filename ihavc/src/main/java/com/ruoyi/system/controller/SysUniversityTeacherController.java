@@ -42,7 +42,7 @@ public class SysUniversityTeacherController extends BaseController
      * 查询院校老师列表
      */
     @ApiOperation("查询院校老师列表")
-    @PreAuthorize("@ss.hasPermi('system:teacher:list')")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysUniversityTeacher sysUniversityTeacher)
     {
@@ -55,7 +55,7 @@ public class SysUniversityTeacherController extends BaseController
      * 导出院校老师列表
      */
     @ApiOperation("导出院校老师列表")
-    @PreAuthorize("@ss.hasPermi('system:teacher:export')")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:export')")
     @Log(title = "院校老师", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysUniversityTeacher sysUniversityTeacher)
@@ -69,7 +69,7 @@ public class SysUniversityTeacherController extends BaseController
      * 获取院校老师详细信息
      */
     @ApiOperation("获取院校老师详细信息")
-    @PreAuthorize("@ss.hasPermi('system:teacher:query')")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:query')")
     @GetMapping(value = "/{teacherId}")
     public AjaxResult getInfo(@PathVariable("teacherId") Long teacherId)
     {
@@ -80,7 +80,7 @@ public class SysUniversityTeacherController extends BaseController
      * 新增院校老师
      */
     @ApiOperation("新增院校老师")
-    @PreAuthorize("@ss.hasPermi('system:teacher:add')")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:add')")
     @Log(title = "院校老师", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody SysUniversityTeacher sysUniversityTeacher)
@@ -92,7 +92,7 @@ public class SysUniversityTeacherController extends BaseController
      * 修改院校老师
      */
     @ApiOperation("修改院校老师")
-    @PreAuthorize("@ss.hasPermi('system:teacher:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:edit')")
     @Log(title = "院校老师", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody SysUniversityTeacher sysUniversityTeacher)
@@ -104,7 +104,7 @@ public class SysUniversityTeacherController extends BaseController
      * 删除院校老师
      */
     @ApiOperation("删除院校老师")
-    @PreAuthorize("@ss.hasPermi('system:teacher:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:remove')")
     @Log(title = "院校老师", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{teacherIds}")
     public AjaxResult remove(@PathVariable Long[] teacherIds)

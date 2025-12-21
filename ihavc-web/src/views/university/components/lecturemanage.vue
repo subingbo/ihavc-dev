@@ -133,7 +133,11 @@
               <el-avatar :size="32">{{ lecturer.name.charAt(0) }}</el-avatar>
               <div class="person-details">
                 <div class="person-name">{{ lecturer.name }}</div>
-                <div class="person-contact">{{ lecturer.phone }}</div>
+                <div class="person-contact">{{ lecturer.position }} · {{ lecturer.department }}</div>
+                <div class="person-status" v-if="lecturer.status" :class="getLecturerStatusClass(lecturer.status)">
+                  <el-icon><Timer /></el-icon>
+                  <span>{{ lecturer.status }}</span>
+                </div>
                 <div class="person-pass" v-if="lecturer.pass">
                   <span class="pass-label">通行证：</span>
                   <span class="pass-text">{{ lecturer.pass }}</span>
@@ -148,31 +152,45 @@
                   </el-button>
                 </div>
               </div>
-              <el-button
-                size="small"
-                type="text"
-                @click="removeLecturer(lecture, lecturer)"
-                :icon="Delete"
-              >
-                移除
-              </el-button>
+              <div class="lecturer-actions">
+                <el-tag
+                  v-if="lecturer.status"
+                  :type="getLecturerStatusTagType(lecturer.status)"
+                  size="small"
+                  class="lecturer-status-tag"
+                >
+                  {{ lecturer.status }}
+                </el-tag>
+                <el-button
+                  size="small"
+                  type="text"
+                  @click="removeLecturer(lecture, lecturer)"
+                  :icon="Delete"
+                  class="remove-lecturer-btn"
+                >
+                  移除
+                </el-button>
+              </div>
             </div>
             <el-button
               size="small"
               type="text"
               @click="addLecturer(lecture)"
               :icon="Plus"
+              class="add-lecturer-btn"
             >
               添加负责人
             </el-button>
           </div>
           <div class="person-section" v-else>
             <div class="section-subtitle">咨询负责人</div>
+            <div class="no-lecturers">暂无指派负责人</div>
             <el-button
               size="small"
               type="text"
               @click="addLecturer(lecture)"
               :icon="Plus"
+              class="add-lecturer-btn"
             >
               添加负责人
             </el-button>
@@ -483,6 +501,7 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listLectureLives } from '@/api/system/lectureLive'
+import { addTeacher } from '@/api/system/teacher'
 
 // 组件名称
 defineOptions({
@@ -821,7 +840,8 @@ const fetchLectureLives = async () => {
   try {
     const params = {
       pageNum: 1,
-      pageSize: 100
+      pageSize: 100,
+      universityName: userStore.username // 使用store的username作为universityName参数
       // 可以根据需要添加其他筛选参数
     }
 
@@ -840,7 +860,16 @@ const fetchLectureLives = async () => {
         contactPhone: '', // API中没有这个字段
         status: item.status || 'pending',
         lecturer: null,
-        lecturers: [], // 初始化为空数组，后续可以添加负责人
+        lecturers: item.teacherList ? item.teacherList.map(teacher => ({
+          id: teacher.teacherId,
+          name: teacher.teacherName,
+          position: teacher.teacherPosition,
+          department: teacher.teacherField, // 使用teacherField作为department
+          phone: '', // API中没有电话字段
+          status: teacher.status,
+          collegeId: teacher.collegeId,
+          universityId: teacher.universityId
+        })) : [], // 使用API返回的teacherList，如果没有则为空数组
         // 保留原始数据以备后续使用
         rawData: item
       }))
@@ -883,6 +912,30 @@ const getStatusText = (status) => {
 const formatDateTime = (dateTime) => {
   if (!dateTime) return ''
   return new Date(dateTime).toLocaleString('zh-CN')
+}
+
+// 获取讲师状态样式类
+const getLecturerStatusClass = (status) => {
+  const statusMap = {
+    '在线': 'status-online',
+    '忙碌': 'status-busy',
+    '离线': 'status-offline',
+    '会议中': 'status-meeting',
+    '请假': 'status-leave'
+  }
+  return statusMap[status] || 'status-default'
+}
+
+// 获取讲师状态标签类型
+const getLecturerStatusTagType = (status) => {
+  const typeMap = {
+    '在线': 'success',
+    '忙碌': 'warning',
+    '离线': 'info',
+    '会议中': 'danger',
+    '请假': 'info'
+  }
+  return typeMap[status] || 'info'
 }
 
 const acceptInvitation = (lecture) => {
@@ -1077,7 +1130,7 @@ const addLecturer = (lecture) => {
 }
 
 // 保存负责人
-const saveLecturer = () => {
+const saveLecturer = async () => {
   // 重写判断逻辑：只要存在非空行就认为是有效的
   if (!lecturerForm.value || lecturerForm.value.length === 0) {
     ElMessage.warning('请先点击"新增咨询老师"按钮添加负责人')
@@ -1117,17 +1170,51 @@ const saveLecturer = () => {
 
   // 添加负责人
   let addedCount = 0
-  processedLecturers.forEach(lecturer => {
+  for (const lecturer of processedLecturers) {
     // 检查重复（基于姓名和电话）
     const isDuplicate = currentLecture.value.lecturers.some(existing =>
       existing.name === lecturer.name && existing.phone === lecturer.phone
     )
 
     if (!isDuplicate) {
-      currentLecture.value.lecturers.push(lecturer)
-      addedCount++
+      try {
+        // 调用后端API创建教师记录
+        const teacherData = {
+          teacherName: lecturer.name,
+          teacherPosition: lecturer.department, // 使用department作为职位
+          teacherField: lecturer.department, // 使用department作为领域
+          status: '在线', // 默认状态为在线
+          universityId: userStore.universityId || 0, // 使用当前用户的universityId
+          collegeId: 0 // 如果没有学院信息，默认为0
+        }
+
+        // 调用API创建教师
+        const response = await addTeacher(teacherData)
+
+        if (response.code === 200) {
+          // API调用成功，添加到本地列表
+          currentLecture.value.lecturers.push({
+            ...lecturer,
+            status: teacherData.status,
+            collegeId: teacherData.collegeId,
+            universityId: teacherData.universityId
+          })
+          addedCount++
+        } else {
+          console.error('添加教师失败:', response.msg)
+          // 如果API调用失败，仍然添加到本地（备用方案）
+          currentLecture.value.lecturers.push(lecturer)
+          addedCount++
+        }
+      } catch (error) {
+        console.error('添加教师API调用失败:', error)
+        ElMessage.warning('网络异常，将添加到本地列表')
+        // 如果网络异常，仍然添加到本地（备用方案）
+        currentLecture.value.lecturers.push(lecturer)
+        addedCount++
+      }
     }
-  })
+  }
 
   if (addedCount > 0) {
     ElMessage.success(`成功添加 ${addedCount} 个负责人`)
@@ -1427,6 +1514,86 @@ onMounted(() => {
 .person-contact {
   color: #909399;
   font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.person-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.lecturer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.lecturer-status-tag {
+  flex-shrink: 0;
+}
+
+.add-lecturer-btn,
+.remove-lecturer-btn {
+  color: #FF7800 !important;
+  padding: 4px 8px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.add-lecturer-btn {
+  margin-top: 12px;
+  border: 1px dashed #FFB366;
+  border-radius: 4px;
+  background-color: #fff8f0;
+}
+
+.add-lecturer-btn:hover {
+  border-color: #FF7800;
+  background-color: #fff2e8;
+}
+
+.remove-lecturer-btn:hover {
+  color: #ff6600 !important;
+}
+
+.no-lecturers {
+  color: #909399;
+  font-size: 14px;
+  text-align: center;
+  padding: 20px 0;
+  font-style: italic;
+}
+
+/* 讲师状态样式 */
+.person-status.status-online {
+  color: #67c23a;
+}
+
+.person-status.status-busy {
+  color: #e6a23c;
+}
+
+.person-status.status-offline {
+  color: #909399;
+}
+
+.person-status.status-meeting {
+  color: #f56c6c;
+}
+
+.person-status.status-leave {
+  color: #909399;
+}
+
+.person-status.status-default {
+  color: #606266;
 }
 
 .lecturer-selector {

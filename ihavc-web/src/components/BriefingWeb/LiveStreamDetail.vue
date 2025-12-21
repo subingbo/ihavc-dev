@@ -326,7 +326,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { FullScreen, Aim, Clock, View, Loading } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
-import useMockUserStore from '@/store/modules/user-mock'
+// import useMockUserStore from '@/store/modules/user-mock'
 import { getLiveRoomDetail } from '@/api/public/live'
 import Hls from 'hls.js'
 

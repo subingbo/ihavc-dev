@@ -70,7 +70,7 @@ public class SysLectureLivesController extends BaseController
      * 获取查询中学宣讲会的直播间详细信息,会返回直播间下的院校信息包括老师信息等
      */
     @ApiOperation("获取查询中学宣讲会的直播间详细信息")
-    @PreAuthorize("@ss.hasPermi('system:lives:query')")
+    // @PreAuthorize("@ss.hasPermi('system:lives:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {

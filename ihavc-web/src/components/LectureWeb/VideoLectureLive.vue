@@ -1,10 +1,16 @@
 <template id="video-lecuture-live">
   <div class="live-container">
+    <!-- 加载状态 -->
+    <div v-if="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>正在加载宣讲信息...</p>
+    </div>
+
     <!-- 错误状态 -->
-    <div v-if="!lectureInfo" class="error-container">
+    <div v-else-if="error" class="error-container">
       <el-icon class="error-icon"><Warning /></el-icon>
-      <h2>未找到宣讲信息</h2>
-      <p>抱歉，我们无法找到ID为 {{ lectureId }} 的宣讲信息。</p>
+      <h2>加载失败</h2>
+      <p>{{ error }}</p>
       <el-button type="primary" @click="goBack">
         返回上一页
       </el-button>
@@ -747,10 +753,22 @@ import {
   Star, Share, Delete, Setting, Promotion, Close, Warning,
   ChatDotRound, Microphone, Clock, View, VideoCameraFilled, Mute, Notification
 } from '@element-plus/icons-vue'
-import lectureDataJson from '@/data/lectureData.json'
+import { getLectureLive } from '@/api/system/lectureLive'
+
+// 接收父组件传递的咨询会ID
+const props = defineProps({
+  lectureId: {
+    type: [String, Number],
+    required: true
+  }
+})
 
 const router = useRouter()
 const route = useRoute()
+
+// 加载状态
+const loading = ref(true)
+const error = ref(null)
 
 // 响应式数据
 const activeTab = ref('video')
@@ -788,46 +806,75 @@ const qualities = ['4K', '超清', '高清', '标清']
 // 表情符号
 const emojis = ['😊', '😂', '❤️', '👍', '🎉', '🔥', '💪', '🎓', '📚', '✨']
 
-// 从路由参数获取宣讲ID
-const lectureId = parseInt(route.params.lectureId)
-
-// 从JSON数据中查找对应的宣讲
-const findLectureById = (id) => {
-  for (const school of lectureDataJson.schools) {
-    const allLectures = [
-      ...(school.lectures?.videoLectures || []),
-      ...(school.lectures?.chatLectures || [])
-    ]
-    const lecture = allLectures.find(l => l.id === id)
-    if (lecture) {
-      return {
-        ...lecture,
-        schoolName: school.name,
-        schoolLocation: school.location
-      }
-    }
-  }
-  return null
-}
-
-// 获取宣讲数据
-const lectureInfo = findLectureById(lectureId)
-
 // 宣讲数据
 const lectureData = ref({
-  id: lectureId,
-  title: lectureInfo?.title || '未知宣讲',
-  universityName: lectureInfo?.universityName || '未知大学',
-  universityLogo: lectureInfo?.universityLogo || '',
-  speaker: lectureInfo?.speaker || '未知主讲人',
-  description: lectureInfo?.description || '暂无描述',
-  time: lectureInfo?.time || '',
-  coverImage: `https://via.placeholder.com/800x450/FF7800/FFFFFF?text=${lectureInfo?.universityName || '宣讲'}`,
-  schoolName: lectureInfo?.schoolName || '未知中学',
-  schoolLocation: lectureInfo?.schoolLocation || '',
-  queueCount: lectureInfo?.queueCount || Math.floor(Math.random() * 100) + 50, // 添加排队人数
-  status: lectureInfo?.status || '未开始'
+  id: props.lectureId,
+  title: '',
+  universityName: '',
+  universityLogo: '',
+  speaker: '',
+  description: '',
+  time: '',
+  coverImage: '',
+  schoolName: '',
+  schoolLocation: '',
+  queueCount: 0,
+  status: ''
 })
+
+// 获取咨询会详情数据
+const fetchLectureDetail = async () => {
+  try {
+    loading.value = true
+    error.value = null
+
+    const response = await getLectureLive(props.lectureId)
+
+    if (response.code === 200 && response.data) {
+      const data = response.data
+      lectureData.value = {
+        id: data.id,
+        title: data.liveTitle || '未知宣讲',
+        universityName: data.universityName || '未知大学',
+        universityLogo: data.universityLogo || '',
+        speaker: data.lecturer || '未知主讲人',
+        description: data.description || '暂无描述',
+        time: data.liveTime || '',
+        coverImage: `https://via.placeholder.com/800x450/FF7800/FFFFFF?text=${data.universityName || '宣讲'}`,
+        schoolName: data.middleSchoolName || '未知中学',
+        schoolLocation: data.middleSchoolAddress || '',
+        queueCount: data.lineLength || 0,
+        status: data.status || '未开始'
+      }
+
+      // 设置在线老师数据
+      if (data.teacherList && data.teacherList.length > 0) {
+        onlineTeachers.value = data.teacherList.map(teacher => ({
+          id: teacher.teacherId,
+          name: teacher.teacherName,
+          title: teacher.teacherPosition,
+          department: teacher.teacherField,
+          avatar: `https://via.placeholder.com/40x40/4A90E2/FFFFFF?text=${teacher.teacherName?.charAt(0) || 'T'}`,
+          status: teacher.status || '在线',
+          isOnline: teacher.status === '在线'
+        }))
+
+        // 默认选择第一个老师
+        if (onlineTeachers.value.length > 0) {
+          selectedTeacher.value = onlineTeachers.value[0]
+        }
+      }
+    } else {
+      throw new Error(response.msg || '获取咨询会详情失败')
+    }
+  } catch (err) {
+    console.error('获取咨询会详情失败:', err)
+    error.value = err.message || '获取咨询会详情失败'
+    ElMessage.error(error.value)
+  } finally {
+    loading.value = false
+  }
+}
 
 // 动态生成聊天消息
 const chatMessages = ref([])
@@ -891,50 +938,10 @@ const faqList = ref([
   }
 ])
 
-// 初始化聊天消息和推荐列表
+// 初始化数据
 const initializeData = () => {
-  if (!lectureInfo) {
-    chatMessages.value = []
-    recommendedLectures.value = []
-    return
-  }
-
-  // 确保基础数据存在
-  const universityName = lectureInfo.universityName || '未知大学'
-
-  // 初始化排队人数
-  queueCount.value = lectureInfo?.queueCount || Math.floor(Math.random() * 100) + 50
-
-  // 注意：聊天消息现在由老师聊天室管理，不再在这里初始化
-  // chatMessages.value = [] // 将在initializeTeacherData中初始化
-
-  // 生成相关推荐宣讲
-  const recommendations = []
-  const usedIds = new Set([lectureId])
-
-  // 从JSON中获取其他宣讲作为推荐
-  for (const school of lectureDataJson.schools) {
-    const allLectures = [
-      ...(school.lectures?.videoLectures || []),
-      ...(school.lectures?.chatLectures || [])
-    ]
-
-    for (const lecture of allLectures) {
-      if (!usedIds.has(lecture.id) && recommendations.length < 3) {
-        recommendations.push({
-          id: lecture.id,
-          title: lecture.title,
-          universityName: lecture.universityName,
-          coverImage: `https://via.placeholder.com/160x90/FF7800/FFFFFF?text=${lecture.universityName.slice(0, 2)}`,
-          status: lecture.status,
-          statusClass: lecture.statusClass
-        })
-        usedIds.add(lecture.id)
-      }
-    }
-  }
-
-  recommendedLectures.value = recommendations
+  // 初始化推荐列表为空，等待后续API补充
+  recommendedLectures.value = []
 }
 
 // 默认封面图
@@ -1751,6 +1758,9 @@ const startQueueSimulation = () => {
 
 // 生命周期
 onMounted(() => {
+  // 获取咨询会详情数据
+  fetchLectureDetail()
+
   // 初始化数据
   initializeData()
 
