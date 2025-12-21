@@ -82,7 +82,7 @@ public class SysCertificationController extends BaseController
      */
     @Transactional(rollbackFor = Exception.class)
     @ApiOperation("新增认证资料")
-    @PreAuthorize("@ss.hasPermi('system:certification:add')")
+//    @PreAuthorize("@ss.hasPermi('system:certification:add')")
     @Log(title = "认证资料", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestParam("file") MultipartFile file,
