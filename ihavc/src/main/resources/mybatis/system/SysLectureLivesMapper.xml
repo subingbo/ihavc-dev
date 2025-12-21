@@ -54,6 +54,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="teacherPosition"    column="teacher_position"    />
         <result property="teacherField"    column="teacher_field"    />
         <result property="teacherStatus"    column="teacher_status"    />
+        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher">
+            <result property="teacherId"    column="teacher_id"    />
+            <result property="collegeId"    column="college_id"    />
+            <result property="universityId"    column="university_id"    />
+            <result property="teacherName"    column="teacher_name"    />
+            <result property="teacherPosition"    column="teacher_position"    />
+            <result property="teacherField"    column="teacher_field"    />
+            <result property="status"    column="teacher_status"    />
+        </collection>
     </resultMap>
 
     <resultMap type="com.ruoyi.system.domain.vo.SysLectureLiveVo" id="SysLectureLiveVoWithMiddleSchoolResult">
@@ -149,13 +158,36 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     
     <select id="selectSysLectureLivesById" parameterType="Long" resultMap="SysLectureLiveVoResult">
-        <include refid="selectSysLectureLiveVoWithTeacher"/>
-            left join (
-                select teacher_id, college_id, university_id, teacher_name, teacher_position, teacher_field, status
-                from sys_university_teacher
-                where university_id = (select university_id from sys_lecture_lives where id = #{id})
-                limit 1
-            ) sut on sll.university_id = sut.university_id
+        select 
+            sll.id, 
+            sll.middle_school_id, 
+            sll.university_id, 
+            sll.university_name, 
+            sll.live_title, 
+            sll.live_topic, 
+            sll.lecturer, 
+            sll.live_time, 
+            sll.status, 
+            sll.line_length, 
+            sll.live_url, 
+            sll.viewer_count, 
+            sll.max_viewers, 
+            sll.description, 
+            sll.create_time, 
+            sll.update_time, 
+            sll.create_by, 
+            sll.update_by, 
+            sll.start_time, 
+            sll.end_time,
+            sut.teacher_id,
+            sut.college_id,
+            sut.university_id,
+            sut.teacher_name,
+            sut.teacher_position,
+            sut.teacher_field,
+            sut.status as teacher_status
+        from sys_lecture_lives sll
+        left join sys_university_teacher sut on sll.university_id = sut.university_id
         where sll.id = #{id}
     </select>
 

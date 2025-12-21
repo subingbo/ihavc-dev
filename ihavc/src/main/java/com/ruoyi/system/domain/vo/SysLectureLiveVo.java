@@ -3,10 +3,12 @@ package com.ruoyi.system.domain.vo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.system.domain.SysUniversityTeacher;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 宣讲会直播间VO对象
@@ -134,6 +136,9 @@ public class SysLectureLiveVo extends BaseEntity {
     /** 中学所在城市 */
     @Excel(name = "中学所在城市")
     private String middleSchoolCity;
+
+    /** 老师列表 */
+    private List<SysUniversityTeacher> teacherList;
 
     // ========== Getter and Setter 方法 ==========
 
@@ -367,6 +372,14 @@ public class SysLectureLiveVo extends BaseEntity {
 
     public void setMiddleSchoolCity(String middleSchoolCity) {
         this.middleSchoolCity = middleSchoolCity;
+    }
+
+    public List<SysUniversityTeacher> getTeacherList() {
+        return teacherList;
+    }
+
+    public void setTeacherList(List<SysUniversityTeacher> teacherList) {
+        this.teacherList = teacherList;
     }
 
     @Override
