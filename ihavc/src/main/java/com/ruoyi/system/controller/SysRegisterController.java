@@ -62,7 +62,7 @@ public class SysRegisterController extends BaseController
             String userType = user.getUserType();
             if ("0".equals(userType))
             {
-                // 高校用户：插入sys_university表
+                // 高校用户
                 if (StringUtils.isNotEmpty(user.getDeptName()))
                 {
                     // 检查高校是否已存在
@@ -81,7 +81,7 @@ public class SysRegisterController extends BaseController
             }
             else if ("1".equals(userType))
             {
-                // 学院用户：插入sys_college表
+                // 学院用户
                 if (StringUtils.isNotEmpty(user.getDeptName()))
                 {
                     // 检查学院是否已存在
@@ -101,7 +101,7 @@ public class SysRegisterController extends BaseController
                 }
             }else if ("2".equals(userType))
             {
-                // 中学用户：插入sys_middle_school表
+                // 中学用户
                 if (StringUtils.isNotEmpty(user.getDeptName()))
                 {
                     // 检查中学是否已存在
