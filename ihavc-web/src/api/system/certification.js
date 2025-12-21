@@ -17,12 +17,23 @@ export function getCertification(certId) {
   })
 }
 
-// 新增认证资料
-export function addCertification(data) {
+// 新增认证资料（支持文件上传）
+export function addCertification(file, messageId, certName) {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('messageId', messageId)
+  if (certName) {
+    formData.append('certName', certName)
+  }
+  
   return request({
     url: '/system/certification',
     method: 'post',
-    data: data
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data',
+      'repeatSubmit': false // 跳过重复提交检查
+    }
   })
 }
 
