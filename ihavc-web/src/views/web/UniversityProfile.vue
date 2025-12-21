@@ -843,11 +843,7 @@ import { addLiveRoom } from '../../api/system/addLiveRoom'
 import request from '@/utils/request'
 import { getToken } from '@/utils/auth'
 
-// 导入JSON数据
-import universityProfileData from '@/data/university-data/universityProfileData.json'
-import universityBoothData from '@/data/university-data/universityBoothData.json'
-import universityLectureData from '@/data/university-data/universityLectureData.json'
-import universityMessages from '@/data/university-data/universityMessages.json'
+// 不再导入本地JSON数据，改为从API获取
 
 // 用户存储
 const userStore = useUserStore()
@@ -864,10 +860,9 @@ const authStatus = ref('unverified')
 // 备份高校信息，用于取消编辑时恢复
 const universityInfoBackup = ref({})
 
-// 高校信息 - 从JSON文件导入初始数据
-const universityInfo = reactive({ 
-  ...universityProfileData.universityInfo,
-  name: universityProfileData.universityInfo.name || userStore.username || '大学用户' // 设置默认学校名称
+// 高校信息 - 初始为空，从API获取
+const universityInfo = reactive({
+  name: userStore.username || '大学用户' // 设置默认学校名称
 })
 
 // 文件上传相关
@@ -883,15 +878,15 @@ const dialogPreviewUrl = ref('')
 // 更多按钮显示状态
 const showMoreButton = ref(false)
 
-// 消息数据 - 从本地JSON文件获取
-const messages = ref([...universityMessages.messages])
+// 消息数据 - 从API获取，初始为空
+const messages = ref([])
 
-// 直播数据 - 从JSON文件导入
-const booths = ref([...universityBoothData.booths])
-const college = ref([...universityBoothData.college])
+// 直播数据 - 从API获取，初始为空
+const booths = ref([])
+const college = ref([])
 
-// 宣讲数据 - 从JSON文件导入
-const lectures = ref([...universityLectureData.lectures])
+// 宣讲数据 - 从API获取，不使用本地JSON文件
+const lectures = ref([])
 
 // 新增：选中的消息ID数组
 const selectedMessages = ref([])
@@ -2076,24 +2071,14 @@ watch(
   { immediate: true }
 )
 
-// 模拟数据加载
+// 组件挂载
 onMounted(() => {
   const savedInfo = localStorage.getItem('universityInfo')
   if (savedInfo) {
     Object.assign(universityInfo, JSON.parse(savedInfo))
   }
 
-  // 初始化消息数据 - 从本地JSON文件加载
-  if (messages.value.length === 0 && universityMessages.messages.length > 0) {
-    messages.value = [...universityMessages.messages]
-  }
-
-  // 为现有消息添加important属性（如果缺失）
-  messages.value.forEach(msg => {
-    if (msg.important === undefined) {
-      msg.important = false
-    }
-  })
+  // 数据现在都从API获取，不使用本地JSON文件
 
   // 初始化时检查路由参数，设置正确的activeMenu
   if (route.query.activeMenu && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(route.query.activeMenu)) {

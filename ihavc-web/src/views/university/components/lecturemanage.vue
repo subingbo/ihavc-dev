@@ -533,44 +533,7 @@ const formLabelWidth = '140px'
 // 消息管理相关数据
 const selectedMessages = ref([])
 const isBatchMode = ref(false)
-const messages = ref([
-  {
-    id: 1,
-    title: '在线咨询邀请通知',
-    content: '您收到来自广州市第一中学的在线咨询邀请，请及时处理。',
-    time: '2025-06-20 14:30',
-    read: false,
-    important: false,
-    type: 'consultation'
-  },
-  {
-    id: 2,
-    title: '系统维护通知',
-    content: '系统将于2025年6月25日 02:00-04:00进行维护，期间可能影响部分功能使用。',
-    time: '2025-06-19 09:15',
-    read: true,
-    important: true,
-    type: 'system'
-  },
-  {
-    id: 3,
-    title: '新用户咨询通知',
-    content: '有3名新用户向您发起了在线咨询，请及时查看并回复。',
-    time: '2025-06-18 16:45',
-    read: true,
-    important: false,
-    type: 'consultation'
-  },
-  {
-    id: 4,
-    title: '咨询数据统计报告',
-    content: '您上个月的在线咨询数据统计报告已生成，请及时查看。',
-    time: '2025-06-17 10:20',
-    read: false,
-    important: false,
-    type: 'report'
-  }
-])
+const messages = ref([])
 
 // 筛选选项数据
 const guangdongCities = ref([
@@ -585,6 +548,11 @@ const schoolTypes = ref([
 
 // 在线咨询邀请数据 - 从消息系统获取
 const lectureInvitations = computed(() => {
+  // 检查props.lectureMessages是否存在且有数据
+  if (!props.lectureMessages || props.lectureMessages.length === 0) {
+    return []
+  }
+
   // 从消息系统中筛选出在线咨询类型的消息
   const lectureMessages = props.lectureMessages.filter(msg => msg.type === 'consultation')
 
@@ -603,17 +571,8 @@ const lectureInvitations = computed(() => {
   }))
 })
 
-// 咨询负责人列表（模拟数据）
-const allLecturers = ref([
-  { id: 1, name: '张教授', employeeId: 'L001', position: '招生办主任', college: '招生办公室', phone: '010-82529666', email: 'zhang@university.edu.cn' },
-  { id: 2, name: '李老师', employeeId: 'L002', position: '宣传部部长', college: '宣传部', phone: '010-82753266', email: 'li@university.edu.cn' },
-  { id: 3, name: '王主任', employeeId: 'L003', position: '学生处处长', college: '学生工作部', phone: '010-62751201', email: 'wang@university.edu.cn' },
-  { id: 4, name: '陈教授', employeeId: 'L004', position: '信息科学技术学院院长', college: '信息科学技术学院', phone: '010-82529888', email: 'chen@university.edu.cn' },
-  { id: 5, name: '刘老师', employeeId: 'L005', position: '国际交流处处长', college: '国际交流部', phone: '010-62754401', email: 'liu@university.edu.cn' },
-  { id: 6, name: '赵教授', employeeId: 'L006', position: '光华管理学院院长', college: '光华管理学院', phone: '010-82753122', email: 'zhao@university.edu.cn' },
-  { id: 7, name: '孙博士', employeeId: 'L007', position: '教务处副处长', college: '教务部', phone: '010-62753000', email: 'sun@university.edu.cn' },
-  { id: 8, name: '周老师', employeeId: 'L008', position: '研究生院副院长', college: '研究生院', phone: '010-62753276', email: 'zhou@university.edu.cn' }
-])
+// 咨询负责人列表
+const allLecturers = ref([])
 
 // 添加咨询老师表单数据
 const lecturerForm = ref([])
