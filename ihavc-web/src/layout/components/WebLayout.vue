@@ -132,13 +132,7 @@
                     <el-dropdown-item command="profile">个人资料</el-dropdown-item>
                     <!-- 中学用户管理入口 -->
                     <!-- 中学用户管理入口 -->
-                    <el-dropdown-item
-                      command="school-manage"
-                      :icon="Setting"
-                    >
-                      直播管理
-                    </el-dropdown-item>
-                    <el-dropdown-item command="settings">账户设置</el-dropdown-item>
+                      <el-dropdown-item command="settings">账户设置</el-dropdown-item>
                     <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -290,9 +284,7 @@ const handleUserCommand = (command) => {
     }
   } else if (command === 'manage') {
     router.push('/university-manage')
-  } else if (command === 'school-manage') {
-    router.push('/school-stream-manage')
-  } else if (command === 'settings') {
+    } else if (command === 'settings') {
     ElMessage.info('账户设置功能开发中...')
   }
 }
