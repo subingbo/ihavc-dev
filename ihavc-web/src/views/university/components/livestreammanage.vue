@@ -276,7 +276,13 @@
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
             style="width: 100%"
+            :disabled-date="disabledDate"
+            @change="handleTimeChange"
           />
+          <div v-if="timeWarning" class="time-warning">
+            <el-icon><WarningFilled /></el-icon>
+            <span>{{ timeWarning }}</span>
+          </div>
         </el-form-item>
 
         <el-form-item label="预计时长" prop="duration">
@@ -437,7 +443,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, VideoPlay, Edit, Delete, Calendar, User,
-  OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star, DocumentCopy
+  OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star, DocumentCopy, WarningFilled
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { addLiveRoom } from '../../../api/system/addLiveRoom'
@@ -466,6 +472,7 @@ const selectedManagerName = ref('')
 const loading = ref(false)
 const generatingPass = ref(false)
 const originalAnchorInfo = ref({ realName: '', department: '' })
+const timeWarning = ref('')
 
 // 负责人分页相关数据
 const managerPageSize = ref(6)
@@ -634,6 +641,28 @@ const passButtonText = computed(() => {
 
   return '生成通行证'
 })
+
+// 时间验证相关方法
+const disabledDate = (time) => {
+  // 禁止选择当前时间之前的时间
+  return time.getTime() < Date.now() - 8.64e7 // 减去一天，避免时区问题
+}
+
+const handleTimeChange = (value) => {
+  if (!value) {
+    timeWarning.value = ''
+    return
+  }
+
+  const selectedTime = new Date(value).getTime()
+  const currentTime = Date.now()
+
+  if (selectedTime < currentTime) {
+    timeWarning.value = '无法选择更早的时间'
+  } else {
+    timeWarning.value = ''
+  }
+}
 
 // 方法
 
@@ -943,6 +972,20 @@ const submitForm = async () => {
       return
     }
 
+    // 验证时间选择
+    if (!form.startTime) {
+      ElMessage.error('请选择开始时间')
+      return
+    }
+
+    const selectedTime = new Date(form.startTime).getTime()
+    const currentTime = Date.now()
+
+    if (selectedTime < currentTime) {
+      ElMessage.error('无法选择更早的时间，请重新选择开始时间')
+      return
+    }
+
     await formRef.value.validate()
     submitting.value = true
 
@@ -1071,6 +1114,7 @@ const resetForm = () => {
   managerSearchKeyword.value = ''
   originalAnchorInfo.value = { realName: '', department: '' }
   generatingPass.value = false
+  timeWarning.value = ''
   if (formRef.value) {
     formRef.value.resetFields()
   }
@@ -2428,6 +2472,26 @@ onMounted(() => {
 
 .copy-stream-pass-btn .el-icon {
   color: inherit !important;
+}
+
+/* 时间警告样式 */
+.time-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background-color: #fef0f0;
+  border: 1px solid #fde2e2;
+  border-radius: 6px;
+  color: #f56c6c;
+  font-size: 14px;
+  animation: fadeIn 0.3s ease;
+}
+
+.time-warning .el-icon {
+  color: #f56c6c;
+  font-size: 16px;
 }
 
 /* 响应式设计 */
