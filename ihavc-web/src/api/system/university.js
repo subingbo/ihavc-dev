@@ -96,3 +96,56 @@ export function deleteBadge(universityId) {
         }
     })
 }
+
+// 保存高校资料
+export function saveUniversityProfile(data) {
+    return request({
+        url: '/system/university',
+        method: 'put',
+        data: data
+    })
+}
+
+// 带token认证的校徽上传
+export function uploadBadgeWithToken(file, universityId, token) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('id', universityId)
+    
+    return request({
+        url: '/system/university/uploadBadge',
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': `Bearer ${token}`
+        }
+    })
+}
+
+// 带token认证的校徽更新
+export function updateBadgeWithToken(universityId, file, token) {
+    const formData = new FormData()
+    formData.append('file', file)
+    
+    return request({
+        url: `/system/university/updateBadge/${universityId}`,
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': `Bearer ${token}`
+        }
+    })
+}
+
+// 带token认证的校徽删除
+export function deleteBadgeWithToken(universityId, token) {
+    return request({
+        url: `/system/university/deleteBadge/${universityId}`,
+        method: 'delete',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+}

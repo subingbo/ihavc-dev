@@ -802,7 +802,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { ref, reactive, onMounted, computed, watch, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
 import {
   User,
@@ -836,11 +836,20 @@ import LivestreamManage from '../university/components/livestreammanage.vue'
 import OpenDayManage from '../university/components/opendaymanage.vue'
 import LectureManage from '../university/components/lecturemanage.vue'
 
-import {addUniversity, uploadBadge, updateBadge, deleteBadge} from '@/api/system/university.js'
+import { 
+  addUniversity, 
+  uploadBadge, 
+  updateBadge, 
+  deleteBadge,
+  saveUniversityProfile,
+  uploadBadgeWithToken,
+  updateBadgeWithToken,
+  deleteBadgeWithToken
+} from '@/api/system/university.js'
+import { listMessage, markAsRead, batchMarkAsRead, delMessage } from '@/api/system/message.js'
 import useUserStore from '@/store/modules/user'
 import { useRoute } from 'vue-router'
 import { addLiveRoom } from '../../api/system/addLiveRoom'
-import request from '@/utils/request'
 import { getToken } from '@/utils/auth'
 
 // 不再导入本地JSON数据，改为从API获取
@@ -880,6 +889,36 @@ const showMoreButton = ref(false)
 
 // 消息数据 - 从API获取，初始为空
 const messages = ref([])
+
+// 获取消息数据
+const fetchMessages = async () => {
+  try {
+    console.log('开始获取消息数据...')
+    
+    // 构建查询参数
+    const queryParams = {
+      userId: userStore.userId,
+      userType: 'university'
+    }
+    
+    // 调用消息API接口
+    const response = await listMessage(queryParams)
+    console.log('消息API响应:', response)
+    
+    // 处理响应数据
+    if (response && response.data) {
+      messages.value = response.data.rows || response.data || []
+      console.log('成功获取消息数量:', messages.value.length)
+    } else {
+      messages.value = []
+      console.log('未获取到消息数据')
+    }
+  } catch (error) {
+    console.error('获取消息失败:', error)
+    ElMessage.error('获取消息失败，请稍后重试')
+    messages.value = []
+  }
+}
 
 // 直播数据 - 从API获取，初始为空
 const booths = ref([])
@@ -1121,6 +1160,8 @@ const handleMenuClick = (menuName) => {
 
 // 编辑状态管理
 const editingField = ref('')
+// 跟踪是否有未保存的更改
+const hasUnsavedChanges = ref(false)
 
 // 开始编辑字段
 const startEditing = (fieldName) => {
@@ -1137,11 +1178,10 @@ const saveField = async (fieldName) => {
   // 这里可以添加字段验证逻辑
   editingField.value = ''
   
-  // 保存到本地存储
-  localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+  // 标记有未保存的更改
+  hasUnsavedChanges.value = true
   
-  // 只做本地保存，不调用后端API
-  ElMessage.success('修改已保存（本地模式）')
+  // 不做任何保存操作，只是有改动
 }
 
 // 直播管理方法
@@ -1183,54 +1223,99 @@ const deleteBooth = (id) => {
 }
 
 // 消息处理方法
-const approveMessage = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message && message.type === 'lecture') {
-    // 处理宣讲邀请消息
-    if (message.lectureData) {
-      message.lectureData.status = 'accepted'
-      // 将接受的宣讲添加到宣讲列表
-      const newLecture = {
-        id: lectures.value.length + 1,
-        title: message.lectureData.title,
-        time: message.lectureData.time,
-        status: 'upcoming',
-        schoolName: message.lectureData.schoolName,
-        lectureTime: message.lectureData.lectureTime,
-        contactPerson: message.lectureData.contactPerson,
-        contactPhone: message.lectureData.contactPhone,
-        description: message.lectureData.description,
-        materials: message.lectureData.materials || [],
-        lecturer: message.lectureData.lecturer || {}
+const approveMessage = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API标记消息为已读
+    await markMessageAsRead(messageId)
+    
+    if (message.type === 'lecture') {
+      // 处理宣讲邀请消息
+      if (message.lectureData) {
+        message.lectureData.status = 'accepted'
+        // 将接受的宣讲添加到宣讲列表
+        const newLecture = {
+          id: lectures.value.length + 1,
+          title: message.lectureData.title,
+          time: message.lectureData.time,
+          status: 'upcoming',
+          schoolName: message.lectureData.schoolName,
+          lectureTime: message.lectureData.lectureTime,
+          contactPerson: message.lectureData.contactPerson,
+          contactPhone: message.lectureData.contactPhone,
+          description: message.lectureData.description,
+          materials: message.lectureData.materials || [],
+          lecturer: message.lectureData.lecturer || {}
+        }
+        lectures.value.push(newLecture)
+        ElMessage.success(`宣讲邀请已接受：${message.lectureData.title}`)
       }
-      lectures.value.push(newLecture)
-      ElMessage.success(`宣讲邀请已接受：${message.lectureData.title}`)
+    } else {
+      ElMessage.success('申请已通过')
     }
-  } else {
-    ElMessage.success('申请已通过')
+    
+    // 更新本地状态
+    message.read = true
+    
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
   }
-  message.read = true
 }
 
-const rejectMessage = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message && message.type === 'lecture') {
-    // 处理宣讲邀请消息
-    if (message.lectureData) {
-      message.lectureData.status = 'rejected'
-      ElMessage.success(`宣讲邀请已拒绝：${message.lectureData.title}`)
+const rejectMessage = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
     }
-  } else {
-    ElMessage.success('申请已拒绝')
+    
+    // 调用API标记消息为已读
+    await markMessageAsRead(messageId)
+    
+    if (message.type === 'lecture') {
+      // 处理宣讲邀请消息
+      if (message.lectureData) {
+        message.lectureData.status = 'rejected'
+        ElMessage.success(`宣讲邀请已拒绝：${message.lectureData.title}`)
+      }
+    } else {
+      ElMessage.success('申请已拒绝')
+    }
+    
+    // 更新本地状态
+    message.read = true
+    
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
   }
-  message.read = true
 }
 
-const markAsRead = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
+const markMessageAsRead = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API标记消息为已读
+    await markAsRead(messageId)
+    
+    // 更新本地状态
     message.read = true
     ElMessage.success('消息已标记为已读')
+    
+  } catch (error) {
+    console.error('标记消息为已读失败:', error)
+    ElMessage.error('标记消息失败，请稍后重试')
   }
 }
 
@@ -1345,12 +1430,11 @@ const saveProfile = async () => {
     // 保存到本地存储 - 这是关键，确保用户能看到变更
     localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
 
-    // 完全按照测试文件实现API调用
-    // 使用登录后获得的universityId
+    
     const universityId = userStore.universityId
     
     const apiData = {
-      id: universityId, // 使用登录后获得的ID
+      id: universityId,
       name: universityInfo.name || '',
       university_type: universityInfo.university_type || '',
       professional_type: universityInfo.professional_type || '',
@@ -1367,43 +1451,21 @@ const saveProfile = async () => {
       logo: universityInfo.logo || ''
     }
     
-    const apiUrl = '/system/university'
-    
     try {
-      const response = await request({
-        url: apiUrl,
-        method: 'put',
-        data: apiData
-      })
-      
+      const response = await saveUniversityProfile(apiData)
       console.log('保存高校资料结果:', response)
 
-      // 更健壮的响应处理，兼容多种响应格式
+      // 响应处理
       const isSuccess = 
         (response.data && (response.data.code === 200 || response.data.success)) ||
         (response.code === 200 || response.success) ||
         response.status === 200
       
       if (isSuccess) {
-        // 后端不返回ID，我们使用前端生成的临时ID
-        // 确保大学信息保存和校徽上传使用相同的ID
         ElMessage.success('高校资料已成功保存')
       }
     } catch (error) {
-      let errorMessage = ''
-      
-      if (error.response) {
-        // 服务器返回了错误状态码
-        errorMessage = `请求失败，状态码: ${error.response.status}，错误信息: ${error.response.data?.msg || error.response.data?.message || '未知错误'}`
-      } else if (error.request) {
-        // 请求已发送但没有收到响应
-        errorMessage = '网络错误：无法连接到服务器，请检查网络连接和服务器地址'
-      } else {
-        // 其他错误
-        errorMessage = `请求配置错误: ${error.message}`
-      }
-      
-      console.log('服务器同步失败，使用本地模式:', errorMessage)
+      console.log('服务器同步失败，使用本地模式:', error)
       ElMessage.success('高校资料已成功保存（本地模式）')
     }
   } catch (error) {
@@ -1905,61 +1967,7 @@ const handleViewBadge = () => {
   }
 }
 
-// 包含 token 认证的校徽上传函数 - 使用 request 工具函数
-const uploadBadgeWithToken = async (file, universityId, token) => {
-  const formData = new FormData()
-  formData.append('file', file)
-  formData.append('id', universityId)
-  
-  // 使用 request 工具函数，设置 isToken: false 并手动添加认证头
-  const response = await request({
-    url: '/system/university/uploadBadge',
-    method: 'post',
-    data: formData,
-    headers: {
-      'Content-Type': 'multipart/form-data',
-      'Authorization': 'Bearer ' + token
-    },
-    isToken: false // 禁用自动 token 处理，手动添加认证头
-  })
-  
-  return response
-}
 
-// 包含 token 认证的校徽更新函数 - 使用 request 工具函数
-const updateBadgeWithToken = async (universityId, file, token) => {
-  const formData = new FormData()
-  formData.append('file', file)
-  
-  // 使用 request 工具函数，设置 isToken: false 并手动添加认证头
-  const response = await request({
-    url: `/system/university/updateBadge/${universityId}`,
-    method: 'post',
-    data: formData,
-    headers: {
-      'Content-Type': 'multipart/form-data',
-      'Authorization': 'Bearer ' + token
-    },
-    isToken: false // 禁用自动 token 处理，手动添加认证头
-  })
-  
-  return response
-}
-
-// 包含 token 认证的校徽删除函数 - 使用 request 工具函数
-const deleteBadgeWithToken = async (universityId, token) => {
-  // 使用 request 工具函数，设置 isToken: false 并手动添加认证头
-  const response = await request({
-    url: `/system/university/deleteBadge/${universityId}`,
-    method: 'delete',
-    headers: {
-      'Authorization': 'Bearer ' + token
-    },
-    isToken: false // 禁用自动 token 处理，手动添加认证头
-  })
-  
-  return response
-}
 
 // 新增方法
 const toggleMessageSelect = (messageId) => {
@@ -1975,7 +1983,7 @@ const clearSelection = () => {
   selectedMessages.value = []
 }
 
-const batchMarkAsRead = () => {
+const batchMarkMessagesAsRead = () => {
   selectedMessages.value.forEach(messageId => {
     const message = messages.value.find(msg => msg.id === messageId)
     if (message) {
@@ -2071,6 +2079,15 @@ watch(
   { immediate: true }
 )
 
+// 页面刷新/关闭时的提示处理
+const handleBeforeUnload = (event) => {
+  if (hasUnsavedChanges.value) {
+    event.preventDefault()
+    event.returnValue = '您有未保存的更改，确定要离开页面吗？'
+    return '您有未保存的更改，确定要离开页面吗？'
+  }
+}
+
 // 组件挂载
 onMounted(() => {
   const savedInfo = localStorage.getItem('universityInfo')
@@ -2084,6 +2101,17 @@ onMounted(() => {
   if (route.query.activeMenu && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(route.query.activeMenu)) {
     activeMenu.value = route.query.activeMenu
   }
+
+  // 获取消息数据
+  fetchMessages()
+
+  // 添加页面刷新/关闭事件监听器
+  window.addEventListener('beforeunload', handleBeforeUnload)
+})
+
+// 组件卸载时清理事件监听器
+onUnmounted(() => {
+  window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 
 // 自增ID计数器 - 与测试文件完全一致
