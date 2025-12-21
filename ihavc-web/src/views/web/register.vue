@@ -174,8 +174,11 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
-import { useRouter, useRoute } from 'vue-router'
+ import { ElMessage } from 'element-plus'
+ import { useRouter, useRoute } from 'vue-router'
+ // 导入API函数
+ import { register, checkRegisterEnabled } from '@/api/system/register'
+ import { addUniversity } from '@/api/system/university'
 import {
   School,
   OfficeBuilding,
@@ -198,6 +201,9 @@ const registerFormRef = ref()
 
 // 加载状态
 const loading = ref(false)
+
+// 验证码相关状态
+const captchaEnabled = ref(false)
 
 // 表单数据
 const registerForm = reactive({
@@ -226,7 +232,24 @@ onMounted(() => {
   if (route.query.organizationCode) {
     registerForm.organizationCode = route.query.organizationCode
   }
+  
+  // 初始化时检查注册功能是否开启
+  initRegister()
 })
+
+// 初始化注册功能
+const initRegister = async () => {
+  try {
+    // 检查注册功能是否开启
+    const result = await checkRegisterEnabled()
+    if (result.data !== 'true') {
+      ElMessage.warning('当前系统没有开启注册功能！')
+      return
+    }
+  } catch (error) {
+    console.error('初始化注册功能失败:', error)
+  }
+}
 
 // 身份变更处理
 const handleIdentityChange = (value) => {
@@ -414,22 +437,42 @@ const handleSubmit = async () => {
     // 准备注册数据
     const registerData = {
       username: registerForm.username,
-      identity: registerForm.identity,
-      password: registerForm.password
+      password: registerForm.password,
+      deptId: null
     }
 
-    // 添加组织信息
+    // 添加身份和组织信息（作为扩展字段）
+    registerData.identity = registerForm.identity
     if (registerForm.identity !== 'individual') {
       registerData.organizationName = registerForm.organizationName
     }
 
     console.log('注册信息:', registerData)
 
-    // 模拟注册请求
-    setTimeout(() => {
-      loading.value = false
-      ElMessage.success('注册成功！即将跳转到资料页面...')
-
+    // 调用注册 API
+    const result = await register(registerData)
+    
+    if (result.code === 200) {
+      // 如果是高校用户，同时新增大学信息到系统列表
+      if (registerForm.identity === 'university') {
+        try {
+          const universityData = {
+            name: registerForm.organizationName,
+            // 其他大学信息字段可以根据需要添加
+            // 例如：address, email, phone, webAddress 等
+          }
+          
+          // 调用新增大学API
+          await addUniversity(universityData)
+          console.log('大学信息已添加到系统列表')
+        } catch (universityError) {
+          console.error('添加大学信息失败:', universityError)
+          // 这里可以选择是否提示用户，但不要影响注册成功
+        }
+      }
+      
+      ElMessage.success('注册成功！即将跳转到登录页面...')
+      
       // 保存注册信息到本地存储
       const userInfo = {
         username: registerForm.username,
@@ -443,15 +486,18 @@ const handleSubmit = async () => {
       
       localStorage.setItem('userInfo', JSON.stringify(userInfo))
 
-      // 根据身份跳转到不同的资料页面
-      const redirectPath = getRedirectPath()
-      console.log('跳转路径:', redirectPath)
-      router.push(redirectPath)
-
-    }, 1500)
+      // 跳转到登录页面
+      setTimeout(() => {
+        router.push('/login')
+      }, 1500)
+    } else {
+      ElMessage.error(result.msg || '注册失败')
+    }
 
   } catch (error) {
-    console.log('表单验证失败:', error)
+    console.error('注册失败:', error)
+    ElMessage.error('注册失败，请稍后重试')
+  } finally {
     loading.value = false
   }
 }
