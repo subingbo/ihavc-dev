@@ -2,6 +2,7 @@ package com.ruoyi.system.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.domain.vo.SysMessageVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysMessageMapper;
@@ -30,6 +31,18 @@ public class SysMessageServiceImpl implements ISysMessageService
     public SysMessage selectSysMessageByMessageId(Long messageId)
     {
         return sysMessageMapper.selectSysMessageByMessageId(messageId);
+    }
+
+    /**
+     * 查询消息详细信息（包含认证资料）
+     * 
+     * @param messageId 消息主键
+     * @return 消息VO
+     */
+    @Override
+    public SysMessageVo selectSysMessageVoByMessageId(Long messageId)
+    {
+        return sysMessageMapper.selectSysMessageVoByMessageId(messageId);
     }
 
     /**

@@ -217,7 +217,9 @@ public class FileUploadUtils
     {
         int dirLastIndex = RuoYiConfig.getProfile().length() + 1;
         String currentDir = StringUtils.substring(uploadDir, dirLastIndex);
-        return Constants.RESOURCE_PREFIX + "/" + currentDir + "/" + fileName;
+        String path = Constants.RESOURCE_PREFIX + "/" + currentDir + "/" + fileName;
+        // 处理路径中的双斜杠问题
+        return path.replaceAll("/+", "/");
     }
 
     /**
