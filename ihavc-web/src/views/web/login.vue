@@ -630,6 +630,15 @@ const handlePasswordLogin = async () => {
         console.log('高校用户登录成功，已保存universityId:', userStore.universityId)
       } else if (userStore.identity === 'university') {
         console.log('高校用户登录成功，但后端未返回universityId')
+        
+        // 尝试从localStorage加载universityId（适用于刚注册的高校用户）
+        const savedUniversityId = localStorage.getItem('universityId')
+        if (savedUniversityId) {
+          userStore.setUniversityId(savedUniversityId)
+          console.log('从localStorage加载universityId:', savedUniversityId)
+          // 清除localStorage中的universityId，避免重复使用
+          localStorage.removeItem('universityId')
+        }
       }
 
       ElMessage.success('登录成功！')
@@ -698,15 +707,61 @@ const handleSmsLogin = async () => {
 
     console.log('短信登录信息：', loginData)
 
-    // 模拟短信登录
-    setTimeout(() => {
-      loading.value = false
-      ElMessage.success('短信登录成功！')
+    // 调用真正的登录接口
+    try {
+      await userStore.login(loginData)
 
-      // 根据用户类型跳转到对应的首页
-      const redirectPath = userStore.getHomeRoute()
+      // 检查是否保存了universityId（仅高校用户）
+      if (userStore.identity === 'university' && userStore.universityId) {
+        console.log('高校用户登录成功，已保存universityId:', userStore.universityId)
+      } else if (userStore.identity === 'university') {
+        console.log('高校用户登录成功，但后端未返回universityId')
+        
+        // 尝试从localStorage加载universityId（适用于刚注册的高校用户）
+        const savedUniversityId = localStorage.getItem('universityId')
+        if (savedUniversityId) {
+          userStore.setUniversityId(savedUniversityId)
+          console.log('从localStorage加载universityId:', savedUniversityId)
+          // 清除localStorage中的universityId，避免重复使用
+          localStorage.removeItem('universityId')
+        }
+      }
+
+      ElMessage.success('登录成功！')
+
+      // 保存登录状态
+      localStorage.setItem('rememberMe', 'true')
+      localStorage.setItem('phone', smsLoginForm.phone)
+      localStorage.setItem('identity', smsLoginForm.identity)
+
+      // 获取用户信息后跳转
+      await userStore.getInfo()
+
+      // 根据用户身份跳转到不同页面
+      let redirectPath = '/'
+      switch (userStore.identity) {
+        case 'university':
+          redirectPath = '/university-profile'
+          break
+        case 'college':
+          redirectPath = '/college-profile'
+          break
+        case 'middle_school':
+          redirectPath = '/school-profile'
+          break
+        case 'reviewer':
+          redirectPath = '/university-profile'
+          break
+        default:
+          redirectPath = '/'
+      }
+
       router.push(redirectPath)
-    }, 1500)
+
+    } catch (loginError) {
+      ElMessage.error(loginError.message || '登录失败')
+      console.error('登录错误:', loginError)
+    }
 
   } catch (error) {
     console.log('表单验证失败:', error)
