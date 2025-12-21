@@ -1,5 +1,14 @@
 package com.ruoyi.system.controller;
 
+import com.ruoyi.common.constant.Constants;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.system.domain.SysCollege;
+import com.ruoyi.system.domain.SysMiddleSchool;
+import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.system.mapper.SysCollegeMapper;
+import com.ruoyi.system.mapper.SysMiddleSchoolMapper;
+import com.ruoyi.system.mapper.SysUniversityMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -10,6 +19,10 @@ import com.ruoyi.common.core.domain.model.RegisterBody;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.web.service.SysRegisterService;
 import com.ruoyi.system.service.ISysConfigService;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 注册验证
@@ -25,6 +38,15 @@ public class SysRegisterController extends BaseController
     @Autowired
     private ISysConfigService configService;
 
+    @Autowired
+    private SysUniversityMapper sysUniversityMapper;
+
+    @Autowired
+    private SysCollegeMapper sysCollegeMapper;
+
+    @Autowired
+    private SysMiddleSchoolMapper sysMiddleSchoolMapper;
+
     @PostMapping("/register")
     public AjaxResult register(@RequestBody RegisterBody user)
     {
@@ -33,6 +55,70 @@ public class SysRegisterController extends BaseController
             return error("当前系统没有开启注册功能！");
         }
         String msg = registerService.register(user);
+
+
+        if (StringUtils.isEmpty(msg))
+        {
+            String userType = user.getUserType();
+            if ("0".equals(userType))
+            {
+                // 高校用户：插入sys_university表
+                if (StringUtils.isNotEmpty(user.getName()))
+                {
+                    // 检查高校是否已存在
+                    SysUniversity queryUniversity = new SysUniversity();
+                    queryUniversity.setName(user.getName());
+                    List<SysUniversity> existingUniversities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
+                    
+                    if (existingUniversities == null || existingUniversities.isEmpty())
+                    {
+                        SysUniversity university = new SysUniversity();
+                        university.setName(user.getName());
+                        university.setCreateBy(user.getUsername());
+                        sysUniversityMapper.insertSysUniversity(university);
+                    }
+                }
+            }
+            else if ("1".equals(userType))
+            {
+                // 学院用户：插入sys_college表
+                if (StringUtils.isNotEmpty(user.getName()))
+                {
+                    // 检查学院是否已存在
+                    SysCollege queryCollege = new SysCollege();
+                    queryCollege.setCollegeName(user.getName());
+                    queryCollege.setUniversityId(user.getUniversityId());
+                    List<SysCollege> existingColleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
+                    
+                    if (existingColleges == null || existingColleges.isEmpty())
+                    {
+                        SysCollege college = new SysCollege();
+                        college.setCollegeName(user.getName());
+                        college.setUniversityId(user.getUniversityId());
+                        college.setCreateBy(user.getUsername());
+                        sysCollegeMapper.insertSysCollege(college);
+                    }
+                }
+            }else if ("2".equals(userType))
+            {
+                // 中学用户：插入sys_middle_school表
+                if (StringUtils.isNotEmpty(user.getName()))
+                {
+                    // 检查中学是否已存在
+                    SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
+                    queryMiddleSchool.setName(user.getName());
+                    List<SysMiddleSchool> existingMiddleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
+                    
+                    if (existingMiddleSchools == null || existingMiddleSchools.isEmpty())
+                    {
+                        SysMiddleSchool middleSchool = new SysMiddleSchool();
+                        middleSchool.setName(user.getName());
+                        middleSchool.setCreateBy(user.getUsername());
+                        sysMiddleSchoolMapper.insertSysMiddleSchool(middleSchool);
+                    }
+                }
+            }
+        }
         return StringUtils.isEmpty(msg) ? success() : error(msg);
     }
 }

@@ -17,6 +17,16 @@ public class RegisterBody extends LoginBody
      */
     private String userType;
 
+    /**
+     * 机构名称（高校名称/学院名称/中学名称）
+     */
+    private String name;
+
+    /**
+     * 所属高校ID（学院用户注册时使用）
+     */
+    private Long universityId;
+
     public Long getDeptId()
     {
         return deptId;
@@ -35,5 +45,25 @@ public class RegisterBody extends LoginBody
     public void setUserType(String userType)
     {
         this.userType = userType;
+    }
+
+    public String getName()
+    {
+        return name;
+    }
+
+    public void setName(String name)
+    {
+        this.name = name;
+    }
+
+    public Long getUniversityId()
+    {
+        return universityId;
+    }
+
+    public void setUniversityId(Long universityId)
+    {
+        this.universityId = universityId;
     }
 }

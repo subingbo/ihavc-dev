@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysMiddleSchoolMapper">
+    
+    <resultMap type="SysMiddleSchool" id="SysMiddleSchoolResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="address"    column="address"    />
+        <result property="phone"    column="phone"    />
+        <result property="email"    column="email"    />
+        <result property="logo"    column="logo"    />
+        <result property="level"    column="level"    />
+        <result property="buildYear"    column="build_year"    />
+        <result property="city"    column="city"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+    </resultMap>
+
+    <sql id="selectSysMiddleSchoolVo">
+        select id, name, address, phone, email, logo, level, build_year, city, start_time, end_time, create_time, update_time, create_by, update_by from sys_middle_school
+    </sql>
+
+    <select id="selectSysMiddleSchoolList" parameterType="SysMiddleSchool" resultMap="SysMiddleSchoolResult">
+        <include refid="selectSysMiddleSchoolVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="logo != null  and logo != ''"> and logo = #{logo}</if>
+            <if test="level != null  and level != ''"> and level = #{level}</if>
+            <if test="buildYear != null "> and build_year = #{buildYear}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysMiddleSchoolById" parameterType="Long" resultMap="SysMiddleSchoolResult">
+        <include refid="selectSysMiddleSchoolVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSysMiddleSchool" parameterType="SysMiddleSchool" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_middle_school
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="address != null">address,</if>
+            <if test="phone != null">phone,</if>
+            <if test="email != null">email,</if>
+            <if test="logo != null">logo,</if>
+            <if test="level != null">level,</if>
+            <if test="buildYear != null">build_year,</if>
+            <if test="city != null">city,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="address != null">#{address},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="email != null">#{email},</if>
+            <if test="logo != null">#{logo},</if>
+            <if test="level != null">#{level},</if>
+            <if test="buildYear != null">#{buildYear},</if>
+            <if test="city != null">#{city},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysMiddleSchool" parameterType="SysMiddleSchool">
+        update sys_middle_school
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="logo != null">logo = #{logo},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="buildYear != null">build_year = #{buildYear},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysMiddleSchoolById" parameterType="Long">
+        delete from sys_middle_school where id = #{id}
+    </delete>
+
+    <delete id="deleteSysMiddleSchoolByIds" parameterType="String">
+        delete from sys_middle_school where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

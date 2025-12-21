@@ -76,7 +76,7 @@ public class SysLoginController
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
 
-        // 直接通过mapper查询用户信息，绕过数据权限验证
+
         SysUser sysUser = userMapper.selectUserByUserName(loginBody.getUsername());
         if (sysUser != null) {
             Long deptId = sysUser.getDeptId();
