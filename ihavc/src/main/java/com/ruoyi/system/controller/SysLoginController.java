@@ -76,12 +76,6 @@ public class SysLoginController
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
 
-        // 根据用户名查询院校信息
-//        SysUniversity sysUniversity = new SysUniversity();
-//        sysUniversity.setName(loginBody.getUsername());
-//        List<SysUniversity> sysUniversities = universityService.selectSysUniversityList(sysUniversity);
-
-        //根据用户名称来查询用户信息，要返回用户的dept_id
         // 直接通过mapper查询用户信息，绕过数据权限验证
         SysUser sysUser = userMapper.selectUserByUserName(loginBody.getUsername());
         if (sysUser != null) {

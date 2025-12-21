@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysUserTypeRoleMapper">
+
+	<resultMap type="SysUserTypeRole" id="SysUserTypeRoleResult">
+		<result property="userType"     column="user_type"      />
+		<result property="roleId"       column="role_id"        />
+	</resultMap>
+
+	<sql id="selectUserTypeRoleVo">
+        select user_type, role_id from sys_user_type_role
+    </sql>
+
+	<select id="selectRoleIdsByUserType" parameterType="String" resultType="Long">
+		select role_id from sys_user_type_role where user_type = #{userType}
+	</select>
+	
+	<select id="selectUserTypesByRoleId" parameterType="Long" resultType="String">
+		select user_type from sys_user_type_role where role_id = #{roleId}
+	</select>
+	
+	<select id="selectUserTypeRoleList" parameterType="SysUserTypeRole" resultMap="SysUserTypeRoleResult">
+		select user_type, role_id from sys_user_type_role
+		<where>
+			<if test="userType != null and userType != ''">
+				AND user_type = #{userType}
+			</if>
+			<if test="roleId != null">
+				AND role_id = #{roleId}
+			</if>
+		</where>
+	</select>
+	
+	<insert id="batchUserTypeRole" parameterType="java.util.List">
+		insert into sys_user_type_role(user_type, role_id) values
+		<foreach item="item" index="index" collection="list" separator=",">
+			(#{item.userType}, #{item.roleId})
+		</foreach>
+	</insert>
+	
+	<delete id="deleteUserTypeRoleInfo" parameterType="SysUserTypeRole">
+		delete from sys_user_type_role where user_type=#{userType} and role_id=#{roleId}
+	</delete>
+	
+	<delete id="deleteUserTypeRoleInfos">
+		delete from sys_user_type_role where user_type=#{userType} and role_id in 
+		<foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+			#{roleId}
+		</foreach>
+	</delete>
+
+</mapper>

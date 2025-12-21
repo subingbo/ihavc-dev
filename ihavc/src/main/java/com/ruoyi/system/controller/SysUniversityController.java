@@ -416,7 +416,7 @@ public class SysUniversityController extends BaseController
      * 查询院校底下的所有直播间
      */
     @ApiOperation("查询院校底下的所有直播间")
-    // @PreAuthorize("@ss.hasPermi('system:university:query')")
+    @PreAuthorize("@ss.hasPermi('system:university:query')")
     @GetMapping("/liveRooms/{universityId}")
     public TableDataInfo getLiveRoomsByUniversityId(@PathVariable("universityId") Long universityId)
     {
