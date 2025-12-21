@@ -63,17 +63,17 @@ public class SysRegisterController extends BaseController
             if ("0".equals(userType))
             {
                 // 高校用户：插入sys_university表
-                if (StringUtils.isNotEmpty(user.getName()))
+                if (StringUtils.isNotEmpty(user.getDeptName()))
                 {
                     // 检查高校是否已存在
                     SysUniversity queryUniversity = new SysUniversity();
-                    queryUniversity.setName(user.getName());
+                    queryUniversity.setName(user.getDeptName());
                     List<SysUniversity> existingUniversities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
                     
                     if (existingUniversities == null || existingUniversities.isEmpty())
                     {
                         SysUniversity university = new SysUniversity();
-                        university.setName(user.getName());
+                        university.setName(user.getDeptName());
                         university.setCreateBy(user.getUsername());
                         sysUniversityMapper.insertSysUniversity(university);
                     }
@@ -82,18 +82,18 @@ public class SysRegisterController extends BaseController
             else if ("1".equals(userType))
             {
                 // 学院用户：插入sys_college表
-                if (StringUtils.isNotEmpty(user.getName()))
+                if (StringUtils.isNotEmpty(user.getDeptName()))
                 {
                     // 检查学院是否已存在
                     SysCollege queryCollege = new SysCollege();
-                    queryCollege.setCollegeName(user.getName());
+                    queryCollege.setCollegeName(user.getDeptName());
                     queryCollege.setUniversityId(user.getUniversityId());
                     List<SysCollege> existingColleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
                     
                     if (existingColleges == null || existingColleges.isEmpty())
                     {
                         SysCollege college = new SysCollege();
-                        college.setCollegeName(user.getName());
+                        college.setCollegeName(user.getDeptName());
                         college.setUniversityId(user.getUniversityId());
                         college.setCreateBy(user.getUsername());
                         sysCollegeMapper.insertSysCollege(college);
@@ -102,17 +102,17 @@ public class SysRegisterController extends BaseController
             }else if ("2".equals(userType))
             {
                 // 中学用户：插入sys_middle_school表
-                if (StringUtils.isNotEmpty(user.getName()))
+                if (StringUtils.isNotEmpty(user.getDeptName()))
                 {
                     // 检查中学是否已存在
                     SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
-                    queryMiddleSchool.setName(user.getName());
+                    queryMiddleSchool.setName(user.getDeptName());
                     List<SysMiddleSchool> existingMiddleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
                     
                     if (existingMiddleSchools == null || existingMiddleSchools.isEmpty())
                     {
                         SysMiddleSchool middleSchool = new SysMiddleSchool();
-                        middleSchool.setName(user.getName());
+                        middleSchool.setName(user.getDeptName());
                         middleSchool.setCreateBy(user.getUsername());
                         sysMiddleSchoolMapper.insertSysMiddleSchool(middleSchool);
                     }

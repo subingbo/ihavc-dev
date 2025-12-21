@@ -20,7 +20,7 @@ public class RegisterBody extends LoginBody
     /**
      * 机构名称（高校名称/学院名称/中学名称）
      */
-    private String name;
+    private String deptName;
 
     /**
      * 所属高校ID（学院用户注册时使用）
@@ -47,14 +47,14 @@ public class RegisterBody extends LoginBody
         this.userType = userType;
     }
 
-    public String getName()
+    public String getDeptName()
     {
-        return name;
+        return deptName;
     }
 
-    public void setName(String name)
+    public void setDeptName(String deptName)
     {
-        this.name = name;
+        this.deptName = deptName;
     }
 
     public Long getUniversityId()
