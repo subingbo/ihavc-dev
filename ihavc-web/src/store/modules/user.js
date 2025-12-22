@@ -45,14 +45,47 @@ const useUserStore = defineStore(
             if (res.code === 200 && res.token) {
               setToken(res.token)
               this.token = res.token
+
+              // 直接从登录响应中设置用户信息（如果有的话）
+              if (res.user) {
+                const user = res.user
+                let avatar = user.avatar || ""
+                if (!isHttp(avatar)) {
+                  avatar = (isEmpty(avatar)) ? defAva : import.meta.env.VITE_APP_BASE_API + avatar
+                }
+
+                this.id = user.userId || user.id
+                this.name = user.userName || user.name
+                this.nickName = user.nickName || user.nickname || username
+                this.avatar = avatar
+
+                if (res.roles && res.roles.length > 0) {
+                  this.roles = res.roles
+                  this.permissions = res.permissions || []
+                } else {
+                  this.roles = ['ROLE_DEFAULT']
+                }
+
+                              } else {
+                // 如果响应中没有用户信息，使用用户名作为默认显示
+                this.name = username
+                this.nickName = username
+                this.avatar = defAva
+                this.roles = ['ROLE_DEFAULT']
+
+                              }
+
               // 保存用户身份
               if (userInfo.identity) {
                 this.identity = userInfo.identity
-              }
+                              }
               // 保存高校用户ID（如果返回了dept_id且用户是高校用户）
               if (userInfo.identity === 'university' && res.dept_id) {
                 this.universityId = res.dept_id
-              }
+                              }
+
+              // 强制触发响应式更新
+              
               resolve()
             } else {
               reject(new Error(res.msg || '登录失败'))

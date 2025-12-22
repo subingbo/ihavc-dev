@@ -95,7 +95,6 @@ export function setupRouterGuards(routerInstance) {
   // 路由后置守卫
   routerInstance.afterEach((to, from) => {
     // 页面访问统计等后续处理
-    console.log(`导航到: ${to.path}`)
   })
 
   // 路由错误处理

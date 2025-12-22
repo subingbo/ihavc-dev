@@ -170,45 +170,17 @@ const isDarkMode = ref(false)
 const currentNav = ref('home')
 const searchKeyword = ref('')
 
-// 从localStorage获取用户信息
-const userInfo = ref({})
-
-// 加载用户信息
-const loadUserInfo = async () => {
-  try {
-    // 如果有token但没有用户信息，尝试获取用户信息
-    if (getToken() && !(userStore.name || userStore.nickName)) {
-      await userStore.getInfo()
-    }
-
-    // 从userStore获取用户信息
-    if (getToken() && (userStore.nickName || userStore.name)) {
-      userInfo.value = {
-        name: userStore.name,
-        nickName: userStore.nickName,
-        avatar: userStore.avatar,
-        id: userStore.id,
-        roles: userStore.roles,
-        identity: userStore.identity
-      }
-    }
-  } catch (error) {
-    console.error('加载用户信息失败:', error)
+// 直接使用计算属性从userStore获取用户信息
+const userInfo = computed(() => {
+  return {
+    name: userStore.name,
+    nickName: userStore.nickName,
+    avatar: userStore.avatar,
+    id: userStore.id,
+    roles: userStore.roles,
+    identity: userStore.identity
   }
-}
-
-// 在组件挂载时加载用户信息
-onMounted(() => {
-  loadUserInfo()
-
-  })
-
-// 监听userStore用户信息变化
-watch(() => [userStore.nickName, userStore.name, userStore.avatar], () => {
-  if (getToken()) {
-    loadUserInfo()
-  }
-}, { deep: true })
+})
 
 // 资料页面路径列表
 const profilePaths = [
@@ -220,7 +192,6 @@ const profilePaths = [
 
 // 计算属性：判断是否已经登录
 const isLoggedIn = computed(() => {
-  // 确保token和登录状态的一致性
   const hasToken = !!getToken()
   const hasUserInfo = !!(userStore.name || userStore.nickName)
   return hasToken && hasUserInfo
@@ -299,8 +270,6 @@ const handleLogout = () => {
     // 调用logout方法
     try {
       await userStore.logOut()
-      // 手动重置用户信息
-      userInfo.value = {}
       ElMessage.success('退出登录成功')
       router.push('/login')
     } catch (error) {
@@ -378,7 +347,9 @@ const formatMessageTime = (time) => {
 }
 
 // 监听路由变化
-watch(() => route.path, updateNavFromRoute, { immediate: true })
+watch(() => route.path, (newPath, oldPath) => {
+  updateNavFromRoute()
+}, { immediate: true })
 
 // 方法
 const setCurrentNav = (nav) => {

@@ -221,12 +221,12 @@
               clearable
               style="margin-bottom: 12px"
             />
-            <el-input
+            <!-- <el-input
               v-model="anchorUniversity"
               placeholder="主播单位"
               readonly
               style="margin-bottom: 12px"
-            />
+            /> -->
             <div class="pass-section">
               <el-button
                 type="primary"
@@ -718,7 +718,6 @@ const fetchLiveRooms = async () => {
         liveType: room.liveType,
         leader: room.leader,
         userName: room.userName,
-        userId: room.userId,
         universityId: room.universityId,
         universityName: room.universityName,
         coverImage: room.coverUrl || '/default-stream-cover.jpg',
