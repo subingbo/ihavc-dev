@@ -54,7 +54,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="teacherPosition"    column="teacher_position"    />
         <result property="teacherField"    column="teacher_field"    />
         <result property="teacherStatus"    column="teacher_status"    />
-        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher">
+        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher" notNullColumn="teacher_id">
             <id property="teacherId"    column="teacher_id"    />
             <result property="collegeId"    column="college_id"    />
             <result property="universityId"    column="university_id"    />
@@ -99,7 +99,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="middleSchoolLogo"    column="middle_school_logo"    />
         <result property="middleSchoolBuildYear"    column="middle_school_build_year"    />
         <result property="middleSchoolCity"    column="middle_school_city"    />
-        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher">
+        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher" notNullColumn="teacher_id">
             <id property="teacherId"    column="teacher_id"    />
             <result property="collegeId"    column="college_id"    />
             <result property="universityId"    column="university_id"    />
