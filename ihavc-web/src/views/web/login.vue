@@ -446,7 +446,6 @@ import {
   Document
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
-import { getToken } from '@/utils/auth'
 import lectureDataJson from '@/data/lectureData.json'
 
 const router = useRouter()
@@ -620,15 +619,18 @@ const handlePasswordLogin = async () => {
       identity: passwordLoginForm.identity
     }
 
+    console.log('密码登录信息：', loginData)
+
     // 调用真正的登录接口
     try {
       await userStore.login(loginData)
 
       // 检查是否保存了universityId（仅高校用户）
       if (userStore.identity === 'university' && userStore.universityId) {
-              } else if (userStore.identity === 'university') {
+        console.log('高校用户登录成功，已保存universityId:', userStore.universityId)
+      } else if (userStore.identity === 'university') {
         console.log('高校用户登录成功，但后端未返回universityId')
-
+        
         // 尝试从localStorage加载universityId（适用于刚注册的高校用户）
         const savedUniversityId = localStorage.getItem('universityId')
         if (savedUniversityId) {
@@ -651,6 +653,9 @@ const handlePasswordLogin = async () => {
         localStorage.removeItem('username')
         localStorage.removeItem('identity')
       }
+
+      // 获取用户信息后跳转
+      await userStore.getInfo()
 
       // 根据用户身份跳转到不同页面
       let redirectPath = '/'
@@ -700,13 +705,16 @@ const handleSmsLogin = async () => {
       identity: smsLoginForm.identity
     }
 
+    console.log('短信登录信息：', loginData)
+
     // 调用真正的登录接口
     try {
       await userStore.login(loginData)
 
       // 检查是否保存了universityId（仅高校用户）
       if (userStore.identity === 'university' && userStore.universityId) {
-              } else if (userStore.identity === 'university') {
+        console.log('高校用户登录成功，已保存universityId:', userStore.universityId)
+      } else if (userStore.identity === 'university') {
         console.log('高校用户登录成功，但后端未返回universityId')
         
         // 尝试从localStorage加载universityId（适用于刚注册的高校用户）
@@ -725,6 +733,9 @@ const handleSmsLogin = async () => {
       localStorage.setItem('rememberMe', 'true')
       localStorage.setItem('phone', smsLoginForm.phone)
       localStorage.setItem('identity', smsLoginForm.identity)
+
+      // 获取用户信息后跳转
+      await userStore.getInfo()
 
       // 根据用户身份跳转到不同页面
       let redirectPath = '/'
