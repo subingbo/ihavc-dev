@@ -84,7 +84,7 @@
             <template v-if="registerForm.identity === 'university'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.organizationName"
+                    v-model="registerForm.deptName"
                     placeholder="请输入高校名称"
                     prefix-icon="School"
                     clearable
@@ -96,7 +96,7 @@
             <template v-else-if="registerForm.identity === 'college'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.organizationName"
+                    v-model="registerForm.deptName"
                     placeholder="请输入学院名称"
                     prefix-icon="OfficeBuilding"
                     clearable
@@ -108,7 +108,7 @@
             <template v-else-if="registerForm.identity === 'school'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.organizationName"
+                    v-model="registerForm.deptName"
                     placeholder="请输入中学名称"
                     prefix-icon="Reading"
                     clearable
@@ -179,6 +179,15 @@ import { ref, reactive, onMounted, computed } from 'vue'
  // 导入API函数
  import { register, checkRegisterEnabled } from '@/api/system/register'
  import { addUniversity } from '@/api/system/university'
+
+// 生成UUID函数
+const generateUUID = () => {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    const r = Math.random() * 16 | 0
+    const v = c === 'x' ? r : (r & 0x3 | 0x8)
+    return v.toString(16)
+  })
+}
 import {
   School,
   OfficeBuilding,
@@ -206,13 +215,13 @@ const loading = ref(false)
 const captchaEnabled = ref(false)
 
 // 表单数据
-const registerForm = reactive({
-  username: '',
-  identity: '',
-  organizationName: '',
-  password: '',
-  confirmPassword: ''
-})
+  const registerForm = reactive({
+    username: '',
+    identity: '',
+    deptName: '',
+    password: '',
+    confirmPassword: ''
+  })
 
 // 计算属性
 const showOrganizationFields = computed(() => {
@@ -225,12 +234,13 @@ onMounted(() => {
   // 如果从统一认证页面返回，保留之前填写的信息
   if (route.query.identity) {
     registerForm.identity = route.query.identity
-  }
-  if (route.query.organizationName) {
-    registerForm.organizationName = route.query.organizationName
+ // 从路由参数中获取预填信息
+  if (route.query.deptName) {
+    registerForm.deptName = route.query.deptName
   }
   if (route.query.organizationCode) {
     registerForm.organizationCode = route.query.organizationCode
+  }
   }
   
   // 初始化时检查注册功能是否开启
@@ -254,7 +264,7 @@ const initRegister = async () => {
 // 身份变更处理
 const handleIdentityChange = (value) => {
   // 清空之前的组织信息
-  registerForm.organizationName = ''
+  registerForm.deptName = ''
 }
 
 // 计算身份对应的重定向路径
@@ -391,7 +401,7 @@ const validateSchoolCode = (rule, value, callback) => {
 }
 
 // 组织名称验证器
-const validateOrganizationName = (rule, value, callback) => {
+const validateDeptName = (rule, value, callback) => {
   if (registerForm.identity !== 'individual' && !value) {
     callback(new Error('请输入学校名称'))
   } else {
@@ -407,8 +417,8 @@ const rules = reactive({
   identity: [
     { required: true, message: '请选择身份', trigger: 'change' }
   ],
-  organizationName: [
-    { validator: validateOrganizationName, trigger: 'blur' }
+  deptName: [
+    { validator: validateDeptName, trigger: 'blur' }
   ],
   password: [
     { required: true, validator: validatePassword, trigger: 'blur' }
@@ -438,13 +448,15 @@ const handleSubmit = async () => {
     const registerData = {
       username: registerForm.username,
       password: registerForm.password,
-      deptId: null
+      deptId: 1,
+      uuid: generateUUID(),
+      userType: 0
     }
 
     // 添加身份和组织信息（作为扩展字段）
     registerData.identity = registerForm.identity
     if (registerForm.identity !== 'individual') {
-      registerData.organizationName = registerForm.organizationName
+      registerData.deptName = registerForm.deptName
     }
 
     console.log('注册信息:', registerData)
@@ -453,22 +465,14 @@ const handleSubmit = async () => {
     const result = await register(registerData)
     
     if (result.code === 200) {
-      // 如果是高校用户，同时新增大学信息到系统列表
-      if (registerForm.identity === 'university') {
-        try {
-          const universityData = {
-            name: registerForm.organizationName,
-            // 其他大学信息字段可以根据需要添加
-            // 例如：address, email, phone, webAddress 等
-          }
-          
-          // 调用新增大学API
-          await addUniversity(universityData)
-          console.log('大学信息已添加到系统列表')
-        } catch (universityError) {
-          console.error('添加大学信息失败:', universityError)
-          // 这里可以选择是否提示用户，但不要影响注册成功
-        }
+      // 如果是高校用户，从注册响应中获取universityId
+      if (registerForm.identity === 'university' && result.data && result.data.universityId) {
+        const universityId = result.data.universityId
+        console.log('高校用户注册成功，获取到universityId:', universityId)
+        
+        // 保存universityId到本地存储，供登录后使用
+        localStorage.setItem('universityId', universityId.toString())
+        console.log('universityId已保存到本地存储:', universityId)
       }
       
       ElMessage.success('注册成功！即将跳转到登录页面...')
@@ -481,7 +485,7 @@ const handleSubmit = async () => {
       
       // 如果是组织用户，保存组织名称
       if (registerForm.identity !== 'individual') {
-        userInfo.organizationName = registerForm.organizationName
+        userInfo.deptName = registerForm.deptName
       }
       
       localStorage.setItem('userInfo', JSON.stringify(userInfo))
