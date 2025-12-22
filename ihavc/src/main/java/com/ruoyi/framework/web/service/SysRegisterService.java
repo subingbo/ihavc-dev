@@ -1,6 +1,12 @@
 package com.ruoyi.framework.web.service;
 
 import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.system.domain.SysCollege;
+import com.ruoyi.system.domain.SysMiddleSchool;
+import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.system.mapper.SysCollegeMapper;
+import com.ruoyi.system.mapper.SysMiddleSchoolMapper;
+import com.ruoyi.system.mapper.SysUniversityMapper;
 import com.ruoyi.system.service.ISysDeptService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -21,6 +27,8 @@ import com.ruoyi.framework.manager.factory.AsyncFactory;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
 
+import java.util.List;
+
 /**
  * 注册校验方法
  * 
@@ -40,6 +48,15 @@ public class SysRegisterService
 
     @Autowired
     private ISysDeptService deptService;
+
+    @Autowired
+    private SysUniversityMapper sysUniversityMapper;
+
+    @Autowired
+    private SysCollegeMapper sysCollegeMapper;
+
+    @Autowired
+    private SysMiddleSchoolMapper sysMiddleSchoolMapper;
 
     /**
      * 注册
@@ -122,6 +139,100 @@ public class SysRegisterService
             sysUser.setPwdUpdateDate(DateUtils.getNowDate());
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
             sysUser.setUserType(registerBody.getUserType());
+
+            String userType = registerBody.getUserType();
+            if ("0".equals(userType))
+            {
+                // 高校用户
+                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
+                {
+                    // 检查高校是否已存在
+                    SysUniversity queryUniversity = new SysUniversity();
+                    queryUniversity.setName(registerBody.getDeptName());
+                    List<SysUniversity> existingUniversities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
+                    
+                    if (existingUniversities != null && !existingUniversities.isEmpty())
+                    {
+                        SysUniversity university = existingUniversities.get(0);
+                        sysUser.setDeptId(university.getId());
+                    }
+                    else
+                    {
+                        SysUniversity university = new SysUniversity();
+                        university.setName(registerBody.getDeptName());
+                        university.setCreateBy(username);
+                        sysUniversityMapper.insertSysUniversity(university);
+                        // 获取新插入的高校ID
+                        List<SysUniversity> newUniversities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
+                        if (newUniversities != null && !newUniversities.isEmpty())
+                        {
+                            sysUser.setDeptId(newUniversities.get(0).getId());
+                        }
+                    }
+                }
+            }
+            else if ("1".equals(userType))
+            {
+                // 学院用户
+                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
+                {
+                    // 检查学院是否已存在
+                    SysCollege queryCollege = new SysCollege();
+                    queryCollege.setCollegeName(registerBody.getDeptName());
+                    queryCollege.setUniversityId(registerBody.getUniversityId());
+                    List<SysCollege> existingColleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
+                    
+                    if (existingColleges != null && !existingColleges.isEmpty())
+                    {
+                        SysCollege college = existingColleges.get(0);
+                        sysUser.setDeptId(college.getCollegeId());
+                    }
+                    else
+                    {
+                        SysCollege college = new SysCollege();
+                        college.setCollegeName(registerBody.getDeptName());
+                        college.setUniversityId(registerBody.getUniversityId());
+                        college.setCreateBy(username);
+                        sysCollegeMapper.insertSysCollege(college);
+                        // 获取新插入的学院ID
+                        List<SysCollege> newColleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
+                        if (newColleges != null && !newColleges.isEmpty())
+                        {
+                            sysUser.setDeptId(newColleges.get(0).getCollegeId());
+                        }
+                    }
+                }
+            }
+            else if ("2".equals(userType))
+            {
+                // 中学用户
+                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
+                {
+                    // 检查中学是否已存在
+                    SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
+                    queryMiddleSchool.setName(registerBody.getDeptName());
+                    List<SysMiddleSchool> existingMiddleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
+                    
+                    if (existingMiddleSchools != null && !existingMiddleSchools.isEmpty())
+                    {
+                        SysMiddleSchool middleSchool = existingMiddleSchools.get(0);
+                        sysUser.setDeptId(middleSchool.getId());
+                    }
+                    else
+                    {
+                        SysMiddleSchool middleSchool = new SysMiddleSchool();
+                        middleSchool.setName(registerBody.getDeptName());
+                        middleSchool.setCreateBy(username);
+                        sysMiddleSchoolMapper.insertSysMiddleSchool(middleSchool);
+                        // 获取新插入的中学ID
+                        List<SysMiddleSchool> newMiddleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
+                        if (newMiddleSchools != null && !newMiddleSchools.isEmpty())
+                        {
+                            sysUser.setDeptId(newMiddleSchools.get(0).getId());
+                        }
+                    }
+                }
+            }
 
             boolean regFlag = userService.registerUser(sysUser);
 
