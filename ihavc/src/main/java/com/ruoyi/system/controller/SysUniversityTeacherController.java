@@ -102,6 +102,30 @@ public class SysUniversityTeacherController extends BaseController
     }
 
     /**
+     * 修改院校老师并更新直播间关联
+     */
+    @ApiOperation("修改院校老师并更新直播间关联")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:edit')")
+    @Log(title = "院校老师", businessType = BusinessType.UPDATE)
+    @PutMapping("/updateWithLives")
+    public AjaxResult updateWithLives(@RequestBody Map<String, Object> params)
+    {
+        return success(sysUniversityTeacherService.updateTeacherWithLives(params));
+    }
+
+    /**
+     * 删除院校老师及其关联
+     */
+    @ApiOperation("删除院校老师及其关联")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:remove')")
+    @Log(title = "院校老师", businessType = BusinessType.DELETE)
+    @DeleteMapping("/deleteWithLives/{teacherIds}")
+    public AjaxResult deleteWithLives(@PathVariable Long[] teacherIds)
+    {
+        return toAjax(sysUniversityTeacherService.deleteTeacherWithLives(teacherIds));
+    }
+
+    /**
      * 修改院校老师
      */
     @ApiOperation("修改院校老师")

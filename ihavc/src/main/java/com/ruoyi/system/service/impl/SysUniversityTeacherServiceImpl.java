@@ -138,4 +138,64 @@ public class SysUniversityTeacherServiceImpl implements ISysUniversityTeacherSer
 
         return teacher;
     }
+
+    /**
+     * 修改院校老师并更新直播间关联
+     */
+    @Override
+    @Transactional
+    public SysUniversityTeacher updateTeacherWithLives(Map<String, Object> params)
+    {
+        Long teacherId = Long.valueOf(params.get("teacherId").toString());
+        
+        // 更新老师信息
+        SysUniversityTeacher teacher = new SysUniversityTeacher();
+        teacher.setTeacherId(teacherId);
+        teacher.setCollegeId(params.get("collegeId") != null ? Long.valueOf(params.get("collegeId").toString()) : null);
+        teacher.setUniversityId(params.get("universityId") != null ? Long.valueOf(params.get("universityId").toString()) : null);
+        teacher.setTeacherName((String) params.get("teacherName"));
+        teacher.setTeacherPosition((String) params.get("teacherPosition"));
+        teacher.setTeacherField((String) params.get("teacherField"));
+        teacher.setStatus((String) params.get("status"));
+        teacher.setUpdateTime(DateUtils.getNowDate());
+        
+        sysUniversityTeacherMapper.updateSysUniversityTeacher(teacher);
+
+        // 删除老的关联
+        sysLiveTeacherMapper.deleteSysLiveTeacherByTeacherId(teacherId);
+
+        // 如果有liveIds，重新建立关联
+        @SuppressWarnings("unchecked")
+        List<Integer> liveIds = (List<Integer>) params.get("liveIds");
+        if (liveIds != null && !liveIds.isEmpty())
+        {
+            for (Integer liveId : liveIds)
+            {
+                SysLiveTeacher liveTeacher = new SysLiveTeacher();
+                liveTeacher.setLiveId(Long.valueOf(liveId));
+                liveTeacher.setTeacherId(teacherId);
+                liveTeacher.setCreateTime(DateUtils.getNowDate());
+                sysLiveTeacherMapper.insertSysLiveTeacher(liveTeacher);
+            }
+        }
+
+        return sysUniversityTeacherMapper.selectSysUniversityTeacherByTeacherId(teacherId);
+    }
+
+    /**
+     * 删除院校老师及其关联
+     */
+    @Override
+    @Transactional
+    public int deleteTeacherWithLives(Long[] teacherIds)
+    {
+        // 先删除关联
+        for (Long teacherId : teacherIds)
+        {
+            sysLiveTeacherMapper.deleteSysLiveTeacherByTeacherId(teacherId);
+        }
+        
+        // 再删除老师
+        return sysUniversityTeacherMapper.deleteSysUniversityTeacherByTeacherIds(teacherIds);
+    }
 }

@@ -84,4 +84,12 @@ public interface SysLiveTeacherMapper
      * @return 结果
      */
     public int deleteSysUniversityTeacherByTeacherId(Long liveId);
+
+    /**
+     * 根据老师ID删除所有关联关系
+     * 
+     * @param teacherId 老师ID
+     * @return 结果
+     */
+    public int deleteSysLiveTeacherByTeacherId(Long teacherId);
 }
