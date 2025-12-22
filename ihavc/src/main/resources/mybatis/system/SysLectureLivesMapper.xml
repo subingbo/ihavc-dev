@@ -196,7 +196,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sut.teacher_field,
             sut.status as teacher_status
         from sys_lecture_lives sll
-        left join sys_university_teacher sut on sll.university_id = sut.university_id
+        left join sys_live_teacher slt on sll.id = slt.live_id
+        left join sys_university_teacher sut on slt.teacher_id = sut.teacher_id
         where sll.id = #{id}
     </select>
 
@@ -245,7 +246,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sut.status as teacher_status
         from sys_lecture_lives sll
         left join sys_middle_school sms on sll.middle_school_id = sms.id
-        left join sys_university_teacher sut on sll.university_id = sut.university_id
+        left join sys_live_teacher slt on sll.id = slt.live_id
+        left join sys_university_teacher sut on slt.teacher_id = sut.teacher_id
         <where>  
             <if test="middleSchoolId != null "> and sll.middle_school_id = #{middleSchoolId}</if>
             <if test="universityId != null "> and sll.university_id = #{universityId}</if>
