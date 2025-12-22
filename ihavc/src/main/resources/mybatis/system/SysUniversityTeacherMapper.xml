@@ -39,10 +39,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where teacher_id = #{teacherId}
     </select>
 
-    <insert id="insertSysUniversityTeacher" parameterType="SysUniversityTeacher">
+    <insert id="insertSysUniversityTeacher" parameterType="SysUniversityTeacher" useGeneratedKeys="true" keyProperty="teacherId">
         insert into sys_university_teacher
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="teacherId != null">teacher_id,</if>
             <if test="collegeId != null">college_id,</if>
             <if test="universityId != null">university_id,</if>
             <if test="teacherName != null">teacher_name,</if>
@@ -55,7 +54,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">update_by,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="teacherId != null">#{teacherId},</if>
             <if test="collegeId != null">#{collegeId},</if>
             <if test="universityId != null">#{universityId},</if>
             <if test="teacherName != null">#{teacherName},</if>
