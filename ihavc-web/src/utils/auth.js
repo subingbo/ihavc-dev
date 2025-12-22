@@ -8,7 +8,13 @@ export function getToken() {
 }
 
 export function setToken(token) {
-  return Cookies.set(TokenKey, token)
+  // 明确设置Cookie选项，确保在当前域名下可用
+  const options = {
+    expires: 7, // 7天过期
+    path: '/', // 所有路径
+  }
+
+  return Cookies.set(TokenKey, token, options)
 }
 
 export function removeToken() {
