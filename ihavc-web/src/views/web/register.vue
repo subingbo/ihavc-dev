@@ -448,7 +448,7 @@ const handleSubmit = async () => {
     const registerData = {
       username: registerForm.username,
       password: registerForm.password,
-      deptId: 99,
+      deptId: 1,
       uuid: generateUUID(),
       userType: 0
     }
