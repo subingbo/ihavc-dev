@@ -4,8 +4,11 @@ import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.system.mapper.SysUniversityTeacherMapper;
+import com.ruoyi.system.mapper.SysLiveTeacherMapper;
 import com.ruoyi.system.domain.SysUniversityTeacher;
+import com.ruoyi.system.domain.SysLiveTeacher;
 import com.ruoyi.system.service.ISysUniversityTeacherService;
 
 /**
@@ -19,6 +22,9 @@ public class SysUniversityTeacherServiceImpl implements ISysUniversityTeacherSer
 {
     @Autowired
     private SysUniversityTeacherMapper sysUniversityTeacherMapper;
+
+    @Autowired
+    private SysLiveTeacherMapper sysLiveTeacherMapper;
 
     /**
      * 查询院校老师
@@ -51,10 +57,26 @@ public class SysUniversityTeacherServiceImpl implements ISysUniversityTeacherSer
      * @return 结果
      */
     @Override
+    @Transactional
     public int insertSysUniversityTeacher(SysUniversityTeacher sysUniversityTeacher)
     {
         sysUniversityTeacher.setCreateTime(DateUtils.getNowDate());
-        return sysUniversityTeacherMapper.insertSysUniversityTeacher(sysUniversityTeacher);
+        int rows = sysUniversityTeacherMapper.insertSysUniversityTeacher(sysUniversityTeacher);
+        
+        // 如果传入了直播间ID列表，自动建立关联
+        if (rows > 0 && sysUniversityTeacher.getLiveIds() != null && !sysUniversityTeacher.getLiveIds().isEmpty())
+        {
+            for (Long liveId : sysUniversityTeacher.getLiveIds())
+            {
+                SysLiveTeacher liveTeacher = new SysLiveTeacher();
+                liveTeacher.setLiveId(liveId);
+                liveTeacher.setTeacherId(sysUniversityTeacher.getTeacherId());
+                liveTeacher.setCreateTime(DateUtils.getNowDate());
+                sysLiveTeacherMapper.insertSysLiveTeacher(liveTeacher);
+            }
+        }
+        
+        return rows;
     }
 
     /**
