@@ -134,7 +134,7 @@ public class SysRegisterService
         }
         else
         {
-            // 未提供部门ID的情况
+            // 未提供部门ID的情况，根据userType查询相应机构表获取ID
             sysUser.setNickName(username);
             sysUser.setPwdUpdateDate(DateUtils.getNowDate());
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
@@ -146,28 +146,12 @@ public class SysRegisterService
                 // 高校用户
                 if (StringUtils.isNotEmpty(registerBody.getDeptName()))
                 {
-                    // 检查高校是否已存在
                     SysUniversity queryUniversity = new SysUniversity();
                     queryUniversity.setName(registerBody.getDeptName());
-                    List<SysUniversity> existingUniversities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
-                    
-                    if (existingUniversities != null && !existingUniversities.isEmpty())
+                    List<SysUniversity> universities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
+                    if (universities != null && !universities.isEmpty())
                     {
-                        SysUniversity university = existingUniversities.get(0);
-                        sysUser.setDeptId(university.getId());
-                    }
-                    else
-                    {
-                        SysUniversity university = new SysUniversity();
-                        university.setName(registerBody.getDeptName());
-                        university.setCreateBy(username);
-                        sysUniversityMapper.insertSysUniversity(university);
-                        // 获取新插入的高校ID
-                        List<SysUniversity> newUniversities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
-                        if (newUniversities != null && !newUniversities.isEmpty())
-                        {
-                            sysUser.setDeptId(newUniversities.get(0).getId());
-                        }
+                        sysUser.setDeptId(universities.get(0).getId());
                     }
                 }
             }
@@ -176,30 +160,13 @@ public class SysRegisterService
                 // 学院用户
                 if (StringUtils.isNotEmpty(registerBody.getDeptName()))
                 {
-                    // 检查学院是否已存在
                     SysCollege queryCollege = new SysCollege();
                     queryCollege.setCollegeName(registerBody.getDeptName());
                     queryCollege.setUniversityId(registerBody.getUniversityId());
-                    List<SysCollege> existingColleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
-                    
-                    if (existingColleges != null && !existingColleges.isEmpty())
+                    List<SysCollege> colleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
+                    if (colleges != null && !colleges.isEmpty())
                     {
-                        SysCollege college = existingColleges.get(0);
-                        sysUser.setDeptId(college.getCollegeId());
-                    }
-                    else
-                    {
-                        SysCollege college = new SysCollege();
-                        college.setCollegeName(registerBody.getDeptName());
-                        college.setUniversityId(registerBody.getUniversityId());
-                        college.setCreateBy(username);
-                        sysCollegeMapper.insertSysCollege(college);
-                        // 获取新插入的学院ID
-                        List<SysCollege> newColleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
-                        if (newColleges != null && !newColleges.isEmpty())
-                        {
-                            sysUser.setDeptId(newColleges.get(0).getCollegeId());
-                        }
+                        sysUser.setDeptId(colleges.get(0).getCollegeId());
                     }
                 }
             }
@@ -208,28 +175,12 @@ public class SysRegisterService
                 // 中学用户
                 if (StringUtils.isNotEmpty(registerBody.getDeptName()))
                 {
-                    // 检查中学是否已存在
                     SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
                     queryMiddleSchool.setName(registerBody.getDeptName());
-                    List<SysMiddleSchool> existingMiddleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
-                    
-                    if (existingMiddleSchools != null && !existingMiddleSchools.isEmpty())
+                    List<SysMiddleSchool> middleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
+                    if (middleSchools != null && !middleSchools.isEmpty())
                     {
-                        SysMiddleSchool middleSchool = existingMiddleSchools.get(0);
-                        sysUser.setDeptId(middleSchool.getId());
-                    }
-                    else
-                    {
-                        SysMiddleSchool middleSchool = new SysMiddleSchool();
-                        middleSchool.setName(registerBody.getDeptName());
-                        middleSchool.setCreateBy(username);
-                        sysMiddleSchoolMapper.insertSysMiddleSchool(middleSchool);
-                        // 获取新插入的中学ID
-                        List<SysMiddleSchool> newMiddleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
-                        if (newMiddleSchools != null && !newMiddleSchools.isEmpty())
-                        {
-                            sysUser.setDeptId(newMiddleSchools.get(0).getId());
-                        }
+                        sysUser.setDeptId(middleSchools.get(0).getId());
                     }
                 }
             }
