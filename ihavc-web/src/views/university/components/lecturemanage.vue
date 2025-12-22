@@ -130,7 +130,7 @@
       <div class="person-section" v-if="lecture.lecturers && lecture.lecturers.length > 0">
         <div class="section-subtitle">咨询负责人</div>
             <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
-              <el-avatar :size="32">{{ lecturer.name.charAt(0) }}</el-avatar>
+              <el-avatar :size="32">{{ lecturer.name && lecturer.name.charAt(0) }}</el-avatar>
               <div class="person-details">
                 <div class="person-name">{{ lecturer.name }}</div>
                 <div class="person-contact">{{ lecturer.position }} · {{ lecturer.department }}</div>
@@ -860,7 +860,9 @@ const fetchLectureLives = async () => {
         contactPhone: '', // API中没有这个字段
         status: item.status || 'pending',
         lecturer: null,
-        lecturers: item.teacherList ? item.teacherList.map(teacher => ({
+        lecturers: item.teacherList ? item.teacherList
+        .filter(teacher => teacher.teacherName !== null && teacher.teacherName !== undefined) // 过滤掉无效教师
+        .map(teacher => ({
           id: teacher.teacherId,
           name: teacher.teacherName,
           position: teacher.teacherPosition,
