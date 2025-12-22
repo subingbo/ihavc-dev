@@ -84,17 +84,17 @@
                 </div>
               </div> -->
               <!-- 主播信息 -->
-              <div class="stream-anchor" v-if="row.anchor">
+              <div class="stream-anchor" v-if="row.userName">
                 <div class="anchor-info">
                   <div class="anchor-name">
                     <el-icon><User /></el-icon>
-                    <span>主播：{{ row.anchor.realName }}</span>
+                    <span>主播：{{ row.userName }}</span>
                   </div>
-                  <div class="anchor-department">
+                  <div class="anchor-department" v-if="row.universityName">
                     <el-icon><OfficeBuilding /></el-icon>
-                    <span>{{ row.anchor.department }}</span>
+                    <span>{{ row.universityName }}</span>
                   </div>
-                  <div class="anchor-pass" v-if="row.anchor.pass">
+                  <div class="anchor-pass" v-if="row.anchor && row.anchor.pass">
                     <el-icon><CollectionTag /></el-icon>
                     <span class="pass-text">{{ row.anchor.pass }}</span>
                     <el-button
@@ -216,18 +216,16 @@
         <el-form-item label="主播信息" required>
           <div class="anchor-info-section">
             <el-input
-              v-model="form.anchorRealName"
-              placeholder="请输入主播真实姓名"
+              v-model="form.userName"
+              placeholder="请输入主播姓名"
               clearable
               style="margin-bottom: 12px"
-              @input="handleAnchorInfoChange"
             />
             <el-input
-              v-model="form.anchorDepartment"
-              placeholder="请输入主播所属单位"
-              clearable
+              v-model="anchorUniversity"
+              placeholder="主播单位"
+              readonly
               style="margin-bottom: 12px"
-              @input="handleAnchorInfoChange"
             />
             <div class="pass-section">
               <el-button
@@ -315,13 +313,13 @@
           <div class="form-tip">建议尺寸 1280x720，支持 JPG、PNG 格式</div>
         </el-form-item>
 
-        <el-form-item label="直播类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择直播类型" style="width: 100%">
-            <el-option label="招生政策解读" value="policy" />
-            <el-option label="专业介绍" value="major" />
-            <el-option label="校园风光" value="campus" />
-            <el-option label="就业指导" value="career" />
-            <el-option label="在线答疑" value="qa" />
+        <el-form-item label="直播类型" prop="liveType">
+          <el-select v-model="form.liveType" placeholder="请选择直播类型" style="width: 100%">
+            <el-option label="招生政策解读" value="招生政策解读" />
+            <el-option label="专业介绍" value="专业介绍" />
+            <el-option label="校园风光" value="校园风光" />
+            <el-option label="就业指导" value="就业指导" />
+            <el-option label="在线答疑" value="在线答疑" />
           </el-select>
         </el-form-item>
 
@@ -542,7 +540,9 @@ const form = reactive({
   startTime: '',
   duration: 60,
   coverImage: '',
-  type: '',
+  liveType: '',
+  leader: '',
+  userName: '',
   managerId: null,
   anchorRealName: '',
   anchorDepartment: '',
@@ -556,8 +556,7 @@ const rules = {
     { min: 5, max: 50, message: '标题长度在 5 到 50 个字符', trigger: 'blur' }
   ],
   description: [
-    { required: true, message: '请输入直播描述', trigger: 'blur' },
-    { min: 10, max: 200, message: '描述长度在 10 到 200 个字符', trigger: 'blur' }
+    { max: 200, message: '描述长度不能超过 200 个字符', trigger: 'blur' }
   ],
   startTime: [
     { required: true, message: '请选择开始时间', trigger: 'change' }
@@ -565,11 +564,14 @@ const rules = {
   duration: [
     { required: true, message: '请输入预计时长', trigger: 'blur' }
   ],
-  type: [
+  liveType: [
     { required: true, message: '请选择直播类型', trigger: 'change' }
   ],
   managerId: [
     { required: true, message: '请选择直播负责人', trigger: 'change' }
+  ],
+  userName: [
+    { required: true, message: '请输入主播姓名', trigger: 'blur' }
   ]
 }
 
@@ -616,6 +618,11 @@ const paginatedManagers = computed(() => {
 
 const totalManagerPages = computed(() => {
   return Math.ceil(filteredManagers.value.length / managerPageSize.value)
+})
+
+// 主播单位计算属性
+const anchorUniversity = computed(() => {
+  return userStore.username || ''
 })
 
 // 主播信息相关计算属性
@@ -701,16 +708,22 @@ const fetchLiveRooms = async () => {
       // 映射后端数据到前端格式
       livestreams.value = res.rows.map(room => ({
         id: room.id || room.liveRoomId,
-        title: room.liveTitle || room.title,
+        title: room.title,
         description: room.description || '',
-        startTime: room.liveTime || room.startTime,
+        startTime: room.startTime,
+        endTime: room.endTime,
         status: mapStatusFromBackend(room.status),
         viewerCount: room.viewerCount || 0,
-        type: mapTypeFromBackend(room.type),
-        coverImage: room.coverUrl || room.liveUrl || '/default-stream-cover.jpg',
+        likeCount: room.likeCount || 0,
+        liveType: room.liveType,
+        leader: room.leader,
+        userName: room.userName,
+        userId: room.userId,
+        universityId: room.universityId,
+        universityName: room.universityName,
+        coverImage: room.coverUrl || '/default-stream-cover.jpg',
         manager: room.manager || null,
-        anchor: room.anchor || null,
-        universityId: room.universityId
+        anchor: room.anchor || null
       }))
     } else {
       livestreams.value = []
@@ -876,7 +889,9 @@ const editStream = (stream) => {
     startTime: stream.startTime,
     duration: stream.duration || 60,
     coverImage: stream.coverImage,
-    type: stream.type,
+    liveType: stream.liveType || '',
+    leader: stream.leader || '',
+    userName: stream.userName || '',
     managerId: stream.manager?.id || null,
     anchorRealName: stream.anchor?.realName || '',
     anchorDepartment: stream.anchor?.department || '',
@@ -884,7 +899,9 @@ const editStream = (stream) => {
   })
 
   // 设置负责人名称显示
-  if (stream.manager) {
+  if (stream.leader) {
+    selectedManagerName.value = stream.leader
+  } else if (stream.manager) {
     selectedManagerName.value = `${stream.manager.name} - ${stream.manager.position}`
   } else {
     selectedManagerName.value = ''
@@ -959,16 +976,8 @@ const submitForm = async () => {
 
   try {
     // 自定义验证主播信息
-    if (!form.anchorRealName.trim()) {
-      ElMessage.error('请输入主播真实姓名')
-      return
-    }
-    if (!form.anchorDepartment.trim()) {
-      ElMessage.error('请输入主播所属单位')
-      return
-    }
-    if (!form.anchorPass.trim()) {
-      ElMessage.error('请生成主播通行证')
+    if (!form.userName.trim()) {
+      ElMessage.error('请输入主播姓名')
       return
     }
 
@@ -985,6 +994,9 @@ const submitForm = async () => {
       ElMessage.error('无法选择更早的时间，请重新选择开始时间')
       return
     }
+
+    // 在编辑模式下，如果有leader字段，可以跳过managerId验证
+    let skipManagerValidation = editingStream.value && editingStream.value.leader
 
     await formRef.value.validate()
     submitting.value = true
@@ -1005,24 +1017,22 @@ const submitForm = async () => {
         id: editingStream.value.id,
         title: form.title,
         coverUrl: form.coverImage || '',
-        userId: userStore.universityId || editingStream.value.universityId,
-        streamKey: editingStream.value.streamKey || `stream_${editingStream.value.id}`,
-        streamUrl: editingStream.value.streamUrl || `rtmp://example.com/live/${editingStream.value.id}`,
-        hlsUrl: editingStream.value.hlsUrl || `https://example.com/live/${editingStream.value.id}.m3u8`,
-        flvUrl: editingStream.value.flvUrl || `https://example.com/live/${editingStream.value.id}.flv`,
+        userId: editingStream.value.userId || userStore.userId,
+        streamKey: editingStream.value.streamKey,
+        streamUrl: editingStream.value.streamUrl,
+        hlsUrl: editingStream.value.hlsUrl,
+        flvUrl: editingStream.value.flvUrl,
         status: mapStatusToBackend(editingStream.value.status),
         viewCount: editingStream.value.viewerCount || 0,
         likeCount: editingStream.value.likeCount || 0,
         startTime: form.startTime,
         endTime: editingStream.value.endTime,
-        universityName: userStore.username || '示例大学',
+        universityName: userStore.username || editingStream.value.universityName,
         universityId: userStore.universityId || editingStream.value.universityId,
+        liveType: form.liveType,
+        leader: manager ? manager.name : form.leader,
         description: form.description,
-        type: form.type,
-        duration: form.duration,
-        managerId: form.managerId,
-        manager: manager,
-        anchor: anchor
+        userName: form.userName
       }
 
       try {
@@ -1034,15 +1044,21 @@ const submitForm = async () => {
 
         console.log('更新直播间响应:', response)
 
-        if (response.code === 200 || response.success) {
+        if (response.code === 200) {
           // 更新本地数据
           const index = livestreams.value.findIndex(item => item.id === editingStream.value.id)
           if (index > -1) {
             livestreams.value[index] = {
               ...livestreams.value[index],
-              ...form,
-              manager: manager,
-              anchor: anchor
+              title: form.title,
+              description: form.description,
+              startTime: form.startTime,
+              liveType: form.liveType,
+              leader: manager ? manager.name : form.leader,
+              userName: form.userName,
+              coverImage: form.coverImage,
+              universityName: userStore.username || editingStream.value.universityName,
+              universityId: userStore.universityId || editingStream.value.universityId
             }
           }
           ElMessage.success('直播更新成功')
@@ -1066,21 +1082,25 @@ const submitForm = async () => {
       }
       // 映射到后端数据
       const liveRoomData = {
-        title: newStream.title,
-        coverUrl: newStream.coverImage || '',
-        userId: newStream.universityId || 1001,
-        createBy: newStream.anchor.realName,
-        streamKey: `stream_${newStream.id}`,
-        streamUrl: `rtmp://example.com/live/${newStream.id}`,
-        hlsUrl: `https://example.com/live/${newStream.id}.m3u8`,
-        flvUrl: `https://example.com/live/${newStream.id}.flv`,
-        status: 0, // 0-即将开始, 1-直播中, 2-已结束
+        title: form.title,
+        coverUrl: form.coverImage || '',
+        userId: userStore.userId || 1001,
+        createBy: userStore.username || 'admin',
+        streamKey: `stream_${Date.now()}`,
+        streamUrl: `rtmp://example.com/live/${Date.now()}`,
+        hlsUrl: `https://example.com/live/${Date.now()}.m3u8`,
+        flvUrl: `https://example.com/live/${Date.now()}.flv`,
+        status: 0, // 0-未开播, 1-直播中, 2-直播结束
         viewCount: 0,
         likeCount: 0,
-        startTime: newStream.startTime || null,
+        startTime: form.startTime || null,
         endTime: null, // 暂时为空，直播开始时设置
         universityName: userStore.username || '示例大学',
-        universityId: newStream.universityId || 1001
+        universityId: userStore.universityId || 1001,
+        liveType: form.liveType,
+        leader: manager ? manager.name : '',
+        description: form.description,
+        userName: form.userName
       }
       await createLiveRoom(liveRoomData)
       // 重新获取直播间列表
@@ -1104,7 +1124,9 @@ const resetForm = () => {
     startTime: '',
     duration: 60,
     coverImage: '',
-    type: '',
+    liveType: '',
+    leader: '',
+    userName: '',
     managerId: null,
     anchorRealName: '',
     anchorDepartment: '',
