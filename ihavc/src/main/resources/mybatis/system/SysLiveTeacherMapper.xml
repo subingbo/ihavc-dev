@@ -93,6 +93,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from sys_university_teacher where teacher_id = #{teacherId}
     </delete>
 
+    <delete id="deleteSysLiveTeacherByTeacherId" parameterType="Long">
+        delete from sys_live_teacher where teacher_id = #{teacherId}
+    </delete>
+
     <insert id="batchSysUniversityTeacher">
         insert into sys_university_teacher( teacher_id, college_id, university_id, teacher_name, teacher_position, teacher_field, status, create_time, create_by, update_time, update_by) values
         <foreach item="item" index="index" collection="list" separator=",">

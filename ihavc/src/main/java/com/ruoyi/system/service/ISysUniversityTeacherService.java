@@ -67,4 +67,20 @@ public interface ISysUniversityTeacherService
      * @return 老师信息
      */
     public SysUniversityTeacher insertTeacherWithLives(Map<String, Object> params);
+
+    /**
+     * 修改院校老师并更新直播间关联
+     * 
+     * @param params 包含teacherId、老师信息和liveIds的Map
+     * @return 老师信息
+     */
+    public SysUniversityTeacher updateTeacherWithLives(Map<String, Object> params);
+
+    /**
+     * 删除院校老师及其关联
+     * 
+     * @param teacherIds 老师ID数组
+     * @return 结果
+     */
+    public int deleteTeacherWithLives(Long[] teacherIds);
 }
