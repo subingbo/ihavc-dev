@@ -1,6 +1,7 @@
 package com.ruoyi.system.service;
 
 import java.util.List;
+import java.util.Map;
 import com.ruoyi.system.domain.SysUniversityTeacher;
 
 /**
@@ -58,4 +59,12 @@ public interface ISysUniversityTeacherService
      * @return 结果
      */
     public int deleteSysUniversityTeacherByTeacherId(Long teacherId);
+
+    /**
+     * 新增院校老师并关联直播间
+     * 
+     * @param params 包含老师信息和liveIds的Map
+     * @return 老师信息
+     */
+    public SysUniversityTeacher insertTeacherWithLives(Map<String, Object> params);
 }

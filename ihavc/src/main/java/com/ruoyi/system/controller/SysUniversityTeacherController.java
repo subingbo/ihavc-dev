@@ -1,6 +1,7 @@
 package com.ruoyi.system.controller;
 
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import io.swagger.annotations.Api;
@@ -86,6 +87,18 @@ public class SysUniversityTeacherController extends BaseController
     public AjaxResult add(@RequestBody SysUniversityTeacher sysUniversityTeacher)
     {
         return toAjax(sysUniversityTeacherService.insertSysUniversityTeacher(sysUniversityTeacher));
+    }
+
+    /**
+     * 新增院校老师并关联直播间
+     */
+    @ApiOperation("新增院校老师并关联直播间")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:add')")
+    @Log(title = "院校老师", businessType = BusinessType.INSERT)
+    @PostMapping("/addWithLives")
+    public AjaxResult addWithLives(@RequestBody Map<String, Object> params)
+    {
+        return success(sysUniversityTeacherService.insertTeacherWithLives(params));
     }
 
     /**

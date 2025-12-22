@@ -1,6 +1,7 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.List;
+import java.util.Map;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -57,26 +58,10 @@ public class SysUniversityTeacherServiceImpl implements ISysUniversityTeacherSer
      * @return 结果
      */
     @Override
-    @Transactional
     public int insertSysUniversityTeacher(SysUniversityTeacher sysUniversityTeacher)
     {
         sysUniversityTeacher.setCreateTime(DateUtils.getNowDate());
-        int rows = sysUniversityTeacherMapper.insertSysUniversityTeacher(sysUniversityTeacher);
-        
-        // 如果传入了直播间ID列表，自动建立关联
-        if (rows > 0 && sysUniversityTeacher.getLiveIds() != null && !sysUniversityTeacher.getLiveIds().isEmpty())
-        {
-            for (Long liveId : sysUniversityTeacher.getLiveIds())
-            {
-                SysLiveTeacher liveTeacher = new SysLiveTeacher();
-                liveTeacher.setLiveId(liveId);
-                liveTeacher.setTeacherId(sysUniversityTeacher.getTeacherId());
-                liveTeacher.setCreateTime(DateUtils.getNowDate());
-                sysLiveTeacherMapper.insertSysLiveTeacher(liveTeacher);
-            }
-        }
-        
-        return rows;
+        return sysUniversityTeacherMapper.insertSysUniversityTeacher(sysUniversityTeacher);
     }
 
     /**
@@ -114,5 +99,43 @@ public class SysUniversityTeacherServiceImpl implements ISysUniversityTeacherSer
     public int deleteSysUniversityTeacherByTeacherId(Long teacherId)
     {
         return sysUniversityTeacherMapper.deleteSysUniversityTeacherByTeacherId(teacherId);
+    }
+
+    /**
+     * 新增院校老师并关联直播间
+     */
+    @Override
+    @Transactional
+    public SysUniversityTeacher insertTeacherWithLives(Map<String, Object> params)
+    {
+        // 构建老师对象
+        SysUniversityTeacher teacher = new SysUniversityTeacher();
+        teacher.setCollegeId(params.get("collegeId") != null ? Long.valueOf(params.get("collegeId").toString()) : null);
+        teacher.setUniversityId(params.get("universityId") != null ? Long.valueOf(params.get("universityId").toString()) : null);
+        teacher.setTeacherName((String) params.get("teacherName"));
+        teacher.setTeacherPosition((String) params.get("teacherPosition"));
+        teacher.setTeacherField((String) params.get("teacherField"));
+        teacher.setStatus((String) params.get("status"));
+        teacher.setCreateTime(DateUtils.getNowDate());
+
+        // 插入老师
+        sysUniversityTeacherMapper.insertSysUniversityTeacher(teacher);
+
+        // 如果有liveIds，建立关联
+        @SuppressWarnings("unchecked")
+        List<Integer> liveIds = (List<Integer>) params.get("liveIds");
+        if (liveIds != null && !liveIds.isEmpty())
+        {
+            for (Integer liveId : liveIds)
+            {
+                SysLiveTeacher liveTeacher = new SysLiveTeacher();
+                liveTeacher.setLiveId(Long.valueOf(liveId));
+                liveTeacher.setTeacherId(teacher.getTeacherId());
+                liveTeacher.setCreateTime(DateUtils.getNowDate());
+                sysLiveTeacherMapper.insertSysLiveTeacher(liveTeacher);
+            }
+        }
+
+        return teacher;
     }
 }
