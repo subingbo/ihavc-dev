@@ -55,6 +55,30 @@ public class SysTeacherQueue extends BaseEntity
     @Excel(name = "结束咨询时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date endTime;
 
+    /** WebRTC房间ID */
+    @Excel(name = "WebRTC房间ID")
+    private String roomId;
+
+    /** 老师推流密钥 */
+    @Excel(name = "老师推流密钥")
+    private String teacherStreamKey;
+
+    /** 学生推流密钥 */
+    @Excel(name = "学生推流密钥")
+    private String studentStreamKey;
+
+    /** RTMP推流地址 */
+    @Excel(name = "RTMP推流地址")
+    private String rtmpUrl;
+
+    /** HLS播放地址 */
+    @Excel(name = "HLS播放地址")
+    private String hlsUrl;
+
+    /** FLV播放地址 */
+    @Excel(name = "FLV播放地址")
+    private String flvUrl;
+
     public void setId(Long id) 
     {
         this.id = id;
@@ -145,6 +169,66 @@ public class SysTeacherQueue extends BaseEntity
         return endTime;
     }
 
+    public void setRoomId(String roomId)
+    {
+        this.roomId = roomId;
+    }
+
+    public String getRoomId()
+    {
+        return roomId;
+    }
+
+    public void setTeacherStreamKey(String teacherStreamKey)
+    {
+        this.teacherStreamKey = teacherStreamKey;
+    }
+
+    public String getTeacherStreamKey()
+    {
+        return teacherStreamKey;
+    }
+
+    public void setStudentStreamKey(String studentStreamKey)
+    {
+        this.studentStreamKey = studentStreamKey;
+    }
+
+    public String getStudentStreamKey()
+    {
+        return studentStreamKey;
+    }
+
+    public void setRtmpUrl(String rtmpUrl)
+    {
+        this.rtmpUrl = rtmpUrl;
+    }
+
+    public String getRtmpUrl()
+    {
+        return rtmpUrl;
+    }
+
+    public void setHlsUrl(String hlsUrl)
+    {
+        this.hlsUrl = hlsUrl;
+    }
+
+    public String getHlsUrl()
+    {
+        return hlsUrl;
+    }
+
+    public void setFlvUrl(String flvUrl)
+    {
+        this.flvUrl = flvUrl;
+    }
+
+    public String getFlvUrl()
+    {
+        return flvUrl;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -157,6 +241,12 @@ public class SysTeacherQueue extends BaseEntity
             .append("joinTime", getJoinTime())
             .append("startTime", getStartTime())
             .append("endTime", getEndTime())
+            .append("roomId", getRoomId())
+            .append("teacherStreamKey", getTeacherStreamKey())
+            .append("studentStreamKey", getStudentStreamKey())
+            .append("rtmpUrl", getRtmpUrl())
+            .append("hlsUrl", getHlsUrl())
+            .append("flvUrl", getFlvUrl())
             .append("createTime", getCreateTime())
             .append("updateTime", getUpdateTime())
             .append("createBy", getCreateBy())

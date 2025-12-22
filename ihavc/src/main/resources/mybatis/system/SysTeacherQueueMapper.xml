@@ -14,6 +14,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="joinTime"    column="join_time"    />
         <result property="startTime"    column="start_time"    />
         <result property="endTime"    column="end_time"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="teacherStreamKey"    column="teacher_stream_key"    />
+        <result property="studentStreamKey"    column="student_stream_key"    />
+        <result property="rtmpUrl"    column="rtmp_url"    />
+        <result property="hlsUrl"    column="hls_url"    />
+        <result property="flvUrl"    column="flv_url"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateTime"    column="update_time"    />
         <result property="createBy"    column="create_by"    />
@@ -21,7 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSysTeacherQueueVo">
-        select id, live_id, teacher_id, student_user_id, queue_position, status, join_time, start_time, end_time, create_time, update_time, create_by, update_by from sys_teacher_queue
+        select id, live_id, teacher_id, student_user_id, queue_position, status, join_time, start_time, end_time, room_id, teacher_stream_key, student_stream_key, rtmp_url, hls_url, flv_url, create_time, update_time, create_by, update_by from sys_teacher_queue
     </sql>
 
     <select id="selectSysTeacherQueueList" parameterType="SysTeacherQueue" resultMap="SysTeacherQueueResult">
@@ -59,6 +65,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="joinTime != null">join_time,</if>
             <if test="startTime != null">start_time,</if>
             <if test="endTime != null">end_time,</if>
+            <if test="roomId != null and roomId != ''">room_id,</if>
+            <if test="teacherStreamKey != null and teacherStreamKey != ''">teacher_stream_key,</if>
+            <if test="studentStreamKey != null and studentStreamKey != ''">student_stream_key,</if>
+            <if test="rtmpUrl != null and rtmpUrl != ''">rtmp_url,</if>
+            <if test="hlsUrl != null and hlsUrl != ''">hls_url,</if>
+            <if test="flvUrl != null and flvUrl != ''">flv_url,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateTime != null">update_time,</if>
             <if test="createBy != null">create_by,</if>
@@ -73,6 +85,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="joinTime != null">#{joinTime},</if>
             <if test="startTime != null">#{startTime},</if>
             <if test="endTime != null">#{endTime},</if>
+            <if test="roomId != null and roomId != ''">#{roomId},</if>
+            <if test="teacherStreamKey != null and teacherStreamKey != ''">#{teacherStreamKey},</if>
+            <if test="studentStreamKey != null and studentStreamKey != ''">#{studentStreamKey},</if>
+            <if test="rtmpUrl != null and rtmpUrl != ''">#{rtmpUrl},</if>
+            <if test="hlsUrl != null and hlsUrl != ''">#{hlsUrl},</if>
+            <if test="flvUrl != null and flvUrl != ''">#{flvUrl},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateTime != null">#{updateTime},</if>
             <if test="createBy != null">#{createBy},</if>
@@ -91,6 +109,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="joinTime != null">join_time = #{joinTime},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
             <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="roomId != null and roomId != ''">room_id = #{roomId},</if>
+            <if test="teacherStreamKey != null and teacherStreamKey != ''">teacher_stream_key = #{teacherStreamKey},</if>
+            <if test="studentStreamKey != null and studentStreamKey != ''">student_stream_key = #{studentStreamKey},</if>
+            <if test="rtmpUrl != null and rtmpUrl != ''">rtmp_url = #{rtmpUrl},</if>
+            <if test="hlsUrl != null and hlsUrl != ''">hls_url = #{hlsUrl},</if>
+            <if test="flvUrl != null and flvUrl != ''">flv_url = #{flvUrl},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
             <if test="createBy != null">create_by = #{createBy},</if>

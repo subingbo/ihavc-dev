@@ -94,4 +94,21 @@ public interface ISysTeacherQueueService
      * @return 排队人数
      */
     public int getQueueCount(Long liveId, Long teacherId);
+
+    /**
+     * 开始咨询(老师调用)
+     * 创建WebRTC房间和推流地址
+     * 
+     * @param queueId 排队记录ID
+     * @return 咨询信息(包含WebRTC房间ID和播放地址)
+     */
+    public SysTeacherQueue startConsulting(Long queueId);
+
+    /**
+     * 结束咨询
+     * 
+     * @param queueId 排队记录ID
+     * @return 结果
+     */
+    public int endConsulting(Long queueId);
 }

@@ -1,14 +1,17 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.List;
+import java.util.UUID;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.system.mapper.SysTeacherQueueMapper;
 import com.ruoyi.system.domain.SysTeacherQueue;
 import com.ruoyi.system.service.ISysTeacherQueueService;
+import org.springframework.util.DigestUtils;
 
 /**
  * 学生咨询老师排队Service业务层处理
@@ -21,6 +24,12 @@ public class SysTeacherQueueServiceImpl implements ISysTeacherQueueService
 {
     @Autowired
     private SysTeacherQueueMapper sysTeacherQueueMapper;
+
+    @Value("${nginx.rtmp.url:rtmp://192.168.43.102:8002/live}")
+    private String nginxRtmpUrl;
+
+    @Value("${nginx.http.url:http://192.168.43.102:8080/live}")
+    private String nginxHttpUrl;
 
     /**
      * 查询学生咨询老师排队
@@ -191,5 +200,77 @@ public class SysTeacherQueueServiceImpl implements ISysTeacherQueueService
     {
         Integer count = sysTeacherQueueMapper.getQueueCount(liveId, teacherId);
         return count != null ? count : 0;
+    }
+
+    /**
+     * 开始咨询(老师调用)
+     * 创建WebRTC房间和推流地址
+     */
+    @Override
+    @Transactional
+    public SysTeacherQueue startConsulting(Long queueId)
+    {
+        SysTeacherQueue queue = sysTeacherQueueMapper.selectSysTeacherQueueById(queueId);
+        if (queue == null || !"waiting".equals(queue.getStatus()))
+        {
+            return null;
+        }
+
+        // 生成WebRTC房间ID
+        String roomId = "room_" + UUID.randomUUID().toString().replace("-", "");
+        
+        // 生成老师和学生的推流密钥
+        String teacherStreamKey = generateStreamKey(queue.getTeacherId(), "teacher");
+        String studentStreamKey = generateStreamKey(queue.getStudentUserId(), "student");
+
+        // 构建推流和播放地址
+        String rtmpUrl = nginxRtmpUrl;
+        String hlsUrl = nginxHttpUrl + "/" + teacherStreamKey + ".m3u8";
+        String flvUrl = nginxHttpUrl + "/" + teacherStreamKey + ".flv";
+
+        // 更新排队记录
+        queue.setStatus("consulting");
+        queue.setStartTime(DateUtils.getNowDate());
+        queue.setRoomId(roomId);
+        queue.setTeacherStreamKey(teacherStreamKey);
+        queue.setStudentStreamKey(studentStreamKey);
+        queue.setRtmpUrl(rtmpUrl);
+        queue.setHlsUrl(hlsUrl);
+        queue.setFlvUrl(flvUrl);
+        queue.setUpdateTime(DateUtils.getNowDate());
+        queue.setUpdateBy(SecurityUtils.getUsername());
+
+        sysTeacherQueueMapper.updateSysTeacherQueue(queue);
+        return queue;
+    }
+
+    /**
+     * 结束咨询
+     */
+    @Override
+    @Transactional
+    public int endConsulting(Long queueId)
+    {
+        SysTeacherQueue queue = sysTeacherQueueMapper.selectSysTeacherQueueById(queueId);
+        if (queue == null)
+        {
+            return 0;
+        }
+
+        queue.setStatus("completed");
+        queue.setEndTime(DateUtils.getNowDate());
+        queue.setUpdateTime(DateUtils.getNowDate());
+        queue.setUpdateBy(SecurityUtils.getUsername());
+
+        return sysTeacherQueueMapper.updateSysTeacherQueue(queue);
+    }
+
+    /**
+     * 生成推流密钥
+     */
+    private String generateStreamKey(Long userId, String role)
+    {
+        String baseKey = userId + "_" + role + "_" + System.currentTimeMillis();
+        return DigestUtils.md5DigestAsHex(baseKey.getBytes());
     }
 }

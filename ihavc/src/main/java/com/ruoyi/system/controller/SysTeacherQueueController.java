@@ -87,6 +87,35 @@ public class SysTeacherQueueController extends BaseController
     }
 
     /**
+     * 老师开始咨询
+     */
+    @ApiOperation("老师开始咨询")
+    @PreAuthorize("@ss.hasPermi('system:queue:start')")
+    @Log(title = "开始咨询", businessType = BusinessType.UPDATE)
+    @PostMapping("/start/{queueId}")
+    public AjaxResult startConsulting(@PathVariable Long queueId)
+    {
+        SysTeacherQueue queue = sysTeacherQueueService.startConsulting(queueId);
+        if (queue == null)
+        {
+            return error("开始咨询失败，请检查排队状态");
+        }
+        return success(queue);
+    }
+
+    /**
+     * 结束咨询
+     */
+    @ApiOperation("结束咨询")
+    @PreAuthorize("@ss.hasPermi('system:queue:end')")
+    @Log(title = "结束咨询", businessType = BusinessType.UPDATE)
+    @PostMapping("/end/{queueId}")
+    public AjaxResult endConsulting(@PathVariable Long queueId)
+    {
+        return toAjax(sysTeacherQueueService.endConsulting(queueId));
+    }
+
+    /**
      * 查询学生咨询老师排队列表
      */
     @ApiOperation("查询学生咨询老师排队列表")
