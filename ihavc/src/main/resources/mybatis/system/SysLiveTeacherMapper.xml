@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysLiveTeacherMapper">
+    
+    <resultMap type="SysLiveTeacher" id="SysLiveTeacherResult">
+        <result property="liveId"    column="live_id"    />
+        <result property="teacherId"    column="teacher_id"    />
+    </resultMap>
+
+    <resultMap id="SysLiveTeacherSysUniversityTeacherResult" type="SysLiveTeacher" extends="SysLiveTeacherResult">
+        <collection property="sysUniversityTeacherList" ofType="SysUniversityTeacher" column="live_id" select="selectSysUniversityTeacherList" />
+    </resultMap>
+
+    <resultMap type="SysUniversityTeacher" id="SysUniversityTeacherResult">
+        <result property="teacherId"    column="teacher_id"    />
+        <result property="collegeId"    column="college_id"    />
+        <result property="universityId"    column="university_id"    />
+        <result property="teacherName"    column="teacher_name"    />
+        <result property="teacherPosition"    column="teacher_position"    />
+        <result property="teacherField"    column="teacher_field"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+    </resultMap>
+
+    <sql id="selectSysLiveTeacherVo">
+        select live_id, teacher_id from sys_live_teacher
+    </sql>
+
+    <select id="selectSysLiveTeacherList" parameterType="SysLiveTeacher" resultMap="SysLiveTeacherResult">
+        <include refid="selectSysLiveTeacherVo"/>
+        <where>  
+            <if test="liveId != null "> and live_id = #{liveId}</if>
+            <if test="teacherId != null "> and teacher_id = #{teacherId}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysLiveTeacherByLiveId" parameterType="Long" resultMap="SysLiveTeacherSysUniversityTeacherResult">
+        select live_id, teacher_id
+        from sys_live_teacher
+        where live_id = #{liveId}
+    </select>
+
+    <select id="selectSysUniversityTeacherList" resultMap="SysUniversityTeacherResult">
+        select teacher_id, college_id, university_id, teacher_name, teacher_position, teacher_field, status, create_time, create_by, update_time, update_by
+        from sys_university_teacher
+        where teacher_id = #{teacher_id}
+    </select>
+
+    <insert id="insertSysLiveTeacher" parameterType="SysLiveTeacher">
+        insert into sys_live_teacher
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="liveId != null">live_id,</if>
+            <if test="teacherId != null">teacher_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="liveId != null">#{liveId},</if>
+            <if test="teacherId != null">#{teacherId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysLiveTeacher" parameterType="SysLiveTeacher">
+        update sys_live_teacher
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="teacherId != null">teacher_id = #{teacherId},</if>
+        </trim>
+        where live_id = #{liveId}
+    </update>
+
+    <delete id="deleteSysLiveTeacherByLiveId" parameterType="Long">
+        delete from sys_live_teacher where live_id = #{liveId}
+    </delete>
+
+    <delete id="deleteSysLiveTeacherByLiveIds" parameterType="String">
+        delete from sys_live_teacher where live_id in 
+        <foreach item="liveId" collection="array" open="(" separator="," close=")">
+            #{liveId}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteSysUniversityTeacherByTeacherIds" parameterType="String">
+        delete from sys_university_teacher where teacher_id in 
+        <foreach item="teacherId" collection="array" open="(" separator="," close=")">
+            #{teacherId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteSysUniversityTeacherByTeacherId" parameterType="Long">
+        delete from sys_university_teacher where teacher_id = #{teacherId}
+    </delete>
+
+    <insert id="batchSysUniversityTeacher">
+        insert into sys_university_teacher( teacher_id, college_id, university_id, teacher_name, teacher_position, teacher_field, status, create_time, create_by, update_time, update_by) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.teacherId}, #{item.collegeId}, #{item.universityId}, #{item.teacherName}, #{item.teacherPosition}, #{item.teacherField}, #{item.status}, #{item.createTime}, #{item.createBy}, #{item.updateTime}, #{item.updateBy})
+        </foreach>
+    </insert>
+</mapper>
