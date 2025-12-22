@@ -9,6 +9,15 @@ export function addTeacher(data) {
   })
 }
 
+// 新增院校老师并关联直播间
+export function addTeacherWithLives(data) {
+  return request({
+    url: '/system/teacher/addWithLives',
+    method: 'post',
+    data: data
+  })
+}
+
 // 查询院校老师列表
 export function listTeacher(query) {
   return request({
