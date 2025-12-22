@@ -32,7 +32,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  */
 @Api(tags = "宣讲会直播间和院校老师的关联表管理")
 @RestController
-@RequestMapping("/system/teacher")
+@RequestMapping("/system/liveteacher")
 public class SysLiveTeacherController extends BaseController
 {
     @Autowired

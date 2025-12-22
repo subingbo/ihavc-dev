@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysTeacherQueueMapper">
+    
+    <resultMap type="SysTeacherQueue" id="SysTeacherQueueResult">
+        <result property="id"    column="id"    />
+        <result property="liveId"    column="live_id"    />
+        <result property="teacherId"    column="teacher_id"    />
+        <result property="studentUserId"    column="student_user_id"    />
+        <result property="queuePosition"    column="queue_position"    />
+        <result property="status"    column="status"    />
+        <result property="joinTime"    column="join_time"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+    </resultMap>
+
+    <sql id="selectSysTeacherQueueVo">
+        select id, live_id, teacher_id, student_user_id, queue_position, status, join_time, start_time, end_time, create_time, update_time, create_by, update_by from sys_teacher_queue
+    </sql>
+
+    <select id="selectSysTeacherQueueList" parameterType="SysTeacherQueue" resultMap="SysTeacherQueueResult">
+        <include refid="selectSysTeacherQueueVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="liveId != null "> and live_id = #{liveId}</if>
+            <if test="teacherId != null "> and teacher_id = #{teacherId}</if>
+            <if test="studentUserId != null "> and student_user_id = #{studentUserId}</if>
+            <if test="queuePosition != null "> and queue_position = #{queuePosition}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="joinTime != null "> and join_time = #{joinTime}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="createTime != null "> and create_time = #{createTime}</if>
+            <if test="updateTime != null "> and update_time = #{updateTime}</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
+            <if test="updateBy != null  and updateBy != ''"> and update_by = #{updateBy}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysTeacherQueueById" parameterType="Long" resultMap="SysTeacherQueueResult">
+        <include refid="selectSysTeacherQueueVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSysTeacherQueue" parameterType="SysTeacherQueue" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_teacher_queue
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="liveId != null">live_id,</if>
+            <if test="teacherId != null">teacher_id,</if>
+            <if test="studentUserId != null">student_user_id,</if>
+            <if test="queuePosition != null">queue_position,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="joinTime != null">join_time,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="liveId != null">#{liveId},</if>
+            <if test="teacherId != null">#{teacherId},</if>
+            <if test="studentUserId != null">#{studentUserId},</if>
+            <if test="queuePosition != null">#{queuePosition},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="joinTime != null">#{joinTime},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysTeacherQueue" parameterType="SysTeacherQueue">
+        update sys_teacher_queue
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="liveId != null">live_id = #{liveId},</if>
+            <if test="teacherId != null">teacher_id = #{teacherId},</if>
+            <if test="studentUserId != null">student_user_id = #{studentUserId},</if>
+            <if test="queuePosition != null">queue_position = #{queuePosition},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="joinTime != null">join_time = #{joinTime},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysTeacherQueueById" parameterType="Long">
+        delete from sys_teacher_queue where id = #{id}
+    </delete>
+
+    <delete id="deleteSysTeacherQueueByIds" parameterType="String">
+        delete from sys_teacher_queue where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectQueueByStudent" resultMap="SysTeacherQueueResult">
+        <include refid="selectSysTeacherQueueVo"/>
+        where live_id = #{liveId} 
+          and teacher_id = #{teacherId} 
+          and student_user_id = #{studentUserId}
+          and status = 'waiting'
+        limit 1
+    </select>
+
+    <select id="getQueueCount" resultType="int">
+        select count(*) from sys_teacher_queue
+        where live_id = #{liveId} 
+          and teacher_id = #{teacherId} 
+          and status = 'waiting'
+    </select>
+
+    <select id="selectTeacherQueueList" resultMap="SysTeacherQueueResult">
+        <include refid="selectSysTeacherQueueVo"/>
+        where live_id = #{liveId} 
+          and teacher_id = #{teacherId} 
+          and status = 'waiting'
+        order by queue_position asc
+    </select>
+</mapper>
