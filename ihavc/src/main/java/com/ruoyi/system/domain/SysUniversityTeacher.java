@@ -1,5 +1,6 @@
 package com.ruoyi.system.domain;
 
+import java.util.List;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -41,6 +42,9 @@ public class SysUniversityTeacher extends BaseEntity
     /** 老师状态（已离线，在线，忙碌） */
     @Excel(name = "老师状态", readConverterExp = "已=离线，在线，忙碌")
     private String status;
+
+    /** 直播间ID列表（用于批量关联，非数据库字段） */
+    private List<Long> liveIds;
 
     public void setTeacherId(Long teacherId) 
     {
@@ -110,6 +114,16 @@ public class SysUniversityTeacher extends BaseEntity
     public String getStatus() 
     {
         return status;
+    }
+
+    public void setLiveIds(List<Long> liveIds)
+    {
+        this.liveIds = liveIds;
+    }
+
+    public List<Long> getLiveIds()
+    {
+        return liveIds;
     }
 
     @Override
