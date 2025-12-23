@@ -5,6 +5,7 @@ export function register(data) {
   return request({
     url: '/register',
     method: 'post',
+    headers: { isToken: false },
     data: data
   })
 }
@@ -13,7 +14,8 @@ export function register(data) {
 export function checkRegisterEnabled() {
   return request({
     url: '/system/config/configKey/sys.account.registerUser',
-    method: 'get'
+    method: 'get',
+    headers: { isToken: false }
   })
 }
 
