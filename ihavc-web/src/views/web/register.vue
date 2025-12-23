@@ -15,17 +15,6 @@
             class="register-form"
             @submit.prevent="handleSubmit"
         >
-          <!-- 用户名 -->
-          <div class="form-item">
-            <el-input
-                v-model="registerForm.username"
-                placeholder="请输入邮箱或手机号作为账号名"
-                prefix-icon="User"
-                clearable
-                @keyup.enter="handleSubmit"
-            />
-          </div>
-
           <!-- 身份选择 - 下拉选择框 -->
           <div class="form-item">
             <el-select
@@ -76,6 +65,17 @@
                 </div>
               </el-option>
             </el-select>
+          </div>
+
+          <!-- 用户名 -->
+          <div class="form-item">
+            <el-input
+                v-model="registerForm.username"
+                placeholder="请输入邮箱或手机号作为账号名"
+                prefix-icon="User"
+                clearable
+                @keyup.enter="handleSubmit"
+            />
           </div>
 
           <!-- 根据身份显示额外字段 -->
