@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.LiveRoom;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 直播间信息Service接口
@@ -58,4 +59,30 @@ public interface ILiveRoomService
      * @return 结果
      */
     public int deleteLiveRoomById(Long id);
+
+    /**
+     * 上传/更新直播间封面
+     *
+     * @param id 直播间ID
+     * @param file 封面文件
+     * @return 封面URL
+     * @throws Exception
+     */
+    public String uploadAndUpdateCover(Long id, MultipartFile file) throws Exception;
+
+    /**
+     * 上传直播间封面
+     *
+     * @param file 封面文件
+     * @return 文件路径
+     * @throws Exception
+     */
+    public String uploadCover(MultipartFile file) throws Exception;
+
+    /**
+     * 删除直播间封面文件
+     *
+     * @param coverUrl 封面文件路径
+     */
+    public void deleteCover(String coverUrl);
 }

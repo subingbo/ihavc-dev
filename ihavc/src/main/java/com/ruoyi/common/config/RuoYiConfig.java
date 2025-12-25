@@ -127,4 +127,12 @@ public class RuoYiConfig
     {
         return getProfile() + "/certification";
     }
+
+    /**
+     * 获取直播间封面上传路径
+     */
+    public static String getLiveRoomCoverPath()
+    {
+        return getProfile() + "/LiveRoomCover";
+    }
 }

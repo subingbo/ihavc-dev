@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -98,6 +100,28 @@ public class LiveRoomController extends BaseController
     public AjaxResult edit(@RequestBody LiveRoom liveRoom)
     {
         return toAjax(liveRoomService.updateLiveRoom(liveRoom));
+    }
+
+    /**
+     * 上传/更新直播间封面
+     */
+    @ApiOperation("上传/更新直播间封面")
+    @PreAuthorize("@ss.hasPermi('system:room:edit')")
+    @Log(title = "直播间封面", businessType = BusinessType.UPDATE)
+    @PostMapping("/uploadCover/{id}")
+    public AjaxResult uploadCover(@PathVariable Long id, @RequestParam("file") MultipartFile file)
+    {
+        try
+        {
+            String coverUrl = liveRoomService.uploadAndUpdateCover(id, file);
+            AjaxResult ajax = AjaxResult.success("封面上传成功");
+            ajax.put("coverUrl", coverUrl);
+            return ajax;
+        }
+        catch (Exception e)
+        {
+            return error("封面上传失败: " + e.getMessage());
+        }
     }
 
     /**
