@@ -11,7 +11,7 @@ const useUserStore = defineStore(
     persist: {
       key: 'user-state',
       storage: localStorage,
-      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId']
+      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId', 'authStatus']
       // 不持久化token，因为token存储在cookie中
     },
     state: () => ({
@@ -27,7 +27,9 @@ const useUserStore = defineStore(
       // 登录用户名（登录时用户填写的）
       username: '',
       // 高校用户ID（仅高校用户有）
-      universityId: null
+      universityId: null,
+      // 高校认证状态（仅高校用户有）
+      authStatus: 'unverified' // unverified, verified
     }),
     actions: {
       // 登录
@@ -105,6 +107,16 @@ const useUserStore = defineStore(
       setUniversityId(universityId) {
         this.universityId = universityId
       },
+
+      // 设置高校认证状态
+      setAuthStatus(status) {
+        this.authStatus = status
+      },
+
+      // 获取高校认证状态
+      getAuthStatus() {
+        return this.authStatus || 'unverified'
+      },
       // 获取用户信息
       getInfo() {
         return new Promise((resolve, reject) => {
@@ -165,6 +177,7 @@ const useUserStore = defineStore(
             this.identity = ''
             this.username = ''
             this.universityId = null
+            this.authStatus = 'unverified'
             removeToken()
             resolve()
           }).catch(error => {

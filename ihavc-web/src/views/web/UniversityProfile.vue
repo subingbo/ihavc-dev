@@ -864,8 +864,12 @@ const route = useRoute()
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
-// 认证状态 - 默认为未认证
-const authStatus = ref('unverified')
+// 认证状态 - 从 store 中获取，默认为未认证
+// 使用 store 的认证状态，已经持久化到 localStorage
+const authStatus = computed({
+  get: () => userStore.authStatus || 'unverified',
+  set: (value) => userStore.setAuthStatus(value)
+})
 
 // 备份高校信息，用于取消编辑时恢复
 const universityInfoBackup = ref({})
