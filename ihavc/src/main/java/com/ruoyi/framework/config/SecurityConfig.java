@@ -118,7 +118,7 @@ public class SecurityConfig
                         .antMatchers("/api/live/**").permitAll()
                         .antMatchers("/system/lecture/list").permitAll()
                         .antMatchers(HttpMethod.GET, "/system/lecture/{id:[0-9]+}").permitAll()
-//                        .antMatchers("/register").permitAll()
+                        .antMatchers("/system/lecture/list").permitAll()
                         // 除上面外的所有请求全部需要鉴权认证
                     .anyRequest().authenticated();
             })
