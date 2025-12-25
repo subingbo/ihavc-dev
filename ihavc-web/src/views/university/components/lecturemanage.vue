@@ -501,7 +501,7 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listLectureLives } from '@/api/system/lectureLive'
-import { addTeacher } from '@/api/system/teacher'
+import { addTeacher, addTeacherWithLives, deleteTeacherWithLives } from '@/api/system/teacher'
 
 // 组件名称
 defineOptions({
@@ -1180,18 +1180,19 @@ const saveLecturer = async () => {
 
     if (!isDuplicate) {
       try {
-        // 调用后端API创建教师记录
+        // 调用后端API创建教师记录并关联直播间
         const teacherData = {
           teacherName: lecturer.name,
           teacherPosition: lecturer.department, // 使用department作为职位
           teacherField: lecturer.department, // 使用department作为领域
           status: '在线', // 默认状态为在线
           universityId: userStore.universityId || 0, // 使用当前用户的universityId
-          collegeId: 0 // 如果没有学院信息，默认为0
+          collegeId: currentLecture.value.id, // 使用当前咨询会的ID作为collegeId
+          liveIds: [currentLecture.value.id] // 关联到当前咨询会直播间
         }
 
-        // 调用API创建教师
-        const response = await addTeacher(teacherData)
+        // 调用新API创建教师并关联直播间
+        const response = await addTeacherWithLives(teacherData)
 
         if (response.code === 200) {
           // API调用成功，添加到本地列表
@@ -1245,13 +1246,26 @@ const showDeleteConfirmDialog = ref(false)
 const deleteConfirmData = ref({})
 
 // 确认删除
-const confirmDelete = () => {
+const confirmDelete = async () => {
   const { lecture, lecturer } = deleteConfirmData.value
 
-  const index = lecture.lecturers.findIndex(l => l.id === lecturer.id)
-  if (index > -1) {
-    lecture.lecturers.splice(index, 1)
-    ElMessage.success('负责人已移除')
+  try {
+    // 调用后端API删除教师及其关联
+    const response = await deleteTeacherWithLives([lecturer.id])
+
+    if (response.code === 200) {
+      // API调用成功，从本地列表中移除
+      const index = lecture.lecturers.findIndex(l => l.id === lecturer.id)
+      if (index > -1) {
+        lecture.lecturers.splice(index, 1)
+        ElMessage.success('负责人已移除')
+      }
+    } else {
+      ElMessage.error(`删除失败: ${response.msg || '未知错误'}`)
+    }
+  } catch (error) {
+    console.error('删除负责人API调用失败:', error)
+    ElMessage.error('网络异常，删除失败')
   }
 
   showDeleteConfirmDialog.value = false

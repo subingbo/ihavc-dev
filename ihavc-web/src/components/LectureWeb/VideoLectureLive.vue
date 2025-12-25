@@ -1352,71 +1352,6 @@ const stopVoiceProgress = () => {
   }
 }
 
-// 初始化在线老师列表数据
-const initializeTeacherData = () => {
-  // 初始化老师列表
-  onlineTeachers.value = [
-    {
-      id: 1,
-      name: lectureData.value.speaker || '张教授',
-      title: '招生办主任',
-      status: 'online',
-      avatar: lectureData.value.universityLogo || 'https://via.placeholder.com/40x40/FF7800/FFFFFF?text=张',
-      department: '招生办公室',
-      specialties: ['招生政策', '专业咨询', '就业指导']
-    },
-    {
-      id: 2,
-      name: '李老师',
-      title: '副教授',
-      status: 'online',
-      avatar: 'https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=李',
-      department: '计算机科学系',
-      specialties: ['计算机科学', '人工智能', '软件开发']
-    },
-    {
-      id: 3,
-      name: '王教授',
-      title: '教授',
-      status: 'busy',
-      avatar: 'https://via.placeholder.com/40x40/2196F3/FFFFFF?text=王',
-      department: '经济管理学院',
-      specialties: ['经济学', '管理学', '金融']
-    },
-    {
-      id: 4,
-      name: '陈老师',
-      title: '讲师',
-      status: 'offline',
-      avatar: 'https://via.placeholder.com/40x40/FF9800/FFFFFF?text=陈',
-      department: '外国语学院',
-      specialties: ['英语', '翻译', '跨文化交际']
-    },
-    {
-      id: 5,
-      name: '刘教授',
-      title: '教授',
-      status: 'online',
-      avatar: 'https://via.placeholder.com/40x40/9C27B0/FFFFFF?text=刘',
-      department: '工程学院',
-      specialties: ['机械工程', '电子工程', '自动化']
-    }
-  ]
-
-  // 为每个老师初始化排队队列
-  onlineTeachers.value.forEach(teacher => {
-    const queueSize = Math.floor(Math.random() * 100) + 50
-    teacherQueues.value[teacher.id] = Array.from({ length: queueSize }, (_, i) => `user_${i}`)
-  })
-
-  // 默认选择第一个在线老师作为主讲老师
-  const firstOnlineTeacher = onlineTeachers.value.find(teacher => teacher.status === 'online')
-  if (firstOnlineTeacher) {
-    selectedTeacher.value = firstOnlineTeacher
-    // 为默认选择的老师初始化聊天室
-    initializeTeacherChatRoom(firstOnlineTeacher)
-  }
-}
 
 // 老师列表相关方法
 const selectTeacher = (teacher) => {
@@ -1763,9 +1698,6 @@ onMounted(() => {
 
   // 初始化数据
   initializeData()
-
-  // 初始化老师列表数据
-  initializeTeacherData()
 
   // 启动排队人数模拟
   startQueueSimulation()

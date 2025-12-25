@@ -1024,7 +1024,7 @@ onMounted(() => {
   border-radius: 12px;
   padding: 48px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  max-width: 500px;
+  max-width: 600px;
   width: 100%;
   display: flex;
   justify-content: center;

@@ -47,20 +47,35 @@ export function setupRouterGuards(routerInstance) {
         // 已登录用户访问登录页，重定向到首页
         next({ path: '/' })
       } else {
-        // 确保用户信息已加载
-        if (!userStore.name) {
-          try {
-            await userStore.getInfo()
-          } catch (error) {
-            // 获取用户信息失败，可能是token过期
-            ElMessage.error('登录状态已过期，请重新登录')
-            await userStore.logOut()
-            next(`/login?redirect=${to.path}`)
-            return
+        // 检查是否在白名单中
+        const isInWhitelist = whiteList.some(path => {
+          if (path.includes(':')) {
+            // 处理带参数的路由模式
+            const pathRegex = new RegExp(path.replace(/:[^/]+/g, '[^/]+'))
+            return pathRegex.test(to.path)
           }
-        }
+          return to.path === path || to.path.startsWith(path + '/')
+        })
 
-        next()
+        if (isInWhitelist) {
+          // 白名单路由直接放行，不验证token
+          next()
+        } else {
+          // 确保用户信息已加载
+          if (!userStore.name) {
+            try {
+              await userStore.getInfo()
+            } catch (error) {
+              // 获取用户信息失败，可能是token过期
+              ElMessage.error('登录状态已过期，请重新登录')
+              await userStore.logOut()
+              next(`/login?redirect=${to.path}`)
+              return
+            }
+          }
+
+          next()
+        }
       }
     } else {
       // 没有token

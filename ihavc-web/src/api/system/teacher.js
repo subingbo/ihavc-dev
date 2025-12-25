@@ -9,6 +9,25 @@ export function addTeacher(data) {
   })
 }
 
+// 新增院校老师并关联直播间
+export function addTeacherWithLives(data) {
+  return request({
+    url: '/system/teacher/addWithLives',
+    method: 'post',
+    data: data
+  })
+}
+
+// 删除院校老师及其关联
+export function deleteTeacherWithLives(teacherIds) {
+  // 将数组转换为逗号分隔的字符串作为路径参数
+  const idsString = Array.isArray(teacherIds) ? teacherIds.join(',') : teacherIds
+  return request({
+    url: `/system/teacher/deleteWithLives/${idsString}`,
+    method: 'delete'
+  })
+}
+
 // 查询院校老师列表
 export function listTeacher(query) {
   return request({

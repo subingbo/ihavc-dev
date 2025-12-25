@@ -326,13 +326,13 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { FullScreen, Aim, Clock, View, Loading } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
-// import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import { getLiveRoomDetail } from '@/api/public/live'
 import Hls from 'hls.js'
 
 const route = useRoute()
 const router = useRouter()
-const mockUserStore = useMockUserStore()
+const mockUserStore = useUserStore()
 
 // 加载状态
 const loading = ref(true)
@@ -487,48 +487,51 @@ const isMyLivestream = () => {
   // 调试信息
   // console.log('=== 管理权限调试信息 ===')
   // console.log('当前直播机构:', streamData.value.institution)
-  // console.log('用户登录状态:', mockUserStore.isLoggedIn)
-  // console.log('用户类型:', mockUserStore.userType)
-  // console.log('是否高校相关用户:', mockUserStore.isUniversityRelated)
-  // console.log('高校信息:', mockUserStore.universityInfo)
-  // console.log('学院信息:', mockUserStore.collegeInfo)
+  // console.log('用户登录状态:', !!mockUserStore.token)
+  // console.log('用户身份:', mockUserStore.identity)
+  // console.log('高校ID:', mockUserStore.universityId)
+  // console.log('直播间高校ID:', streamData.value.universityId)
+  // console.log('直播间用户ID:', streamData.value.userId)
 
   // 检查用户是否已登录且是高校相关用户
-  if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+  const isLoggedIn = !!mockUserStore.token
+  const isUniversityRelated = mockUserStore.identity === 'university' || mockUserStore.identity === 'college'
+
+  if (!isLoggedIn || !isUniversityRelated) {
     // console.log('❌ 用户未登录或不是高校相关用户')
     return false
   }
 
-  // 如果用户有高校信息，检查是否匹配
-  if (mockUserStore.universityInfo) {
-    // 尝试不同的字段名
-    const universityName = mockUserStore.universityInfo.universityName ||
-                          mockUserStore.universityInfo.name ||
-                          mockUserStore.universityInfo.schoolName
-
-    if (universityName) {
-      const isMatch = streamData.value.institution === universityName
-      // console.log('高校匹配结果:', streamData.value.institution, '===', universityName, '?', isMatch)
+  // 如果是高校用户，检查高校ID或用户ID是否匹配
+  if (mockUserStore.identity === 'university') {
+    // 通过高校ID匹配
+    if (streamData.value.universityId && mockUserStore.universityId) {
+      const isMatch = streamData.value.universityId === mockUserStore.universityId
+      // console.log('高校ID匹配结果:', streamData.value.universityId, '===', mockUserStore.universityId, '?', isMatch)
       if (isMatch) {
         // console.log('✅ 高校用户可以管理该直播间')
         return true
       }
     }
-  }
 
-  // 如果用户有学院信息，检查是否匹配
-  if (mockUserStore.collegeInfo) {
-    const collegeName = mockUserStore.collegeInfo.collegeName ||
-                       mockUserStore.collegeInfo.name ||
-                       mockUserStore.collegeInfo.schoolName
-
-    if (collegeName) {
-      const isMatch = streamData.value.institution === collegeName
-      // console.log('学院匹配结果:', streamData.value.institution, '===', collegeName, '?', isMatch)
+    // 通过用户ID匹配（创建者）
+    if (streamData.value.userId && mockUserStore.id) {
+      const isMatch = streamData.value.userId === mockUserStore.id
+      // console.log('用户ID匹配结果:', streamData.value.userId, '===', mockUserStore.id, '?', isMatch)
       if (isMatch) {
-        // console.log('✅ 学院用户可以管理该直播间')
+        // console.log('✅ 创建者可以管理该直播间')
         return true
       }
+    }
+  }
+
+  // 如果是学院用户，也可以通过用户ID匹配
+  if (streamData.value.userId && mockUserStore.id) {
+    const isMatch = streamData.value.userId === mockUserStore.id
+    // console.log('用户ID匹配结果:', streamData.value.userId, '===', mockUserStore.id, '?', isMatch)
+    if (isMatch) {
+      // console.log('✅ 创建者可以管理该直播间')
+      return true
     }
   }
 
