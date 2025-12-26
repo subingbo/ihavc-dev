@@ -15,6 +15,7 @@ import com.ruoyi.system.domain.SysMessage;
 import com.ruoyi.system.domain.vo.SysUniversityVo;
 import com.ruoyi.system.service.*;
 import com.ruoyi.system.domain.LiveRoom;
+import com.ruoyi.system.domain.SysMidshcoolLecture;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -47,7 +48,11 @@ public class SysUniversityController extends BaseController
     @Autowired
     private ILiveRoomService liveRoomService;
 
+    @Autowired
     private ISysMessageService sysMessageService;
+
+    @Autowired
+    private ISysMidshcoolLectureService sysMidshcoolLectureService;
 
 
     /**
@@ -313,5 +318,50 @@ public class SysUniversityController extends BaseController
         liveRoom.setUniversityId(universityId);
         List<LiveRoom> list = liveRoomService.selectLiveRoomList(liveRoom);
         return getDataTable(list);
+    }
+
+    /**
+     * 大学报名中学宣讲会
+     */
+    @ApiOperation("大学报名中学宣讲会")
+//    @PreAuthorize("@ss.hasPermi('system:university:edit')")
+    @Log(title = "大学报名中学宣讲会", businessType = BusinessType.INSERT)
+    @PostMapping("/signUp")
+    public AjaxResult signUpLecture(@RequestParam Long universityId, @RequestParam Long lectureId)
+    {
+        // 获取大学信息
+        SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+        if (university == null) {
+            return error("大学信息不存在");
+        }
+
+        // 获取宣讲会信息
+        SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(lectureId);
+        if (lecture == null) {
+            return error("宣讲会信息不存在");
+        }
+
+        // 在主线程获取用户名，避免新线程无法获取SecurityContext
+        String currentUsername = getUsername();
+
+        // 异步发送报名消息给中学
+        new Thread(() -> {
+            SysMessage sysMessage = new SysMessage();
+            sysMessage.setTitle(university.getName() + "报名参加宣讲会");
+            sysMessage.setContent(university.getName() + "申请报名参加【" + lecture.getLectureTheme() + "】宣讲会，请及时处理。");
+            sysMessage.setType("大学报名中学宣讲会"); // 报名类型
+            sysMessage.setImportant("1");
+            sysMessage.setHandleStatus("0");
+            sysMessage.setFromUser(currentUsername);
+            sysMessage.setToDept("2"); // 发送给中学
+            sysMessage.setToName(lecture.getSchoolName());
+            sysMessage.setLectureId(lectureId);
+            sysMessage.setStartTime(lecture.getStartTime());
+            sysMessage.setEndTime(lecture.getEndTime());
+            sysMessage.setStatus("0");
+            sysMessageService.insertSysMessage(sysMessage);
+        }).start();
+
+        return success("报名申请已提交");
     }
 }

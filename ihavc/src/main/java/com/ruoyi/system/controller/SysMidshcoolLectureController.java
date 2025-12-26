@@ -4,19 +4,16 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.system.domain.SysLectureLives;
+import com.ruoyi.system.domain.SysMessage;
+import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.service.ISysLectureLivesService;
+import com.ruoyi.system.service.ISysMessageService;
+import com.ruoyi.system.service.ISysUniversityService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -42,6 +39,12 @@ public class SysMidshcoolLectureController extends BaseController
 
     @Autowired
     private ISysLectureLivesService sysLectureLivesService;
+
+    @Autowired
+    private ISysMessageService sysMessageService;
+
+    @Autowired
+    private ISysUniversityService sysUniversityService;
 
     /**
      * 查询中学在线咨询会信息列表
@@ -191,6 +194,52 @@ public class SysMidshcoolLectureController extends BaseController
         startPage();
         List<SysLectureLives> sysLectureLives = sysLectureLivesService.selectSysLectureLivesByMidshcoolId(id);
         return getDataTable((List<SysLectureLives>) sysLectureLives);
+    }
+
+    /**
+     * 向院校发出邀请，邀请院校来参加中学宣讲会
+     */
+    @ApiOperation("向院校发出邀请参加中学宣讲会")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:edit')")
+    @Log(title = "向院校发出邀请", businessType = BusinessType.INSERT)
+    @PostMapping("/invite")
+    public AjaxResult inviteUniversity(@RequestParam Long lectureId, @RequestParam Long universityId)
+    {
+        // 获取宣讲会信息
+        SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(lectureId);
+        if (lecture == null) {
+            return error("宣讲会信息不存在");
+        }
+
+        // 获取院校信息
+        SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+        if (university == null) {
+            return error("院校信息不存在");
+        }
+
+        // 在主线程获取用户名
+        String currentUsername = getUsername();
+
+        // 异步发送邀请消息给院校
+        new Thread(() -> {
+            SysMessage sysMessage = new SysMessage();
+            sysMessage.setTitle(lecture.getSchoolName() + "邀请您参加宣讲会");
+            sysMessage.setContent(lecture.getSchoolName() + "邀请您参加【" + lecture.getLectureTheme() + "】宣讲会，请及时处理。");
+            sysMessage.setType("邀请"); // 邀请类型
+            sysMessage.setImportant("1");
+            sysMessage.setHandleStatus("0");
+            sysMessage.setFromUser(currentUsername);
+            sysMessage.setToDept("0"); // 发送给高校
+            sysMessage.setToName(university.getName());
+            sysMessage.setToId(university.getId());
+            sysMessage.setLectureId(lectureId);
+            sysMessage.setStartTime(lecture.getStartTime());
+            sysMessage.setEndTime(lecture.getEndTime());
+            sysMessage.setStatus("0");
+            sysMessageService.insertSysMessage(sysMessage);
+        }).start();
+
+        return success("邀请已发送");
     }
 
 }
