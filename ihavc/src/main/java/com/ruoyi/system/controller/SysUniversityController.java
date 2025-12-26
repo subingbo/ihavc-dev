@@ -324,7 +324,7 @@ public class SysUniversityController extends BaseController
      * 大学报名中学宣讲会
      */
     @ApiOperation("大学报名中学宣讲会")
-    @PreAuthorize("@ss.hasPermi('system:university:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:university:edit')")
     @Log(title = "大学报名中学宣讲会", businessType = BusinessType.INSERT)
     @PostMapping("/signUp")
     public AjaxResult signUpLecture(@RequestParam Long universityId, @RequestParam Long lectureId)
@@ -341,6 +341,9 @@ public class SysUniversityController extends BaseController
             return error("宣讲会信息不存在");
         }
 
+        // 在主线程获取用户名，避免新线程无法获取SecurityContext
+        String currentUsername = getUsername();
+
         // 异步发送报名消息给中学
         new Thread(() -> {
             SysMessage sysMessage = new SysMessage();
@@ -349,7 +352,7 @@ public class SysUniversityController extends BaseController
             sysMessage.setType("大学报名中学宣讲会"); // 报名类型
             sysMessage.setImportant("1");
             sysMessage.setHandleStatus("0");
-            sysMessage.setFromUser(getUsername());
+            sysMessage.setFromUser(currentUsername);
             sysMessage.setToDept("2"); // 发送给中学
             sysMessage.setToName(lecture.getSchoolName());
             sysMessage.setLectureId(lectureId);

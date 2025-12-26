@@ -200,7 +200,7 @@ public class SysMidshcoolLectureController extends BaseController
      * 向院校发出邀请，邀请院校来参加中学宣讲会
      */
     @ApiOperation("向院校发出邀请参加中学宣讲会")
-    @PreAuthorize("@ss.hasPermi('system:lecture:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:edit')")
     @Log(title = "向院校发出邀请", businessType = BusinessType.INSERT)
     @PostMapping("/invite")
     public AjaxResult inviteUniversity(@RequestParam Long lectureId, @RequestParam Long universityId)
@@ -217,6 +217,9 @@ public class SysMidshcoolLectureController extends BaseController
             return error("院校信息不存在");
         }
 
+        // 在主线程获取用户名
+        String currentUsername = getUsername();
+
         // 异步发送邀请消息给院校
         new Thread(() -> {
             SysMessage sysMessage = new SysMessage();
@@ -225,7 +228,7 @@ public class SysMidshcoolLectureController extends BaseController
             sysMessage.setType("邀请"); // 邀请类型
             sysMessage.setImportant("1");
             sysMessage.setHandleStatus("0");
-            sysMessage.setFromUser(getUsername());
+            sysMessage.setFromUser(currentUsername);
             sysMessage.setToDept("0"); // 发送给高校
             sysMessage.setToName(university.getName());
             sysMessage.setToId(university.getId());
