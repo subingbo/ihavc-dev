@@ -838,6 +838,7 @@ import LectureManage from '../university/components/lecturemanage.vue'
 
 import { 
   addUniversity, 
+  getUniversity,
   uploadBadge, 
   updateBadge, 
   deleteBadge,
@@ -894,6 +895,35 @@ const showMoreButton = ref(false)
 
 // 消息数据 - 从API获取，初始为空
 const messages = ref([])
+
+// 获取大学信息
+const fetchUniversityInfo = async () => {
+  try {
+    console.log('开始获取大学信息...')
+    
+    // 检查是否有大学ID
+    if (!userStore.universityId) {
+      console.log('用户没有关联的大学ID')
+      return
+    }
+    
+    // 调用大学信息API接口
+    const response = await getUniversity(userStore.universityId)
+    console.log('大学信息API响应:', response)
+    
+    // 处理响应数据
+    if (response && response.data) {
+      // 将API返回的数据合并到universityInfo中
+      Object.assign(universityInfo, response.data)
+      console.log('成功获取大学信息:', universityInfo.name)
+    } else {
+      console.log('未获取到大学信息')
+    }
+  } catch (error) {
+    console.error('获取大学信息失败:', error)
+    ElMessage.error('获取大学信息失败，请稍后重试')
+  }
+}
 
 // 获取消息数据
 const fetchMessages = async () => {
@@ -2137,6 +2167,9 @@ onMounted(() => {
   if (route.query.activeMenu && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(route.query.activeMenu)) {
     activeMenu.value = route.query.activeMenu
   }
+
+  // 获取大学信息
+  fetchUniversityInfo()
 
   // 获取消息数据
   fetchMessages()

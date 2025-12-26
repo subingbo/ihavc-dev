@@ -9,10 +9,28 @@ export function listUniversity(query) {
     })
 }
 
+// 导出院校信息列表
+export function exportUniversity(query) {
+    return request({
+        url: '/system/university/export',
+        method: 'post',
+        data: query,
+        responseType: 'blob'
+    })
+}
+
 // 查询院校信息详细
 export function getUniversity(universityId) {
     return request({
         url: '/system/university/' + universityId,
+        method: 'get'
+    })
+}
+
+// 获取所有院校信息
+export function getAllInfo() {
+    return request({
+        url: '/system/university/getAllInfo',
         method: 'get'
     })
 }
@@ -50,6 +68,21 @@ export function delUniversity(universityId) {
     return request({
         url: '/system/university/' + universityId,
         method: 'delete'
+    })
+}
+
+// Excel批量上传院校信息
+export function excelUpload(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    return request({
+        url: '/system/university/excelUpload',
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
     })
 }
 
@@ -93,6 +126,26 @@ export function deleteBadge(universityId) {
         method: 'delete',
         headers: {
             'isToken': false // 临时绕过token验证
+        }
+    })
+}
+
+// 查询院校底下的所有直播间
+export function getLiveRoomsByUniversityId(universityId) {
+    return request({
+        url: '/system/university/liveRooms/' + universityId,
+        method: 'get'
+    })
+}
+
+// 大学报名中学宣讲会
+export function signUpLecture(universityId, lectureId) {
+    return request({
+        url: '/system/university/signUp',
+        method: 'post',
+        params: {
+            universityId: universityId,
+            lectureId: lectureId
         }
     })
 }
