@@ -608,7 +608,7 @@ import {
   WarningFilled,
   More
 } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 
 // 导入JSON数据
@@ -624,7 +624,7 @@ const isEditing = ref(false)
 const schoolInfoBackup = ref({})
 
 // 用户存储
-const userStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 中学信息 - 从JSON文件导入初始数据
 const schoolInfo = reactive({ ...schoolProfileData.schoolInfo })
@@ -1101,7 +1101,6 @@ const navigateToStreamManage = () => {
 }
 
 // 直播管理相关状态
-const mockUserStore = useMockUserStore()
 const selectedStatus = ref('all')
 const streamStatusOptions = [
   { label: '即将开始', value: 'upcoming' },
