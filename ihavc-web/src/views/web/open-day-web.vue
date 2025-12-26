@@ -125,7 +125,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import UniversityFilterSection from '@/components/Common/UniversityFilterSection.vue'
 import lectureDataJson from '@/data/lectureData.json'
-import useMockUserStore from '@/store/modules/user-mock'
+import useUserStore from '@/store/modules/user'
 
 // 从JSON获取高校数据
 const universities = computed(() => lectureDataJson.universities || [])
@@ -133,7 +133,7 @@ const universities = computed(() => lectureDataJson.universities || [])
 const router = useRouter()
 
 // 用户状态管理
-const mockUserStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 响应式数据
 const searchKeyword = ref('')
@@ -344,18 +344,26 @@ const getStatusClass = (status) => {
 
 // 检查开放日是否属于当前用户
 const isMyOpenDay = (openDay) => {
-    if (!mockUserStore.isLoggedIn || !mockUserStore.isUniversityRelated) {
+    // 检查用户是否已登录（通过 token 判断）
+    if (!userStore.token) {
         return false
     }
 
-    // 如果用户有高校信息，检查是否匹配
-    if (mockUserStore.universityInfo) {
-        return openDay.universityName === mockUserStore.universityInfo.universityName
+    // 检查用户是否是高校或学院用户
+    const isUniversityRelated = userStore.identity === 'university' || userStore.identity === 'college'
+    if (!isUniversityRelated) {
+        return false
     }
 
-    // 如果用户有学院信息，检查是否匹配
-    if (mockUserStore.collegeInfo) {
-        return openDay.universityName === mockUserStore.collegeInfo.universityName
+    // 如果是高校用户，检查高校名称是否匹配
+    if (userStore.identity === 'university' && userStore.username) {
+        return openDay.universityName === userStore.username
+    }
+
+    // 如果是学院用户，也检查高校名称是否匹配
+    // (学院用户也需要关联到高校)
+    if (userStore.identity === 'college' && userStore.username) {
+        return openDay.universityName === userStore.username
     }
 
     return false

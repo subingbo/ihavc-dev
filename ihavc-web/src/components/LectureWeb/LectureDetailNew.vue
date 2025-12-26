@@ -133,7 +133,7 @@
             <div class="school-info">
               <img
                 class="school-logo"
-                src="https://static-data.gaokao.cn/upload/logo/132.jpg"
+                :src="currentSchoolData.schoolLogo || 'https://static-data.gaokao.cn/upload/logo/132.jpg'"
                 :alt="currentSchoolData.name + ' Logo'"
               />
               <div class="school-details">
@@ -346,17 +346,13 @@ import { Clock, View } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Warning, VideoPlay, ChatDotRound, Search, Star, Link, LocationInformation, Position, User, Calendar } from '@element-plus/icons-vue'
-import { getUniversityLecturesBySchool } from '@/api/system/lecture'
+import { getUniversityLecturesBySchool, getLecture } from '@/api/system/lecture'
 
-// 接收路由参数和JSON数据
+// 接收路由参数
 const props = defineProps({
   id: {
     type: [String, Number],
     required: true
-  },
-  schoolData: {
-    type: Object,
-    default: null
   }
 })
 
@@ -377,83 +373,30 @@ const currentSession = ref(null)
 const universityLectures = ref([])
 const apiLoading = ref(false)
 const apiError = ref(null)
+const schoolData = ref(null) // 存储学校详情数据
 
-// 基础学校信息数据库 - 仅包含学校基础信息，不包含宣讲会数据
-const schoolsDatabase = ref([
-  {
-    id: 1,
-    name: '华南师范大学附属中学',
-    location: '广东广州',
-    type: '公办',
-    level: '省重点',
-    category: '完全中学',
-    foundedYear: '1952年',
-    studentCount: '3000+',
-    address: '广州市天河区中山大道西1号',
-    website: 'http://www.hsfz.net.cn',
-    phone: '020-38630548',
-    email: 'hsfz@scnu.edu.cn',
-    tags: ['广东省重点中学', '国家级示范性高中', '华南师范大学附属中学', '省一级学校', '现代教育技术实验学校'],
-    carouselSlides: [
-      {
-        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '校园风光'
-      }
-    ]
-  },
-  {
-    id: 2,
-    name: '石门中学',
-    location: '广东佛山',
-    type: '公办',
-    level: '省重点',
-    category: '完全中学',
-    foundedYear: '1932年',
-    studentCount: '4000+',
-    address: '佛山市南海区狮山镇人民西路',
-    website: 'http://www.shimenzx.net',
-    phone: '0757-85938187',
-    email: 'smzx@nanhai.gov.cn',
-    tags: ['广东省重点中学', '国家级示范性高中', '佛山市重点中学', '省一级学校'],
-    carouselSlides: [
-      {
-        image: 'https://static-data.gaokao.cn/upload/school/20241126/1732614324_7696_thumb.jpg',
-        title: '石门中学校门'
-      }
-    ]
-  }
-])
-
-// 简化的学校数据计算属性，只从基础数据库获取学校信息
+// 学校数据计算属性 - 使用从 API 获取的数据
 const currentSchoolData = computed(() => {
-  // 如果传入了schoolData，优先使用传入的数据
-  if (props.schoolData) {
-    const data = props.schoolData
+  // 如果有从 API 获取的 schoolData，使用它
+  if (schoolData.value) {
+    const data = schoolData.value
     return {
-      name: data.name || '',
-      location: data.location || '',
-      type: data.type || '',
+      name: data.schoolName || '',
+      location: `广东${data.city}`,
+      type: data.nature || '',
       level: data.level || '',
-      category: data.category || '',
-      tags: data.tags || [],
+      category: data.schoolType || '',
+      tags: [data.level].filter(Boolean),
       carouselSlides: data.carouselSlides || [],
       consultationSessions: [],
       videoLectures: [],
       chatLectures: [],
-      website: data.website || ''
+      website: data.website || '',
+      schoolLogo: data.schoolLogo || ''
     }
   }
-  // 否则从基础数据库中查找
-  const school = schoolsDatabase.value.find(school => school.id === parseInt(props.id))
-  if (school) {
-    return {
-      ...school,
-      consultationSessions: [],
-      videoLectures: [],
-      chatLectures: []
-    }
-  }
-  // 返回安全的默认对象
+
+  // 如果没有数据，返回空对象
   return {
     name: '',
     location: '',
@@ -465,7 +408,8 @@ const currentSchoolData = computed(() => {
     consultationSessions: [],
     videoLectures: [],
     chatLectures: [],
-    website: ''
+    website: '',
+    schoolLogo: ''
   }
 })
 
@@ -787,19 +731,26 @@ const mapStatusClass = (status) => {
 }
 
 // 加载学校数据
-const loadSchoolData = (schoolId) => {
+const loadSchoolData = async (schoolId) => {
   loading.value = true
 
-  // 获取高校宣讲会数据（学校基础数据从数据库获取）
-  fetchUniversityLectures(schoolId)
+  try {
+    // 获取学校详情数据
+    const response = await getLecture(schoolId)
 
-  // 检查学校是否存在
-  const school = schoolsDatabase.value.find(s => s.id === parseInt(schoolId))
-
-  if (school) {
-    loading.value = false
-  } else {
-    ElMessage.error('未找到该学校信息')
+    if (response.code === 200 && response.data) {
+      schoolData.value = response.data
+      // 获取高校宣讲会数据
+      fetchUniversityLectures(schoolId)
+      loading.value = false
+    } else {
+      ElMessage.error('未找到该学校信息')
+      router.push('/lecture')
+      loading.value = false
+    }
+  } catch (error) {
+    console.error('获取学校详情失败:', error)
+    ElMessage.error('获取学校信息失败')
     router.push('/lecture')
     loading.value = false
   }
