@@ -119,6 +119,7 @@ public class SecurityConfig
                         .antMatchers("/system/lecture/list").permitAll()
                         .antMatchers(HttpMethod.GET, "/system/lecture/{id:[0-9]+}").permitAll()
                         .antMatchers("/system/lecture/list").permitAll()
+                        .antMatchers(HttpMethod.GET, "/system/lecture/school/{id:[0-9]+}").permitAll()
                         // 除上面外的所有请求全部需要鉴权认证
                     .anyRequest().authenticated();
             })
