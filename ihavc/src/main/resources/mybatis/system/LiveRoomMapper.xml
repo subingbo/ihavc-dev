@@ -74,17 +74,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="universityId != null">university_id,</if>
             <if test="universityName != null and universityName != ''">university_name,</if>
-            <if test="liveType != null">live_type,</if>
-            <if test="leader != null">leader,</if>
-            <if test="description != null">description,</if>
+            <if test="liveType != null and liveType != ''">live_type,</if>
+            <if test="leader != null and leader != ''">leader,</if>
+            <if test="description != null and description != ''">description,</if>
             <if test="userName != null and userName != ''">user_name,</if>
             <if test="userId != null">user_id,</if>
             <if test="title != null and title != ''">title,</if>
-            <if test="coverUrl != null">cover_url,</if>
+            <if test="coverUrl != null and coverUrl != ''">cover_url,</if>
             <if test="streamKey != null and streamKey != ''">stream_key,</if>
-            <if test="streamUrl != null">stream_url,</if>
-            <if test="hlsUrl != null">hls_url,</if>
-            <if test="flvUrl != null">flv_url,</if>
+            <if test="streamUrl != null and streamUrl != ''">stream_url,</if>
+            <if test="hlsUrl != null and hlsUrl != ''">hls_url,</if>
+            <if test="flvUrl != null and flvUrl != ''">flv_url,</if>
             <if test="status != null">status,</if>
             <if test="viewCount != null">view_count,</if>
             <if test="likeCount != null">like_count,</if>
@@ -93,24 +93,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createdAt != null">created_at,</if>
             <if test="updatedAt != null">updated_at,</if>
             <if test="createTime != null">create_time,</if>
-            <if test="createBy != null">create_by,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
             <if test="updateTime != null">update_time,</if>
-            <if test="updateBy != null">update_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="universityId != null">#{universityId},</if>
             <if test="universityName != null and universityName != ''">#{universityName},</if>
-            <if test="liveType != null">#{liveType},</if>
-            <if test="leader != null">#{leader},</if>
-            <if test="description != null">#{description},</if>
+            <if test="liveType != null and liveType != ''">#{liveType},</if>
+            <if test="leader != null and leader != ''">#{leader},</if>
+            <if test="description != null and description != ''">#{description},</if>
             <if test="userName != null and userName != ''">#{userName},</if>
             <if test="userId != null">#{userId},</if>
             <if test="title != null and title != ''">#{title},</if>
-            <if test="coverUrl != null">#{coverUrl},</if>
+            <if test="coverUrl != null and coverUrl != ''">#{coverUrl},</if>
             <if test="streamKey != null and streamKey != ''">#{streamKey},</if>
-            <if test="streamUrl != null">#{streamUrl},</if>
-            <if test="hlsUrl != null">#{hlsUrl},</if>
-            <if test="flvUrl != null">#{flvUrl},</if>
+            <if test="streamUrl != null and streamUrl != ''">#{streamUrl},</if>
+            <if test="hlsUrl != null and hlsUrl != ''">#{hlsUrl},</if>
+            <if test="flvUrl != null and flvUrl != ''">#{flvUrl},</if>
             <if test="status != null">#{status},</if>
             <if test="viewCount != null">#{viewCount},</if>
             <if test="likeCount != null">#{likeCount},</if>
@@ -119,9 +119,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createdAt != null">#{createdAt},</if>
             <if test="updatedAt != null">#{updatedAt},</if>
             <if test="createTime != null">#{createTime},</if>
-            <if test="createBy != null">#{createBy},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
          </trim>
     </insert>
 

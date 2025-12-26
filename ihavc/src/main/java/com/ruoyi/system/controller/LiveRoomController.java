@@ -7,15 +7,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -89,6 +81,13 @@ public class LiveRoomController extends BaseController
     {
         try
         {
+            // 数据验证：至少需要院校ID或直播标题
+            if (liveRoom.getUniversityId() == null && 
+                (liveRoom.getTitle() == null || liveRoom.getTitle().trim().isEmpty()))
+            {
+                return error("院校ID和直播标题至少需要填写一个");
+            }
+            
             // 如果有封面文件,先上传
             if (file != null && !file.isEmpty())
             {
