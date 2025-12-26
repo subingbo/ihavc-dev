@@ -42,7 +42,7 @@ public class SysOpenDayController extends BaseController
      * 查询院校开放日列表
      */
     @ApiOperation("查询院校开放日列表")
-    @PreAuthorize("@ss.hasPermi('system:day:list')")
+//    @PreAuthorize("@ss.hasPermi('system:day:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysOpenDay sysOpenDay)
     {
@@ -69,7 +69,7 @@ public class SysOpenDayController extends BaseController
      * 获取院校开放日详细信息
      */
     @ApiOperation("获取院校开放日详细信息")
-    @PreAuthorize("@ss.hasPermi('system:day:query')")
+//    @PreAuthorize("@ss.hasPermi('system:day:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
