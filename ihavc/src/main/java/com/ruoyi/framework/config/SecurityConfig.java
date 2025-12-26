@@ -118,7 +118,6 @@ public class SecurityConfig
                         .antMatchers("/api/live/**").permitAll()
                         .antMatchers("/system/lecture/list").permitAll()
                         .antMatchers(HttpMethod.GET, "/system/lecture/{id:[0-9]+}").permitAll()
-                        .antMatchers("/system/lecture/list").permitAll()
                         .antMatchers(HttpMethod.GET, "/system/lecture/school/{id:[0-9]+}").permitAll()
                         .antMatchers("/system/day/list").permitAll()
                         .antMatchers(HttpMethod.GET,"/system/day/{id:[0-9]+}").permitAll()
