@@ -85,9 +85,42 @@ public class LiveRoomController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:room:add')")
     @Log(title = "直播间信息", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody LiveRoom liveRoom)
+    public AjaxResult add(LiveRoom liveRoom, @RequestParam(value = "file", required = false) MultipartFile file)
     {
-        return toAjax(liveRoomService.insertLiveRoom(liveRoom));
+        try
+        {
+            // 如果有封面文件,先上传
+            if (file != null && !file.isEmpty())
+            {
+                String coverUrl = liveRoomService.uploadCover(file);
+                liveRoom.setCoverUrl(coverUrl);
+            }
+            
+            int result = liveRoomService.insertLiveRoom(liveRoom);
+            if (result > 0)
+            {
+                AjaxResult ajax = AjaxResult.success("新增成功");
+                ajax.put("roomId", liveRoom.getId());
+                if (liveRoom.getCoverUrl() != null)
+                {
+                    ajax.put("coverUrl", liveRoom.getCoverUrl());
+                }
+                return ajax;
+            }
+            else
+            {
+                // 如果插入失败,删除已上传的封面
+                if (liveRoom.getCoverUrl() != null)
+                {
+                    liveRoomService.deleteCover(liveRoom.getCoverUrl());
+                }
+                return error("新增失败");
+            }
+        }
+        catch (Exception e)
+        {
+            return error("新增失败: " + e.getMessage());
+        }
     }
 
     /**
