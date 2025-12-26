@@ -160,6 +160,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { BellFilled, ArrowDown, Setting, ChatDotRound, More } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { getToken } from '@/utils/auth'
+import { getUniversity } from '@/api/system/university'
 
 const route = useRoute()
 const router = useRouter()
@@ -169,11 +170,17 @@ const userStore = useUserStore()
 const isDarkMode = ref(false)
 const currentNav = ref('home')
 const searchKeyword = ref('')
+const universityInfo = ref(null)
 
 // 直接使用计算属性从userStore获取用户信息
 const userInfo = computed(() => {
+  // 如果是高校用户且已获取到大学信息，显示大学名称
+  const displayName = userStore.identity === 'university' && universityInfo.value 
+    ? universityInfo.value.name 
+    : userStore.name || userStore.nickName || userStore.username || '用户'
+  
   return {
-    name: userStore.name,
+    name: displayName,
     nickName: userStore.nickName,
     avatar: userStore.avatar,
     id: userStore.id,
@@ -209,6 +216,25 @@ const totalMessageCount = computed(() => {
 const recentMessages = computed(() => {
   return []
 })
+
+// 获取大学信息
+const fetchUniversityInfo = async () => {
+  try {
+    // 检查是否是高校用户且有大学ID
+    if (userStore.identity === 'university' && userStore.universityId) {
+      console.log('开始获取大学信息...')
+      const response = await getUniversity(userStore.universityId)
+      console.log('大学信息API响应:', response)
+      
+      if (response && response.data) {
+        universityInfo.value = response.data
+        console.log('成功获取大学信息:', universityInfo.value.name)
+      }
+    }
+  } catch (error) {
+    console.error('获取大学信息失败:', error)
+  }
+}
 
 // 根据当前路由路径设置导航状态
 const updateNavFromRoute = () => {
@@ -363,6 +389,11 @@ const handleSearch = () => {
 
 onMounted(() => {
   updateNavFromRoute()
+  
+  // 如果是高校用户，获取大学信息
+  if (userStore.identity === 'university' && userStore.universityId) {
+    fetchUniversityInfo()
+  }
 })
 </script>
 

@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>{{ userStore.username || '大学用户' }}</span>
+              <span>{{ universityInfo.name  || '大学用户' }}</span>
             </div>
             <div
                 class="menu-item"
