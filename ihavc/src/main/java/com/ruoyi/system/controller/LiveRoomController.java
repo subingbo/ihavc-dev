@@ -77,10 +77,19 @@ public class LiveRoomController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:room:add')")
     @Log(title = "直播间信息", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(LiveRoom liveRoom, @RequestParam(value = "file", required = false) MultipartFile file)
+    public AjaxResult add(@RequestParam(value = "data", required = false) String data,
+                          @RequestParam(value = "file", required = false) MultipartFile file)
     {
         try
         {
+            // 解析JSON数据
+            if (data == null || data.trim().isEmpty())
+            {
+                return error("请求数据不能为空");
+            }
+            
+            LiveRoom liveRoom = com.alibaba.fastjson2.JSON.parseObject(data, LiveRoom.class);
+            
             // 数据验证：至少需要院校ID或直播标题
             if (liveRoom.getUniversityId() == null && 
                 (liveRoom.getTitle() == null || liveRoom.getTitle().trim().isEmpty()))
