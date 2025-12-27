@@ -301,27 +301,77 @@
       draggable
     >
         <div>
+            <!-- 从已有教师列表选择 -->
+            <div class="teacher-selector-section">
+                <div class="selector-header">
+                    <span class="selector-title">从已有教师列表选择（快速添加）</span>
+                    <el-tag v-if="availableTeachers.length > 0" type="info" size="small">
+                        共 {{ availableTeachers.length }} 位教师
+                    </el-tag>
+                </div>
+                <el-select
+                    v-model="selectedTeacherId"
+                    placeholder="请选择已参加咨询会的教师"
+                    filterable
+                    clearable
+                    :loading="loadingTeachers"
+                    style="width: 100%"
+                    @change="handleTeacherSelect"
+                >
+                    <el-option
+                        v-for="teacher in availableTeachers"
+                        :key="teacher.teacherId"
+                        :label="`${teacher.teacherName} - ${teacher.teacherField || '未填写领域'}`"
+                        :value="teacher.teacherId"
+                    >
+                        <div class="teacher-option">
+                            <div class="teacher-option-name">{{ teacher.teacherName }}</div>
+                            <div class="teacher-option-detail">
+                                {{ teacher.teacherField || '未填写领域' }}
+                                <span v-if="teacher.teacherPosition" class="separator">·</span>
+                                {{ teacher.teacherPosition }}
+                            </div>
+                        </div>
+                    </el-option>
+                </el-select>
+            </div>
+
+            <el-divider>或手动添加新教师</el-divider>
+
             <el-button @click="addRow" type="primary">新增咨询老师</el-button>
             <el-table :data="lecturerForm" style="width: 100%">
-                <el-table-column prop="name" label="姓名">
+                <el-table-column prop="name" label="姓名" width="180">
                     <template #default="scope">
-                        <el-input
-                                v-if="scope.row.isEdit"
-                                v-model="scope.row.name"
-                                placeholder="请输入咨询老师姓名"
-                                @input="handlePersonInfoChange(scope.row)"
-                        ></el-input>
+                        <div v-if="scope.row.isEdit">
+                            <el-input
+                                    v-model="scope.row.name"
+                                    placeholder="请输入咨询老师姓名"
+                                    @input="handleNameChange(scope.row)"
+                                    :class="{ 'input-error': scope.row.validation?.name && !scope.row.validation.name.valid }"
+                            ></el-input>
+                            <div v-if="scope.row.validation?.name && !scope.row.validation.name.valid"
+                                 class="validation-error">
+                                {{ scope.row.validation.name.message }}
+                            </div>
+                        </div>
                         <span v-else>{{ scope.row.name }}</span>
                     </template>
                 </el-table-column>
 
-                <el-table-column prop="age" label="联系电话">
+                <el-table-column prop="age" label="联系电话" width="200">
                     <template #default="scope">
-                        <el-input
-                                v-if="scope.row.isEdit"
-                                v-model="scope.row.age"
-                                placeholder="请输入联系电话"
-                        ></el-input>
+                        <div v-if="scope.row.isEdit">
+                            <el-input
+                                    v-model="scope.row.age"
+                                    placeholder="请输入联系电话"
+                                    @input="handlePhoneChange(scope.row)"
+                                    :class="{ 'input-error': scope.row.validation?.phone && !scope.row.validation.phone.valid }"
+                            ></el-input>
+                            <div v-if="scope.row.validation?.phone && !scope.row.validation.phone.valid"
+                                 class="validation-error">
+                                {{ scope.row.validation.phone.message }}
+                            </div>
+                        </div>
                         <span v-else>{{ scope.row.age }}</span>
                     </template>
                 </el-table-column>
@@ -501,7 +551,7 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listLectureLives } from '@/api/system/lectureLive'
-import { addTeacher, addTeacherWithLives, deleteTeacherWithLives } from '@/api/system/teacher'
+import { addTeacher, addTeacherWithLives, deleteTeacherWithLives, listTeacher } from '@/api/system/teacher'
 
 // 组件名称
 defineOptions({
@@ -593,6 +643,11 @@ const lectureInvitations = computed(() => {
 // 咨询负责人列表
 const allLecturers = ref([])
 
+// 可选择的教师列表
+const availableTeachers = ref([])
+const loadingTeachers = ref(false)
+const selectedTeacherId = ref(null)
+
 // 添加咨询老师表单数据
 const lecturerForm = ref([])
 
@@ -605,7 +660,12 @@ const addRow = () => {
         pass: '',
         generatingPass: false,
         originalInfo: { name: '', department: '' },
-        isEdit: true
+        isEdit: true,
+        // 验证状态
+        validation: {
+            name: { valid: true, message: '' },
+            phone: { valid: true, message: '' }
+        }
     }
     lecturerForm.value.push(newRow)
 }
@@ -636,6 +696,46 @@ const cancelRow = (row) => {
 // 通行证相关方法
 const canGeneratePass = (row) => {
     return row.name?.trim() && row.department?.trim()
+}
+
+// 姓名验证：只允许汉字、字母
+const validateName = (name) => {
+    if (!name || !name.trim()) {
+        return { valid: false, message: '姓名不能为空' }
+    }
+    // 允许汉字、大小写字母
+    const namePattern = /^[\u4e00-\u9fa5a-zA-Z]+$/
+    if (!namePattern.test(name.trim())) {
+        return { valid: false, message: '姓名只能包含汉字和字母' }
+    }
+    return { valid: true, message: '' }
+}
+
+// 电话号码验证：符合中国电话格式
+const validatePhone = (phone) => {
+    if (!phone || !phone.trim()) {
+        // 电话是可选的，如果为空则通过验证
+        return { valid: true, message: '' }
+    }
+    const phoneTrim = phone.trim()
+
+    // 手机号验证：11位数字，以1开头
+    const mobilePattern = /^1[3-9]\d{9}$/
+    // 座机验证：区号(3-4位) + 号码(7-8位)，可带横杠或空格
+    const landlinePattern = /^(0\d{2,3}[- ]?)?\d{7,8}$/
+
+    if (mobilePattern.test(phoneTrim)) {
+        return { valid: true, message: '' }
+    }
+
+    if (landlinePattern.test(phoneTrim)) {
+        return { valid: true, message: '' }
+    }
+
+    return {
+        valid: false,
+        message: '请输入正确的电话号码（手机号：11位，座机：区号+号码）'
+    }
 }
 
 const getPassButtonText = (row) => {
@@ -672,6 +772,30 @@ const handlePersonInfoChange = (row) => {
             row.pass = ''
         }
     }
+}
+
+// 处理姓名输入变化
+const handleNameChange = (row) => {
+    if (!row.validation) {
+        row.validation = {
+            name: { valid: true, message: '' },
+            phone: { valid: true, message: '' }
+        }
+    }
+    const result = validateName(row.name)
+    row.validation.name = result
+}
+
+// 处理电话号码输入变化
+const handlePhoneChange = (row) => {
+    if (!row.validation) {
+        row.validation = {
+            name: { valid: true, message: '' },
+            phone: { valid: true, message: '' }
+        }
+    }
+    const result = validatePhone(row.phone)
+    row.validation.phone = result
 }
 
 const generatePass = async (row) => {
@@ -1129,13 +1253,139 @@ const addLecturer = (lecture) => {
   // lecturerForm.phone = ''
   // lecturerForm.position = ''
   showAddLecturerDialog.value = true
+  // 加载当前高校的可选教师列表
+  fetchAvailableTeachers()
+}
+
+// 获取当前高校下所有参加咨询会的教师
+const fetchAvailableTeachers = async () => {
+  loadingTeachers.value = true
+  try {
+    const response = await listTeacher({
+      universityId: userStore.universityId,
+      pageNum: 1,
+      pageSize: 1000
+    })
+
+    if (response.code === 200 && response.rows) {
+      availableTeachers.value = response.rows
+    } else {
+      availableTeachers.value = []
+    }
+  } catch (error) {
+    console.error('获取教师列表失败:', error)
+    availableTeachers.value = []
+  } finally {
+    loadingTeachers.value = false
+  }
+}
+
+// 处理教师选择
+const handleTeacherSelect = (teacherId) => {
+  if (!teacherId) return
+
+  // 从教师列表中找到选中的教师
+  const selectedTeacher = availableTeachers.value.find(t => t.teacherId === teacherId)
+  if (!selectedTeacher) return
+
+  // 检查该教师是否已经在当前咨询会的负责人列表中
+  const isDuplicate = currentLecture.value.lecturers?.some(
+    l => l.id === selectedTeacher.teacherId
+  )
+
+  if (isDuplicate) {
+    ElMessage.warning('该教师已在当前咨询会的负责人列表中')
+    selectedTeacherId.value = null
+    return
+  }
+
+  // 检查是否在待添加列表中
+  const isInForm = lecturerForm.value.some(
+    row => row.tempTeacherId === selectedTeacher.teacherId
+  )
+
+  if (isInForm) {
+    ElMessage.warning('该教师已在待添加列表中')
+    selectedTeacherId.value = null
+    return
+  }
+
+  // 自动添加到表单
+  const newRow = {
+    tempTeacherId: selectedTeacher.teacherId, // 临时ID，用于标识已选教师
+    name: selectedTeacher.teacherName || '',
+    phone: selectedTeacher.teacherPhone || '',
+    department: selectedTeacher.teacherField || selectedTeacher.teacherPosition || '',
+    pass: '',
+    generatingPass: false,
+    originalInfo: {
+      name: selectedTeacher.teacherName || '',
+      department: selectedTeacher.teacherField || ''
+    },
+    isEdit: false, // 直接设为非编辑状态
+    teacherData: selectedTeacher, // 保存完整的教师数据
+    // 验证状态（已有教师默认通过）
+    validation: {
+      name: { valid: true, message: '' },
+      phone: { valid: true, message: '' }
+    }
+  }
+
+  lecturerForm.value.push(newRow)
+  ElMessage.success(`已添加教师：${selectedTeacher.teacherName}`)
+
+  // 清空选择器
+  selectedTeacherId.value = null
 }
 
 // 保存负责人
 const saveLecturer = async () => {
   // 重写判断逻辑：只要存在非空行就认为是有效的
   if (!lecturerForm.value || lecturerForm.value.length === 0) {
-    ElMessage.warning('请先点击"新增咨询老师"按钮添加负责人')
+    ElMessage.warning('请先选择或添加咨询老师')
+    return
+  }
+
+  // 验证所有行
+  const validationErrors = []
+
+  lecturerForm.value.forEach((row, index) => {
+    // 如果是从已有教师列表选择的，跳过验证
+    if (row.isExistingTeacher) return
+
+    // 初始化验证状态
+    if (!row.validation) {
+        row.validation = {
+            name: { valid: true, message: '' },
+            phone: { valid: true, message: '' }
+        }
+    }
+
+    // 验证姓名
+    if (row.name) {
+        const nameResult = validateName(row.name)
+        row.validation.name = nameResult
+        if (!nameResult.valid) {
+            validationErrors.push(`第 ${index + 1} 行姓名：${nameResult.message}`)
+        }
+    }
+
+    // 验证电话
+    if (row.phone && row.phone.trim()) {
+        const phoneResult = validatePhone(row.phone)
+        row.validation.phone = phoneResult
+        if (!phoneResult.valid) {
+            validationErrors.push(`第 ${index + 1} 行电话：${phoneResult.message}`)
+        }
+    }
+  })
+
+  // 如果有验证错误，显示并返回
+  if (validationErrors.length > 0) {
+    ElMessage.error({
+        message: '表单验证失败：' + validationErrors.join('；'),
+        duration: 5000
+    })
     return
   }
 
@@ -1154,7 +1404,11 @@ const saveLecturer = async () => {
         name: row.name.trim(),
         department: row.department.trim(),
         phone: row.phone ? row.phone.trim() : '', // 电话改为可选字段
-        pass: row.pass ? row.pass.trim() : ''
+        pass: row.pass ? row.pass.trim() : '',
+        // 标识是否来自已有教师列表
+        isExistingTeacher: !!row.tempTeacherId,
+        teacherId: row.tempTeacherId || null,
+        teacherData: row.teacherData || null
       }
       processedLecturers.push(lecturerData)
     }
@@ -1180,41 +1434,62 @@ const saveLecturer = async () => {
 
     if (!isDuplicate) {
       try {
-        // 调用后端API创建教师记录并关联直播间
-        const teacherData = {
-          teacherName: lecturer.name,
-          teacherPosition: lecturer.department, // 使用department作为职位
-          teacherField: lecturer.department, // 使用department作为领域
-          status: '在线', // 默认状态为在线
-          universityId: userStore.universityId || 0, // 使用当前用户的universityId
-          collegeId: currentLecture.value.id, // 使用当前咨询会的ID作为collegeId
-          liveIds: [currentLecture.value.id] // 关联到当前咨询会直播间
-        }
-
-        // 调用新API创建教师并关联直播间
-        const response = await addTeacherWithLives(teacherData)
-
-        if (response.code === 200) {
-          // API调用成功，添加到本地列表
-          currentLecture.value.lecturers.push({
-            ...lecturer,
-            status: teacherData.status,
-            collegeId: teacherData.collegeId,
-            universityId: teacherData.universityId
+        if (lecturer.isExistingTeacher && lecturer.teacherId) {
+          // 从已有教师列表选择的：调用关联直播间API
+          const response = await addTeacherWithLives({
+            teacherId: lecturer.teacherId,
+            liveIds: [currentLecture.value.id]
           })
-          addedCount++
+
+          if (response.code === 200) {
+            // API调用成功，添加到本地列表
+            currentLecture.value.lecturers.push({
+              id: lecturer.teacherId,
+              name: lecturer.name,
+              department: lecturer.department,
+              phone: lecturer.phone,
+              pass: lecturer.pass,
+              status: lecturer.teacherData?.status || '在线',
+              collegeId: lecturer.teacherData?.collegeId,
+              universityId: lecturer.teacherData?.universityId
+            })
+            addedCount++
+          } else {
+            console.error('关联教师失败:', response.msg)
+            ElMessage.error(`关联教师"${lecturer.name}"失败: ${response.msg}`)
+          }
         } else {
-          console.error('添加教师失败:', response.msg)
-          // 如果API调用失败，仍然添加到本地（备用方案）
-          currentLecture.value.lecturers.push(lecturer)
-          addedCount++
+          // 手动新增的：调用创建教师API
+          const teacherData = {
+            teacherName: lecturer.name,
+            teacherPosition: lecturer.department, // 使用department作为职位
+            teacherField: lecturer.department, // 使用department作为领域
+            status: '在线', // 默认状态为在线
+            universityId: userStore.universityId || 0, // 使用当前用户的universityId
+            collegeId: currentLecture.value.id, // 使用当前咨询会的ID作为collegeId
+            liveIds: [currentLecture.value.id] // 关联到当前咨询会直播间
+          }
+
+          // 调用新API创建教师并关联直播间
+          const response = await addTeacherWithLives(teacherData)
+
+          if (response.code === 200) {
+            // API调用成功，添加到本地列表
+            currentLecture.value.lecturers.push({
+              ...lecturer,
+              status: teacherData.status,
+              collegeId: teacherData.collegeId,
+              universityId: teacherData.universityId
+            })
+            addedCount++
+          } else {
+            console.error('添加教师失败:', response.msg)
+            ElMessage.error(`添加教师"${lecturer.name}"失败: ${response.msg}`)
+          }
         }
       } catch (error) {
         console.error('添加教师API调用失败:', error)
-        ElMessage.warning('网络异常，将添加到本地列表')
-        // 如果网络异常，仍然添加到本地（备用方案）
-        currentLecture.value.lecturers.push(lecturer)
-        addedCount++
+        ElMessage.error(`添加教师"${lecturer.name}"时发生网络异常`)
       }
     }
   }
@@ -1222,8 +1497,9 @@ const saveLecturer = async () => {
   if (addedCount > 0) {
     ElMessage.success(`成功添加 ${addedCount} 个负责人`)
     showAddLecturerDialog.value = false
-    // 清空表单
+    // 清空表单和选择器
     lecturerForm.value = []
+    selectedTeacherId.value = null
   } else {
     ElMessage.warning('所有负责人都已存在，未添加新的负责人')
   }
@@ -2098,6 +2374,93 @@ onMounted(() => {
 /* 通行证列更宽 */
 .el-table-column[label="通行证"] {
   min-width: 250px;
+}
+
+/* 教师选择器区域样式 */
+.teacher-selector-section {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.selector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.selector-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.teacher-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.teacher-option-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #303133;
+}
+
+.teacher-option-detail {
+  font-size: 12px;
+  color: #909399;
+}
+
+.teacher-option-detail .separator {
+  margin: 0 4px;
+}
+
+/* 表单验证样式 */
+.input-error {
+  border-color: #f56c6c !important;
+}
+
+.input-error :deep(.el-input__wrapper) {
+  border-color: #f56c6c !important;
+  box-shadow: 0 0 0 1px #f56c6c inset !important;
+}
+
+.input-error :deep(.el-input__wrapper:hover) {
+  border-color: #f56c6c !important;
+}
+
+.input-error :deep(.el-input__wrapper.is-focus) {
+  border-color: #f56c6c !important;
+  box-shadow: 0 0 0 1px #f56c6c inset !important;
+}
+
+.validation-error {
+  color: #f56c6c;
+  font-size: 12px;
+  line-height: 1.2;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.validation-error::before {
+  content: '!';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  background-color: #f56c6c;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: bold;
+  flex-shrink: 0;
 }
 
 /* 样式穿透 */

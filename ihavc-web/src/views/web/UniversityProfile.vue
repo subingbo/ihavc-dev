@@ -606,27 +606,26 @@
                   <p>{{ getEmptyStateText }}</p>
                 </div>
 
-                <div
-                    v-else
-                    v-for="message in filteredMessages"
-                    :key="message.id"
-                    class="message-item"
-                    :class="{
-                    read: message.read,
-                    unread: !message.read,
-                    [message.type]: true,
-                    important: message.important,
-                    selected: selectedMessages.includes(message.id)
-                  }"
-                >
-                  <!-- 选择框 -->
-                  <div class="message-checkbox">
-                    <el-checkbox
-                        v-model="selectedMessages"
-                        :label="message.id"
-                        @click.stop
-                    />
-                  </div>
+                <el-checkbox-group v-else v-model="selectedMessages">
+                  <div
+                      v-for="message in filteredMessages"
+                      :key="message.id"
+                      class="message-item"
+                      :class="{
+                      read: message.read,
+                      unread: !message.read,
+                      [message.type]: true,
+                      important: message.important,
+                      selected: selectedMessages.includes(message.id)
+                    }"
+                  >
+                    <!-- 选择框 -->
+                    <div class="message-checkbox">
+                      <el-checkbox
+                          :label="message.id"
+                          @click.stop
+                      />
+                    </div>
 
 
 
@@ -733,6 +732,7 @@
                     </div>
                   </div>
                 </div>
+                </el-checkbox-group>
               </div>
             </div>
 
@@ -939,14 +939,14 @@ const fetchMessages = async () => {
     // 调用消息API接口
     const response = await listMessage(queryParams)
     console.log('消息API响应:', response)
-    
-    // 处理响应数据
-    if (response && response.data) {
-      messages.value = response.data.rows || response.data || []
+
+    // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
+    if (response && response.code === 200 && response.rows) {
+      messages.value = response.rows || []
       console.log('成功获取消息数量:', messages.value.length)
     } else {
       messages.value = []
-      console.log('未获取到消息数据')
+      console.log('未获取到消息数据, response:', response)
     }
   } catch (error) {
     console.error('获取消息失败:', error)
