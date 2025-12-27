@@ -320,10 +320,15 @@
                 format="YYYY-MM-DD HH:mm:ss"
                 value-format="YYYY-MM-DD HH:mm:ss"
                 style="width: 100%"
+                :disabled="isDatePickerDisabled"
                 :disabled-date="disabledDate"
                 @change="handleTimeChange"
               />
-              <div v-if="timeWarning" class="time-warning">
+              <div v-if="timeDisabledMessage" class="time-warning">
+                <el-icon><WarningFilled /></el-icon>
+                <span>{{ timeDisabledMessage }}</span>
+              </div>
+              <div v-else-if="timeWarning" class="time-warning">
                 <el-icon><WarningFilled /></el-icon>
                 <span>{{ timeWarning }}</span>
               </div>
@@ -843,30 +848,32 @@ const form = reactive({
 })
 
 // 表单验证规则
-const rules = {
-  title: [
-    { required: true, message: '请输入直播标题', trigger: 'blur' },
-    { min: 5, max: 50, message: '标题长度在 5 到 50 个字符', trigger: 'blur' }
-  ],
-  description: [
-    { max: 200, message: '描述长度不能超过 200 个字符', trigger: 'blur' }
-  ],
-  startTime: [
-    { required: true, message: '请选择开始时间', trigger: 'change' }
-  ],
-  duration: [
-    { required: true, message: '请输入预计时长', trigger: 'blur' }
-  ],
-  liveType: [
-    { required: true, message: '请选择直播类型', trigger: 'change' }
-  ],
-  managerId: [
-    { required: true, message: '请选择直播负责人', trigger: 'change' }
-  ],
-  userName: [
-    { required: true, message: '请输入主播姓名', trigger: 'blur' }
-  ]
-}
+const rules = computed(() => {
+  return {
+    title: [
+      { required: true, message: '请输入直播标题', trigger: 'blur' },
+      { min: 5, max: 50, message: '标题长度在 5 到 50 个字符', trigger: 'blur' }
+    ],
+    description: [
+      { max: 200, message: '描述长度不能超过 200 个字符', trigger: 'blur' }
+    ],
+    startTime: isDatePickerDisabled.value
+      ? []
+      : [{ required: true, message: '请选择开始时间', trigger: 'change' }],
+    duration: [
+      { required: true, message: '请输入预计时长', trigger: 'blur' }
+    ],
+    liveType: [
+      { required: true, message: '请选择直播类型', trigger: 'change' }
+    ],
+    managerId: [
+      { required: true, message: '请选择直播负责人', trigger: 'change' }
+    ],
+    userName: [
+      { required: true, message: '请输入主播姓名', trigger: 'blur' }
+    ]
+  }
+})
 
 // 计算属性
 const filteredStreams = computed(() => {
@@ -947,8 +954,41 @@ const passButtonText = computed(() => {
   return '生成通行证'
 })
 
+// 判断是否应该禁用日期选择器
+const isDatePickerDisabled = computed(() => {
+  // 如果不是编辑模式，不禁用
+  if (!editingStream.value) {
+    return false
+  }
+
+  // 如果是编辑模式，检查直播是否已经开始
+  const startTime = new Date(editingStream.value.startTime).getTime()
+  const currentTime = Date.now()
+
+  // 如果当前时间已超过开始时间，禁用日期选择
+  return currentTime >= startTime
+})
+
+// 时间提示信息
+const timeDisabledMessage = computed(() => {
+  if (editingStream.value) {
+    const startTime = new Date(editingStream.value.startTime).getTime()
+    const currentTime = Date.now()
+
+    if (currentTime >= startTime) {
+      return '直播已经开始，无法修改开始时间'
+    }
+  }
+  return ''
+})
+
 // 时间验证相关方法
 const disabledDate = (time) => {
+  // 如果编辑已开始的直播，禁用所有日期
+  if (isDatePickerDisabled.value) {
+    return true
+  }
+
   // 禁止选择当前时间之前的时间
   return time.getTime() < Date.now() - 8.64e7 // 减去一天，避免时区问题
 }
@@ -1349,18 +1389,20 @@ const submitForm = async () => {
       return
     }
 
-    // 验证时间选择
-    if (!form.startTime) {
-      ElMessage.error('请选择开始时间')
-      return
-    }
+    // 验证时间选择（仅在新建或编辑未开始的直播时验证）
+    if (!isDatePickerDisabled.value) {
+      if (!form.startTime) {
+        ElMessage.error('请选择开始时间')
+        return
+      }
 
-    const selectedTime = new Date(form.startTime).getTime()
-    const currentTime = Date.now()
+      const selectedTime = new Date(form.startTime).getTime()
+      const currentTime = Date.now()
 
-    if (selectedTime < currentTime) {
-      ElMessage.error('无法选择更早的时间，请重新选择开始时间')
-      return
+      if (selectedTime < currentTime) {
+        ElMessage.error('无法选择更早的时间，请重新选择开始时间')
+        return
+      }
     }
 
     // 在编辑模式下，如果有leader字段，可以跳过managerId验证
@@ -1869,17 +1911,18 @@ watch([
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 120px;
+  height: 90px;
+  flex-shrink: 0;
 }
 
 .cover-image {
-  width: 100px;
-  height: 75px;
+  width: 100%;
+  height: 100%;
   border-radius: 10px;
   object-fit: cover;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
   transition: all 0.3s ease;
-  max-width: 100%;
-  height: auto;
 }
 
 .cover-image:hover {
@@ -1929,16 +1972,16 @@ watch([
 
 /* 响应式图片自适应 */
 @media (max-width: 768px) {
-  .cover-image {
-    width: 80px;
-    height: 60px;
+  .cover-cell {
+    width: 90px;
+    height: 68px;
   }
-  
+
   .cover-uploader {
     max-width: 100%;
     height: 150px;
   }
-  
+
   .cover-preview {
     object-fit: contain;
   }
@@ -1946,11 +1989,11 @@ watch([
 
 /* 高分辨率屏幕优化 */
 @media (min-width: 1920px) {
-  .cover-image {
-    width: 120px;
-    height: 90px;
+  .cover-cell {
+    width: 140px;
+    height: 105px;
   }
-  
+
   .cover-uploader {
     max-width: 350px;
     height: 200px;
@@ -2363,9 +2406,9 @@ watch([
     min-width: 100px;
   }
 
-  .cover-image {
-    width: 80px;
-    height: 60px;
+  .cover-cell {
+    width: 90px;
+    height: 68px;
   }
 
   .status-indicator,
