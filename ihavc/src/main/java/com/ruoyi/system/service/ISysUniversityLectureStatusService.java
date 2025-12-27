@@ -20,6 +20,15 @@ public interface ISysUniversityLectureStatusService
     public SysUniversityLectureStatus selectSysUniversityLectureStatusByUniversityId(Long universityId);
 
     /**
+     * 根据院校id和宣讲会id查询报名状态
+     * 
+     * @param universityId 院校id
+     * @param lectureId 宣讲会id
+     * @return 报名状态
+     */
+    public SysUniversityLectureStatus selectByUniversityIdAndLectureId(Long universityId, Long lectureId);
+
+    /**
      * 查询院校报名中学宣讲会的状态表列表
      * 
      * @param sysUniversityLectureStatus 院校报名中学宣讲会的状态表

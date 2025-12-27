@@ -12,7 +12,13 @@ import com.ruoyi.common.utils.file.FileUtils;
 import com.ruoyi.common.utils.file.MimeTypeUtils;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.domain.SysMessage;
+import com.ruoyi.system.domain.SysUniversityLectureStatus;
+import com.ruoyi.system.domain.SysCollege;
+import com.ruoyi.system.domain.SysMiddleSchool;
 import com.ruoyi.system.domain.vo.SysUniversityVo;
+import com.ruoyi.system.mapper.SysCollegeMapper;
+import com.ruoyi.system.mapper.SysMiddleSchoolMapper;
+import com.ruoyi.system.mapper.SysUniversityMapper;
 import com.ruoyi.system.service.*;
 import com.ruoyi.system.domain.LiveRoom;
 import com.ruoyi.system.domain.SysMidshcoolLecture;
@@ -27,6 +33,7 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,6 +60,18 @@ public class SysUniversityController extends BaseController
 
     @Autowired
     private ISysMidshcoolLectureService sysMidshcoolLectureService;
+
+    @Autowired
+    private ISysUniversityLectureStatusService sysUniversityLectureStatusService;
+
+    @Autowired
+    private SysUniversityMapper sysUniversityMapper;
+
+    @Autowired
+    private SysCollegeMapper sysCollegeMapper;
+
+    @Autowired
+    private SysMiddleSchoolMapper sysMiddleSchoolMapper;
 
 
     /**
@@ -327,8 +346,7 @@ public class SysUniversityController extends BaseController
 //    @PreAuthorize("@ss.hasPermi('system:university:edit')")
     @Log(title = "大学报名中学宣讲会", businessType = BusinessType.INSERT)
     @PostMapping("/signUp")
-    public AjaxResult signUpLecture(@RequestParam Long universityId, @RequestParam Long lectureId)
-    {
+    public AjaxResult signUpLecture(@RequestParam Long universityId, @RequestParam Long lectureId) {
         // 获取大学信息
         SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
         if (university == null) {
@@ -341,8 +359,23 @@ public class SysUniversityController extends BaseController
             return error("宣讲会信息不存在");
         }
 
-        // 在主线程获取用户名，避免新线程无法获取SecurityContext
-        String currentUsername = getUsername();
+        // 检查是否已经报名过
+        SysUniversityLectureStatus existingStatus = sysUniversityLectureStatusService.selectByUniversityIdAndLectureId(universityId, lectureId);
+        if (existingStatus != null) {
+            return error("大学已经报名过此宣讲会");
+        }
+
+        // 创建报名状态记录（初始状态为审核中：1）
+        SysUniversityLectureStatus lectureStatus = new SysUniversityLectureStatus();
+        lectureStatus.setUniversityId(universityId);
+        lectureStatus.setLectureId(lectureId);
+        lectureStatus.setStatus("1"); // 状态：0 未报名 1 审核中 2 同意 3 拒绝
+        sysUniversityLectureStatusService.insertSysUniversityLectureStatus(lectureStatus);
+
+        // 在主线程获取当前登录用户信息和单位名称
+        LoginUser loginUser = getLoginUser();
+        String currentUsername = loginUser.getUsername();
+        String fromDeptName = getDeptNameByUserType(loginUser.getUser());
 
         // 异步发送报名消息给中学
         new Thread(() -> {
@@ -352,7 +385,7 @@ public class SysUniversityController extends BaseController
             sysMessage.setType("大学报名中学宣讲会"); // 报名类型
             sysMessage.setImportant("1");
             sysMessage.setHandleStatus("0");
-            sysMessage.setFromUser(currentUsername);
+            sysMessage.setFromUser(fromDeptName);
             sysMessage.setToDept("2"); // 发送给中学
             sysMessage.setToName(lecture.getSchoolName());
             sysMessage.setLectureId(lectureId);
@@ -363,5 +396,43 @@ public class SysUniversityController extends BaseController
         }).start();
 
         return success("报名申请已提交");
+    }
+
+    /**
+     * 根据用户类型获取一级部门名称
+     * 
+     * @param user 用户信息
+     * @return 部门名称
+     */
+    private String getDeptNameByUserType(SysUser user)
+    {
+        if (user == null || user.getDeptId() == null)
+        {
+            return "";
+        }
+        
+        String userType = user.getUserType();
+        Long deptId = user.getDeptId();
+        
+        if ("0".equals(userType))
+        {
+            // 高校用户
+            SysUniversity university = sysUniversityMapper.selectSysUniversityById(deptId);
+            return university != null ? university.getName() : "";
+        }
+        else if ("1".equals(userType))
+        {
+            // 学院用户
+            SysCollege college = sysCollegeMapper.selectSysCollegeByCollegeId(deptId);
+            return college != null ? college.getCollegeName() : "";
+        }
+        else if ("2".equals(userType))
+        {
+            // 中学用户
+            SysMiddleSchool middleSchool = sysMiddleSchoolMapper.selectSysMiddleSchoolById(deptId);
+            return middleSchool != null ? middleSchool.getName() : "";
+        }
+        
+        return "";
     }
 }

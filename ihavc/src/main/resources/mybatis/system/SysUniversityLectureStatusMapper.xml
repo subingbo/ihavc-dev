@@ -30,6 +30,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where university_id = #{universityId}
     </select>
 
+    <select id="selectByUniversityIdAndLectureId" resultMap="SysUniversityLectureStatusResult">
+        <include refid="selectSysUniversityLectureStatusVo"/>
+        where university_id = #{universityId} and lecture_id = #{lectureId}
+    </select>
+
     <insert id="insertSysUniversityLectureStatus" parameterType="SysUniversityLectureStatus">
         insert into sys_university_lecture_status
         <trim prefix="(" suffix=")" suffixOverrides=",">
