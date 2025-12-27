@@ -8,6 +8,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="id"    column="id"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
+        <result property="universityLogo"    column="university_logo"    />
         <result property="liveType"    column="live_type"    />
         <result property="leader"    column="leader"    />
         <result property="description"    column="description"    />
@@ -36,31 +37,35 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select id, university_id, university_name, live_type, leader, description, user_name, user_id, title, cover_url, stream_key, stream_url, hls_url, flv_url, status, view_count, like_count, start_time, end_time, created_at, updated_at, create_time, create_by, update_time, update_by from live_room
     </sql>
 
+    <sql id="selectLiveRoomWithUniversityVo">
+        select lr.id, lr.university_id, lr.university_name, lr.live_type, lr.leader, lr.description, lr.user_name, lr.user_id, lr.title, lr.cover_url, lr.stream_key, lr.stream_url, lr.hls_url, lr.flv_url, lr.status, lr.view_count, lr.like_count, lr.start_time, lr.end_time, lr.created_at, lr.updated_at, lr.create_time, lr.create_by, lr.update_time, lr.update_by, su.logo as university_logo from live_room lr left join sys_university su on lr.university_id = su.id where 1=1
+    </sql>
+
     <select id="selectLiveRoomList" parameterType="LiveRoom" resultMap="LiveRoomResult">
-        <include refid="selectLiveRoomVo"/>
+        <include refid="selectLiveRoomWithUniversityVo"/>
         <where>  
-            <if test="universityId != null "> and university_id = #{universityId}</if>
-            <if test="universityName != null  and universityName != ''"> and university_name like concat('%', #{universityName}, '%')</if>
-            <if test="liveType != null  and liveType != ''"> and live_type = #{liveType}</if>
-            <if test="leader != null  and leader != ''"> and leader = #{leader}</if>
-            <if test="description != null  and description != ''"> and description = #{description}</if>
-            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
-            <if test="userId != null "> and user_id = #{userId}</if>
-            <if test="title != null  and title != ''"> and title = #{title}</if>
-            <if test="coverUrl != null  and coverUrl != ''"> and cover_url = #{coverUrl}</if>
-            <if test="streamKey != null  and streamKey != ''"> and stream_key = #{streamKey}</if>
-            <if test="streamUrl != null  and streamUrl != ''"> and stream_url = #{streamUrl}</if>
-            <if test="hlsUrl != null  and hlsUrl != ''"> and hls_url = #{hlsUrl}</if>
-            <if test="flvUrl != null  and flvUrl != ''"> and flv_url = #{flvUrl}</if>
-            <if test="status != null "> and status = #{status}</if>
-            <if test="viewCount != null "> and view_count = #{viewCount}</if>
-            <if test="likeCount != null "> and like_count = #{likeCount}</if>
-            <if test="startTime != null "> and start_time = #{startTime}</if>
-            <if test="endTime != null "> and end_time = #{endTime}</if>
-            <if test="createdAt != null "> and created_at = #{createdAt}</if>
-            <if test="updatedAt != null "> and updated_at = #{updatedAt}</if>
-            <if test="createTime != null "> and create_time = #{createTime}</if>
-            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
+            <if test="universityId != null "> and lr.university_id = #{universityId}</if>
+            <if test="universityName != null  and universityName != ''"> and lr.university_name like concat('%', #{universityName}, '%')</if>
+            <if test="liveType != null  and liveType != ''"> and lr.live_type = #{liveType}</if>
+            <if test="leader != null  and leader != ''"> and lr.leader = #{leader}</if>
+            <if test="description != null  and description != ''"> and lr.description = #{description}</if>
+            <if test="userName != null  and userName != ''"> and lr.user_name like concat('%', #{userName}, '%')</if>
+            <if test="userId != null "> and lr.user_id = #{userId}</if>
+            <if test="title != null  and title != ''"> and lr.title = #{title}</if>
+            <if test="coverUrl != null  and coverUrl != ''"> and lr.cover_url = #{coverUrl}</if>
+            <if test="streamKey != null  and streamKey != ''"> and lr.stream_key = #{streamKey}</if>
+            <if test="streamUrl != null  and streamUrl != ''"> and lr.stream_url = #{streamUrl}</if>
+            <if test="hlsUrl != null  and hlsUrl != ''"> and lr.hls_url = #{hlsUrl}</if>
+            <if test="flvUrl != null  and flvUrl != ''"> and lr.flv_url = #{flvUrl}</if>
+            <if test="status != null "> and lr.status = #{status}</if>
+            <if test="viewCount != null "> and lr.view_count = #{viewCount}</if>
+            <if test="likeCount != null "> and lr.like_count = #{likeCount}</if>
+            <if test="startTime != null "> and lr.start_time = #{startTime}</if>
+            <if test="endTime != null "> and lr.end_time = #{endTime}</if>
+            <if test="createdAt != null "> and lr.created_at = #{createdAt}</if>
+            <if test="updatedAt != null "> and lr.updated_at = #{updatedAt}</if>
+            <if test="createTime != null "> and lr.create_time = #{createTime}</if>
+            <if test="createBy != null  and createBy != ''"> and lr.create_by = #{createBy}</if>
         </where>
     </select>
     
