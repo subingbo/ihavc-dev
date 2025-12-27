@@ -832,6 +832,7 @@ const form = reactive({
   startTime: '',
   duration: 60,
   coverImage: '',
+  coverFile: null, // 保存原始文件对象
   liveType: '',
   leader: '',
   userName: '',
@@ -1328,6 +1329,9 @@ const deleteStream = (stream) => {
 }
 
 const handleCoverChange = (file) => {
+  // 保存原始文件对象用于上传
+  form.coverFile = file.raw
+
   const reader = new FileReader()
   reader.onload = (e) => {
     form.coverImage = e.target.result
@@ -1444,10 +1448,18 @@ const submitForm = async () => {
         manager: manager,
         anchor: anchor
       }
-      // 映射到后端数据
+
+      // 准备FormData格式的数据
+      const formData = new FormData()
+
+      // 添加文件字段
+      if (form.coverFile) {
+        formData.append('file', form.coverFile)
+      }
+
+      // 准备JSON数据
       const liveRoomData = {
         title: form.title,
-        coverUrl: form.coverImage || '',
         userId: userStore.userId || 1001,
         createBy: userStore.username || 'admin',
         streamKey: `stream_${Date.now()}`,
@@ -1466,7 +1478,11 @@ const submitForm = async () => {
         description: form.description,
         userName: form.userName
       }
-      await createLiveRoom(liveRoomData)
+
+      // 将JSON数据作为data字段添加
+      formData.append('data', JSON.stringify(liveRoomData))
+
+      await createLiveRoom(formData)
       // 重新获取直播间列表
       await fetchLiveRooms()
       ElMessage.success('直播创建成功')
@@ -1488,6 +1504,7 @@ const resetForm = () => {
     startTime: '',
     duration: 60,
     coverImage: '',
+    coverFile: null,
     liveType: '',
     leader: '',
     userName: '',

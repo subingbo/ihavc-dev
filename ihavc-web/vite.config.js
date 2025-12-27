@@ -53,6 +53,11 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         },
+        // profile 路径代理（用于访问上传的文件）
+        '/profile': {
+          target: baseUrl,
+          changeOrigin: true
+        },
         // springdoc proxy
         '^/v3/api-docs/(.*)': {
           target: baseUrl,

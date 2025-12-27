@@ -26,6 +26,19 @@ service.interceptors.request.use(config => {
   const isToken = (config.headers || {}).isToken === false
   // 是否需要防止数据重复提交
   const isRepeatSubmit = (config.headers || {}).repeatSubmit === false
+
+  // 处理 FormData：确保不预设 Content-Type，让 axios 自动设置（带正确的 boundary）
+  if (config.data instanceof FormData) {
+    // 删除请求配置中的 Content-Type
+    if (config.headers['Content-Type']) {
+      delete config.headers['Content-Type']
+    }
+    // 删除通用默认的 Content-Type（如果存在）
+    if (config.headers.common && config.headers.common['Content-Type']) {
+      delete config.headers.common['Content-Type']
+    }
+  }
+
   if (getToken() && !isToken) {
     config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
@@ -39,7 +52,7 @@ service.interceptors.request.use(config => {
   if (!isRepeatSubmit && (config.method === 'post' || config.method === 'put')) {
     const requestObj = {
       url: config.url,
-      data: typeof config.data === 'object' ? JSON.stringify(config.data) : config.data,
+      data: (config.data instanceof FormData) ? '[FormData]' : (typeof config.data === 'object' ? JSON.stringify(config.data) : config.data),
       time: new Date().getTime()
     }
     const requestSize = Object.keys(JSON.stringify(requestObj)).length // 请求数据大小

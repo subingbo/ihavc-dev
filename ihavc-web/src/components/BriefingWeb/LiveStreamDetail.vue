@@ -434,7 +434,7 @@ const fetchLiveRoomDetail = async () => {
       likes: data.likeCount || 0,
       status: data.status === 1 ? '直播中' : data.status === 0 ? '即将开始' : '已结束',
       statusCode: mapStatusFromBackend(data.status), // 添加状态码用于分组
-      description: data.title || '暂无描述',
+      description: data.description || '暂无描述',
       hlsUrl: data.hlsUrl || '',
       flvUrl: data.flvUrl || '',
       universityId: data.universityId,
