@@ -606,27 +606,26 @@
                   <p>{{ getEmptyStateText }}</p>
                 </div>
 
-                <div
-                    v-else
-                    v-for="message in filteredMessages"
-                    :key="message.id"
-                    class="message-item"
-                    :class="{
-                    read: message.read,
-                    unread: !message.read,
-                    [message.type]: true,
-                    important: message.important,
-                    selected: selectedMessages.includes(message.id)
-                  }"
-                >
-                  <!-- 选择框 -->
-                  <div class="message-checkbox">
-                    <el-checkbox
-                        v-model="selectedMessages"
-                        :label="message.id"
-                        @click.stop
-                    />
-                  </div>
+                <el-checkbox-group v-else v-model="selectedMessages">
+                  <div
+                      v-for="message in filteredMessages"
+                      :key="message.id"
+                      class="message-item"
+                      :class="{
+                      read: message.read,
+                      unread: !message.read,
+                      [message.type]: true,
+                      important: message.important,
+                      selected: selectedMessages.includes(message.id)
+                    }"
+                  >
+                    <!-- 选择框 -->
+                    <div class="message-checkbox">
+                      <el-checkbox
+                          :label="message.id"
+                          @click.stop
+                      />
+                    </div>
 
 
 
@@ -733,6 +732,7 @@
                     </div>
                   </div>
                 </div>
+                </el-checkbox-group>
               </div>
             </div>
 
