@@ -627,7 +627,16 @@
                       />
                     </div>
 
-
+                    <!-- 消息图标 -->
+                    <div class="message-icon">
+                      <el-icon>
+                        <ChatDotRound v-if="message.type === '邀请'" />
+                        <Bell v-else-if="message.type === '通知'" />
+                        <Promotion v-else-if="message.type === '预约'" />
+                        <Phone v-else-if="message.type === '沟通'" />
+                        <InfoFilled v-else />
+                      </el-icon>
+                    </div>
 
                   <div class="message-content" @click="toggleMessageSelect(message.id)">
                     <div class="message-header">
@@ -649,9 +658,14 @@
                         </el-icon>
                         <span class="message-title">{{ message.title }}</span>
                       </div>
+                      <div class="message-time">{{ formatMessageTime(message.time) }}</div>
                     </div>
                     <div class="message-body">
                       {{ message.content }}
+                      <!-- 显示发送方信息 -->
+                      <div v-if="message.fromUser" class="message-sender">
+                        发送方: {{ message.fromUser }}
+                      </div>
                     </div>
                   </div>
 
@@ -663,7 +677,7 @@
                           v-if="!message.read"
                           type="success"
                           size="small"
-                          @click="markAsRead(message.id)"
+                          @click="markMessageAsRead(message.id)"
                           class="read-btn"
                       >
                         标记已读
@@ -678,7 +692,7 @@
                         标记未读
                       </el-button>
 
-                      <div v-if="!message.read && (message.type === 'reservation' || message.type === 'lecture')" class="review-buttons">
+                      <div v-if="!message.read && message.type === '邀请'" class="review-buttons">
                         <el-button
                             type="success"
                             size="small"
@@ -847,14 +861,14 @@ import {
   updateBadgeWithToken,
   deleteBadgeWithToken
 } from '@/api/system/university.js'
-import { listMessage, markAsRead, batchMarkAsRead, delMessage } from '@/api/system/message.js'
+import { listMessage, markAsRead, batchMarkAsRead, delMessage, updateMessage } from '@/api/system/message.js'
 import useUserStore from '@/store/modules/user'
 import { useRoute } from 'vue-router'
 import { addLiveRoom } from '../../api/system/addLiveRoom'
 import { addCertification } from '../../api/system/certification'
 import { getToken } from '@/utils/auth'
 
-// 不再导入本地JSON数据，改为从API获取
+
 
 // 用户存储
 const userStore = useUserStore()
@@ -930,10 +944,22 @@ const fetchMessages = async () => {
   try {
     console.log('开始获取消息数据...')
     
-    // 构建查询参数
+    // 获取当前用户信息
+    const currentUser = userStore.username || userStore.name
+    const currentUniversity = universityInfo.name || userStore.universityName
+    
+    console.log('当前用户信息:', {
+      username: currentUser,
+      universityName: currentUniversity,
+      userId: userStore.userId
+    })
+    
+    // 构建查询参数 - 添加用户名和大学名过滤
     const queryParams = {
       userId: userStore.userId,
-      userType: 'university'
+      userType: 'university',
+      userName: currentUser,
+      universityName: currentUniversity
     }
     
     // 调用消息API接口
@@ -942,8 +968,42 @@ const fetchMessages = async () => {
 
     // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
     if (response && response.code === 200 && response.rows) {
-      messages.value = response.rows || []
-      console.log('成功获取消息数量:', messages.value.length)
+      // 根据名字进行前端过滤（确保只显示给当前用户的消息）
+      const filteredMessages = response.rows.filter(message => {
+        // 检查消息是否属于当前用户 - 只根据名字判断
+        const isForCurrentUser = 
+          (message.toName === currentUniversity) || // 大学名匹配
+          (message.toName === currentUser)          // 用户名匹配
+        
+        console.log(`消息 ${message.messageId} 过滤结果:`, {
+          messageToName: message.toName,
+          currentUniversity,
+          currentUser,
+          isForCurrentUser
+        })
+        
+        return isForCurrentUser
+      })
+      
+      // 映射后端字段到前端期望的字段结构
+      messages.value = filteredMessages.map(message => ({
+        id: message.messageId,
+        title: message.title,
+        content: message.content,
+        time: message.createTime,
+        type: message.type,
+        read: message.status === '1', // 将字符串状态转换为布尔值
+        important: message.important === '1', // 将字符串状态转换为布尔值
+        handleStatus: message.handleStatus,
+        fromUser: message.fromUser,
+        toName: message.toName,
+        lectureId: message.lectureId,
+        startTime: message.startTime,
+        endTime: message.endTime
+      }))
+      
+      console.log('成功获取并过滤消息数量:', messages.value.length)
+      console.log('过滤后的消息列表:', messages.value)
     } else {
       messages.value = []
       console.log('未获取到消息数据, response:', response)
@@ -1372,8 +1432,11 @@ const markMessageAsRead = async (messageId) => {
       return
     }
     
-    // 调用API标记消息为已读
-    await markAsRead(messageId)
+    // 调用API更新消息状态为已读
+    await updateMessage({
+      messageId: messageId,
+      status: '1' // 已读状态
+    })
     
     // 更新本地状态
     message.read = true
@@ -1385,11 +1448,24 @@ const markMessageAsRead = async (messageId) => {
   }
 }
 
-const markAsUnread = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.read = false
-    ElMessage.success('消息已标记为未读')
+const markAsUnread = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      // 更新本地状态
+      message.read = false
+      
+      // 调用API更新消息状态
+      await updateMessage({
+        messageId: messageId,
+        status: '0' // 未读状态
+      })
+      
+      ElMessage.success('消息已标记为未读')
+    }
+  } catch (error) {
+    console.error('标记消息为未读失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
   }
 }
 
@@ -2049,42 +2125,86 @@ const clearSelection = () => {
   selectedMessages.value = []
 }
 
-const batchMarkMessagesAsRead = () => {
-  selectedMessages.value.forEach(messageId => {
-    const message = messages.value.find(msg => msg.id === messageId)
-    if (message) {
-      message.read = true
-    }
-  })
-  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
-  selectedMessages.value = []
+const batchMarkMessagesAsRead = async () => {
+  try {
+    // 批量调用API更新消息状态
+    const updatePromises = selectedMessages.value.map(async (messageId) => {
+      const message = messages.value.find(msg => msg.id === messageId)
+      if (message) {
+        // 更新本地状态
+        message.read = true
+        
+        // 调用API更新消息状态
+        await updateMessage({
+          messageId: messageId,
+          status: '1' // 已读状态
+        })
+      }
+    })
+    
+    await Promise.all(updatePromises)
+    ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
+    selectedMessages.value = []
+  } catch (error) {
+    console.error('批量标记消息为已读失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
 }
 
-const batchMarkAsUnread = () => {
-  selectedMessages.value.forEach(messageId => {
-    const message = messages.value.find(msg => msg.id === messageId)
-    if (message) {
-      message.read = false
-    }
-  })
-  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
-  selectedMessages.value = []
+const batchMarkAsUnread = async () => {
+  try {
+    // 批量调用API更新消息状态
+    const updatePromises = selectedMessages.value.map(async (messageId) => {
+      const message = messages.value.find(msg => msg.id === messageId)
+      if (message) {
+        // 更新本地状态
+        message.read = false
+        
+        // 调用API更新消息状态
+        await updateMessage({
+          messageId: messageId,
+          status: '0' // 未读状态
+        })
+      }
+    })
+    
+    await Promise.all(updatePromises)
+    ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
+    selectedMessages.value = []
+  } catch (error) {
+    console.error('批量标记消息为未读失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
 }
 
-const batchToggleImportant = () => {
-  const hasImportant = messages.value.some(msg =>
-      selectedMessages.value.includes(msg.id) && msg.important
-  )
+const batchToggleImportant = async () => {
+  try {
+    const hasImportant = messages.value.some(msg =>
+        selectedMessages.value.includes(msg.id) && msg.important
+    )
 
-  selectedMessages.value.forEach(messageId => {
-    const message = messages.value.find(msg => msg.id === messageId)
-    if (message) {
-      message.important = !hasImportant
-    }
-  })
+    // 批量调用API更新消息状态
+    const updatePromises = selectedMessages.value.map(async (messageId) => {
+      const message = messages.value.find(msg => msg.id === messageId)
+      if (message) {
+        // 更新本地状态
+        message.important = !hasImportant
+        
+        // 调用API更新消息状态
+        await updateMessage({
+          messageId: messageId,
+          important: message.important ? '1' : '0' // 转换为后端需要的字符串格式
+        })
+      }
+    })
 
-  ElMessage.success(`已${hasImportant ? '取消' : '设置'} ${selectedMessages.value.length} 条消息的重要标记`)
-  selectedMessages.value = []
+    await Promise.all(updatePromises)
+    ElMessage.success(`已${hasImportant ? '取消' : '设置'} ${selectedMessages.value.length} 条消息的重要标记`)
+    selectedMessages.value = []
+  } catch (error) {
+    console.error('批量更新消息重要状态失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
 }
 
 const batchDeleteMessages = () => {
@@ -2106,11 +2226,24 @@ const batchDeleteMessages = () => {
   })
 }
 
-const toggleImportant = (messageId) => {
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    message.important = !message.important
-    ElMessage.success(`消息已${message.important ? '标记为重要' : '取消重要标记'}`)
+const toggleImportant = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      // 更新本地状态
+      message.important = !message.important
+      
+      // 调用API更新消息状态
+      await updateMessage({
+        messageId: messageId,
+        important: message.important ? '1' : '0' // 转换为后端需要的字符串格式
+      })
+      
+      ElMessage.success(`消息已${message.important ? '标记为重要' : '取消重要标记'}`)
+    }
+  } catch (error) {
+    console.error('更新消息重要状态失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
   }
 }
 
@@ -2183,6 +2316,39 @@ onUnmounted(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 
+// 格式化消息时间
+const formatMessageTime = (timeString) => {
+  if (!timeString) return ''
+  
+  try {
+    const date = new Date(timeString)
+    const now = new Date()
+    const diffMs = now - date
+    const diffMins = Math.floor(diffMs / 60000)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffMs / 86400000)
+    
+    if (diffMins < 1) {
+      return '刚刚'
+    } else if (diffMins < 60) {
+      return `${diffMins}分钟前`
+    } else if (diffHours < 24) {
+      return `${diffHours}小时前`
+    } else if (diffDays < 7) {
+      return `${diffDays}天前`
+    } else {
+      return date.toLocaleDateString('zh-CN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      })
+    }
+  } catch (error) {
+    console.error('时间格式化错误:', error)
+    return timeString
+  }
+}
+
 // 自增ID计数器 - 与测试文件完全一致
 let autoIncrementId = 109; // 起始值，可以设置得大一些避免冲突
 
@@ -2226,13 +2392,16 @@ const generateUniversityId = () => {
   align-items: flex-end;
   min-width: 120px;
   opacity: 0;
-  transform: translateX(10px);
+  transform: translateX(10px) translateY(-50%);
   transition: all 0.3s ease;
+  position: absolute;
+  right: 16px;
+  top: 50%;
 }
 
 .message-item:hover .message-actions {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateX(0) translateY(-50%);
 }
 
 .action-buttons {
@@ -2338,7 +2507,7 @@ const generateUniversityId = () => {
 .messages-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
 }
 
@@ -2346,21 +2515,23 @@ const generateUniversityId = () => {
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  padding: 20px;
+  padding: 16px;
   background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   border-left: 4px solid #e5e7eb;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   width: 100%;
   box-sizing: border-box;
+  border: 1px solid #f0f0f0;
 }
 
 .message-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  border-color: #d0d7de;
 }
 
 .message-item.unread {
@@ -2398,24 +2569,26 @@ const generateUniversityId = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #f5f5f5;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
 .message-item.unread .message-icon {
-  background-color: #e6f7ff;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
 }
 
 .message-icon .el-icon {
-  font-size: 18px;
-  color: #666;
+  font-size: 20px;
+  color: white;
 }
 
 .message-item.unread .message-icon .el-icon {
-  color: #1890ff;
+  color: white;
 }
 
 /* 消息内容 */
@@ -2431,7 +2604,7 @@ const generateUniversityId = () => {
 .message-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 8px;
   gap: 12px;
 }
@@ -2439,23 +2612,28 @@ const generateUniversityId = () => {
 .message-title {
   font-size: 16px;
   font-weight: 600;
-  color: #333;
+  color: #1f2937;
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.4;
 }
 
 .message-item.unread .message-title {
   color: #1890ff;
+  font-weight: 700;
 }
 
 .message-time {
   font-size: 12px;
-  color: #999;
+  color: #6b7280;
   flex-shrink: 0;
   white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
 /* 时间容器样式 */
@@ -2470,10 +2648,20 @@ const generateUniversityId = () => {
 
 .message-body {
   font-size: 14px;
-  color: #666;
-  line-height: 1.5;
+  color: #4b5563;
+  line-height: 1.6;
   word-wrap: break-word;
   word-break: break-word;
+  margin-bottom: 8px;
+}
+
+/* 发送方信息样式 */
+.message-sender {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #f3f4f6;
 }
 
 /* 高校资料上传样式 */
