@@ -11,7 +11,7 @@ const useUserStore = defineStore(
     persist: {
       key: 'user-state',
       storage: localStorage,
-      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId', 'authStatus']
+      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId', 'schoolId', 'authStatus']
       // 不持久化token，因为token存储在cookie中
     },
     state: () => ({
@@ -28,6 +28,8 @@ const useUserStore = defineStore(
       username: '',
       // 高校用户ID（仅高校用户有）
       universityId: null,
+      // 中学用户ID（仅中学用户有）
+      schoolId: null,
       // 高校认证状态（仅高校用户有）
       authStatus: 'unverified' // unverified, verified
     }),
@@ -47,6 +49,11 @@ const useUserStore = defineStore(
             if (res.code === 200 && res.token) {
               setToken(res.token)
               this.token = res.token
+
+              // 调试：打印完整的响应数据
+              console.log('登录API完整响应:', JSON.stringify(res, null, 2))
+              console.log('用户信息:', res.user)
+              console.log('用户身份:', userInfo.identity)
 
               // 直接从登录响应中设置用户信息（如果有的话）
               if (res.user) {
@@ -81,9 +88,23 @@ const useUserStore = defineStore(
               if (userInfo.identity) {
                 this.identity = userInfo.identity
                               }
+
+              // 调试：检查高校用户ID
+              console.log('检查高校用户ID - dept_id:', res.dept_id)
               // 保存高校用户ID（如果返回了dept_id且用户是高校用户）
               if (userInfo.identity === 'university' && res.dept_id) {
                 this.universityId = res.dept_id
+                console.log('已保存高校用户ID:', this.universityId)
+              }
+              
+              // 调试：检查中学用户信息
+              console.log('检查中学用户信息 - dept_id:', res.dept_id)
+              // 保存中学用户ID（对于中学用户，使用dept_id作为schoolId）
+              if (userInfo.identity === 'middle_school' && res.dept_id) {
+                this.schoolId = res.dept_id
+                console.log('已保存中学用户ID（来自dept_id）:', this.schoolId)
+              } else if (userInfo.identity === 'middle_school') {
+                console.log('中学用户登录，但未找到dept_id')
                               }
 
               // 强制触发响应式更新
@@ -106,6 +127,11 @@ const useUserStore = defineStore(
       // 设置高校用户ID
       setUniversityId(universityId) {
         this.universityId = universityId
+      },
+
+      // 设置中学用户ID
+      setSchoolId(schoolId) {
+        this.schoolId = schoolId
       },
 
       // 设置高校认证状态
@@ -177,6 +203,7 @@ const useUserStore = defineStore(
             this.identity = ''
             this.username = ''
             this.universityId = null
+            this.schoolId = null
             this.authStatus = 'unverified'
             removeToken()
             resolve()
