@@ -640,6 +640,24 @@ const handlePasswordLogin = async () => {
           localStorage.removeItem('universityId')
         }
       }
+      
+      // 检查是否保存了schoolId（仅中学用户）
+      if (userStore.identity === 'middle_school' && userStore.schoolId) {
+        console.log('中学用户登录成功，已保存schoolId:', userStore.schoolId)
+      } else if (userStore.identity === 'middle_school') {
+        console.log('中学用户登录成功，但后端未返回schoolId')
+        
+        // 尝试从localStorage加载schoolId（适用于刚注册的中学用户）
+        const savedSchoolId = localStorage.getItem('schoolId')
+        if (savedSchoolId) {
+          userStore.setSchoolId(savedSchoolId)
+          console.log('从localStorage加载schoolId:', savedSchoolId)
+          // 清除localStorage中的schoolId，避免重复使用
+          localStorage.removeItem('schoolId')
+        }
+      }
+      
+    
 
       ElMessage.success('登录成功！')
 
@@ -724,6 +742,22 @@ const handleSmsLogin = async () => {
           console.log('从localStorage加载universityId:', savedUniversityId)
           // 清除localStorage中的universityId，避免重复使用
           localStorage.removeItem('universityId')
+        }
+      }
+
+      // 检查是否保存了schoolId（仅中学用户）
+      if (userStore.identity === 'middle_school' && userStore.schoolId) {
+        console.log('中学用户登录成功，已保存schoolId:', userStore.schoolId)
+      } else if (userStore.identity === 'middle_school') {
+        console.log('中学用户登录成功，但后端未返回schoolId')
+        
+        // 尝试从localStorage加载schoolId（适用于刚注册的中学用户）
+        const savedSchoolId = localStorage.getItem('schoolId')
+        if (savedSchoolId) {
+          userStore.setSchoolId(savedSchoolId)
+          console.log('从localStorage加载schoolId:', savedSchoolId)
+          // 清除localStorage中的schoolId，避免重复使用
+          localStorage.removeItem('schoolId')
         }
       }
 

@@ -64,6 +64,16 @@
                   <span>个人</span>
                 </div>
               </el-option>
+              <el-option
+                  label="资料审核员"
+                  value="reviewer"
+                  class="identity-option"
+              >
+                <div class="option-content">
+                  <el-icon><Document /></el-icon>
+                  <span>资料审核员</span>
+                </div>
+              </el-option>
             </el-select>
           </div>
 
@@ -268,6 +278,24 @@ const handleIdentityChange = (value) => {
   registerForm.deptName = ''
 }
 
+// 根据身份获取用户类型
+const getIdentityUserType = (identity) => {
+  switch (identity) {
+    case 'university':
+      return 0 // 高校用户
+    case 'college':
+      return 1 // 学院用户
+    case 'school':
+      return 2 // 中学用户
+    case 'individual':
+      return 3 // 个人用户
+    case 'reviewer':
+      return 4 // 资料审核员
+    default:
+      return 3 // 默认为个人用户
+  }
+}
+
 // 计算身份对应的重定向路径
 const getRedirectPath = () => {
   switch (registerForm.identity) {
@@ -279,6 +307,8 @@ const getRedirectPath = () => {
       return '/school-profile'
     case 'individual':
       return '/profile'
+    case 'reviewer':
+      return '/reviewer-profile'
     default:
       return '/profile'
   }
@@ -450,7 +480,7 @@ const handleSubmit = async () => {
       username: registerForm.username,
       password: registerForm.password,
       uuid: generateUUID(),
-      userType: 0
+      userType: getIdentityUserType(registerForm.identity)
     }
 
     // 添加身份和组织信息（作为扩展字段）
