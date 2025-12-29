@@ -78,6 +78,27 @@
         where su.id = #{id}
     </select>
 
+    <select id="selectSysUniversityByName" parameterType="String" resultMap="SysUniversityResult">
+        select su.id,
+               su.name,
+               su.province_id,
+               su.department,
+               su.eucational_level,
+               su.professional_type,
+               su.university_type,
+               su.address,
+               su.email,
+               su.phone,
+               su.web_address,
+               su.build_year,
+               su.area,
+               su.leader,
+               su.logo
+        from sys_university su
+        where su.name = #{name}
+        limit 1
+    </select>
+
     <insert id="insertSysUniversityBatch" parameterType="java.util.List">
         insert into sys_university
         (

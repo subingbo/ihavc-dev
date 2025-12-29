@@ -70,6 +70,15 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     @Override
     public int insertSysUniversity(SysUniversityVo sysUniversityVo)
     {
+        // 校验是否存在同名院校
+        String name = sysUniversityVo.getName();
+        if (name != null && !name.isEmpty()) {
+            SysUniversity existingUniversity = sysUniversityMapper.selectSysUniversityByName(name);
+            if (existingUniversity != null) {
+                throw new RuntimeException("院校名称已存在：" + name);
+            }
+        }
+
         Long universityId = sysUniversityVo.getId();
 
         SysUniversity sysUniversity = new SysUniversity();

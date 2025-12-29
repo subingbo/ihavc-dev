@@ -120,6 +120,7 @@ public class SysUniversityController extends BaseController
     @GetMapping("/getAllInfo")
     public AjaxResult getAllInfo()
     {
+        startPage();
         List<SysUniversity> universities = sysUniversityService.selectSysUniversityList(new SysUniversity());
         return success(universities);
     }

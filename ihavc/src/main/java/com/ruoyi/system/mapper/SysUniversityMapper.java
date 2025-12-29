@@ -65,4 +65,11 @@ public interface SysUniversityMapper
      * @return
      */
     public int insertSysUniversityBatch(List<SysUniversity> sysUniversityList);
+
+    /**
+     * 根据学校名称查询大学信息
+     * @param name 学校名称
+     * @return 大学信息
+     */
+    public SysUniversity selectSysUniversityByName(String name);
 }

@@ -24,6 +24,18 @@ public class SysMiddleSchool extends BaseEntity
     @Excel(name = "中学名称")
     private String name;
 
+    /** 毕业生情况 */
+    @Excel(name = "毕业生情况")
+    private String graduateSituation;
+
+    /** 联系人 */
+    @Excel(name = "联系人")
+    private String contacts;
+
+    /** 学校简介 */
+    @Excel(name = "学校简介")
+    private String introduce;
+
     /** 中学地址 */
     @Excel(name = "中学地址")
     private String address;
@@ -80,6 +92,36 @@ public class SysMiddleSchool extends BaseEntity
     public String getName() 
     {
         return name;
+    }
+
+    public void setGraduateSituation(String graduateSituation) 
+    {
+        this.graduateSituation = graduateSituation;
+    }
+
+    public String getGraduateSituation() 
+    {
+        return graduateSituation;
+    }
+
+    public void setContacts(String contacts) 
+    {
+        this.contacts = contacts;
+    }
+
+    public String getContacts() 
+    {
+        return contacts;
+    }
+
+    public void setIntroduce(String introduce) 
+    {
+        this.introduce = introduce;
+    }
+
+    public String getIntroduce() 
+    {
+        return introduce;
     }
 
     public void setAddress(String address) 
@@ -177,6 +219,9 @@ public class SysMiddleSchool extends BaseEntity
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("name", getName())
+            .append("graduateSituation", getGraduateSituation())
+            .append("contacts", getContacts())
+            .append("introduce", getIntroduce())
             .append("address", getAddress())
             .append("phone", getPhone())
             .append("email", getEmail())

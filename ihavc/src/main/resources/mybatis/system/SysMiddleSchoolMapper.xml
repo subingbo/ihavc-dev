@@ -7,6 +7,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="SysMiddleSchool" id="SysMiddleSchoolResult">
         <result property="id"    column="id"    />
         <result property="name"    column="name"    />
+        <result property="graduateSituation"    column="graduate_situation"    />
+        <result property="contacts"    column="contacts"    />
+        <result property="introduce"    column="introduce"    />
         <result property="address"    column="address"    />
         <result property="phone"    column="phone"    />
         <result property="email"    column="email"    />
@@ -23,13 +26,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSysMiddleSchoolVo">
-        select id, name, address, phone, email, logo, level, build_year, city, start_time, end_time, create_time, update_time, create_by, update_by from sys_middle_school
+        select id, name, graduate_situation, contacts, introduce, address, phone, email, logo, level, build_year, city, start_time, end_time, create_time, update_time, create_by, update_by from sys_middle_school
     </sql>
 
     <select id="selectSysMiddleSchoolList" parameterType="SysMiddleSchool" resultMap="SysMiddleSchoolResult">
         <include refid="selectSysMiddleSchoolVo"/>
         <where>  
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="graduateSituation != null  and graduateSituation != ''"> and graduate_situation = #{graduateSituation}</if>
+            <if test="contacts != null  and contacts != ''"> and contacts = #{contacts}</if>
+            <if test="introduce != null  and introduce != ''"> and introduce like concat('%', #{introduce}, '%')</if>
             <if test="address != null  and address != ''"> and address = #{address}</if>
             <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
             <if test="email != null  and email != ''"> and email = #{email}</if>
@@ -51,6 +57,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into sys_middle_school
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="name != null">name,</if>
+            <if test="graduateSituation != null">graduate_situation,</if>
+            <if test="contacts != null">contacts,</if>
+            <if test="introduce != null">introduce,</if>
             <if test="address != null">address,</if>
             <if test="phone != null">phone,</if>
             <if test="email != null">email,</if>
@@ -67,6 +76,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="name != null">#{name},</if>
+            <if test="graduateSituation != null">#{graduateSituation},</if>
+            <if test="contacts != null">#{contacts},</if>
+            <if test="introduce != null">#{introduce},</if>
             <if test="address != null">#{address},</if>
             <if test="phone != null">#{phone},</if>
             <if test="email != null">#{email},</if>
@@ -87,6 +99,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update sys_middle_school
         <trim prefix="SET" suffixOverrides=",">
             <if test="name != null">name = #{name},</if>
+            <if test="graduateSituation != null">graduate_situation = #{graduateSituation},</if>
+            <if test="contacts != null">contacts = #{contacts},</if>
+            <if test="introduce != null">introduce = #{introduce},</if>
             <if test="address != null">address = #{address},</if>
             <if test="phone != null">phone = #{phone},</if>
             <if test="email != null">email = #{email},</if>
