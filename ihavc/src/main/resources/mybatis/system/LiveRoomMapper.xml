@@ -38,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <sql id="selectLiveRoomWithUniversityVo">
-        select lr.id, lr.university_id, lr.university_name, lr.live_type, lr.leader, lr.description, lr.user_name, lr.user_id, lr.title, lr.cover_url, lr.stream_key, lr.stream_url, lr.hls_url, lr.flv_url, lr.status, lr.view_count, lr.like_count, lr.start_time, lr.end_time, lr.created_at, lr.updated_at, lr.create_time, lr.create_by, lr.update_time, lr.update_by, su.logo as university_logo from live_room lr left join sys_university su on lr.university_id = su.id where 1=1
+        select lr.id, lr.university_id, lr.university_name, lr.live_type, lr.leader, lr.description, lr.user_name, lr.user_id, lr.title, lr.cover_url, lr.stream_key, lr.stream_url, lr.hls_url, lr.flv_url, lr.status, lr.view_count, lr.like_count, lr.start_time, lr.end_time, lr.created_at, lr.updated_at, lr.create_time, lr.create_by, lr.update_time, lr.update_by, su.logo as university_logo from live_room lr left join sys_university su on lr.university_id = su.id
     </sql>
 
     <select id="selectLiveRoomList" parameterType="LiveRoom" resultMap="LiveRoomResult">
