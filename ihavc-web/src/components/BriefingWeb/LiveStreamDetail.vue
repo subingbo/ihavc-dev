@@ -427,7 +427,7 @@ const fetchLiveRoomDetail = async () => {
       id: data.id,
       institution: data.universityName || '未知院校',
       title: data.title || '暂无标题',
-      logo: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      logo: data.universityLogo || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
       image: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
       startTime: data.startTime || '未知时间',
       viewers: data.viewCount || 0,
