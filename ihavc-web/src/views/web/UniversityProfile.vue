@@ -918,7 +918,7 @@ const fetchUniversityInfo = async () => {
     // 检查是否有大学ID
     if (!userStore.universityId) {
       console.log('用户没有关联的大学ID')
-      return
+      return Promise.resolve()
     }
     
     // 调用大学信息API接口
@@ -930,12 +930,15 @@ const fetchUniversityInfo = async () => {
       // 将API返回的数据合并到universityInfo中
       Object.assign(universityInfo, response.data)
       console.log('成功获取大学信息:', universityInfo.name)
+      return Promise.resolve()
     } else {
       console.log('未获取到大学信息')
+      return Promise.resolve()
     }
   } catch (error) {
     console.error('获取大学信息失败:', error)
     ElMessage.error('获取大学信息失败，请稍后重试')
+    return Promise.reject(error)
   }
 }
 
@@ -946,12 +949,14 @@ const fetchMessages = async () => {
     
     // 获取当前用户信息
     const currentUser = userStore.username || userStore.name
-    const currentUniversity = universityInfo.name || userStore.universityName
+    const currentUniversity = universityInfo.name || userStore.username || '大学用户'
     
     console.log('当前用户信息:', {
       username: currentUser,
       universityName: currentUniversity,
-      userId: userStore.userId
+      userId: userStore.userId,
+      universityInfoName: universityInfo.name,
+      userStoreUsername: userStore.username
     })
     
     // 构建查询参数 - 添加用户名和大学名过滤
@@ -961,6 +966,8 @@ const fetchMessages = async () => {
       userName: currentUser,
       universityName: currentUniversity
     }
+    
+    console.log('消息API请求参数:', queryParams)
     
     // 调用消息API接口
     const response = await listMessage(queryParams)
@@ -2301,11 +2308,14 @@ onMounted(() => {
     activeMenu.value = route.query.activeMenu
   }
 
-  // 获取大学信息
-  fetchUniversityInfo()
-
-  // 获取消息数据
-  fetchMessages()
+  // 获取大学信息，完成后获取消息数据
+  fetchUniversityInfo().then(() => {
+    fetchMessages()
+  }).catch(error => {
+    console.error('获取大学信息失败:', error)
+    // 即使获取大学信息失败，也尝试获取消息数据
+    fetchMessages()
+  })
 
   // 添加页面刷新/关闭事件监听器
   window.addEventListener('beforeunload', handleBeforeUnload)

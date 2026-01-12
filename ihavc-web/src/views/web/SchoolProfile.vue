@@ -431,36 +431,37 @@
                   <el-icon><ChatDotRound /></el-icon>
                   <p>{{ getEmptyStateText }}</p>
                 </div>
+                <el-checkbox-group v-else v-model="selectedMessages">
+                  <div
+                      v-for="message in filteredMessages"
+                      :key="message.id"
+                      class="message-item"
+                      :class="{
+                      read: message.read,
+                      unread: !message.read,
+                      [message.type]: true,
+                      important: message.important,
+                      selected: selectedMessages.includes(message.id)
+                    }"
+                  >
+                    <!-- 选择框 -->
+                    <div class="message-checkbox">
+                      <el-checkbox
+                          :label="message.id"
+                          @click.stop
+                      />
+                    </div>
 
-                <div
-                    v-else
-                    v-for="message in filteredMessages"
-                    :key="message.id"
-                    class="message-item"
-                    :class="{
-                    read: message.read,
-                    unread: !message.read,
-                    [message.type]: true,
-                    important: message.important,
-                    selected: selectedMessages.includes(message.id)
-                  }"
-                >
-                  <!-- 选择框 -->
-                  <div class="message-checkbox">
-                    <el-checkbox
-                        v-model="selectedMessages"
-                        :label="message.id"
-                        @click.stop
-                    />
-                  </div>
-
-                  <div class="message-icon">
-                    <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
-                    <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
-                    <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
-                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
-                    <el-icon v-else><Bell /></el-icon>
-                  </div>
+                    <!-- 消息图标 -->
+                    <div class="message-icon">
+                      <el-icon>
+                        <ChatDotRound v-if="message.type === '邀请'" />
+                        <Bell v-else-if="message.type === '通知'" />
+                        <Promotion v-else-if="message.type === '预约'" />
+                        <Phone v-else-if="message.type === '沟通'" />
+                        <InfoFilled v-else />
+                      </el-icon>
+                    </div>
 
                   <div class="message-content" @click="toggleMessageSelect(message.id)">
                     <div class="message-header">
@@ -482,10 +483,14 @@
                         </el-icon>
                         <span class="message-title">{{ message.title }}</span>
                       </div>
-                      <span class="message-time">{{ message.time }}</span>
+                      <div class="message-time">{{ formatMessageTime(message.time) }}</div>
                     </div>
                     <div class="message-body">
                       {{ message.content }}
+                      <!-- 显示发送方信息 -->
+                      <div v-if="message.fromUser" class="message-sender">
+                        发送方: {{ message.fromUser }}
+                      </div>
                     </div>
                   </div>
 
@@ -497,7 +502,7 @@
                           v-if="!message.read"
                           type="success"
                           size="small"
-                          @click="markAsRead(message.id)"
+                          @click="markMessageAsRead(message.id)"
                           class="read-btn"
                       >
                         标记已读
@@ -512,14 +517,14 @@
                         标记未读
                       </el-button>
 
-                      <div v-if="!message.read && (message.type === 'reservation' || message.type === 'lecture')" class="review-buttons">
+                      <div v-if="!message.read && message.type === '邀请'" class="review-buttons">
                         <el-button
                             type="success"
                             size="small"
                             @click="approveMessage(message.id)"
                             class="approve-btn"
                         >
-                          通过
+                          同意参加
                         </el-button>
                         <el-button
                             type="danger"
@@ -527,7 +532,7 @@
                             @click="rejectMessage(message.id)"
                             class="reject-btn"
                         >
-                          拒绝
+                          拒绝参加
                         </el-button>
                       </div>
                     </div>
@@ -561,6 +566,7 @@
                     </div>
                   </div>
                 </div>
+                </el-checkbox-group>
               </div>
             </div>
 
@@ -731,6 +737,7 @@ import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 import { addCertification } from '../../api/system/certification'
 import { getSchool, updateSchool } from '@/api/system/school'
+import { listMessage, markAsRead, delMessage, updateMessage } from '@/api/system/message.js'
 
 // 导入JSON数据（作为备用数据）
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
@@ -786,8 +793,8 @@ const fetchSchoolInfo = async () => {
   }
 }
 
-// 消息数据 - 从用户存储获取
-const messages = computed(() => userStore.messages)
+// 消息数据 - 从API获取
+const messages = ref([])
 
 // 消息相关状态变量
 const selectedMessages = ref([])
@@ -795,8 +802,88 @@ const replyDialogVisible = ref(false)
 const currentReplyMessage = ref(null)
 const replyContent = ref('')
 
+// 获取消息数据
+const fetchMessages = async () => {
+  try {
+    console.log('开始获取消息数据...')
+    
+    // 获取当前用户信息
+    const currentUser = userStore.username || userStore.name
+    const currentSchool = schoolInfo.name || userStore.username || '中学用户'
+    
+    console.log('当前用户信息:', {
+      username: currentUser,
+      schoolName: currentSchool,
+      userId: userStore.userId,
+      schoolInfoName: schoolInfo.name,
+      userStoreUsername: userStore.username
+    })
+    
+    // 构建查询参数 - 添加用户名和中学名过滤
+    const queryParams = {
+      userId: userStore.userId,
+      userType: 'school',
+      userName: currentUser,
+      schoolName: currentSchool
+    }
+    
+    console.log('消息API请求参数:', queryParams)
+    
+    // 调用消息API接口
+    const response = await listMessage(queryParams)
+    console.log('消息API响应:', response)
+
+    // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
+    if (response && response.code === 200 && response.rows) {
+      // 根据名字进行前端过滤（确保只显示给当前用户的消息）
+      const filteredMessages = response.rows.filter(message => {
+        // 检查消息是否属于当前用户 - 只根据名字判断
+        const isForCurrentUser = 
+          (message.toName === currentSchool) || // 中学名匹配
+          (message.toName === currentUser)      // 用户名匹配
+        
+        console.log(`消息 ${message.messageId} 过滤结果:`, {
+          messageToName: message.toName,
+          currentSchool,
+          currentUser,
+          isForCurrentUser
+        })
+        
+        return isForCurrentUser
+      })
+      
+      // 映射后端字段到前端期望的字段结构
+      messages.value = filteredMessages.map(message => ({
+        id: message.messageId,
+        title: message.title,
+        content: message.content,
+        time: message.createTime,
+        type: message.type,
+        read: message.status === '1', // 将字符串状态转换为布尔值
+        important: message.important === '1', // 将字符串状态转换为布尔值
+        handleStatus: message.handleStatus,
+        fromUser: message.fromUser,
+        toName: message.toName,
+        lectureId: message.lectureId,
+        startTime: message.startTime,
+        endTime: message.endTime
+      }))
+      
+      console.log('成功获取并过滤消息数量:', messages.value.length)
+      console.log('过滤后的消息列表:', messages.value)
+    } else {
+      messages.value = []
+      console.log('未获取到消息数据, response:', response)
+    }
+  } catch (error) {
+    console.error('获取消息失败:', error)
+    ElMessage.error('获取消息失败，请稍后重试')
+    messages.value = []
+  }
+}
+
 // 消息过滤状态
-const messageFilter = ref('all') // 'all', 'unread', 'important'
+const messageFilter = ref('all') // 'all', 'processed', 'unprocessed', 'rejected'
 
 // 校徽上传相关状态
 const showBadgeDialog = ref(false)
@@ -1281,10 +1368,12 @@ const rejectedCount = computed(() => {
 // 过滤后的消息列表
 const filteredMessages = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return messages.value.filter(msg => !msg.read)
-    case 'important':
-      return messages.value.filter(msg => msg.important)
+    case 'processed':
+      return messages.value.filter(msg => msg.read && msg.status !== 'rejected')
+    case 'unprocessed':
+      return messages.value.filter(msg => !msg.read && msg.status !== 'rejected')
+    case 'rejected':
+      return messages.value.filter(msg => msg.status === 'rejected')
     default:
       return messages.value
   }
@@ -1293,10 +1382,12 @@ const filteredMessages = computed(() => {
 // 空状态文本
 const getEmptyStateText = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return '暂无未读消息'
-    case 'important':
-      return '暂无重要消息'
+    case 'processed':
+      return '暂无已处理消息'
+    case 'unprocessed':
+      return '暂无未处理消息'
+    case 'rejected':
+      return '暂无不予处理消息'
     default:
       return '暂无消息通知'
   }
@@ -1322,14 +1413,124 @@ const getBatchImportantText = computed(() => {
 // 消息处理方法
 
 // 单个消息操作方法
-const markAsRead = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('消息已标记为已读')
+const markMessageAsRead = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API更新消息状态为已读
+    await updateMessage({
+      messageId: messageId,
+      status: '1' // 已读状态
+    })
+    
+    // 更新本地状态
+    message.read = true
+    ElMessage.success('消息已标记为已读')
+    
+  } catch (error) {
+    console.error('标记消息为已读失败:', error)
+    ElMessage.error('标记消息失败，请稍后重试')
+  }
 }
 
-const markAsUnread = (messageId) => {
-  userStore.markMessageAsUnread(messageId)
-  ElMessage.success('消息已标记为未读')
+const markAsUnread = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      // 更新本地状态
+      message.read = false
+      
+      // 调用API更新消息状态
+      await updateMessage({
+        messageId: messageId,
+        status: '0' // 未读状态
+      })
+      
+      ElMessage.success('消息已标记为未读')
+    }
+  } catch (error) {
+    console.error('标记消息为未读失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
+}
+
+const approveMessage = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API标记消息为已读
+    await markMessageAsRead(messageId)
+    
+    if (message.type === 'lecture') {
+      // 处理宣讲邀请消息
+      if (message.lectureData) {
+        message.lectureData.status = 'accepted'
+        // 将接受的宣讲添加到宣讲列表
+        const newLecture = {
+          id: lectures.value.length + 1,
+          title: message.lectureData.title,
+          time: message.lectureData.time,
+          status: 'upcoming',
+          schoolName: message.lectureData.schoolName,
+          lectureTime: message.lectureData.lectureTime,
+          contactPerson: message.lectureData.contactPerson,
+          contactPhone: message.lectureData.contactPhone,
+          description: message.lectureData.description,
+          materials: message.lectureData.materials || [],
+          lecturer: message.lectureData.lecturer || {}
+        }
+        lectures.value.push(newLecture)
+        ElMessage.success(`宣讲邀请已接受：${message.lectureData.title}`)
+      }
+    } else {
+      ElMessage.success('申请已通过')
+    }
+    
+    // 更新本地状态
+    message.read = true
+    
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
+  }
+}
+
+const rejectMessage = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API标记消息为已读
+    await markMessageAsRead(messageId)
+    
+    if (message.type === 'lecture') {
+      // 处理宣讲邀请消息
+      if (message.lectureData) {
+        message.lectureData.status = 'rejected'
+        ElMessage.success(`宣讲邀请已拒绝：${message.lectureData.title}`)
+      }
+    } else {
+      ElMessage.success('申请已拒绝')
+    }
+    
+    // 更新本地状态
+    message.read = true
+    
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
+  }
 }
 
 const markAllAsRead = () => {
@@ -1427,23 +1628,58 @@ const batchDeleteMessages = () => {
 }
 
 // 重要标记切换方法
-const toggleImportant = (messageId) => {
-  userStore.toggleMessageImportant(messageId)
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    ElMessage.success(`消息已${message.important ? '标记' : '取消'}为重要`)
+const toggleImportant = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      // 更新本地状态
+      message.important = !message.important
+      
+      // 调用API更新消息状态
+      await updateMessage({
+        messageId: messageId,
+        important: message.important ? '1' : '0' // 转换为后端需要的字符串格式
+      })
+      
+      ElMessage.success(`消息已${message.important ? '标记' : '取消'}为重要`)
+    }
+  } catch (error) {
+    console.error('切换重要标记失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
   }
 }
 
-// 宣讲相关操作方法
-const approveMessage = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已通过')
-}
-
-const rejectMessage = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已拒绝')
+// 消息时间格式化
+const formatMessageTime = (timeString) => {
+  if (!timeString) return ''
+  
+  try {
+    const date = new Date(timeString)
+    const now = new Date()
+    const diffMs = now - date
+    const diffMins = Math.floor(diffMs / 60000)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffMs / 86400000)
+    
+    if (diffMins < 1) {
+      return '刚刚'
+    } else if (diffMins < 60) {
+      return `${diffMins}分钟前`
+    } else if (diffHours < 24) {
+      return `${diffHours}小时前`
+    } else if (diffDays < 7) {
+      return `${diffDays}天前`
+    } else {
+      return date.toLocaleDateString('zh-CN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      })
+    }
+  } catch (error) {
+    console.error('时间格式化错误:', error)
+    return timeString
+  }
 }
 
 // 回复相关方法
@@ -1693,8 +1929,14 @@ onMounted(() => {
     Object.assign(schoolInfo, JSON.parse(savedInfo))
   }
   
-  // 调用API获取中学信息
-  fetchSchoolInfo()
+  // 获取中学信息，完成后获取消息数据
+  fetchSchoolInfo().then(() => {
+    fetchMessages()
+  }).catch(error => {
+    console.error('获取中学信息失败:', error)
+    // 即使获取中学信息失败，也尝试获取消息数据
+    fetchMessages()
+  })
 })
 </script>
 
