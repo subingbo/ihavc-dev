@@ -70,8 +70,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     
     <select id="selectLiveRoomById" parameterType="Long" resultMap="LiveRoomResult">
-        <include refid="selectLiveRoomVo"/>
-        where id = #{id}
+        <include refid="selectLiveRoomWithUniversityVo"/>
+        where lr.id = #{id}
     </select>
 
     <insert id="insertLiveRoom" parameterType="LiveRoom" useGeneratedKeys="true" keyProperty="id">
