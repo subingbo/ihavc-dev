@@ -10,7 +10,7 @@ const useUserStore = defineStore(
   {
     persist: {
       key: 'user-state',
-      storage: localStorage,
+      storage: sessionStorage,  // 使用sessionStorage避免跨标签页冲突
       paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId', 'schoolId', 'authStatus']
       // 不持久化token，因为token存储在cookie中
     },

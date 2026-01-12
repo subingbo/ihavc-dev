@@ -60,147 +60,75 @@
       </div>
     </div>
 
-    <!-- 我的消息 -->
-    <div class="messages-section">
-      <div class="messages-header">
-        <h2 class="section-title">我的消息</h2>
-        <div class="messages-actions">
-          <!-- 批量操作按钮 -->
-          <div class="batch-actions" v-if="selectedMessages.length > 0">
-            <el-button type="primary" @click="markSelectedAsRead">
-              标记已读
-            </el-button>
-            <el-button type="warning" @click="markSelectedAsImportant">
-              标记重要
-            </el-button>
-            <el-button type="danger" @click="deleteSelectedMessages">
-              批量删除
-            </el-button>
-            <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>
-            <el-button text @click="selectedMessages = []">取消选择</el-button>
-          </div>
+    <!-- 举办的咨询会 -->
+    <div class="section" v-if="hostedConsultations.length > 0">
+      <h3 class="section-title">
+        <el-icon><Promotion /></el-icon>
+        举办的咨询会 ({{ hostedConsultations.length }})
+      </h3>
 
-          <!-- 单个操作按钮 -->
-          <div v-else class="single-actions">
-            <el-button
-                :type="isBatchMode ? 'primary' : 'default'"
-                @click="toggleBatchMode"
-            >
-              {{ isBatchMode ? '退出批量模式' : '批量操作' }}
-            </el-button>
-          </div>
-        </div>
-      </div>
-
-      <div class="messages-stats">
-        <div class="stat-item">
-          <span class="stat-label">未读消息</span>
-          <span class="stat-count">{{ messageStats.unread }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">重要消息</span>
-          <span class="stat-count">{{ messageStats.important }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">总消息数</span>
-          <span class="stat-count">{{ messageStats.total }}</span>
-        </div>
-      </div>
-
-      <div class="messages-list">
-        <div v-if="messages.length === 0" class="empty-state">
-          <el-icon><ChatDotRound /></el-icon>
-          <p>暂无消息通知</p>
-        </div>
-
-        <div
-            v-else
-            v-for="message in messages"
-            :key="message.id"
-            class="message-item"
-            :class="{
-            read: message.read,
-            unread: !message.read,
-            [message.type]: true,
-            important: message.important,
-            selected: selectedMessages.includes(message.id)
-          }"
+      <div class="hosted-consultation-list">
+        <el-card
+          v-for="consultation in hostedConsultations"
+          :key="consultation.id"
+          class="hosted-consultation-card"
+          shadow="hover"
         >
-          <!-- 选择框 -->
-          <div class="message-checkbox">
-            <el-checkbox
-                v-model="selectedMessages"
-                :label="message.id"
-                @click.stop
-            />
-          </div>
-
-          <div class="message-content" @click="toggleMessageSelection(message.id)">
-            <div class="message-header">
-              <div class="message-title-wrapper">
-                <!-- 重要标记 -->
-                <el-icon
-                    v-if="message.important"
-                    class="important-icon"
-                    @click.stop="toggleMessageImportant(message.id)"
-                >
-                  <Star />
-                </el-icon>
-                <el-icon
-                    v-else
-                    class="not-important-icon"
-                    @click.stop="toggleMessageImportant(message.id)"
-                >
-                  <Star />
-                </el-icon>
-                <span class="message-title">{{ message.title }}</span>
+          <div class="consultation-header">
+            <div class="consultation-info">
+              <div class="consultation-title-row">
+                <h4 class="consultation-title">{{ consultation.title }}</h4>
+                <el-tag :type="getConsultationStatusType(consultation.status)">
+                  {{ getConsultationStatusText(consultation.status) }}
+                </el-tag>
               </div>
-              <span class="message-time">{{ message.time }}</span>
-            </div>
-            <div class="message-body">
-              {{ message.content }}
-            </div>
-          </div>
-
-          <!-- 操作按钮区域 - 悬停时显示 -->
-          <div class="message-actions">
-            <!-- 单个消息操作按钮 -->
-            <div class="action-buttons">
-              <el-button
-                  v-if="!message.read"
-                  type="success"
-                  size="small"
-                  @click="markMessageAsRead(message.id)"
-                  class="read-btn"
-              >
-                标记已读
-              </el-button>
-              <el-button
-                  v-else
-                  type="info"
-                  size="small"
-                  @click="markMessageAsRead(message.id)"
-                  class="unread-btn"
-              >
-                标记未读
-              </el-button>
-
-              <!-- 删除按钮 - 悬停显示 -->
-              <div class="delete-action">
-                <el-tooltip content="删除消息" placement="top">
-                  <el-button
-                      type="danger"
-                      text
-                      size="small"
-                      @click="deleteMessage(message.id)"
-                      class="delete-btn"
-                      :icon="Delete"
-                  />
-                </el-tooltip>
+              <div class="consultation-meta">
+                <span class="consultation-date">
+                  <el-icon><Calendar /></el-icon>
+                  {{ consultation.date }}
+                </span>
+                <span class="consultation-time">
+                  <el-icon><Clock /></el-icon>
+                  {{ consultation.time }}
+                </span>
+                <span class="consultation-location">
+                  <el-icon><ChatDotRound /></el-icon>
+                  {{ consultation.location }}
+                </span>
               </div>
             </div>
+            <div class="consultation-actions">
+              <el-dropdown trigger="click">
+                <el-button type="primary" :icon="User">
+                  参加高校 ({{ consultation.participatingUniversities.filter(u => u.status === 'accepted').length }})
+                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-for="university in consultation.participatingUniversities.filter(u => u.status === 'accepted')"
+                      :key="university.id"
+                      disabled
+                    >
+                      <div class="university-dropdown-item">
+                        <el-avatar :size="24" :src="university.logo">
+                          {{ university.name.charAt(0) }}
+                        </el-avatar>
+                        <span class="university-name">{{ university.name }}</span>
+                      </div>
+                    </el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="consultation.participatingUniversities.filter(u => u.status === 'accepted').length === 0"
+                      disabled
+                    >
+                      暂无参加高校
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
           </div>
-        </div>
+        </el-card>
       </div>
     </div>
 
@@ -448,6 +376,53 @@ const universityTypes = ref([
 // 高校咨询活动数据 - 从本地数据文件导入
 const consultationActivities = ref([])
 
+// 举办的咨询会数据
+const hostedConsultations = ref([
+  {
+    id: 1,
+    title: '2024年春季高校招生咨询会',
+    date: '2024-03-15',
+    time: '09:00-17:00',
+    location: '学校大礼堂',
+    status: 'signing',
+    participatingUniversities: [
+      { id: 1, name: '清华大学', logo: 'https://static-data.gaokao.cn/upload/logo/132.jpg', status: 'accepted' },
+      { id: 2, name: '北京大学', logo: 'https://static-data.gaokao.cn/upload/logo/131.jpg', status: 'accepted' },
+      { id: 3, name: '复旦大学', logo: 'https://static-data.gaokao.cn/upload/logo/133.jpg', status: 'pending' },
+      { id: 4, name: '上海交通大学', logo: 'https://static-data.gaokao.cn/upload/logo/134.jpg', status: 'accepted' }
+    ],
+    createTime: '2024-02-15 10:00'
+  },
+  {
+    id: 2,
+    title: '艺术类专场咨询会',
+    date: '2024-04-20',
+    time: '14:00-18:00',
+    location: '艺术楼报告厅',
+    status: 'ongoing',
+    participatingUniversities: [
+      { id: 5, name: '中央美术学院', logo: 'https://static-data.gaokao.cn/upload/logo/201.jpg', status: 'accepted' },
+      { id: 6, name: '中国美术学院', logo: 'https://static-data.gaokao.cn/upload/logo/202.jpg', status: 'accepted' }
+    ],
+    createTime: '2024-03-10 09:30'
+  },
+  {
+    id: 3,
+    title: '综合类大学专场',
+    date: '2024-05-10',
+    time: '09:00-16:00',
+    location: '体育馆',
+    status: 'ended',
+    participatingUniversities: [
+      { id: 7, name: '浙江大学', logo: 'https://static-data.gaokao.cn/upload/logo/135.jpg', status: 'accepted' },
+      { id: 8, name: '南京大学', logo: 'https://static-data.gaokao.cn/upload/logo/136.jpg', status: 'accepted' },
+      { id: 9, name: '中山大学', logo: 'https://static-data.gaokao.cn/upload/logo/137.jpg', status: 'rejected' },
+      { id: 10, name: '武汉大学', logo: 'https://static-data.gaokao.cn/upload/logo/138.jpg', status: 'accepted' }
+    ],
+    createTime: '2024-04-01 14:20'
+  }
+])
+
 // 加载咨询活动数据
 const loadConsultationActivities = async () => {
   try {
@@ -616,6 +591,48 @@ const getStatusText = (status) => {
     'completed': '已完成',
     'in-progress': '进行中',
     'cancelled': '已取消'
+  }
+  return statusMap[status] || '未知'
+}
+
+// 咨询会状态类型
+const getConsultationStatusType = (status) => {
+  const typeMap = {
+    'signing': 'warning',
+    'ongoing': 'primary',
+    'ended': 'info',
+    'cancelled': 'danger'
+  }
+  return typeMap[status] || 'info'
+}
+
+// 咨询会状态文本
+const getConsultationStatusText = (status) => {
+  const statusMap = {
+    'signing': '报名中',
+    'ongoing': '进行中',
+    'ended': '已结束',
+    'cancelled': '已取消'
+  }
+  return statusMap[status] || '未知'
+}
+
+// 高校参与状态类型
+const getUniversityStatusType = (status) => {
+  const typeMap = {
+    'accepted': 'success',
+    'pending': 'warning',
+    'rejected': 'danger'
+  }
+  return typeMap[status] || 'info'
+}
+
+// 高校参与状态文本
+const getUniversityStatusText = (status) => {
+  const statusMap = {
+    'accepted': '已参加',
+    'pending': '待确认',
+    'rejected': '已拒绝'
   }
   return statusMap[status] || '未知'
 }
@@ -1211,6 +1228,95 @@ onMounted(() => {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* 举办的咨询会列表 */
+.hosted-consultation-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+  gap: 20px;
+}
+
+.hosted-consultation-card {
+  transition: all 0.3s ease;
+}
+
+.hosted-consultation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.consultation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.consultation-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.consultation-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.consultation-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consultation-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.consultation-date,
+.consultation-time,
+.consultation-location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #606266;
+}
+
+.consultation-actions {
+  flex-shrink: 0;
+}
+
+/* 高校下拉菜单样式 */
+.university-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.university-dropdown-item .el-avatar {
+  flex-shrink: 0;
+}
+
+.university-dropdown-item .university-name {
+  flex: 1;
+  font-size: 14px;
+  color: #303133;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lecture-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
@@ -1381,36 +1487,53 @@ onMounted(() => {
   .lecture-manage {
     padding: 10px;
   }
-  
+
   .toolbar {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
   }
-  
+
   .toolbar-right {
     flex-wrap: wrap;
   }
-  
+
+  .hosted-consultation-list {
+    grid-template-columns: 1fr;
+  }
+
+  .consultation-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .consultation-actions {
+    width: 100%;
+  }
+
+  .consultation-actions .el-button {
+    width: 100%;
+  }
+
   .lecture-list {
     grid-template-columns: 1fr;
   }
-  
+
   .lecture-header {
     flex-direction: column;
     gap: 12px;
   }
-  
+
   .lecture-actions {
     align-self: stretch;
     justify-content: flex-end;
   }
-  
+
   .messages-stats {
     flex-direction: column;
     gap: 10px;
   }
-  
+
   .batch-actions {
     flex-wrap: wrap;
   }
