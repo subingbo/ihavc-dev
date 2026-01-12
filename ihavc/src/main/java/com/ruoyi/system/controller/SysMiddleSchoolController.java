@@ -3,18 +3,21 @@ package com.ruoyi.system.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.file.FileUtils;
+import com.ruoyi.common.utils.file.FileUploadUtils;
+import com.ruoyi.common.utils.file.FileUtils;
+import com.ruoyi.system.domain.SysMessage;
+import com.ruoyi.system.service.ISysMessageService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -35,8 +38,13 @@ import com.ruoyi.common.core.page.TableDataInfo;
 @RequestMapping("/system/school")
 public class SysMiddleSchoolController extends BaseController
 {
+    private static final Logger logger = LoggerFactory.getLogger(SysMiddleSchoolController.class);
+
     @Autowired
     private ISysMiddleSchoolService sysMiddleSchoolService;
+
+    @Autowired
+    private ISysMessageService sysMessageService;
 
     /**
      * 查询中学信息列表
@@ -110,5 +118,149 @@ public class SysMiddleSchoolController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(sysMiddleSchoolService.deleteSysMiddleSchoolByIds(ids));
+    }
+
+    /**
+     * 校徽上传
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @ApiOperation("校徽上传")
+    @PreAuthorize("@ss.hasPermi('system:school:edit')")
+    @Log(title = "校徽上传", businessType = BusinessType.UPDATE)
+    @PostMapping("/uploadBadge")
+    public AjaxResult uploadBadge(@RequestParam("file") MultipartFile file, @RequestParam Long id) throws Exception
+    {
+        if (file.isEmpty())
+        {
+            return error("上传文件不能为空");
+        }
+
+        try {
+
+            String path = FileUploadUtils.upload(file);
+
+            logger.info("校徽文件保存成功");
+
+            SysMiddleSchool sysMiddleSchool = sysMiddleSchoolService.selectSysMiddleSchoolById(id);
+            sysMiddleSchool.setLogo(path);
+            sysMiddleSchoolService.updateSysMiddleSchool(sysMiddleSchool);
+
+            AjaxResult ajax = AjaxResult.success();
+            ajax.put("imgUrl", path);
+            ajax.put("fileName", file.getOriginalFilename());
+            ajax.put("filePath", path); // 保存到数据库的路径
+            return ajax;
+
+        } catch (Exception e) {
+            logger.error("校徽上传失败", e);
+            return error("上传失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 更新中学校徽
+     */
+    @ApiOperation("更新中学校徽")
+    @PreAuthorize("@ss.hasPermi('system:school:edit')")
+    @Log(title = "更新中学校徽", businessType = BusinessType.UPDATE)
+    @PostMapping("/updateBadge/{schoolId}")
+    public AjaxResult updateSchoolBadge(
+            @PathVariable Long schoolId,
+            @RequestParam("file") MultipartFile file) throws Exception
+    {
+        if (file.isEmpty()) {
+            return error("上传文件不能为空");
+        }
+
+        // 获取中学信息
+        SysMiddleSchool school = sysMiddleSchoolService.selectSysMiddleSchoolById(schoolId);
+        if (school == null) {
+            return error("中学信息不存在");
+        }
+
+        // 删除旧的校徽文件（如果有）
+        if (StringUtils.isNotEmpty(school.getLogo())) {
+            deleteBadgeFile(school.getLogo());
+        }
+
+        // 上传新校徽
+        AjaxResult uploadResult = uploadBadge(file, schoolId);
+        if (!uploadResult.isSuccess()) {
+            return uploadResult;
+        }
+
+        // 获取上传的文件路径
+        String newBadgePath = (String) uploadResult.get("filePath");
+
+        // 更新数据库中的校徽路径
+        school.setLogo(newBadgePath);
+        int result = sysMiddleSchoolService.updateSysMiddleSchool(school);
+
+        if (result > 0) {
+            new Thread(() -> {
+                // 发送消息
+                SysMessage sysMessage = new SysMessage();
+                sysMessage.setTitle(school.getName() + "更新校徽成功");
+                sysMessage.setContent(school.getName() + "成功更新了校徽。");
+                sysMessage.setImportant("1");
+                sysMessage.setHandleStatus("0");
+                sysMessage.setFromUser(getUsername());
+                sysMessage.setToDept("4");
+                sysMessage.setToName("管理员");
+                sysMessage.setStatus("0");
+                sysMessageService.insertSysMessage(sysMessage);
+            }).start();
+            return success("校徽更新成功");
+        } else {
+            // 如果数据库更新失败，删除刚上传的文件
+            deleteBadgeFile(newBadgePath);
+            return error("校徽更新失败");
+        }
+    }
+
+    private boolean deleteBadgeFile(String badgePath) {
+        if (StringUtils.isEmpty(badgePath)) {
+            return false;
+        }
+        return FileUtils.deleteFile(badgePath);
+    }
+
+    /**
+     * 删除中学校徽
+     */
+    @ApiOperation("删除中学校徽")
+    @PreAuthorize("@ss.hasPermi('system:school:edit')")
+    @Log(title = "删除中学校徽", businessType = BusinessType.DELETE)
+    @DeleteMapping("/deleteBadge/{schoolId}")
+    public AjaxResult deleteSchoolBadge(@PathVariable Long schoolId)
+    {
+        try {
+            SysMiddleSchool school = sysMiddleSchoolService.selectSysMiddleSchoolById(schoolId);
+            if (school == null) {
+                return error("中学信息不存在");
+            }
+
+            if (StringUtils.isEmpty(school.getLogo())) {
+                return error("该中学没有校徽文件");
+            }
+
+            // 删除物理文件
+            boolean fileDeleted = deleteBadgeFile(school.getLogo());
+
+            // 更新数据库，清空校徽路径
+            school.setLogo("");
+            int result = sysMiddleSchoolService.updateSysMiddleSchool(school);
+
+            if (result > 0) {
+                String message = fileDeleted ? "校徽删除成功" : "校徽路径已清除，但文件删除失败";
+                return success(message);
+            } else {
+                return error("校徽删除失败");
+            }
+
+        } catch (Exception e) {
+            logger.error("删除校徽失败", e);
+            return error("删除校徽失败: " + e.getMessage());
+        }
     }
 }
