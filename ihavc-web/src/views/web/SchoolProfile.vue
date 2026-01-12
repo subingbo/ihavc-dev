@@ -736,8 +736,9 @@ import {
 import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 import { addCertification } from '../../api/system/certification'
-import { getSchool, updateSchool } from '@/api/system/school'
+import { getSchool, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
 import { listMessage, markAsRead, delMessage, updateMessage } from '@/api/system/message.js'
+import { getToken } from '@/utils/auth'
 
 // 导入JSON数据（作为备用数据）
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
@@ -889,6 +890,11 @@ const messageFilter = ref('all') // 'all', 'processed', 'unprocessed', 'rejected
 const showBadgeDialog = ref(false)
 const fileInput = ref(null)
 const tempFile = ref(null)
+
+// 弹窗相关
+const dialogTempFile = ref(null)
+const dialogFileInput = ref(null)
+const dialogPreviewUrl = ref('')
 
 // 更多按钮显示状态
 const showMoreButton = ref(false)
@@ -1088,6 +1094,111 @@ const handleDialogReset = () => {
   }
 }
 
+// 弹窗相关方法
+const handleDialogFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  try {
+    // 文件格式验证
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+    if (!allowedTypes.includes(file.type)) {
+      ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+      return false
+    }
+
+    // 文件大小验证 (2MB)
+    const maxSize = 2 * 1024 * 1024
+    if (file.size > maxSize) {
+      ElMessage.error('文件大小不能超过 2MB')
+      return false
+    }
+
+    // 保存文件
+    dialogTempFile.value = file
+
+    // 创建预览URL
+    const blobUrl = URL.createObjectURL(file)
+    dialogPreviewUrl.value = blobUrl
+
+    // 提供明确的用户反馈
+    ElMessage.success('图片已选择并显示预览')
+    console.log('弹窗图片已选择:', file.name)
+  } catch (error) {
+    console.error('弹窗图片选择失败:', error)
+    ElMessage.error('图片选择失败，请重试')
+  }
+}
+
+const submitDialogUpload = async () => {
+  if (!dialogTempFile.value) {
+    ElMessage.warning('请先选择图片')
+    return
+  }
+
+  try {
+    // 检查 token 是否有效
+    const token = getToken()
+    if (!token) {
+      ElMessage.error('请先登录系统获取有效的 token')
+      return
+    }
+
+    // 显示上传中状态
+    ElMessage.info('正在保存校徽，请稍候...')
+
+    console.log('开始保存校徽文件:', dialogTempFile.value.name)
+
+    // 获取中学ID
+    const schoolId = schoolInfo.id || 1
+
+    let apiResult
+    if (schoolInfo.logo) {
+      // 更新校徽 - 使用包含 token 认证的请求
+      console.log('尝试更新校徽到服务器...')
+      apiResult = await updateBadgeWithToken(schoolId, dialogTempFile.value, token)
+    } else {
+      // 新增校徽 - 使用包含 token 认证的请求
+      console.log('尝试上传新校徽到服务器...')
+      apiResult = await uploadBadgeWithToken(dialogTempFile.value, schoolId, token)
+    }
+    
+    // 检查API响应结果
+    console.log('API响应:', apiResult)
+    if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+      console.log('数据库更新成功')
+      ElMessage.success('校徽已成功保存到数据库')
+    } else {
+      console.log('API调用成功但数据库可能未更新:', apiResult)
+      ElMessage.warning('校徽已保存到本地，但数据库同步可能失败')
+    }
+
+    // 更新本地数据
+    const blobUrl = URL.createObjectURL(dialogTempFile.value)
+    schoolInfo.logo = blobUrl
+    schoolInfo.previewLogo = blobUrl
+
+    // 保存到本地存储
+    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+
+    // 清理弹窗预览URL避免内存泄漏
+    if (dialogPreviewUrl.value) {
+      URL.revokeObjectURL(dialogPreviewUrl.value)
+      dialogPreviewUrl.value = ''
+      console.log('弹窗预览URL已清理')
+    }
+
+    // 重置弹窗状态
+    dialogTempFile.value = null
+    showBadgeDialog.value = false
+
+    console.log('校徽保存完成，弹窗已关闭')
+  } catch (error) {
+    console.error('校徽处理失败:', error)
+    ElMessage.error('校徽保存失败，请稍后重试')
+  }
+}
+
 // 提交弹窗上传
 const submitUpload = async () => {
   if (!tempFile.value) {
@@ -1101,6 +1212,13 @@ const submitUpload = async () => {
 
     console.log('开始保存校徽文件:', tempFile.value.name)
 
+    // 检查 token 是否有效
+    const token = getToken()
+    if (!token) {
+      ElMessage.error('请先登录系统获取有效的 token')
+      return
+    }
+
     // 直接使用预览URL作为logo URL（模拟环境下）
     schoolInfo.logo = schoolInfo.previewLogo
 
@@ -1112,26 +1230,27 @@ const submitUpload = async () => {
 
     // 尝试调用后端API（但无论成功失败都保持本地更新）
     try {
+      
       if (schoolInfo.logo) {
-        // 更新校徽
+        // 更新校徽 - 使用包含 token 认证的请求
         console.log('尝试更新校徽到服务器...')
-        // const apiResult = await updateBadge(schoolId, tempFile.value)
-        // console.log('API响应:', apiResult)
-        // if (apiResult && (apiResult.code === 200 || apiResult.success)) {
-        //   console.log('数据库更新成功')
-        // } else {
-        //   console.log('API调用成功但数据库可能未更新:', apiResult)
-        // }
+        const apiResult = await updateBadgeWithToken(schoolId, tempFile.value, token)
+        console.log('API响应:', apiResult)
+        if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+          console.log('数据库更新成功')
+        } else {
+          console.log('API调用成功但数据库可能未更新:', apiResult)
+        }
       } else {
-        // 新增校徽
+        // 新增校徽 - 使用包含 token 认证的请求
         console.log('尝试上传新校徽到服务器...')
-        // const apiResult = await uploadBadge(tempFile.value, schoolId)
-        // console.log('API响应:', apiResult)
-        // if (apiResult && (apiResult.code === 200 || apiResult.success)) {
-        //   console.log('数据库更新成功')
-        // } else {
-        //   console.log('API调用成功但数据库可能未更新:', apiResult)
-        // }
+        const apiResult = await uploadBadgeWithToken(tempFile.value, schoolId, token)
+        console.log('API响应:', apiResult)
+        if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+          console.log('数据库更新成功')
+        } else {
+          console.log('API调用成功但数据库可能未更新:', apiResult)
+        }
       }
     } catch (apiError) {
       console.log('服务器同步失败，使用本地模式:', apiError)
@@ -1161,14 +1280,36 @@ const submitUpload = async () => {
 }
 
 // 删除校徽
-const removeLogo = () => {
+const removeLogo = async () => {
   ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    schoolInfo.logo = ''
-    ElMessage.success('校徽删除成功')
+  }).then(async () => {
+    try {
+      // 获取中学ID
+      const schoolId = schoolInfo.id || 1
+      
+      // 获取token
+      const token = getToken()
+      
+      // 使用包含 token 认证的删除请求
+      console.log('尝试删除校徽...')
+      const apiResult = await deleteBadgeWithToken(schoolId, token)
+      console.log('API响应:', apiResult)
+      
+      if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+        schoolInfo.logo = ''
+        ElMessage.success('校徽删除成功')
+        console.log('数据库删除成功')
+      } else {
+        ElMessage.error('校徽删除失败，请稍后重试')
+        console.log('API调用失败:', apiResult)
+      }
+    } catch (error) {
+      console.error('删除校徽失败:', error)
+      ElMessage.error('校徽删除失败，请稍后重试')
+    }
   })
 }
 
@@ -3143,28 +3284,72 @@ onMounted(() => {
 .preview-container {
   display: flex;
   justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  border: 2px dashed #e5e5e5;
+  border-radius: 50%;
+  padding: 20px;
+  background: #fafafa;
+  transition: all 0.3s ease;
+  aspect-ratio: 1/1;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.preview-container:hover {
+  border-color: #409eff;
+  background: #f0f7ff;
 }
 
 .preview-area {
   text-align: center;
+  width: 100%;
 }
 
 .image-preview {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  width: 100%;
 }
 
 .preview-image {
-  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.preview-image img {
+  width: 100%;
+  height: 100%;
+  max-width: 200px;
   max-height: 200px;
-  object-fit: contain;
-  border-radius: 8px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.preview-image img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.preview-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
 }
 
 .file-info {
   text-align: center;
+  width: 100%;
 }
 
 .file-name {
@@ -3183,12 +3368,31 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 16px;
   color: #909399;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  border-radius: 50%;
+}
+
+.preview-placeholder .el-icon {
+  font-size: 48px;
+  color: #c0c4cc;
+  transition: all 0.3s ease;
+}
+
+.preview-placeholder:hover .el-icon {
+  color: #409eff;
+  transform: scale(1.1);
 }
 
 .placeholder-text {
   font-size: 14px;
+  text-align: center;
+  max-width: 200px;
+  line-height: 1.5;
 }
 
 .upload-actions {
@@ -3592,8 +3796,23 @@ onMounted(() => {
     width: 100%;
   }
 
-  .preview-image {
-    max-height: 150px;
+  .preview-container {
+    min-height: 150px;
+    padding: 16px;
+    max-width: 200px;
+  }
+
+  .preview-image img {
+    max-width: 120px;
+    max-height: 120px;
+  }
+
+  .preview-placeholder {
+    min-height: 120px;
+  }
+
+  .preview-placeholder .el-icon {
+    font-size: 36px;
   }
 
   .upload-actions {
