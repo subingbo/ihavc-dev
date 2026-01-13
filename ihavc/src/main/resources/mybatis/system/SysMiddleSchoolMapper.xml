@@ -161,7 +161,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
 
-    <select id="selectSysMiddleSchoolByName" parameterType="String" resultMap="SysMiddleSchoolResult">
+    <select id="selectSysMiddleSchoolByName" parameterType="String" resultType="SysMiddleSchool">
         select id, name, create_time, update_time, create_by, update_by
         from sys_middle_school
         where name = #{name}
