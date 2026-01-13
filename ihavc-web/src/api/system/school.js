@@ -54,3 +54,82 @@ export function delSchool(schoolIds) {
         method: 'delete'
     })
 }
+
+// 校徽上传
+export function uploadBadge(file, id) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('id', id)
+    return request({
+        url: '/system/school/uploadBadge',
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+}
+
+// 更新中学校徽
+export function updateBadge(schoolId, file) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return request({
+        url: `/system/school/updateBadge/${schoolId}`,
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+}
+
+// 删除中学校徽
+export function deleteBadge(schoolId) {
+    return request({
+        url: `/system/school/deleteBadge/${schoolId}`,
+        method: 'delete'
+    })
+}
+
+// 校徽上传（带token认证）
+export function uploadBadgeWithToken(file, schoolId, token) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('id', schoolId)
+    return request({
+        url: '/system/school/uploadBadge',
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': 'Bearer ' + token
+        }
+    })
+}
+
+// 更新中学校徽（带token认证）
+export function updateBadgeWithToken(schoolId, file, token) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return request({
+        url: `/system/school/updateBadge/${schoolId}`,
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': 'Bearer ' + token
+        }
+    })
+}
+
+// 删除中学校徽（带token认证）
+export function deleteBadgeWithToken(schoolId, token) {
+    return request({
+        url: `/system/school/deleteBadge/${schoolId}`,
+        method: 'delete',
+        headers: {
+            'Authorization': 'Bearer ' + token
+        }
+    })
+}
