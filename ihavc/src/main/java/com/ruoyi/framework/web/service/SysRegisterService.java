@@ -175,12 +175,10 @@ public class SysRegisterService
                 // 中学用户
                 if (StringUtils.isNotEmpty(registerBody.getDeptName()))
                 {
-                    SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
-                    queryMiddleSchool.setName(registerBody.getDeptName());
-                    List<SysMiddleSchool> middleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
-                    if (middleSchools != null && !middleSchools.isEmpty())
+                    SysMiddleSchool middleSchool = sysMiddleSchoolMapper.selectSysMiddleSchoolByName(registerBody.getDeptName());
+                    if (middleSchool != null)
                     {
-                        sysUser.setDeptId(middleSchools.get(0).getId());
+                        sysUser.setDeptId(middleSchool.getId());
                     }
                 }
             }
