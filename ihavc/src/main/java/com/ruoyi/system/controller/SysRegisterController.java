@@ -38,15 +38,6 @@ public class SysRegisterController extends BaseController
     @Autowired
     private ISysConfigService configService;
 
-    @Autowired
-    private SysUniversityMapper sysUniversityMapper;
-
-    @Autowired
-    private SysCollegeMapper sysCollegeMapper;
-
-    @Autowired
-    private SysMiddleSchoolMapper sysMiddleSchoolMapper;
-
     @PostMapping("/register")
     public AjaxResult register(@RequestBody RegisterBody user)
     {
@@ -55,70 +46,6 @@ public class SysRegisterController extends BaseController
             return error("当前系统没有开启注册功能！");
         }
         String msg = registerService.register(user);
-
-
-        if (StringUtils.isEmpty(msg))
-        {
-            String userType = user.getUserType();
-            if ("0".equals(userType))
-            {
-                // 高校用户
-                if (StringUtils.isNotEmpty(user.getDeptName()))
-                {
-                    // 检查高校是否已存在
-                    SysUniversity queryUniversity = new SysUniversity();
-                    queryUniversity.setName(user.getDeptName());
-                    List<SysUniversity> existingUniversities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
-                    
-                    if (existingUniversities == null || existingUniversities.isEmpty())
-                    {
-                        SysUniversity university = new SysUniversity();
-                        university.setName(user.getDeptName());
-                        university.setCreateBy(user.getUsername());
-                        sysUniversityMapper.insertSysUniversity(university);
-                    }
-                }
-            }
-            else if ("1".equals(userType))
-            {
-                // 学院用户
-                if (StringUtils.isNotEmpty(user.getDeptName()))
-                {
-                    // 检查学院是否已存在
-                    SysCollege queryCollege = new SysCollege();
-                    queryCollege.setCollegeName(user.getDeptName());
-                    queryCollege.setUniversityId(user.getUniversityId());
-                    List<SysCollege> existingColleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
-                    
-                    if (existingColleges == null || existingColleges.isEmpty())
-                    {
-                        SysCollege college = new SysCollege();
-                        college.setCollegeName(user.getDeptName());
-                        college.setUniversityId(user.getUniversityId());
-                        college.setCreateBy(user.getUsername());
-                        sysCollegeMapper.insertSysCollege(college);
-                    }
-                }
-            }else if ("2".equals(userType))
-            {
-                // 中学用户
-                if (StringUtils.isNotEmpty(user.getDeptName()))
-                {
-                    // 检查中学是否已存在
-                    SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
-                    queryMiddleSchool.setName(user.getDeptName());
-                    List<SysMiddleSchool> existingMiddleSchools = sysMiddleSchoolMapper.selectSysMiddleSchoolList(queryMiddleSchool);
-                    
-                    if (existingMiddleSchools == null || existingMiddleSchools.isEmpty())
-                    {
-                        SysMiddleSchool middleSchool = new SysMiddleSchool();
-                        middleSchool.setName(user.getDeptName());
-                        middleSchool.setCreateBy(user.getUsername());
-                        sysMiddleSchoolMapper.insertSysMiddleSchool(middleSchool);
-                    }
-                }
-            }
-        }
         return StringUtils.isEmpty(msg) ? success() : error(msg);
     }
 }
