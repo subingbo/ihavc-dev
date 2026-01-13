@@ -437,7 +437,7 @@ import useUserStore from '@/store/modules/user'
 import { getAllUniversityInfo } from '@/api/public/university'
 import { addLecture } from '@/api/system/lecture'
 import { getSchool } from '@/api/system/school'
-import { addMessage } from '@/api/system/message'
+import { batchMessage } from '@/api/system/message'
 
 // 组件名称
 defineOptions({
@@ -1148,7 +1148,17 @@ const submitConsultation = async () => {
   try {
     // 检查中学信息是否已加载
     if (!schoolInfo.value) {
+      console.error('schoolInfo.value 为 null 或 undefined')
+      console.error('userStore.schoolId:', userStore.schoolId)
       ElMessage.error('未获取到中学信息，请刷新页面重试')
+      creatingConsultation.value = false
+      return
+    }
+
+    // 检查 schoolName 是否存在
+    if (!schoolInfo.value.name) {
+      console.error('schoolInfo.value:', JSON.stringify(schoolInfo.value, null, 2))
+      ElMessage.error('中学名称缺失，请完善中学信息后重试')
       creatingConsultation.value = false
       return
     }
@@ -1158,18 +1168,19 @@ const submitConsultation = async () => {
       lectureTheme: consultationForm.title.trim(),
       startTime: consultationForm.startTime,
       endTime: consultationForm.deadline, // 使用截止时间作为结束时间
-      schoolName: schoolInfo.value.schoolName,
-      schoolLogo: schoolInfo.value.badge || '',
+      schoolName: schoolInfo.value.name, // 从 getSchool 返回的 name 字段获取学校名称
+      schoolLogo: schoolInfo.value.logo || '', // 从 logo 字段获取学校 logo
       city: schoolInfo.value.city || '',
-      schoolType: schoolInfo.value.schoolType || '',
-      nature: schoolInfo.value.nature || '',
+      schoolType: '', // getSchool 返回对象中没有此字段
+      nature: '', // getSchool 返回对象中没有此字段
       level: schoolInfo.value.level || '',
       status: 'signing', // 报名中状态
       remark: consultationForm.description.trim()
       // 注意：邀请高校的信息暂时不传到后端
     }
 
-    console.log('准备提交咨询会数据:', lectureData)
+    console.log('schoolInfo 完整信息:', JSON.stringify(schoolInfo.value, null, 2))
+    console.log('准备提交咨询会数据:', JSON.stringify(lectureData, null, 2))
 
     // 调用后端API创建咨询会
     const res = await addLecture(lectureData)
@@ -1178,54 +1189,46 @@ const submitConsultation = async () => {
       // 获取新创建的咨询会ID
       const newLectureId = res.data
 
-      // 向邀请的高校发送消息
+      // 向邀请的高校批量发送消息
       if (consultationForm.invitedUniversities.length > 0) {
-        let successCount = 0
-        let failCount = 0
-
-        // 遍历邀请的高校列表，发送邀请消息
-        for (const univId of consultationForm.invitedUniversities) {
-          try {
-            const university = universityList.value.find(u => u.id === univId)
-            if (!university) {
-              console.warn(`未找到高校ID为 ${univId} 的高校信息`)
-              failCount++
-              continue
-            }
-
-            // 准备消息数据
-            const messageData = {
-              title: `邀请参加高校咨询会：${consultationForm.title.trim()}`,
-              content: `${schoolInfo.value.schoolName} 邀请您参加高校咨询会\n\n主题：${consultationForm.title.trim()}\n时间：${consultationForm.startTime}\n报名截止：${consultationForm.deadline}\n描述：${consultationForm.description.trim() || '暂无描述'}`,
-              type: 'consultation_invitation', // 消息类型：咨询会邀请
-              important: consultationForm.important ? '1' : '0', // 是否重要
-              status: '0', // 0未读
-              handleStatus: '0', // 0未处理
-              toDept: '0', // 接收用户类型：0高校
-              toName: university.schoolName || university.name,
-              toId: univId, // 高校ID
-              fromUser: schoolInfo.value.schoolName, // 发送者：中学名称
-              lectureId: newLectureId, // 咨询会ID
-              startTime: consultationForm.startTime,
-              endTime: consultationForm.deadline
-            }
-
-            // 发送邀请消息
-            const messageRes = await addMessage(messageData)
-            if (messageRes.code === 200) {
-              successCount++
-              console.log(`成功向 ${university.schoolName || university.name} 发送邀请消息`)
-            } else {
-              failCount++
-              console.error(`向 ${university.schoolName || university.name} 发送邀请消息失败:`, messageRes.msg)
-            }
-          } catch (error) {
-            failCount++
-            console.error(`向高校ID ${univId} 发送邀请消息时出错:`, error)
+        try {
+          // 准备批量消息的公共部分
+          const messageData = {
+            title: `邀请参加高校咨询会：${consultationForm.title.trim()}`,
+            content: `${schoolInfo.value.name} 邀请您参加高校咨询会\n\n主题：${consultationForm.title.trim()}\n时间：${consultationForm.startTime}\n报名截止：${consultationForm.deadline}\n描述：${consultationForm.description.trim() || '暂无描述'}`,
+            type: '1', // 消息类型：咨询会邀请
+            important: consultationForm.important ? '1' : '0', // 是否重要
+            fromUser: schoolInfo.value.name, // 发送者：中学名称
+            lectureId: newLectureId, // 咨询会ID
+            recipients: [] // 接收者列表
           }
-        }
 
-        console.log(`邀请消息发送完成：成功 ${successCount} 条，失败 ${failCount} 条`)
+          // 构建接收者列表
+          for (const univId of consultationForm.invitedUniversities) {
+            const university = universityList.value.find(u => u.id === univId)
+            if (university) {
+              messageData.recipients.push({
+                toId: univId, // 高校ID
+                toName: university.schoolName || university.name, // 高校名称
+                toDept: '0' // 接收用户类型：0高校
+              })
+            } else {
+              console.warn(`未找到高校ID为 ${univId} 的高校信息`)
+            }
+          }
+
+          // 批量发送消息
+          if (messageData.recipients.length > 0) {
+            const messageRes = await batchMessage(messageData)
+            if (messageRes.code === 200) {
+              console.log(`成功向 ${messageData.recipients.length} 所高校发送邀请消息`)
+            } else {
+              console.error(`批量发送邀请消息失败:`, messageRes.msg)
+            }
+          }
+        } catch (error) {
+          console.error(`批量发送邀请消息时出错:`, error)
+        }
       }
 
       // 根据邀请的高校ID获取高校详细信息（仅用于本地显示）
