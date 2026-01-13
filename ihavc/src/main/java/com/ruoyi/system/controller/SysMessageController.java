@@ -3,6 +3,7 @@ package com.ruoyi.system.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.system.domain.dto.SysMessageBatchDto;
 import com.ruoyi.system.service.ISysUniversityLectureStatusService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -94,6 +95,18 @@ public class SysMessageController extends BaseController
             SysMessage sysMessage = (SysMessage) messageData;
             return toAjax(sysMessageService.insertSysMessage(sysMessage));
         }
+    }
+
+    /**
+     * 批量发送消息（公共字段+接收者列表）
+     */
+    @ApiOperation("批量发送消息")
+    @PreAuthorize("@ss.hasPermi('system:message:add')")
+    @Log(title = "消息", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult addBatch(@RequestBody SysMessageBatchDto batchDto)
+    {
+        return toAjax(sysMessageService.insertSysMessageBatchByDto(batchDto));
     }
 
     /**

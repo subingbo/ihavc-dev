@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysMessage;
+import com.ruoyi.system.domain.dto.SysMessageBatchDto;
 import com.ruoyi.system.domain.vo.SysMessageVo;
 
 /**
@@ -51,6 +52,14 @@ public interface ISysMessageService
      * @return 结果
      */
     public int insertSysMessageBatch(List<SysMessage> messageList);
+
+    /**
+     * 批量发送消息（公共字段+接收者列表）
+     * 
+     * @param batchDto 批量消息DTO
+     * @return 结果
+     */
+    public int insertSysMessageBatchByDto(SysMessageBatchDto batchDto);
 
     /**
      * 修改消息
