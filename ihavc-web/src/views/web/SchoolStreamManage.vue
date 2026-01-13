@@ -395,11 +395,66 @@
           description="暂无参加高校"
           :image-size="100"
         />
+
+        <el-divider content-position="left">
+          <span class="divider-title">邀请新高校</span>
+        </el-divider>
+
+        <div class="invite-section">
+          <el-form :model="inviteForm" label-width="100px" size="default">
+            <el-form-item label="选择高校">
+              <el-select
+                v-model="inviteForm.selectedUniversities"
+                multiple
+                filterable
+                remote
+                reserve-keyword
+                placeholder="请输入高校名称搜索并选择"
+                :remote-method="searchUniversities"
+                :loading="loadingUniversities"
+                :no-match-text="filteredUniversityList.length === 0 ? '正在加载高校列表...' : '未找到匹配的高校'"
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="university in filteredUniversityList"
+                  :key="university.id"
+                  :label="university.schoolName || university.name"
+                  :value="university.id"
+                  :disabled="isUniversityInvited(university.id)"
+                >
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <el-avatar :size="24" :src="university.badge">
+                      {{ (university.schoolName || university.name || '高校').charAt(0) }}
+                    </el-avatar>
+                    <span>{{ university.schoolName || university.name }}</span>
+                    <span v-if="university.province" style="color: #909399; font-size: 12px;">
+                      ({{ university.province }})
+                    </span>
+                    <el-tag v-if="isUniversityInvited(university.id)" size="small" type="info" style="margin-left: auto;">
+                      已邀请
+                    </el-tag>
+                  </div>
+                </el-option>
+              </el-select>
+              <div style="margin-top: 8px; font-size: 12px; color: #909399;">
+                已选择 {{ inviteForm.selectedUniversities.length }} 所高校
+              </div>
+            </el-form-item>
+          </el-form>
+        </div>
       </div>
 
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="closeManageUniversitiesDialog">关闭</el-button>
+          <el-button
+            type="primary"
+            @click="sendInvitations"
+            :loading="sendingInvitations"
+            :disabled="inviteForm.selectedUniversities.length === 0"
+          >
+            {{ sendingInvitations ? '发送中...' : `发送邀请 (${inviteForm.selectedUniversities.length})` }}
+          </el-button>
         </span>
       </template>
     </el-dialog>
@@ -1045,6 +1100,14 @@ const consultationForm = reactive({
   invitedUniversities: [] // 邀请的高校列表
 })
 
+// 邀请高校表单数据
+const inviteForm = reactive({
+  selectedUniversities: [] // 选中的要邀请的高校ID列表
+})
+
+// 发送邀请状态
+const sendingInvitations = ref(false)
+
 // 创建咨询会对话框状态
 const showCreateDialog = ref(false)
 const creatingConsultation = ref(false)
@@ -1208,7 +1271,6 @@ const submitConsultation = async () => {
             const university = universityList.value.find(u => u.id === univId)
             if (university) {
               messageData.recipients.push({
-                toId: univId, // 高校ID
                 toName: university.schoolName || university.name, // 高校名称
                 toDept: '0' // 接收用户类型：0高校
               })
@@ -1318,15 +1380,112 @@ const cancelCreateConsultation = () => {
 }
 
 // 打开管理高校对话框
-const openManageUniversitiesDialog = (consultation) => {
+const openManageUniversitiesDialog = async (consultation) => {
   currentConsultation.value = consultation
   showManageUniversitiesDialog.value = true
+
+  // 重置邀请表单
+  inviteForm.selectedUniversities = []
+
+  // 如果高校列表未加载，则加载高校列表
+  if (universityList.value.length === 0) {
+    await loadUniversityList()
+  }
 }
 
 // 关闭管理高校对话框
 const closeManageUniversitiesDialog = () => {
   showManageUniversitiesDialog.value = false
   currentConsultation.value = null
+  inviteForm.selectedUniversities = []
+}
+
+// 判断高校是否已经被邀请
+const isUniversityInvited = (universityId) => {
+  if (!currentConsultation.value || !currentConsultation.value.participatingUniversities) {
+    return false
+  }
+  return currentConsultation.value.participatingUniversities.some(u => u.id === universityId)
+}
+
+// 发送邀请
+const sendInvitations = async () => {
+  if (inviteForm.selectedUniversities.length === 0) {
+    ElMessage.warning('请选择要邀请的高校')
+    return
+  }
+
+  if (!schoolInfo.value) {
+    ElMessage.error('中学信息未加载，请稍后重试')
+    return
+  }
+
+  try {
+    sendingInvitations.value = true
+
+    // 准备批量消息数据
+    const messageData = {
+      title: `邀请参加高校咨询会：${currentConsultation.value.title}`,
+      content: `${schoolInfo.value.name} 邀请您参加高校咨询会\n\n主题：${currentConsultation.value.title}\n时间：${currentConsultation.value.date} ${currentConsultation.value.time}\n地点：${currentConsultation.value.location || '待定'}\n状态：${getConsultationStatusText(currentConsultation.value.status)}`,
+      type: '1',
+      important: '0',
+      fromUser: schoolInfo.value.name,
+      lectureId: currentConsultation.value.id,
+      recipients: []
+    }
+
+    // 遍历选中的高校ID，添加到recipients数组
+    for (const univId of inviteForm.selectedUniversities) {
+      const university = universityList.value.find(u => u.id === univId)
+      if (university) {
+        messageData.recipients.push({
+          toDept: '0', // 高校
+          toName: university.schoolName || university.name
+        })
+      }
+    }
+
+    console.log('准备发送邀请消息，recipients数量:', messageData.recipients.length)
+
+    // 批量发送消息
+    if (messageData.recipients.length > 0) {
+      const messageRes = await batchMessage(messageData)
+      if (messageRes.code === 200) {
+        console.log(`成功向 ${messageData.recipients.length} 所高校发送邀请消息`)
+
+        // 将新邀请的高校添加到当前咨询会的参加高校列表
+        const newInvitedUniversities = inviteForm.selectedUniversities.map(univId => {
+          const university = universityList.value.find(u => u.id === univId)
+          return {
+            id: university.id,
+            name: university.schoolName || university.name,
+            logo: university.badge || '',
+            status: 'pending' // 初始状态为待确认
+          }
+        })
+
+        // 更新当前咨询会的参加高校列表
+        if (currentConsultation.value.participatingUniversities) {
+          currentConsultation.value.participatingUniversities.push(...newInvitedUniversities)
+        } else {
+          currentConsultation.value.participatingUniversities = newInvitedUniversities
+        }
+
+        // 清空选择
+        inviteForm.selectedUniversities = []
+
+        ElMessage.success(`成功邀请 ${newInvitedUniversities.length} 所高校参加咨询会`)
+      } else {
+        console.error(`批量发送邀请消息失败:`, messageRes.msg)
+        ElMessage.error(`发送邀请失败：${messageRes.msg || '未知错误'}`)
+      }
+    }
+  } catch (error) {
+    console.error(`发送邀请消息时出错:`, error)
+    ElMessage.error('发送邀请失败，请稍后重试')
+  } finally {
+    sendingInvitations.value = false
+  }
 }
 
 // 移出高校
@@ -1786,6 +1945,22 @@ onMounted(() => {
 
 .university-item-actions {
   flex-shrink: 0;
+}
+
+/* 邀请区域样式 */
+.invite-section {
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.invite-section :deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+.invite-section :deep(.el-select) {
+  width: 100%;
 }
 
 /* 高校下拉菜单样式 */
