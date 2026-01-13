@@ -98,34 +98,39 @@
               </div>
             </div>
             <div class="consultation-actions">
-              <el-dropdown trigger="click">
-                <el-button type="primary" :icon="User">
-                  参加高校 ({{ consultation.participatingUniversities.filter(u => u.status === 'accepted').length }})
-                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              <div class="action-buttons-group">
+                <el-dropdown trigger="click">
+                  <el-button type="primary" :icon="User">
+                    参加高校 ({{ consultation.participatingUniversities.filter(u => u.status === 'accepted').length }})
+                    <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                  </el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item
+                        v-for="university in consultation.participatingUniversities.filter(u => u.status === 'accepted')"
+                        :key="university.id"
+                        disabled
+                      >
+                        <div class="university-dropdown-item">
+                          <el-avatar :size="24" :src="university.logo">
+                            {{ university.name.charAt(0) }}
+                          </el-avatar>
+                          <span class="university-name">{{ university.name }}</span>
+                        </div>
+                      </el-dropdown-item>
+                      <el-dropdown-item
+                        v-if="consultation.participatingUniversities.filter(u => u.status === 'accepted').length === 0"
+                        disabled
+                      >
+                        暂无参加高校
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+                <el-button type="warning" :icon="Edit" @click="openManageUniversitiesDialog(consultation)">
+                  管理高校
                 </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item
-                      v-for="university in consultation.participatingUniversities.filter(u => u.status === 'accepted')"
-                      :key="university.id"
-                      disabled
-                    >
-                      <div class="university-dropdown-item">
-                        <el-avatar :size="24" :src="university.logo">
-                          {{ university.name.charAt(0) }}
-                        </el-avatar>
-                        <span class="university-name">{{ university.name }}</span>
-                      </div>
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      v-if="consultation.participatingUniversities.filter(u => u.status === 'accepted').length === 0"
-                      disabled
-                    >
-                      暂无参加高校
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
+              </div>
             </div>
           </div>
         </el-card>
@@ -222,15 +227,15 @@
         <el-form-item label="咨询会标题" prop="title">
           <el-input v-model="consultationForm.title" placeholder="请输入咨询会标题" maxlength="50" show-word-limit />
         </el-form-item>
-        
+
         <el-form-item label="联系人" prop="contactPerson">
           <el-input v-model="consultationForm.contactPerson" placeholder="请输入联系人姓名" />
         </el-form-item>
-        
+
         <el-form-item label="联系电话" prop="contactPhone">
           <el-input v-model="consultationForm.contactPhone" placeholder="请输入联系电话" />
         </el-form-item>
-        
+
         <el-form-item label="咨询描述" prop="description">
           <el-input
             v-model="consultationForm.description"
@@ -241,18 +246,96 @@
             show-word-limit
           />
         </el-form-item>
-        
+
         <el-form-item label="重要标记" prop="important">
           <el-switch v-model="consultationForm.important" active-text="重要" inactive-text="普通" />
         </el-form-item>
       </el-form>
-      
+
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="cancelCreateConsultation" :disabled="creatingConsultation">取消</el-button>
           <el-button type="primary" @click="submitConsultation" :loading="creatingConsultation">
             {{ creatingConsultation ? '创建中...' : '创建咨询会' }}
           </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 管理高校对话框 -->
+    <el-dialog
+      v-model="showManageUniversitiesDialog"
+      :title="`管理参加高校 - ${currentConsultation?.title || ''}`"
+      width="700px"
+      :close-on-click-modal="false"
+    >
+      <div class="manage-universities-content">
+        <div class="consultation-summary">
+          <el-descriptions :column="2" border size="small">
+            <el-descriptions-item label="咨询会时间">
+              {{ currentConsultation?.date }} {{ currentConsultation?.time }}
+            </el-descriptions-item>
+            <el-descriptions-item label="举办地点">
+              {{ currentConsultation?.location }}
+            </el-descriptions-item>
+            <el-descriptions-item label="咨询会状态">
+              <el-tag :type="getConsultationStatusType(currentConsultation?.status)">
+                {{ getConsultationStatusText(currentConsultation?.status) }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="参加高校数量">
+              {{ currentConsultation?.participatingUniversities?.length || 0 }} 所
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+
+        <el-divider content-position="left">
+          <span class="divider-title">参加高校列表</span>
+        </el-divider>
+
+        <div class="universities-list" v-if="currentConsultation?.participatingUniversities?.length > 0">
+          <div
+            v-for="university in currentConsultation.participatingUniversities"
+            :key="university.id"
+            class="university-item"
+          >
+            <div class="university-item-info">
+              <el-avatar :size="40" :src="university.logo">
+                {{ university.name.charAt(0) }}
+              </el-avatar>
+              <div class="university-details">
+                <div class="university-name-row">
+                  <span class="university-name">{{ university.name }}</span>
+                  <el-tag :type="getUniversityStatusType(university.status)" size="small">
+                    {{ getUniversityStatusText(university.status) }}
+                  </el-tag>
+                </div>
+              </div>
+            </div>
+            <div class="university-item-actions">
+              <el-button
+                type="danger"
+                size="small"
+                :icon="Delete"
+                @click="removeUniversity(university)"
+                :disabled="university.status === 'rejected'"
+              >
+                移出会议
+              </el-button>
+            </div>
+          </div>
+        </div>
+
+        <el-empty
+          v-else
+          description="暂无参加高校"
+          :image-size="100"
+        />
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="closeManageUniversitiesDialog">关闭</el-button>
         </span>
       </template>
     </el-dialog>
@@ -888,6 +971,10 @@ const showCreateDialog = ref(false)
 const creatingConsultation = ref(false)
 const consultationFormRef = ref(null)
 
+// 管理高校对话框状态
+const showManageUniversitiesDialog = ref(false)
+const currentConsultation = ref(null)
+
 // 咨询会类型选项
 const consultationTypes = [
   { label: '招生政策解读', value: 'admission_policy' },
@@ -996,6 +1083,44 @@ const cancelCreateConsultation = () => {
   if (consultationFormRef.value) {
     consultationFormRef.value.clearValidate()
   }
+}
+
+// 打开管理高校对话框
+const openManageUniversitiesDialog = (consultation) => {
+  currentConsultation.value = consultation
+  showManageUniversitiesDialog.value = true
+}
+
+// 关闭管理高校对话框
+const closeManageUniversitiesDialog = () => {
+  showManageUniversitiesDialog.value = false
+  currentConsultation.value = null
+}
+
+// 移出高校
+const removeUniversity = (university) => {
+  ElMessageBox.confirm(
+    `确定要将"${university.name}"移出该咨询会吗？移出后，该高校将无法参加此咨询会。`,
+    '确认移出',
+    {
+      confirmButtonText: '确定移出',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    // 从当前咨询会的参加高校列表中移除该高校
+    if (currentConsultation.value && currentConsultation.value.participatingUniversities) {
+      const index = currentConsultation.value.participatingUniversities.findIndex(
+        u => u.id === university.id
+      )
+      if (index > -1) {
+        currentConsultation.value.participatingUniversities.splice(index, 1)
+        ElMessage.success(`已将"${university.name}"移出咨询会`)
+      }
+    }
+  }).catch(() => {
+    // 用户取消
+  })
 }
 
 // 页面加载时初始化数据
@@ -1295,6 +1420,80 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
+/* 操作按钮组样式 */
+.action-buttons-group {
+  display: flex;
+  gap: 8px;
+}
+
+/* 管理高校对话框样式 */
+.manage-universities-content {
+  padding: 8px 0;
+}
+
+.consultation-summary {
+  margin-bottom: 20px;
+}
+
+.divider-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.universities-list {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.university-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background: #f5f7fa;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.university-item:hover {
+  background: #ecf5ff;
+  border-color: #409eff;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.15);
+}
+
+.university-item-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.university-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.university-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.university-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.university-item-actions {
+  flex-shrink: 0;
+}
+
 /* 高校下拉菜单样式 */
 .university-dropdown-item {
   display: flex;
@@ -1515,6 +1714,15 @@ onMounted(() => {
     width: 100%;
   }
 
+  .action-buttons-group {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .action-buttons-group .el-button {
+    width: 100%;
+  }
+
   .lecture-list {
     grid-template-columns: 1fr;
   }
@@ -1537,28 +1745,47 @@ onMounted(() => {
   .batch-actions {
     flex-wrap: wrap;
   }
+
+  /* 管理高校对话框响应式 */
+  .university-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .university-item-actions {
+    width: 100%;
+  }
+
+  .university-item-actions .el-button {
+    width: 100%;
+  }
 }
 
 /* 滚动条样式 */
 .messages-list::-webkit-scrollbar,
-.lecturer-list::-webkit-scrollbar {
+.lecturer-list::-webkit-scrollbar,
+.universities-list::-webkit-scrollbar {
   width: 6px;
 }
 
 .messages-list::-webkit-scrollbar-track,
-.lecturer-list::-webkit-scrollbar-track {
+.lecturer-list::-webkit-scrollbar-track,
+.universities-list::-webkit-scrollbar-track {
   background: #f1f1f1;
   border-radius: 3px;
 }
 
 .messages-list::-webkit-scrollbar-thumb,
-.lecturer-list::-webkit-scrollbar-thumb {
+.lecturer-list::-webkit-scrollbar-thumb,
+.universities-list::-webkit-scrollbar-thumb {
   background: #c0c4cc;
   border-radius: 3px;
 }
 
 .messages-list::-webkit-scrollbar-thumb:hover,
-.lecturer-list::-webkit-scrollbar-thumb:hover {
+.lecturer-list::-webkit-scrollbar-thumb:hover,
+.universities-list::-webkit-scrollbar-thumb:hover {
   background: #909399;
 }
 
