@@ -116,7 +116,7 @@ public class SysUniversityController extends BaseController
      * 获取所有院校信息
      */
     @ApiOperation("获取所有院校信息")
-//    @PreAuthorize("@ss.hasPermi('system:university:query')")
+    @PreAuthorize("@ss.hasPermi('system:university:query')")
     @GetMapping("/getAllInfo")
     public AjaxResult getAllInfo()
     {
