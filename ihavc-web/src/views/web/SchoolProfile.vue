@@ -1423,7 +1423,7 @@ const handleMenuClick = (menuName) => {
 }
 
 // 计算属性
-const unreadCount = computed(() => userStore.unreadMessageCount)
+const unreadCount = computed(() => messages.value.filter(msg => !msg.read).length)
 
 // 重要消息统计
 const importantCount = computed(() => {
@@ -2773,7 +2773,7 @@ onMounted(() => {
 .message-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 8px;
   gap: 12px;
 }
@@ -2782,61 +2782,61 @@ onMounted(() => {
 .message-title-wrapper {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-/* 重要标记图标 */
-.important-icon {
-  color: #FF7800;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.important-icon:hover {
-  transform: scale(1.2);
-}
-
-.not-important-icon {
-  color: #ccc;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.not-important-icon:hover {
-  color: #FF7800;
-  transform: scale(1.2);
 }
 
 .message-title {
   font-size: 16px;
   font-weight: 600;
-  color: #333;
+  color: #1f2937;
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.4;
 }
 
 .message-item.unread .message-title {
   color: #1890ff;
+  font-weight: 700;
 }
 
 .message-time {
   font-size: 12px;
-  color: #999;
+  color: #6b7280;
   flex-shrink: 0;
   white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* 时间容器样式 */
+.message-time-container {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .message-body {
   font-size: 14px;
-  color: #666;
-  line-height: 1.5;
+  color: #4b5563;
+  line-height: 1.6;
   word-wrap: break-word;
   word-break: break-word;
+  margin-bottom: 8px;
+}
+
+/* 发送方信息样式 */
+.message-sender {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #f3f4f6;
 }
 
 /* 消息操作 */
