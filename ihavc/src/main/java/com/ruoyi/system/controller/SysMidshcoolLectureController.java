@@ -203,7 +203,7 @@ public class SysMidshcoolLectureController extends BaseController
 //    @PreAuthorize("@ss.hasPermi('system:lecture:edit')")
     @Log(title = "向院校发出邀请", businessType = BusinessType.INSERT)
     @PostMapping("/invite")
-    public AjaxResult inviteUniversity(@RequestParam Long lectureId, @RequestParam Long universityId)
+    public AjaxResult inviteUniversity(@RequestParam Long lectureId, @RequestParam Long[] universityIds)
     {
         // 获取宣讲会信息
         SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(lectureId);
@@ -211,35 +211,50 @@ public class SysMidshcoolLectureController extends BaseController
             return error("宣讲会信息不存在");
         }
 
-        // 获取院校信息
-        SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
-        if (university == null) {
-            return error("院校信息不存在");
+        // 校验院校ID数组
+        if (universityIds == null || universityIds.length == 0) {
+            return error("请至少选择一所院校");
         }
 
         // 在主线程获取用户名
         String currentUsername = getUsername();
 
-        // 异步发送邀请消息给院校
-        new Thread(() -> {
-            SysMessage sysMessage = new SysMessage();
-            sysMessage.setTitle(lecture.getSchoolName() + "邀请您参加宣讲会");
-            sysMessage.setContent(lecture.getSchoolName() + "邀请您参加【" + lecture.getLectureTheme() + "】宣讲会，请及时处理。");
-            sysMessage.setType("邀请"); // 邀请类型
-            sysMessage.setImportant("1");
-            sysMessage.setHandleStatus("0");
-            sysMessage.setFromUser(currentUsername);
-            sysMessage.setToDept("0"); // 发送给高校
-            sysMessage.setToName(university.getName());
-            sysMessage.setToId(university.getId());
-            sysMessage.setLectureId(lectureId);
-            sysMessage.setStartTime(lecture.getStartTime());
-            sysMessage.setEndTime(lecture.getEndTime());
-            sysMessage.setStatus("0");
-            sysMessageService.insertSysMessage(sysMessage);
-        }).start();
+        // 循环处理每个院校
+        int successCount = 0;
+        for (Long universityId : universityIds) {
+            // 获取院校信息
+            SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+            if (university == null) {
+                continue; // 跳过不存在的院校
+            }
 
-        return success("邀请已发送");
+            // 异步发送邀请消息给院校
+            new Thread(() -> {
+                SysMessage sysMessage = new SysMessage();
+                sysMessage.setTitle(lecture.getSchoolName() + "邀请您参加宣讲会");
+                sysMessage.setContent(lecture.getSchoolName() + "邀请您参加【" + lecture.getLectureTheme() + "】宣讲会,请及时处理。");
+                sysMessage.setType("邀请"); // 邀请类型
+                sysMessage.setImportant("1");
+                sysMessage.setHandleStatus("0");
+                sysMessage.setFromUser(currentUsername);
+                sysMessage.setToDept("0"); // 发送给高校
+                sysMessage.setToName(university.getName());
+                sysMessage.setToId(university.getId());
+                sysMessage.setLectureId(lectureId);
+                sysMessage.setStartTime(lecture.getStartTime());
+                sysMessage.setEndTime(lecture.getEndTime());
+                sysMessage.setStatus("0");
+                sysMessageService.insertSysMessage(sysMessage);
+            }).start();
+            
+            successCount++;
+        }
+
+        if (successCount == 0) {
+            return error("所有院校信息均不存在");
+        }
+
+        return success("已向" + successCount + "所院校发送邀请");
     }
 
 }
