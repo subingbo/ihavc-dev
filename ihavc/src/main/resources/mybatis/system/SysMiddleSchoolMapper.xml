@@ -55,7 +55,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sml.nature
         from sys_middle_school sms
         left join sys_middle_label smsl on sms.id = smsl.middle_school_id
-        left join sys_midshcool_lecture sml on sms.id = sml.middle_school_id
+        left join sys_midshcool_lecture sml on sms.name = sml.schoolName
     </sql>
 
     <select id="selectSysMiddleSchoolList" parameterType="SysMiddleSchool" resultMap="SysMiddleSchoolResult">
