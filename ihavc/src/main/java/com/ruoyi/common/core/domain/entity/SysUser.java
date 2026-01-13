@@ -58,6 +58,9 @@ public class SysUser extends BaseEntity
     /** 密码 */
     private String password;
 
+    /** 认证状态（0已认证 1未认证） */
+    private String permission;
+
     /** 账号状态（0正常 1停用） */
     @Excel(name = "账号状态", readConverterExp = "0=正常,1=停用")
     private String status;
@@ -223,6 +226,16 @@ public class SysUser extends BaseEntity
         this.password = password;
     }
 
+    public String getPermission()
+    {
+        return permission;
+    }
+
+    public void setPermission(String permission)
+    {
+        this.permission = permission;
+    }
+
     public String getStatus()
     {
         return status;
@@ -336,6 +349,7 @@ public class SysUser extends BaseEntity
             .append("sex", getSex())
             .append("avatar", getAvatar())
             .append("password", getPassword())
+            .append("permission", getPermission())
             .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("loginIp", getLoginIp())
