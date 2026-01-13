@@ -147,6 +147,33 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
     </insert>
 
+    <insert id="insertSysMessageBatch" parameterType="java.util.List">
+        insert into sys_message
+        (title, content, type, important, status, handle_status, to_dept, to_name, to_id, from_user, lecture_id, start_time, end_time, create_time, create_by, update_time, update_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.title},
+                #{item.content},
+                #{item.type},
+                #{item.important},
+                #{item.status},
+                #{item.handleStatus},
+                #{item.toDept},
+                #{item.toName},
+                #{item.toId},
+                #{item.fromUser},
+                #{item.lectureId},
+                #{item.startTime},
+                #{item.endTime},
+                #{item.createTime},
+                #{item.createBy},
+                #{item.updateTime},
+                #{item.updateBy}
+            )
+        </foreach>
+    </insert>
+
     <update id="updateSysMessage" parameterType="SysMessage">
         update sys_message
         <trim prefix="SET" suffixOverrides=",">
