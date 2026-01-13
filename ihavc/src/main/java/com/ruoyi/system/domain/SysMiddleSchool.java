@@ -1,6 +1,7 @@
 package com.ruoyi.system.domain;
 
 import java.util.Date;
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
@@ -73,6 +74,17 @@ public class SysMiddleSchool extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "咨询结束时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date endTime;
+
+    /** 中学特色标签列表  示范性高中，重点高中，实验学校等*/
+    private List<Integer> labels;
+
+    /** 中学类型 */
+    @Excel(name = "中学类型（普通高中，完全中学，九年一贯制等）")
+    private String schoolType;
+
+    /** 办学性质 */
+    @Excel(name = "办学性质（公办，民办，中外合办）")
+    private String nature;
 
     public void setId(Long id) 
     {
@@ -212,6 +224,36 @@ public class SysMiddleSchool extends BaseEntity
     public Date getEndTime() 
     {
         return endTime;
+    }
+
+    public void setLabels(List<Integer> labels) 
+    {
+        this.labels = labels;
+    }
+
+    public List<Integer> getLabels() 
+    {
+        return labels;
+    }
+
+    public void setSchoolType(String schoolType) 
+    {
+        this.schoolType = schoolType;
+    }
+
+    public String getSchoolType() 
+    {
+        return schoolType;
+    }
+
+    public void setNature(String nature) 
+    {
+        this.nature = nature;
+    }
+
+    public String getNature() 
+    {
+        return nature;
     }
 
     @Override

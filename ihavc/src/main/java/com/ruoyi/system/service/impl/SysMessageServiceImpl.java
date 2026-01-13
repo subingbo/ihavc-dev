@@ -1,7 +1,9 @@
-package com.ruoyi.system.service.impl;
+  package com.ruoyi.system.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.domain.dto.SysMessageBatchDto;
 import com.ruoyi.system.domain.vo.SysMessageVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -90,6 +92,49 @@ public class SysMessageServiceImpl implements ISysMessageService
             message.setCreateTime(DateUtils.getNowDate());
         }
         
+        return sysMessageMapper.insertSysMessageBatch(messageList);
+    }
+
+    /**
+     * 批量发送消息（公共字段+接收者列表）
+     * 
+     * @param batchDto 批量消息DTO
+     * @return 结果
+     */
+    @Override
+    public int insertSysMessageBatchByDto(SysMessageBatchDto batchDto)
+    {
+        if (batchDto == null || batchDto.getRecipients() == null || batchDto.getRecipients().isEmpty())
+        {
+            return 0;
+        }
+
+        // 根据DTO构建消息列表
+        List<SysMessage> messageList = new ArrayList<>();
+        for (SysMessageBatchDto.Recipient recipient : batchDto.getRecipients())
+        {
+            SysMessage message = new SysMessage();
+            // 设置公共字段
+            message.setTitle(batchDto.getTitle());
+            message.setContent(batchDto.getContent());
+            message.setType(batchDto.getType());
+            message.setImportant(batchDto.getImportant());
+            message.setFromUser(batchDto.getFromUser());
+            message.setLectureId(batchDto.getLectureId());
+            message.setStartTime(batchDto.getStartTime());
+            message.setEndTime(batchDto.getEndTime());
+            // 设置接收者信息
+            message.setToId(recipient.getToId());
+            message.setToName(recipient.getToName());
+            message.setToDept(recipient.getToDept());
+            // 设置默认状态
+            message.setStatus("0"); // 未读
+            message.setHandleStatus("0"); // 未处理
+            message.setCreateTime(DateUtils.getNowDate());
+            
+            messageList.add(message);
+        }
+
         return sysMessageMapper.insertSysMessageBatch(messageList);
     }
 
