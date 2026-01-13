@@ -1348,21 +1348,8 @@ const resetForm = () => {
 
 // 获取资料页面标题
 const getProfileTitle = () => {
-  const identity = userStore.identity
-  switch (identity) {
-    case 'university':
-      return '高校用户资料'
-    case 'college':
-      return '学院用户资料'
-    case 'middle_school':
-      return '中学用户资料'
-    case 'reviewer':
-      return '审核员资料'
-    case 'ordinary':
-      return '个人用户资料'
-    default:
-      return '用户资料'
-  }
+  // 优先使用userInfo中的用户名，如果为空则使用userStore中的用户名
+  return userInfo.name || userStore.username || userStore.name || '用户昵称'
 }
 
 // 获取身份标签
