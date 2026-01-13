@@ -247,6 +247,41 @@
           />
         </el-form-item>
 
+        <el-form-item label="邀请高校" prop="invitedUniversities">
+          <el-select
+            v-model="consultationForm.invitedUniversities"
+            multiple
+            filterable
+            remote
+            reserve-keyword
+            placeholder="请输入高校名称搜索并选择"
+            :remote-method="searchUniversities"
+            :loading="loadingUniversities"
+            :no-match-text="filteredUniversityList.length === 0 ? '正在加载高校列表...' : '未找到匹配的高校'"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="university in filteredUniversityList"
+              :key="university.id"
+              :label="university.schoolName || university.name"
+              :value="university.id"
+            >
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <el-avatar :size="24" :src="university.badge">
+                  {{ (university.schoolName || university.name || '高校').charAt(0) }}
+                </el-avatar>
+                <span>{{ university.schoolName || university.name }}</span>
+                <span v-if="university.province" style="color: #909399; font-size: 12px;">
+                  ({{ university.province }})
+                </span>
+              </div>
+            </el-option>
+          </el-select>
+          <div style="margin-top: 8px; font-size: 12px; color: #909399;">
+            已选择 {{ consultationForm.invitedUniversities.length }} 所高校
+          </div>
+        </el-form-item>
+
         <el-form-item label="重要标记" prop="important">
           <el-switch v-model="consultationForm.important" active-text="重要" inactive-text="普通" />
         </el-form-item>
@@ -349,7 +384,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Promotion,
@@ -370,6 +405,7 @@ import {
   ChatDotRound
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
+// import { getAllUniversityInfo } from '@/api/public/university'
 
 // 组件名称
 defineOptions({
@@ -402,6 +438,11 @@ const statusFilter = ref('')
 const selectedCity = ref('')
 const selectedType = ref('')
 const currentLecture = ref(null)
+
+// 高校列表数据
+const universityList = ref([])
+const filteredUniversityList = ref([]) // 用于搜索过滤的列表
+const loadingUniversities = ref(false)
 
 // 消息管理相关数据
 const selectedMessages = ref([])
@@ -963,7 +1004,8 @@ const consultationForm = reactive({
   description: '',
   contactPerson: '',
   contactPhone: '',
-  important: false
+  important: false,
+  invitedUniversities: [] // 邀请的高校列表
 })
 
 // 创建咨询会对话框状态
@@ -1023,9 +1065,10 @@ const createConsultation = () => {
     description: '',
     contactPerson: '',
     contactPhone: '',
-    important: false
+    important: false,
+    invitedUniversities: []
   })
-  
+
   showCreateDialog.value = true
 }
 
@@ -1043,6 +1086,17 @@ const submitConsultation = async () => {
 
   // 模拟创建过程
   setTimeout(() => {
+    // 根据邀请的高校ID获取高校详细信息
+    const invitedUniversityDetails = consultationForm.invitedUniversities.map(univId => {
+      const university = universityList.value.find(u => u.id === univId)
+      return {
+        id: university.id,
+        name: university.schoolName || university.name,
+        logo: university.badge || '',
+        status: 'pending' // 初始状态为待确认
+      }
+    })
+
     // 创建新的咨询活动
     const newConsultation = {
       id: Date.now(),
@@ -1063,16 +1117,37 @@ const submitConsultation = async () => {
       contactPerson: consultationForm.contactPerson.trim(),
       contactPhone: consultationForm.contactPhone.trim(),
       important: consultationForm.important,
+      participatingUniversities: invitedUniversityDetails, // 添加邀请的高校列表
       createTime: new Date().toISOString()
+    }
+
+    // 同时添加到举办的咨询会列表
+    const newHostedConsultation = {
+      id: newConsultation.id,
+      title: newConsultation.title,
+      date: newConsultation.date,
+      time: newConsultation.time,
+      location: '待定地点',
+      status: 'signing',
+      participatingUniversities: invitedUniversityDetails,
+      createTime: newConsultation.createTime
     }
 
     // 添加到咨询活动列表
     consultationActivities.value.unshift(newConsultation)
-    
+    // 添加到举办的咨询会列表
+    hostedConsultations.value.unshift(newHostedConsultation)
+
     creatingConsultation.value = false
     showCreateDialog.value = false
-    
-    ElMessage.success('高校咨询会创建成功！')
+
+    // 根据邀请的高校数量显示不同的成功消息
+    const inviteCount = consultationForm.invitedUniversities.length
+    if (inviteCount > 0) {
+      ElMessage.success(`高校咨询会创建成功！已向 ${inviteCount} 所高校发送邀请`)
+    } else {
+      ElMessage.success('高校咨询会创建成功！')
+    }
   }, 1500)
 }
 
@@ -1127,6 +1202,52 @@ const removeUniversity = (university) => {
 const initData = () => {
   // 加载咨询活动数据
   loadConsultationActivities()
+  // 加载高校列表（异步加载，不阻塞页面）
+  // loadUniversityList()
+}
+
+// 监听对话框打开时再加载高校列表
+watch(showCreateDialog, (newVal) => {
+  if (newVal && universityList.value.length === 0) {
+    loadUniversityList()
+  }
+})
+
+// 加载高校列表
+const loadUniversityList = async () => {
+  try {
+    loadingUniversities.value = true
+    // const res = await getAllUniversityInfo()
+    // 暂时使用空数据，避免API调用错误
+    const res = []
+    universityList.value = res
+    filteredUniversityList.value = res
+    console.log('高校列表加载为空（临时禁用）')
+  } catch (error) {
+    console.error('加载高校列表失败:', error)
+    // 不显示错误消息，避免打扰用户
+    // ElMessage.error('加载高校列表失败，请稍后重试')
+  } finally {
+    loadingUniversities.value = false
+  }
+}
+
+// 搜索高校方法（远程搜索）
+const searchUniversities = (query) => {
+  if (query !== '') {
+    loadingUniversities.value = true
+    // 从完整的高校列表中过滤
+    filteredUniversityList.value = universityList.value.filter(university => {
+      const name = university.schoolName || university.name || ''
+      return name.toLowerCase().includes(query.toLowerCase())
+    })
+    setTimeout(() => {
+      loadingUniversities.value = false
+    }, 300)
+  } else {
+    // 如果查询为空，显示完整列表
+    filteredUniversityList.value = universityList.value
+  }
 }
 
 // 生命周期

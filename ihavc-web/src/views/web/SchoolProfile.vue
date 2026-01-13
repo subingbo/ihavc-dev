@@ -338,38 +338,8 @@
                 </div>
               </div>
 
-              <!-- 我的消息 -->
-
-<!--                  &lt;!&ndash; 单个操作按钮 &ndash;&gt;-->
-<!--                  <div v-else class="single-actions">-->
-<!--                    <el-button-->
-<!--                        type="primary"-->
-<!--                        text-->
-<!--                        @click="markAllAsRead"-->
-<!--                        :disabled="unreadCount === 0"-->
-<!--                    >-->
-<!--                      全部标记为已读-->
-<!--                    </el-button>-->
-<!--                    <el-button-->
-<!--                        type="info"-->
-<!--                        text-->
-<!--                        @click="markAllAsUnread"-->
-<!--                        :disabled="messages.length === unreadCount"-->
-<!--                    >-->
-<!--                      全部标记为未读-->
-<!--                    </el-button>-->
-<!--                    <el-button-->
-<!--                        type="danger"-->
-<!--                        text-->
-<!--                        @click="clearAllMessages"-->
-<!--                        :disabled="messages.length === 0"-->
-<!--                    >-->
-<!--                      清空消息-->
-<!--                    </el-button>-->
-<!--                  </div>-->
-<!--                </div>-->
-<!--              </div-->
-
+              <div v-if="activeMenu === 'messages'"
+              class="messages-section">
               <div class="messages-stats">
                 <div 
                   class="stat-item" 
@@ -581,6 +551,9 @@
                 </span>
               </template>
             </el-dialog>
+            </div>
+
+              
 
             <!-- 直播管理 -->
             <div v-if="activeMenu === 'stream-manage'" class="stream-manage-section">
