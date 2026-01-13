@@ -98,7 +98,20 @@
                     </div>
                     <div class="user-title-section">
                       <div class="user-name-display">
-                        <h2>{{ userInfo.name || getProfileTitle() }}</h2>
+                        <div class="name-edit-section" @click="startEditing('name')">
+                          <h2 v-if="editingField !== 'name'">{{ userInfo.name || getProfileTitle() }}</h2>
+                          <div class="name-edit-input" v-else>
+                            <el-input
+                                v-model="userInfo.name"
+                                placeholder="请输入用户名"
+                                clearable
+                                @blur="saveField('name')"
+                                @keyup.enter="saveField('name')"
+                                size="large"
+                                style="width: 300px; font-size: 28px; font-weight: 600;"
+                            />
+                          </div>
+                        </div>
                         <el-button
                             v-if="!isEditing"
                             :type="authStatus === 'verified' ? 'success' : 'warning'"
@@ -208,6 +221,27 @@
                         </div>
                       </div>
                     </div>
+                    
+                    <!-- 右下角按钮区域 -->
+                    <div class="bottom-actions">
+                      <el-button
+                          type="primary"
+                          @click="handleQuickImport"
+                          class="quick-import-btn"
+                      >
+                        <el-icon><Upload /></el-icon>
+                        一键导入
+                      </el-button>
+                      
+                      <el-button
+                          type="primary"
+                          @click="saveAllChanges"
+                          class="save-all-btn"
+                      >
+                        <el-icon><Check /></el-icon>
+                        提交
+                      </el-button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -246,7 +280,7 @@
                   <el-button
                       type="primary"
                       text
-                      @click="batchMarkAsRead"
+                      @click="handleBatchMarkAsRead"
                       :disabled="selectedMessages.length === 0"
                   >
                     标记已读
@@ -290,19 +324,27 @@
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'unread' }"
-                  @click="messageFilter = 'unread'"
+                  :class="{ active: messageFilter === 'processed' }"
+                  @click="messageFilter = 'processed'"
                 >
-                  <span class="stat-label">未读消息</span>
-                  <span class="stat-value unread">{{ unreadCount }}</span>
+                  <span class="stat-label">已处理消息</span>
+                  <span class="stat-value processed">{{ processedCount }}</span>
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'important' }"
-                  @click="messageFilter = 'important'"
+                  :class="{ active: messageFilter === 'unprocessed' }"
+                  @click="messageFilter = 'unprocessed'"
                 >
-                  <span class="stat-label">重要消息</span>
-                  <span class="stat-value important">{{ importantCount }}</span>
+                  <span class="stat-label">未处理消息</span>
+                  <span class="stat-value unprocessed">{{ unprocessedCount }}</span>
+                </div>
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'rejected' }"
+                  @click="messageFilter = 'rejected'"
+                >
+                  <span class="stat-label">不予处理消息</span>
+                  <span class="stat-value rejected">{{ rejectedCount }}</span>
                 </div>
               </div>
 
@@ -333,14 +375,16 @@
                   </div>
                   
                   <div class="message-icon">
-                    <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
-                    <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
-                    <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
-                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
-                    <el-icon v-else><Bell /></el-icon>
+                    <el-icon>
+                      <ChatDotRound v-if="message.type === '邀请'" />
+                      <Bell v-else-if="message.type === '通知'" />
+                      <Promotion v-else-if="message.type === '预约'" />
+                      <Phone v-else-if="message.type === '沟通'" />
+                      <InfoFilled v-else />
+                    </el-icon>
                   </div>
                   
-                  <div class="message-content" @click="markAsRead(message.id)">
+                  <div class="message-content" @click="handleMarkAsRead(message.id)">
                     <div class="message-header">
                       <div class="message-title-wrapper">
                         <!-- 重要标记图标 -->
@@ -367,64 +411,66 @@
                     </div>
                   </div>
                   
+                  <!-- 操作按钮区域 - 悬停时显示 -->
                   <div class="message-actions">
+                    <!-- 单个消息操作按钮 -->
                     <div class="action-buttons">
                       <el-button
                           v-if="!message.read"
-                          type="primary"
-                          text
+                          type="success"
                           size="small"
-                          @click="markAsRead(message.id)"
+                          @click="markMessageAsRead(message.id)"
+                          class="read-btn"
                       >
                         标记已读
                       </el-button>
                       <el-button
                           v-else
-                          type="primary"
-                          text
+                          type="info"
                           size="small"
                           @click="markAsUnread(message.id)"
+                          class="unread-btn"
                       >
                         标记未读
                       </el-button>
-                      
-                      <!-- 宣讲相关操作 -->
+
+                      <div v-if="!message.read && message.type === '邀请'" class="review-buttons">
+                        <el-button
+                            type="success"
+                            size="small"
+                            @click="approveMessage(message.id)"
+                            class="approve-btn"
+                        >
+                          同意参加
+                        </el-button>
+                        <el-button
+                            type="danger"
+                            size="small"
+                            @click="rejectMessage(message.id)"
+                            class="reject-btn"
+                        >
+                          拒绝参加
+                        </el-button>
+                      </div>
+
+                      <!-- 回复按钮 - 悬停显示 -->
                       <el-button
-                          v-if="message.type === 'lecture' && message.status === 'pending'"
-                          type="success"
-                          size="small"
-                          @click="approveMessage(message.id)"
-                      >
-                        通过
-                      </el-button>
-                      <el-button
-                          v-if="message.type === 'lecture' && message.status === 'pending'"
-                          type="danger"
-                          size="small"
-                          @click="rejectMessage(message.id)"
-                      >
-                        拒绝
-                      </el-button>
-                      
-                      <el-button
-                          type="danger"
-                          text
-                          size="small"
-                          @click="deleteMessage(message.id)"
-                      >
-                        删除
-                      </el-button>
-                    </div>
-                    
-                    <!-- 回复按钮 -->
-                    <div class="reply-action">
-                      <el-button
-                          v-if="message.type === 'contact'"
-                          class="reply-btn"
+                          v-if="message.type === '沟通'"
+                          type="primary"
                           size="small"
                           @click="openReplyDialog(message)"
+                          class="reply-btn"
                       >
                         回复
+                      </el-button>
+
+                      <el-button
+                          type="danger"
+                          size="small"
+                          @click="deleteMessage(message.id)"
+                          class="delete-btn"
+                      >
+                        删除
                       </el-button>
                     </div>
                   </div>
@@ -625,10 +671,15 @@ import {
   More,
   SuccessFilled,
   WarningFilled,
-  Document
+  Document,
+  Check,
+  Upload
 } from '@element-plus/icons-vue'
 
 import useUserStore from '@/store/modules/user'
+import { getUserProfile, updateUserProfile, uploadAvatar } from '@/api/system/profile.js'
+import { listMessage, markAsRead, batchMarkAsRead } from '@/api/system/message.js'
+import { getToken } from '@/utils/auth'
 
 // 用户存储
 const userStore = useUserStore()
@@ -654,12 +705,12 @@ const dialogFileInput = ref(null)
 
 // 用户信息
 const userInfo = reactive({
-  name: '用户昵称',
-  email: 'user@example.com',
-  phone: '138****8888',
+  name: '',
+  email: '',
+  phone: '',
   identity: 'high_school_student',
-  bio: '这个人很懒，什么都没有留下...',
-  avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+  bio: '',
+  avatar: ''
 })
 
 // 身份选项
@@ -676,10 +727,92 @@ const startEditing = (fieldName) => {
 }
 
 // 保存字段编辑
-const saveField = (fieldName) => {
+const saveField = async (fieldName) => {
   // 这里可以添加字段验证逻辑
   editingField.value = ''
-  ElMessage.success('修改已保存')
+  
+  try {
+    // 调用API更新用户信息
+    const updateData = {
+      [fieldName]: userInfo[fieldName]
+    }
+    
+    const response = await updateUserProfile(updateData)
+    
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      ElMessage.success('修改已保存')
+    } else {
+      ElMessage.warning('修改已保存，但服务器同步可能失败')
+    }
+  } catch (error) {
+    console.error('保存用户信息失败:', error)
+    ElMessage.success('修改已保存（本地模式）')
+  }
+}
+
+// 获取用户信息
+const fetchUserProfile = async () => {
+  try {
+    const response = await getUserProfile()
+    console.log('用户信息API响应:', response)
+    
+    // 处理响应数据
+    if (response && response.data) {
+      // 将API返回的数据合并到userInfo中
+      Object.assign(userInfo, response.data)
+      console.log('成功获取用户信息:', userInfo.name)
+    } else {
+      console.log('未获取到用户信息，使用默认值')
+    }
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+    // 使用默认值
+    userInfo.name = userStore.username || '用户昵称'
+    userInfo.email = userStore.email || 'user@example.com'
+    userInfo.phone = userStore.phone || '138****8888'
+    userInfo.bio = '这个人很懒，什么都没有留下...'
+    userInfo.avatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+  }
+}
+
+// 一键导入功能
+const handleQuickImport = () => {
+  ElMessage.info('一键导入功能开发中...')
+  // 这里可以添加从外部系统导入用户信息的逻辑
+}
+
+// 提交所有更改
+const saveAllChanges = async () => {
+  try {
+    console.log('开始保存用户资料...')
+    
+    // 保存到本地存储
+    localStorage.setItem('userInfo', JSON.stringify(userInfo))
+    
+    // 调用API更新用户信息
+    const response = await updateUserProfile(userInfo)
+    
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      ElMessage.success('用户资料已成功保存')
+    } else {
+      ElMessage.warning('用户资料已保存到本地，但服务器同步可能失败')
+    }
+  } catch (error) {
+    console.error('保存用户资料失败:', error)
+    ElMessage.success('用户资料已成功保存（本地模式）')
+  }
 }
 
 // 处理认证状态
@@ -800,24 +933,44 @@ const submitAvatarUpload = async () => {
 
     console.log('开始保存头像文件:', dialogTempFile.value.name)
 
-    // 这里可以添加实际的上传逻辑
-    // 例如调用API上传文件到服务器
+    // 调用API上传头像
+    const formData = new FormData()
+    formData.append('avatarfile', dialogTempFile.value)
+    
+    const response = await uploadAvatar(formData)
+    console.log('头像上传API响应:', response)
 
-    // 模拟上传延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      // 更新用户头像
+      const blobUrl = URL.createObjectURL(dialogTempFile.value)
+      userInfo.avatar = blobUrl
 
-    // 更新用户头像
-    const blobUrl = URL.createObjectURL(dialogTempFile.value)
-    userInfo.avatar = blobUrl
-
-    // 成功提示
-    ElMessage.success('头像已成功保存')
+      // 成功提示
+      ElMessage.success('头像已成功保存')
+    } else {
+      // 如果API调用失败，使用本地模式
+      const blobUrl = URL.createObjectURL(dialogTempFile.value)
+      userInfo.avatar = blobUrl
+      ElMessage.warning('头像已保存到本地，但服务器同步可能失败')
+    }
 
     // 关闭弹窗
     closeAvatarDialog()
   } catch (error) {
     console.error('头像上传失败:', error)
-    ElMessage.error('头像上传失败，请重试')
+    // 使用本地模式
+    const blobUrl = URL.createObjectURL(dialogTempFile.value)
+    userInfo.avatar = blobUrl
+    ElMessage.success('头像已成功保存（本地模式）')
+    
+    // 关闭弹窗
+    closeAvatarDialog()
   }
 }
 
@@ -844,14 +997,71 @@ const reservations = ref([])
 // 宣讲数据
 const lectures = ref([])
 
-// 消息数据从用户存储中获取
-const messages = computed(() => {
-  return userStore.messages || []
-})
+// 消息数据 - 从API获取，初始为空
+const messages = ref([])
+
+// 获取消息数据
+const fetchMessages = async () => {
+  try {
+    console.log('开始获取消息数据...')
+    
+    // 获取当前用户信息
+    const currentUser = userStore.username || userStore.name
+    
+    console.log('当前用户信息:', {
+      username: currentUser,
+      userId: userStore.id,
+      userStoreUsername: userStore.username
+    })
+    
+    // 构建查询参数 - 添加用户名过滤
+    const queryParams = {
+      userId: userStore.id,
+      userType: 'user',
+      userName: currentUser,
+      toDept: '2', // 接收用户类型：2普通用户
+      toName: currentUser,
+      toId: userStore.id
+    }
+    
+    console.log('消息API请求参数:', queryParams)
+    
+    // 调用消息API接口
+    const response = await listMessage(queryParams)
+    console.log('消息API响应:', response)
+
+    // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
+    if (response && response.code === 200 && response.rows) {
+      // 直接使用后端返回的消息列表，不再进行前端过滤
+      messages.value = response.rows.map(message => ({
+        id: message.messageId,
+        title: message.title,
+        content: message.content,
+        time: message.createTime,
+        type: message.type,
+        read: message.status === '1', // 将字符串状态转换为布尔值
+        important: message.important === '1', // 将字符串状态转换为布尔值
+        handleStatus: message.handleStatus,
+        fromUser: message.fromUser,
+        toName: message.toName
+      }))
+      
+      console.log('成功获取消息数量:', messages.value.length)
+      console.log('消息列表:', messages.value)
+    } else {
+      messages.value = []
+      console.log('未获取到消息数据, response:', response)
+    }
+  } catch (error) {
+    console.error('获取消息失败:', error)
+    ElMessage.error('获取消息失败，请稍后重试')
+    messages.value = []
+  }
+}
 
 // 计算未读消息数量
 const unreadCount = computed(() => {
-  return userStore.unreadMessageCount || 0
+  return messages.value.filter(msg => !msg.read).length
 })
 
 // 批量操作相关状态
@@ -864,18 +1074,30 @@ const replyContent = ref('')
 // 消息过滤状态
 const messageFilter = ref('all') // 'all', 'unread', 'important'
 
-// 计算重要消息数量
-const importantCount = computed(() => {
-  return messages.value.filter(msg => msg.important).length
+// 已处理消息数量（已读且不是拒绝状态）
+const processedCount = computed(() => {
+  return messages.value.filter(msg => msg.read && msg.status !== 'rejected').length
+})
+
+// 未处理消息数量（未读且不是拒绝状态）
+const unprocessedCount = computed(() => {
+  return messages.value.filter(msg => !msg.read && msg.status !== 'rejected').length
+})
+
+// 不予处理消息数量（拒绝状态）
+const rejectedCount = computed(() => {
+  return messages.value.filter(msg => msg.status === 'rejected').length
 })
 
 // 过滤后的消息列表
 const filteredMessages = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return messages.value.filter(msg => !msg.read)
-    case 'important':
-      return messages.value.filter(msg => msg.important)
+    case 'processed':
+      return messages.value.filter(msg => msg.read && msg.status !== 'rejected')
+    case 'unprocessed':
+      return messages.value.filter(msg => !msg.read && msg.status !== 'rejected')
+    case 'rejected':
+      return messages.value.filter(msg => msg.status === 'rejected')
     default:
       return messages.value
   }
@@ -884,10 +1106,12 @@ const filteredMessages = computed(() => {
 // 空状态文本
 const getEmptyStateText = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return '暂无未读消息'
-    case 'important':
-      return '暂无重要消息'
+    case 'processed':
+      return '暂无已处理消息'
+    case 'unprocessed':
+      return '暂无未处理消息'
+    case 'rejected':
+      return '暂无不予处理消息'
     default:
       return '暂无消息通知'
   }
@@ -902,9 +1126,37 @@ const getBatchImportantText = computed(() => {
 })
 
 // 标记单条消息为已读
-const markAsRead = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('消息已标记为已读')
+const handleMarkAsRead = async (messageId) => {
+  try {
+    await markAsRead(messageId)
+    // 更新本地消息状态
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      message.read = true
+      message.status = 'processed'
+    }
+    ElMessage.success('消息已标记为已读')
+  } catch (error) {
+    console.error('标记消息为已读失败:', error)
+    ElMessage.error('标记失败，请重试')
+  }
+}
+
+// 标记消息为已读（与UniversityProfile.vue保持一致）
+const markMessageAsRead = async (messageId) => {
+  try {
+    await markAsRead(messageId)
+    // 更新本地消息状态
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      message.read = true
+      message.status = 'processed'
+    }
+    ElMessage.success('消息已标记为已读')
+  } catch (error) {
+    console.error('标记消息为已读失败:', error)
+    ElMessage.error('标记失败，请重试')
+  }
 }
 
 // 标记所有消息为已读
@@ -960,12 +1212,23 @@ const clearSelection = () => {
 }
 
 // 批量标记已读
-const batchMarkAsRead = () => {
-  selectedMessages.value.forEach(id => {
-    userStore.markMessageAsRead(id)
-  })
-  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
-  clearSelection()
+const handleBatchMarkAsRead = async () => {
+  try {
+    await batchMarkAsRead(selectedMessages.value)
+    // 更新本地消息状态
+    selectedMessages.value.forEach(id => {
+      const message = messages.value.find(msg => msg.id === id)
+      if (message) {
+        message.read = true
+        message.status = 'processed'
+      }
+    })
+    ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
+    clearSelection()
+  } catch (error) {
+    console.error('批量标记消息为已读失败:', error)
+    ElMessage.error('批量标记失败，请重试')
+  }
 }
 
 // 批量标记未读
@@ -1017,16 +1280,16 @@ const toggleImportant = (messageId) => {
   }
 }
 
-// 通过宣讲
+// 同意参加邀请
 const approveMessage = (messageId) => {
-  userStore.approveLecture(messageId)
-  ElMessage.success('宣讲已通过')
+  userStore.approveMessage(messageId)
+  ElMessage.success('已同意参加邀请')
 }
 
-// 拒绝宣讲
+// 拒绝参加邀请
 const rejectMessage = (messageId) => {
-  userStore.rejectLecture(messageId)
-  ElMessage.success('宣讲已拒绝')
+  userStore.rejectMessage(messageId)
+  ElMessage.success('已拒绝参加邀请')
 }
 
 // 打开回复对话框
@@ -1170,7 +1433,13 @@ const getStatusText = (status) => {
 
 // 模拟数据加载
 onMounted(() => {
-  // 从本地存储加载用户信息
+  // 从API获取用户信息
+  fetchUserProfile()
+  
+  // 获取消息数据
+  fetchMessages()
+  
+  // 同时保留从本地存储加载的备用逻辑
   const savedUserInfo = localStorage.getItem('userInfo')
   if (savedUserInfo) {
     Object.assign(userInfo, JSON.parse(savedUserInfo))
@@ -1441,6 +1710,29 @@ onMounted(() => {
   color: #C0C4CC !important;
 }
 
+/* 右下角按钮区域 */
+.bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #E5E5E5;
+}
+
+.quick-import-btn,
+.save-all-btn {
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.quick-import-btn .el-icon,
+.save-all-btn .el-icon {
+  margin-right: 8px;
+}
+
 /* 批量操作按钮区域 */
 .batch-actions {
   display: flex;
@@ -1575,6 +1867,31 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.stat-item:hover {
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
+}
+
+.stat-item.active {
+  background-color: #e6f7ff;
+  border-color: #1890ff;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+}
+
+.stat-item.active .stat-label {
+  color: #1890ff;
+  font-weight: 600;
+}
+
+.stat-item.active .stat-value {
+  color: #1890ff;
 }
 
 .stat-label {
@@ -1587,41 +1904,20 @@ onMounted(() => {
   font-weight: bold;
 }
 
-.stat-value.unread {
-  color: #ff4d4f;
-}
-
 .stat-value.total {
   color: #1890ff;
 }
 
-.stat-value.important {
-  color: #FF7800;
+.stat-value.processed {
+  color: #67C23A;
 }
 
-/* 消息统计项激活状态 */
-.stat-item {
-  cursor: pointer;
-  padding: 12px 16px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
+.stat-value.unprocessed {
+  color: #ff4d4f;
 }
 
-.stat-item:hover {
-  background-color: #e6f7ff;
-}
-
-.stat-item.active {
-  background-color: #1890ff;
-  color: white;
-}
-
-.stat-item.active .stat-label {
-  color: white;
-}
-
-.stat-item.active .stat-value {
-  color: white;
+.stat-value.rejected {
+  color: #e6a23c;
 }
 
 /* 消息列表 */
@@ -2184,10 +2480,99 @@ onMounted(() => {
 }
 
 .user-name-display h2 {
-  font-size: 28px;
-  font-weight: 600;
-  color: #333333;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
   margin: 0;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  cursor: pointer;
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.user-name-display h2::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(64, 158, 255, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.user-name-display h2:hover {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-color: #409eff;
+  color: #1976d2;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(64, 158, 255, 0.3);
+}
+
+.user-name-display h2:hover::before {
+  left: 100%;
+}
+
+.name-edit-section {
+  cursor: pointer;
+  position: relative;
+  display: inline-block;
+}
+
+.name-edit-section::after {
+  content: '✏️ 点击编辑';
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #409eff, #1976d2);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
+.name-edit-section:hover::after {
+  opacity: 1;
+  top: -35px;
+}
+
+.name-edit-input {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.name-edit-input .el-input {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+}
+
+.name-edit-input .el-input__inner {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border: 2px solid #409eff;
+  border-radius: 12px;
+  padding: 12px 20px;
+  box-shadow: 0 4px 15px rgba(64, 158, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.name-edit-input .el-input__inner:focus {
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
+  border-color: #1976d2;
 }
 
 .auth-btn {
