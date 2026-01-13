@@ -306,11 +306,11 @@ const getRedirectPath = () => {
     case 'school':
       return '/school-profile'
     case 'individual':
-      return '/profile'
+      return '/user-profile'
     case 'reviewer':
       return '/reviewer-profile'
     default:
-      return '/profile'
+      return '/user-profile'
   }
 }
 

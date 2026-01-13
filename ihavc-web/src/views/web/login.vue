@@ -759,7 +759,7 @@ const handlePasswordLogin = async () => {
           redirectPath = '/university-profile'
           break
         case 'ordinary':
-          redirectPath = '/profile'
+          redirectPath = '/user-profile'
           break
         default:
           redirectPath = '/'
@@ -892,7 +892,7 @@ const handleSmsLogin = async () => {
           redirectPath = '/university-profile'
           break
         case 'ordinary':
-          redirectPath = '/profile'
+          redirectPath = '/user-profile'
           break
         default:
           redirectPath = '/'

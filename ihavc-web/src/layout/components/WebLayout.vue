@@ -191,7 +191,7 @@ const userInfo = computed(() => {
 
 // 资料页面路径列表
 const profilePaths = [
-  '/profile',
+  '/user-profile',
   '/university-profile',
   '/school-profile',
   '/college-profile'
@@ -277,7 +277,7 @@ const handleUserCommand = (command) => {
         router.push('/university-profile')
         break
       case 'ordinary':
-        router.push('/profile')
+        router.push('/user-profile')
         break
       default:
         router.push('/university-profile')
