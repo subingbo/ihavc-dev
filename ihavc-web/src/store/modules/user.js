@@ -10,7 +10,7 @@ const useUserStore = defineStore(
   {
     persist: {
       key: 'user-state',
-      storage: localStorage,
+      storage: sessionStorage,  // 使用sessionStorage避免跨标签页冲突
       paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId', 'schoolId', 'authStatus']
       // 不持久化token，因为token存储在cookie中
     },
@@ -22,8 +22,10 @@ const useUserStore = defineStore(
       avatar: '',
       roles: [],
       permissions: [],
-      // 用户身份
+      // 用户身份（前端使用）
       identity: '', // university, college, middle_school, ordinary, reviewer
+      // 用户类型（后端返回）
+      userType: '', // 0高校用户，1学院用户，2中学用户，3个人用户，4资料审核员
       // 登录用户名（登录时用户填写的）
       username: '',
       // 高校用户ID（仅高校用户有）
@@ -67,6 +69,12 @@ const useUserStore = defineStore(
                 this.name = user.userName || user.name
                 this.nickName = user.nickName || user.nickname || username
                 this.avatar = avatar
+
+                // 保存后端返回的用户类型
+                if (user.userType) {
+                  this.userType = user.userType
+                  console.log('从登录响应获取到用户类型:', this.userType)
+                }
 
                 if (res.roles && res.roles.length > 0) {
                   this.roles = res.roles
@@ -162,6 +170,12 @@ const useUserStore = defineStore(
             this.name = user.userName
             this.nickName = user.nickName
             this.avatar = avatar
+            
+            // 保存后端返回的用户类型
+            if (user.userType) {
+              this.userType = user.userType
+              console.log('从getInfo接口获取到用户类型:', this.userType)
+            }
 
             // 保存高校用户ID（如果当前用户是高校用户且后端返回了dept_id）
             // 注释：getInfo接口后端还未实现dept_id字段返回
@@ -201,6 +215,7 @@ const useUserStore = defineStore(
             this.roles = []
             this.permissions = []
             this.identity = ''
+            this.userType = ''
             this.username = ''
             this.universityId = null
             this.schoolId = null

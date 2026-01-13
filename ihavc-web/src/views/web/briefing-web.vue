@@ -229,7 +229,7 @@ const fetchActiveLiveRooms = async () => {
       id: room.id,
       institution: room.universityName || '未知院校',
       title: room.title || '暂无标题',
-      logo: room.coverUrl,
+      logo: room.universityLogo,
       location: '', // 后端暂无地区信息，需要后续补充
       nature: '未知', // 后端暂无办学性质信息，需要后续补充
       category: '综合', // 默认值

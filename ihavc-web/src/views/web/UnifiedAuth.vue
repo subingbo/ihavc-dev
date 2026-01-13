@@ -162,7 +162,7 @@ const confirmAuth = async () => {
     
     // 跳转到对应的资料页面
     setTimeout(() => {
-      let redirectPath = '/profile'
+      let redirectPath = '/user-profile'
       switch (identity.value) {
         case 'university':
           redirectPath = '/university-profile'

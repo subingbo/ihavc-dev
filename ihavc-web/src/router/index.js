@@ -162,7 +162,7 @@ export const constantRoutes = [
         meta: { title: '用户登录' }
       },
       {
-        path: 'profile',
+        path: 'user-profile',
         component: () => import('@/views/web/Profile.vue'),
         name: 'Profile',
         meta: {

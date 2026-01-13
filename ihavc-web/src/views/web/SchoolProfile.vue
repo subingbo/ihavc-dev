@@ -338,59 +338,8 @@
                 </div>
               </div>
 
-              <!-- 我的消息 -->
-            <div v-if="activeMenu === 'messages'" class="messages-section">
-<!--              <div class="messages-header">-->
-<!--                <h2 class="section-title">我的消息</h2>-->
-<!--                <div class="messages-actions">-->
-<!--                  &lt;!&ndash; 批量操作按钮 &ndash;&gt;-->
-<!--                  <div class="batch-actions" v-if="selectedMessages.length > 0">-->
-<!--                    <el-button type="primary" @click="batchMarkAsRead">-->
-<!--                      标记已读-->
-<!--                    </el-button>-->
-<!--                    <el-button type="info" @click="batchMarkAsUnread">-->
-<!--                      标记未读-->
-<!--                    </el-button>-->
-<!--                    <el-button type="warning" @click="batchToggleImportant">-->
-<!--                      {{ getBatchImportantText }}-->
-<!--                    </el-button>-->
-<!--                    <el-button type="danger" @click="batchDeleteMessages">-->
-<!--                      批量删除-->
-<!--                    </el-button>-->
-<!--                    <span class="selected-count">已选择 {{ selectedMessages.length }} 条消息</span>-->
-<!--                    <el-button text @click="clearSelection">取消选择</el-button>-->
-<!--                  </div>-->
-
-<!--                  &lt;!&ndash; 单个操作按钮 &ndash;&gt;-->
-<!--                  <div v-else class="single-actions">-->
-<!--                    <el-button-->
-<!--                        type="primary"-->
-<!--                        text-->
-<!--                        @click="markAllAsRead"-->
-<!--                        :disabled="unreadCount === 0"-->
-<!--                    >-->
-<!--                      全部标记为已读-->
-<!--                    </el-button>-->
-<!--                    <el-button-->
-<!--                        type="info"-->
-<!--                        text-->
-<!--                        @click="markAllAsUnread"-->
-<!--                        :disabled="messages.length === unreadCount"-->
-<!--                    >-->
-<!--                      全部标记为未读-->
-<!--                    </el-button>-->
-<!--                    <el-button-->
-<!--                        type="danger"-->
-<!--                        text-->
-<!--                        @click="clearAllMessages"-->
-<!--                        :disabled="messages.length === 0"-->
-<!--                    >-->
-<!--                      清空消息-->
-<!--                    </el-button>-->
-<!--                  </div>-->
-<!--                </div>-->
-<!--              </div-->
-
+              <div v-if="activeMenu === 'messages'"
+              class="messages-section">
               <div class="messages-stats">
                 <div 
                   class="stat-item" 
@@ -431,36 +380,37 @@
                   <el-icon><ChatDotRound /></el-icon>
                   <p>{{ getEmptyStateText }}</p>
                 </div>
+                <el-checkbox-group v-else v-model="selectedMessages">
+                  <div
+                      v-for="message in filteredMessages"
+                      :key="message.id"
+                      class="message-item"
+                      :class="{
+                      read: message.read,
+                      unread: !message.read,
+                      [message.type]: true,
+                      important: message.important,
+                      selected: selectedMessages.includes(message.id)
+                    }"
+                  >
+                    <!-- 选择框 -->
+                    <div class="message-checkbox">
+                      <el-checkbox
+                          :label="message.id"
+                          @click.stop
+                      />
+                    </div>
 
-                <div
-                    v-else
-                    v-for="message in filteredMessages"
-                    :key="message.id"
-                    class="message-item"
-                    :class="{
-                    read: message.read,
-                    unread: !message.read,
-                    [message.type]: true,
-                    important: message.important,
-                    selected: selectedMessages.includes(message.id)
-                  }"
-                >
-                  <!-- 选择框 -->
-                  <div class="message-checkbox">
-                    <el-checkbox
-                        v-model="selectedMessages"
-                        :label="message.id"
-                        @click.stop
-                    />
-                  </div>
-
-                  <div class="message-icon">
-                    <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
-                    <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
-                    <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
-                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
-                    <el-icon v-else><Bell /></el-icon>
-                  </div>
+                    <!-- 消息图标 -->
+                    <div class="message-icon">
+                      <el-icon>
+                        <ChatDotRound v-if="message.type === '邀请'" />
+                        <Bell v-else-if="message.type === '通知'" />
+                        <Promotion v-else-if="message.type === '预约'" />
+                        <Phone v-else-if="message.type === '沟通'" />
+                        <InfoFilled v-else />
+                      </el-icon>
+                    </div>
 
                   <div class="message-content" @click="toggleMessageSelect(message.id)">
                     <div class="message-header">
@@ -482,10 +432,14 @@
                         </el-icon>
                         <span class="message-title">{{ message.title }}</span>
                       </div>
-                      <span class="message-time">{{ message.time }}</span>
+                      <div class="message-time">{{ formatMessageTime(message.time) }}</div>
                     </div>
                     <div class="message-body">
                       {{ message.content }}
+                      <!-- 显示发送方信息 -->
+                      <div v-if="message.fromUser" class="message-sender">
+                        发送方: {{ message.fromUser }}
+                      </div>
                     </div>
                   </div>
 
@@ -497,7 +451,7 @@
                           v-if="!message.read"
                           type="success"
                           size="small"
-                          @click="markAsRead(message.id)"
+                          @click="markMessageAsRead(message.id)"
                           class="read-btn"
                       >
                         标记已读
@@ -512,14 +466,14 @@
                         标记未读
                       </el-button>
 
-                      <div v-if="!message.read && (message.type === 'reservation' || message.type === 'lecture')" class="review-buttons">
+                      <div v-if="!message.read && message.type === '邀请'" class="review-buttons">
                         <el-button
                             type="success"
                             size="small"
                             @click="approveMessage(message.id)"
                             class="approve-btn"
                         >
-                          通过
+                          同意参加
                         </el-button>
                         <el-button
                             type="danger"
@@ -527,7 +481,7 @@
                             @click="rejectMessage(message.id)"
                             class="reject-btn"
                         >
-                          拒绝
+                          拒绝参加
                         </el-button>
                       </div>
                     </div>
@@ -561,6 +515,7 @@
                     </div>
                   </div>
                 </div>
+                </el-checkbox-group>
               </div>
             </div>
 
@@ -596,6 +551,9 @@
                 </span>
               </template>
             </el-dialog>
+            </div>
+
+              
 
             <!-- 直播管理 -->
             <div v-if="activeMenu === 'stream-manage'" class="stream-manage-section">
@@ -607,6 +565,7 @@
     </div>
 
     <!-- 校徽上传弹窗 -->
+  <div>
     <el-dialog
         v-model="showBadgeDialog"
         title="上传校徽"
@@ -730,7 +689,9 @@ import {
 import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 import { addCertification } from '../../api/system/certification'
-import { getSchool, updateSchool } from '@/api/system/school'
+import { getSchool, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
+import { listMessage, markAsRead, delMessage, updateMessage } from '@/api/system/message.js'
+import { getToken } from '@/utils/auth'
 
 // 导入JSON数据（作为备用数据）
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
@@ -786,8 +747,8 @@ const fetchSchoolInfo = async () => {
   }
 }
 
-// 消息数据 - 从用户存储获取
-const messages = computed(() => userStore.messages)
+// 消息数据 - 从API获取
+const messages = ref([])
 
 // 消息相关状态变量
 const selectedMessages = ref([])
@@ -795,13 +756,84 @@ const replyDialogVisible = ref(false)
 const currentReplyMessage = ref(null)
 const replyContent = ref('')
 
+// 获取消息数据
+const fetchMessages = async () => {
+  try {
+    console.log('开始获取消息数据...')
+    
+    // 获取当前用户信息
+    const currentUser = userStore.username || userStore.name
+    const currentSchool = schoolInfo.name || userStore.username || '中学用户'
+    
+    console.log('当前用户信息:', {
+      username: currentUser,
+      schoolName: currentSchool,
+      userId: userStore.userId,
+      schoolInfoName: schoolInfo.name,
+      userStoreUsername: userStore.username
+    })
+    
+    // 构建查询参数 - 添加用户名和中学名过滤
+    const queryParams = {
+      userId: userStore.id,
+      userType: 'school',
+      userName: currentUser,
+      schoolName: currentSchool,
+      toDept: '2', // 接收用户类型：2中学
+      toName: currentSchool,
+      toId: userStore.id
+    }
+    
+    console.log('消息API请求参数:', queryParams)
+    
+    // 调用消息API接口
+    const response = await listMessage(queryParams)
+    console.log('消息API响应:', response)
+
+    // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
+    if (response && response.code === 200 && response.rows) {
+      // 直接使用后端返回的消息列表，不再进行前端过滤
+      messages.value = response.rows.map(message => ({
+        id: message.messageId,
+        title: message.title,
+        content: message.content,
+        time: message.createTime,
+        type: message.type,
+        read: message.status === '1', // 将字符串状态转换为布尔值
+        important: message.important === '1', // 将字符串状态转换为布尔值
+        handleStatus: message.handleStatus,
+        fromUser: message.fromUser,
+        toName: message.toName,
+        lectureId: message.lectureId,
+        startTime: message.startTime,
+        endTime: message.endTime
+      }))
+      
+      console.log('成功获取消息数量:', messages.value.length)
+      console.log('消息列表:', messages.value)
+    } else {
+      messages.value = []
+      console.log('未获取到消息数据, response:', response)
+    }
+  } catch (error) {
+    console.error('获取消息失败:', error)
+    ElMessage.error('获取消息失败，请稍后重试')
+    messages.value = []
+  }
+}
+
 // 消息过滤状态
-const messageFilter = ref('all') // 'all', 'unread', 'important'
+const messageFilter = ref('all') // 'all', 'processed', 'unprocessed', 'rejected'
 
 // 校徽上传相关状态
 const showBadgeDialog = ref(false)
 const fileInput = ref(null)
 const tempFile = ref(null)
+
+// 弹窗相关
+const dialogTempFile = ref(null)
+const dialogFileInput = ref(null)
+const dialogPreviewUrl = ref('')
 
 // 更多按钮显示状态
 const showMoreButton = ref(false)
@@ -1001,6 +1033,111 @@ const handleDialogReset = () => {
   }
 }
 
+// 弹窗相关方法
+const handleDialogFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  try {
+    // 文件格式验证
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+    if (!allowedTypes.includes(file.type)) {
+      ElMessage.error('请选择 JPG、JPEG、PNG 或 GIF 格式的图片')
+      return false
+    }
+
+    // 文件大小验证 (2MB)
+    const maxSize = 2 * 1024 * 1024
+    if (file.size > maxSize) {
+      ElMessage.error('文件大小不能超过 2MB')
+      return false
+    }
+
+    // 保存文件
+    dialogTempFile.value = file
+
+    // 创建预览URL
+    const blobUrl = URL.createObjectURL(file)
+    dialogPreviewUrl.value = blobUrl
+
+    // 提供明确的用户反馈
+    ElMessage.success('图片已选择并显示预览')
+    console.log('弹窗图片已选择:', file.name)
+  } catch (error) {
+    console.error('弹窗图片选择失败:', error)
+    ElMessage.error('图片选择失败，请重试')
+  }
+}
+
+const submitDialogUpload = async () => {
+  if (!dialogTempFile.value) {
+    ElMessage.warning('请先选择图片')
+    return
+  }
+
+  try {
+    // 检查 token 是否有效
+    const token = getToken()
+    if (!token) {
+      ElMessage.error('请先登录系统获取有效的 token')
+      return
+    }
+
+    // 显示上传中状态
+    ElMessage.info('正在保存校徽，请稍候...')
+
+    console.log('开始保存校徽文件:', dialogTempFile.value.name)
+
+    // 获取中学ID
+    const schoolId = schoolInfo.id || 1
+
+    let apiResult
+    if (schoolInfo.logo) {
+      // 更新校徽 - 使用包含 token 认证的请求
+      console.log('尝试更新校徽到服务器...')
+      apiResult = await updateBadgeWithToken(schoolId, dialogTempFile.value, token)
+    } else {
+      // 新增校徽 - 使用包含 token 认证的请求
+      console.log('尝试上传新校徽到服务器...')
+      apiResult = await uploadBadgeWithToken(dialogTempFile.value, schoolId, token)
+    }
+    
+    // 检查API响应结果
+    console.log('API响应:', apiResult)
+    if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+      console.log('数据库更新成功')
+      ElMessage.success('校徽已成功保存到数据库')
+    } else {
+      console.log('API调用成功但数据库可能未更新:', apiResult)
+      ElMessage.warning('校徽已保存到本地，但数据库同步可能失败')
+    }
+
+    // 更新本地数据
+    const blobUrl = URL.createObjectURL(dialogTempFile.value)
+    schoolInfo.logo = blobUrl
+    schoolInfo.previewLogo = blobUrl
+
+    // 保存到本地存储
+    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+
+    // 清理弹窗预览URL避免内存泄漏
+    if (dialogPreviewUrl.value) {
+      URL.revokeObjectURL(dialogPreviewUrl.value)
+      dialogPreviewUrl.value = ''
+      console.log('弹窗预览URL已清理')
+    }
+
+    // 重置弹窗状态
+    dialogTempFile.value = null
+    showBadgeDialog.value = false
+
+    console.log('校徽保存完成，弹窗已关闭')
+  } catch (error) {
+    console.error('校徽处理失败:', error)
+    ElMessage.error('校徽保存失败，请稍后重试')
+  }
+}
+
 // 提交弹窗上传
 const submitUpload = async () => {
   if (!tempFile.value) {
@@ -1014,6 +1151,13 @@ const submitUpload = async () => {
 
     console.log('开始保存校徽文件:', tempFile.value.name)
 
+    // 检查 token 是否有效
+    const token = getToken()
+    if (!token) {
+      ElMessage.error('请先登录系统获取有效的 token')
+      return
+    }
+
     // 直接使用预览URL作为logo URL（模拟环境下）
     schoolInfo.logo = schoolInfo.previewLogo
 
@@ -1025,26 +1169,27 @@ const submitUpload = async () => {
 
     // 尝试调用后端API（但无论成功失败都保持本地更新）
     try {
+      
       if (schoolInfo.logo) {
-        // 更新校徽
+        // 更新校徽 - 使用包含 token 认证的请求
         console.log('尝试更新校徽到服务器...')
-        // const apiResult = await updateBadge(schoolId, tempFile.value)
-        // console.log('API响应:', apiResult)
-        // if (apiResult && (apiResult.code === 200 || apiResult.success)) {
-        //   console.log('数据库更新成功')
-        // } else {
-        //   console.log('API调用成功但数据库可能未更新:', apiResult)
-        // }
+        const apiResult = await updateBadgeWithToken(schoolId, tempFile.value, token)
+        console.log('API响应:', apiResult)
+        if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+          console.log('数据库更新成功')
+        } else {
+          console.log('API调用成功但数据库可能未更新:', apiResult)
+        }
       } else {
-        // 新增校徽
+        // 新增校徽 - 使用包含 token 认证的请求
         console.log('尝试上传新校徽到服务器...')
-        // const apiResult = await uploadBadge(tempFile.value, schoolId)
-        // console.log('API响应:', apiResult)
-        // if (apiResult && (apiResult.code === 200 || apiResult.success)) {
-        //   console.log('数据库更新成功')
-        // } else {
-        //   console.log('API调用成功但数据库可能未更新:', apiResult)
-        // }
+        const apiResult = await uploadBadgeWithToken(tempFile.value, schoolId, token)
+        console.log('API响应:', apiResult)
+        if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+          console.log('数据库更新成功')
+        } else {
+          console.log('API调用成功但数据库可能未更新:', apiResult)
+        }
       }
     } catch (apiError) {
       console.log('服务器同步失败，使用本地模式:', apiError)
@@ -1074,14 +1219,36 @@ const submitUpload = async () => {
 }
 
 // 删除校徽
-const removeLogo = () => {
+const removeLogo = async () => {
   ElMessageBox.confirm('确定要删除校徽吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    schoolInfo.logo = ''
-    ElMessage.success('校徽删除成功')
+  }).then(async () => {
+    try {
+      // 获取中学ID
+      const schoolId = schoolInfo.id || 1
+      
+      // 获取token
+      const token = getToken()
+      
+      // 使用包含 token 认证的删除请求
+      console.log('尝试删除校徽...')
+      const apiResult = await deleteBadgeWithToken(schoolId, token)
+      console.log('API响应:', apiResult)
+      
+      if (apiResult && (apiResult.code === 200 || apiResult.success)) {
+        schoolInfo.logo = ''
+        ElMessage.success('校徽删除成功')
+        console.log('数据库删除成功')
+      } else {
+        ElMessage.error('校徽删除失败，请稍后重试')
+        console.log('API调用失败:', apiResult)
+      }
+    } catch (error) {
+      console.error('删除校徽失败:', error)
+      ElMessage.error('校徽删除失败，请稍后重试')
+    }
   })
 }
 
@@ -1281,10 +1448,12 @@ const rejectedCount = computed(() => {
 // 过滤后的消息列表
 const filteredMessages = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return messages.value.filter(msg => !msg.read)
-    case 'important':
-      return messages.value.filter(msg => msg.important)
+    case 'processed':
+      return messages.value.filter(msg => msg.read && msg.status !== 'rejected')
+    case 'unprocessed':
+      return messages.value.filter(msg => !msg.read && msg.status !== 'rejected')
+    case 'rejected':
+      return messages.value.filter(msg => msg.status === 'rejected')
     default:
       return messages.value
   }
@@ -1293,10 +1462,12 @@ const filteredMessages = computed(() => {
 // 空状态文本
 const getEmptyStateText = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return '暂无未读消息'
-    case 'important':
-      return '暂无重要消息'
+    case 'processed':
+      return '暂无已处理消息'
+    case 'unprocessed':
+      return '暂无未处理消息'
+    case 'rejected':
+      return '暂无不予处理消息'
     default:
       return '暂无消息通知'
   }
@@ -1322,14 +1493,124 @@ const getBatchImportantText = computed(() => {
 // 消息处理方法
 
 // 单个消息操作方法
-const markAsRead = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('消息已标记为已读')
+const markMessageAsRead = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API更新消息状态为已读
+    await updateMessage({
+      messageId: messageId,
+      status: '1' // 已读状态
+    })
+    
+    // 更新本地状态
+    message.read = true
+    ElMessage.success('消息已标记为已读')
+    
+  } catch (error) {
+    console.error('标记消息为已读失败:', error)
+    ElMessage.error('标记消息失败，请稍后重试')
+  }
 }
 
-const markAsUnread = (messageId) => {
-  userStore.markMessageAsUnread(messageId)
-  ElMessage.success('消息已标记为未读')
+const markAsUnread = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      // 更新本地状态
+      message.read = false
+      
+      // 调用API更新消息状态
+      await updateMessage({
+        messageId: messageId,
+        status: '0' // 未读状态
+      })
+      
+      ElMessage.success('消息已标记为未读')
+    }
+  } catch (error) {
+    console.error('标记消息为未读失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
+}
+
+const approveMessage = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API标记消息为已读
+    await markMessageAsRead(messageId)
+    
+    if (message.type === 'lecture') {
+      // 处理宣讲邀请消息
+      if (message.lectureData) {
+        message.lectureData.status = 'accepted'
+        // 将接受的宣讲添加到宣讲列表
+        const newLecture = {
+          id: lectures.value.length + 1,
+          title: message.lectureData.title,
+          time: message.lectureData.time,
+          status: 'upcoming',
+          schoolName: message.lectureData.schoolName,
+          lectureTime: message.lectureData.lectureTime,
+          contactPerson: message.lectureData.contactPerson,
+          contactPhone: message.lectureData.contactPhone,
+          description: message.lectureData.description,
+          materials: message.lectureData.materials || [],
+          lecturer: message.lectureData.lecturer || {}
+        }
+        lectures.value.push(newLecture)
+        ElMessage.success(`宣讲邀请已接受：${message.lectureData.title}`)
+      }
+    } else {
+      ElMessage.success('申请已通过')
+    }
+    
+    // 更新本地状态
+    message.read = true
+    
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
+  }
+}
+
+const rejectMessage = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+    
+    // 调用API标记消息为已读
+    await markMessageAsRead(messageId)
+    
+    if (message.type === 'lecture') {
+      // 处理宣讲邀请消息
+      if (message.lectureData) {
+        message.lectureData.status = 'rejected'
+        ElMessage.success(`宣讲邀请已拒绝：${message.lectureData.title}`)
+      }
+    } else {
+      ElMessage.success('申请已拒绝')
+    }
+    
+    // 更新本地状态
+    message.read = true
+    
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
+  }
 }
 
 const markAllAsRead = () => {
@@ -1427,23 +1708,58 @@ const batchDeleteMessages = () => {
 }
 
 // 重要标记切换方法
-const toggleImportant = (messageId) => {
-  userStore.toggleMessageImportant(messageId)
-  const message = messages.value.find(msg => msg.id === messageId)
-  if (message) {
-    ElMessage.success(`消息已${message.important ? '标记' : '取消'}为重要`)
+const toggleImportant = async (messageId) => {
+  try {
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      // 更新本地状态
+      message.important = !message.important
+      
+      // 调用API更新消息状态
+      await updateMessage({
+        messageId: messageId,
+        important: message.important ? '1' : '0' // 转换为后端需要的字符串格式
+      })
+      
+      ElMessage.success(`消息已${message.important ? '标记' : '取消'}为重要`)
+    }
+  } catch (error) {
+    console.error('切换重要标记失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
   }
 }
 
-// 宣讲相关操作方法
-const approveMessage = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已通过')
-}
-
-const rejectMessage = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('申请已拒绝')
+// 消息时间格式化
+const formatMessageTime = (timeString) => {
+  if (!timeString) return ''
+  
+  try {
+    const date = new Date(timeString)
+    const now = new Date()
+    const diffMs = now - date
+    const diffMins = Math.floor(diffMs / 60000)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffMs / 86400000)
+    
+    if (diffMins < 1) {
+      return '刚刚'
+    } else if (diffMins < 60) {
+      return `${diffMins}分钟前`
+    } else if (diffHours < 24) {
+      return `${diffHours}小时前`
+    } else if (diffDays < 7) {
+      return `${diffDays}天前`
+    } else {
+      return date.toLocaleDateString('zh-CN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      })
+    }
+  } catch (error) {
+    console.error('时间格式化错误:', error)
+    return timeString
+  }
 }
 
 // 回复相关方法
@@ -1693,8 +2009,14 @@ onMounted(() => {
     Object.assign(schoolInfo, JSON.parse(savedInfo))
   }
   
-  // 调用API获取中学信息
-  fetchSchoolInfo()
+  // 获取中学信息，完成后获取消息数据
+  fetchSchoolInfo().then(() => {
+    fetchMessages()
+  }).catch(error => {
+    console.error('获取中学信息失败:', error)
+    // 即使获取中学信息失败，也尝试获取消息数据
+    fetchMessages()
+  })
 })
 </script>
 
@@ -2901,28 +3223,72 @@ onMounted(() => {
 .preview-container {
   display: flex;
   justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  border: 2px dashed #e5e5e5;
+  border-radius: 50%;
+  padding: 20px;
+  background: #fafafa;
+  transition: all 0.3s ease;
+  aspect-ratio: 1/1;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.preview-container:hover {
+  border-color: #409eff;
+  background: #f0f7ff;
 }
 
 .preview-area {
   text-align: center;
+  width: 100%;
 }
 
 .image-preview {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  width: 100%;
 }
 
 .preview-image {
-  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.preview-image img {
+  width: 100%;
+  height: 100%;
+  max-width: 200px;
   max-height: 200px;
-  object-fit: contain;
-  border-radius: 8px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.preview-image img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.preview-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
 }
 
 .file-info {
   text-align: center;
+  width: 100%;
 }
 
 .file-name {
@@ -2941,12 +3307,31 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 16px;
   color: #909399;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  border-radius: 50%;
+}
+
+.preview-placeholder .el-icon {
+  font-size: 48px;
+  color: #c0c4cc;
+  transition: all 0.3s ease;
+}
+
+.preview-placeholder:hover .el-icon {
+  color: #409eff;
+  transform: scale(1.1);
 }
 
 .placeholder-text {
   font-size: 14px;
+  text-align: center;
+  max-width: 200px;
+  line-height: 1.5;
 }
 
 .upload-actions {
@@ -3350,8 +3735,23 @@ onMounted(() => {
     width: 100%;
   }
 
-  .preview-image {
-    max-height: 150px;
+  .preview-container {
+    min-height: 150px;
+    padding: 16px;
+    max-width: 200px;
+  }
+
+  .preview-image img {
+    max-width: 120px;
+    max-height: 120px;
+  }
+
+  .preview-placeholder {
+    min-height: 120px;
+  }
+
+  .preview-placeholder .el-icon {
+    font-size: 36px;
   }
 
   .upload-actions {

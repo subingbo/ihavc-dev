@@ -123,6 +123,8 @@ public class SecurityConfig
                         .antMatchers(HttpMethod.GET,"/system/day/{id:[0-9]+}").permitAll()
                         .antMatchers(HttpMethod.GET, "/system/lives/{id:[0-9]+}").permitAll()
                         .antMatchers("/system/lives/list").permitAll()
+                        .antMatchers("/system/school/list").permitAll()
+                        .antMatchers(HttpMethod.GET,"/system/school/{id:[0-9]+}").permitAll()
                         // 除上面外的所有请求全部需要鉴权认证
                     .anyRequest().authenticated();
             })

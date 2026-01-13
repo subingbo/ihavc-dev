@@ -50,7 +50,7 @@ public class SysMiddleSchoolController extends BaseController
      * 查询中学信息列表
      */
     @ApiOperation("查询中学信息列表")
-    @PreAuthorize("@ss.hasPermi('system:school:list')")
+//    @PreAuthorize("@ss.hasPermi('system:school:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysMiddleSchool sysMiddleSchool)
     {
@@ -77,7 +77,7 @@ public class SysMiddleSchoolController extends BaseController
      * 获取中学信息详细信息
      */
     @ApiOperation("获取中学信息详细信息")
-    @PreAuthorize("@ss.hasPermi('system:school:query')")
+//    @PreAuthorize("@ss.hasPermi('system:school:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
