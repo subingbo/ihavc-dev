@@ -23,34 +23,65 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime"    column="update_time"    />
         <result property="createBy"    column="create_by"    />
         <result property="updateBy"    column="update_by"    />
+        <result property="schoolType"    column="school_type"    />
+        <result property="nature"    column="nature"    />
+        <collection property="labels" ofType="java.lang.Integer">
+            <result column="label"/>
+        </collection>
     </resultMap>
 
     <sql id="selectSysMiddleSchoolVo">
-        select id, name, graduate_situation, contacts, introduce, address, phone, email, logo, level, build_year, city, start_time, end_time, create_time, update_time, create_by, update_by from sys_middle_school
+        select 
+            sms.id, 
+            sms.name, 
+            sms.graduate_situation, 
+            sms.contacts, 
+            sms.introduce, 
+            sms.address, 
+            sms.phone, 
+            sms.email, 
+            sms.logo, 
+            sms.level, 
+            sms.build_year, 
+            sms.city, 
+            sms.start_time, 
+            sms.end_time, 
+            sms.create_time, 
+            sms.update_time, 
+            sms.create_by, 
+            sms.update_by,
+            smsl.label,
+            sml.schoolType as school_type,
+            sml.nature
+        from sys_middle_school sms
+        left join sys_middle_label smsl on sms.id = smsl.middle_school_id
+        left join sys_midshcool_lecture sml on sms.id = sml.middle_school_id
     </sql>
 
     <select id="selectSysMiddleSchoolList" parameterType="SysMiddleSchool" resultMap="SysMiddleSchoolResult">
         <include refid="selectSysMiddleSchoolVo"/>
         <where>  
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="graduateSituation != null  and graduateSituation != ''"> and graduate_situation = #{graduateSituation}</if>
-            <if test="contacts != null  and contacts != ''"> and contacts = #{contacts}</if>
-            <if test="introduce != null  and introduce != ''"> and introduce like concat('%', #{introduce}, '%')</if>
-            <if test="address != null  and address != ''"> and address = #{address}</if>
-            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
-            <if test="email != null  and email != ''"> and email = #{email}</if>
-            <if test="logo != null  and logo != ''"> and logo = #{logo}</if>
-            <if test="level != null  and level != ''"> and level = #{level}</if>
-            <if test="buildYear != null "> and build_year = #{buildYear}</if>
-            <if test="city != null  and city != ''"> and city = #{city}</if>
-            <if test="startTime != null "> and start_time = #{startTime}</if>
-            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="name != null  and name != ''"> and sms.name like concat('%', #{name}, '%')</if>
+            <if test="graduateSituation != null  and graduateSituation != ''"> and sms.graduate_situation = #{graduateSituation}</if>
+            <if test="contacts != null  and contacts != ''"> and sms.contacts = #{contacts}</if>
+            <if test="introduce != null  and introduce != ''"> and sms.introduce like concat('%', #{introduce}, '%')</if>
+            <if test="address != null  and address != ''"> and sms.address = #{address}</if>
+            <if test="phone != null  and phone != ''"> and sms.phone = #{phone}</if>
+            <if test="email != null  and email != ''"> and sms.email = #{email}</if>
+            <if test="logo != null  and logo != ''"> and sms.logo = #{logo}</if>
+            <if test="level != null  and level != ''"> and sms.level = #{level}</if>
+            <if test="buildYear != null "> and sms.build_year = #{buildYear}</if>
+            <if test="city != null  and city != ''"> and sms.city = #{city}</if>
+            <if test="startTime != null "> and sms.start_time = #{startTime}</if>
+            <if test="endTime != null "> and sms.end_time = #{endTime}</if>
+            <if test="schoolType != null  and schoolType != ''"> and sml.schoolType = #{schoolType}</if>
+            <if test="nature != null  and nature != ''"> and sml.nature = #{nature}</if>
         </where>
     </select>
     
     <select id="selectSysMiddleSchoolById" parameterType="Long" resultMap="SysMiddleSchoolResult">
         <include refid="selectSysMiddleSchoolVo"/>
-        where id = #{id}
+        where sms.id = #{id}
     </select>
 
     <insert id="insertSysMiddleSchool" parameterType="SysMiddleSchool" useGeneratedKeys="true" keyProperty="id">
