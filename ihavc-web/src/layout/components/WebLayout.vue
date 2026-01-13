@@ -276,6 +276,9 @@ const handleUserCommand = (command) => {
       case 'reviewer':
         router.push('/university-profile')
         break
+      case 'ordinary':
+        router.push('/profile')
+        break
       default:
         router.push('/university-profile')
     }
@@ -332,6 +335,9 @@ const goToMessagesPage = () => {
       break
     case 'reviewer':
       router.push('/university-profile')
+      break
+    case 'ordinary':
+      router.push('/profile')
       break
     default:
       router.push('/university-profile')
