@@ -137,6 +137,10 @@ public class SysLectureLiveVo extends BaseEntity {
     @Excel(name = "中学所在城市")
     private String middleSchoolCity;
 
+    /** 中学在线咨询主题 */
+    @Excel(name = "中学在线咨询主题")
+    private String lectureTheme;
+
     /** 老师列表 */
     private List<SysUniversityTeacher> teacherList;
 
@@ -372,6 +376,14 @@ public class SysLectureLiveVo extends BaseEntity {
 
     public void setMiddleSchoolCity(String middleSchoolCity) {
         this.middleSchoolCity = middleSchoolCity;
+    }
+
+    public String getLectureTheme() {
+        return lectureTheme;
+    }
+
+    public void setLectureTheme(String lectureTheme) {
+        this.lectureTheme = lectureTheme;
     }
 
     public List<SysUniversityTeacher> getTeacherList() {
