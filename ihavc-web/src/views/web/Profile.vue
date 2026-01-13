@@ -678,7 +678,7 @@ import {
 
 import useUserStore from '@/store/modules/user'
 import { getUserProfile, updateUserProfile, uploadAvatar } from '@/api/system/profile.js'
-import { listMessage, markAsRead, batchMarkAsRead } from '@/api/system/message.js'
+import { listMessage, updateMessage } from '@/api/system/message.js'
 import { getToken } from '@/utils/auth'
 
 // 用户存储
@@ -1017,10 +1017,8 @@ const fetchMessages = async () => {
     // 构建查询参数 - 添加用户名过滤
     const queryParams = {
       userId: userStore.id,
-      userType: 'user',
       userName: currentUser,
       toDept: '2', // 接收用户类型：2普通用户
-      toName: currentUser,
       toId: userStore.id
     }
     
@@ -1128,7 +1126,11 @@ const getBatchImportantText = computed(() => {
 // 标记单条消息为已读
 const handleMarkAsRead = async (messageId) => {
   try {
-    await markAsRead(messageId)
+    // 调用API更新消息状态为已读
+    await updateMessage({
+      messageId: messageId,
+      status: '1' // 已读状态
+    })
     // 更新本地消息状态
     const message = messages.value.find(msg => msg.id === messageId)
     if (message) {
@@ -1145,7 +1147,11 @@ const handleMarkAsRead = async (messageId) => {
 // 标记消息为已读（与UniversityProfile.vue保持一致）
 const markMessageAsRead = async (messageId) => {
   try {
-    await markAsRead(messageId)
+    // 调用API更新消息状态为已读
+    await updateMessage({
+      messageId: messageId,
+      status: '1' // 已读状态
+    })
     // 更新本地消息状态
     const message = messages.value.find(msg => msg.id === messageId)
     if (message) {
@@ -1214,15 +1220,22 @@ const clearSelection = () => {
 // 批量标记已读
 const handleBatchMarkAsRead = async () => {
   try {
-    await batchMarkAsRead(selectedMessages.value)
-    // 更新本地消息状态
-    selectedMessages.value.forEach(id => {
-      const message = messages.value.find(msg => msg.id === id)
+    // 批量调用API更新消息状态
+    const updatePromises = selectedMessages.value.map(async (messageId) => {
+      const message = messages.value.find(msg => msg.id === messageId)
       if (message) {
+        // 调用API更新消息状态为已读
+        await updateMessage({
+          messageId: messageId,
+          status: '1' // 已读状态
+        })
+        // 更新本地消息状态
         message.read = true
         message.status = 'processed'
       }
     })
+    
+    await Promise.all(updatePromises)
     ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
     clearSelection()
   } catch (error) {
@@ -1911,26 +1924,31 @@ onMounted(() => {
 .messages-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  width: 100%;
 }
 
 .message-item {
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  padding: 20px;
+  padding: 16px;
   background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   border-left: 4px solid #e5e7eb;
   transition: all 0.3s ease;
   position: relative;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #f0f0f0;
 }
 
 .message-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  border-color: #d0d7de;
 }
 
 .message-item.unread {
@@ -1940,22 +1958,27 @@ onMounted(() => {
 
 .message-item.system {
   border-left-color: #52c41a;
+  background-color: #f6ffed;
 }
 
 .message-item.reservation {
   border-left-color: #fa8c16;
+  background-color: #fff7e6;
 }
 
 .message-item.contact {
   border-left-color: #722ed1;
+  background-color: #f9f0ff;
 }
 
 .message-item.lecture {
   border-left-color: #13c2c2;
+  background-color: #e6fffb;
 }
 
 .message-item.info {
   border-left-color: #1890ff;
+  background-color: #f0f7ff;
 }
 
 /* 消息选择框 */
@@ -1988,24 +2011,26 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #f5f5f5;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
 .message-item.unread .message-icon {
-  background-color: #e6f7ff;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
 }
 
 .message-icon .el-icon {
-  font-size: 18px;
-  color: #666;
+  font-size: 20px;
+  color: white;
 }
 
 .message-item.unread .message-icon .el-icon {
-  color: #1890ff;
+  color: white;
 }
 
 /* 消息内容 */
@@ -2013,6 +2038,9 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
   cursor: pointer;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 
 .message-header {
@@ -2020,56 +2048,62 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
-}
-
-/* 消息标题区域 */
-.message-title-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* 重要标记图标 */
-.important-icon {
-  color: #FF7800;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.important-icon:hover {
-  transform: scale(1.2);
-}
-
-.not-important-icon {
-  color: #ccc;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.not-important-icon:hover {
-  color: #FF7800;
-  transform: scale(1.2);
+  gap: 12px;
 }
 
 .message-title {
   font-size: 16px;
   font-weight: 600;
-  color: #333;
+  color: #1f2937;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
 }
 
 .message-item.unread .message-title {
   color: #1890ff;
+  font-weight: 700;
 }
 
 .message-time {
   font-size: 12px;
-  color: #999;
+  color: #6b7280;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* 时间容器样式 */
+.message-time-container {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .message-body {
   font-size: 14px;
-  color: #666;
-  line-height: 1.5;
+  color: #4b5563;
+  line-height: 1.6;
+  word-wrap: break-word;
+  word-break: break-word;
+  margin-bottom: 8px;
+}
+
+/* 发送方信息样式 */
+.message-sender {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #f3f4f6;
 }
 
 /* 消息操作 */
