@@ -75,15 +75,25 @@ public class SysMessageController extends BaseController
     }
 
     /**
-     * 新增消息
+     * 新增消息（支持单个或批量）
      */
     @ApiOperation("新增消息")
     @PreAuthorize("@ss.hasPermi('system:message:add')")
     @Log(title = "消息", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody SysMessage sysMessage)
+    public AjaxResult add(@RequestBody Object messageData)
     {
-        return toAjax(sysMessageService.insertSysMessage(sysMessage));
+        // 判断是单个消息还是消息数组
+        if (messageData instanceof List)
+        {
+            List<SysMessage> messageList = (List<SysMessage>) messageData;
+            return toAjax(sysMessageService.insertSysMessageBatch(messageList));
+        }
+        else
+        {
+            SysMessage sysMessage = (SysMessage) messageData;
+            return toAjax(sysMessageService.insertSysMessage(sysMessage));
+        }
     }
 
     /**

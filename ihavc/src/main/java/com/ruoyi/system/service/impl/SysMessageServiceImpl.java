@@ -71,6 +71,29 @@ public class SysMessageServiceImpl implements ISysMessageService
     }
 
     /**
+     * 批量新增消息
+     * 
+     * @param messageList 消息列表
+     * @return 结果
+     */
+    @Override
+    public int insertSysMessageBatch(List<SysMessage> messageList)
+    {
+        if (messageList == null || messageList.isEmpty())
+        {
+            return 0;
+        }
+        
+        // 为每条消息设置创建时间
+        for (SysMessage message : messageList)
+        {
+            message.setCreateTime(DateUtils.getNowDate());
+        }
+        
+        return sysMessageMapper.insertSysMessageBatch(messageList);
+    }
+
+    /**
      * 修改消息
      * 
      * @param sysMessage 消息

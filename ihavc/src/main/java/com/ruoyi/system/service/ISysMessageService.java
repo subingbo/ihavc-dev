@@ -45,6 +45,14 @@ public interface ISysMessageService
     public int insertSysMessage(SysMessage sysMessage);
 
     /**
+     * 批量新增消息
+     * 
+     * @param messageList 消息列表
+     * @return 结果
+     */
+    public int insertSysMessageBatch(List<SysMessage> messageList);
+
+    /**
      * 修改消息
      * 
      * @param sysMessage 消息
