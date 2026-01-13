@@ -340,8 +340,6 @@
 
               <!-- 我的消息 -->
 
-<<<<<<< HEAD
-=======
 <!--                  &lt;!&ndash; 单个操作按钮 &ndash;&gt;-->
 <!--                  <div v-else class="single-actions">-->
 <!--                    <el-button-->
@@ -550,7 +548,6 @@
                 </el-checkbox-group>
               </div>
             </div>
->>>>>>> 6bc1c5e27ebe412d7149b83a629d8da6aa794cd1
 
             <!-- 回复对话框 -->
             <el-dialog
@@ -595,6 +592,7 @@
     </div>
 
     <!-- 校徽上传弹窗 -->
+  <div>
     <el-dialog
         v-model="showBadgeDialog"
         title="上传校徽"
