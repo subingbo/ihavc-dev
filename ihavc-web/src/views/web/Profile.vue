@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>高校用户资料</span>
+              <span>{{ getProfileTitle() }}</span>
             </div>
             <div
                 class="menu-item"
@@ -98,7 +98,7 @@
                     </div>
                     <div class="user-title-section">
                       <div class="user-name-display">
-                        <h2>{{ userInfo.name || '高校用户资料' }}</h2>
+                        <h2>{{ userInfo.name || getProfileTitle() }}</h2>
                         <el-button
                             v-if="!isEditing"
                             :type="authStatus === 'verified' ? 'success' : 'warning'"
@@ -627,10 +627,11 @@ import {
   WarningFilled,
   Document
 } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+
+import useUserStore from '@/store/modules/user'
 
 // 用户存储
-const userStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -1079,6 +1080,25 @@ const resetForm = () => {
   if (Object.keys(userInfoBackup.value).length > 0) {
     Object.assign(userInfo, userInfoBackup.value)
     ElMessage.info('已重置表单')
+  }
+}
+
+// 获取资料页面标题
+const getProfileTitle = () => {
+  const identity = userStore.identity
+  switch (identity) {
+    case 'university':
+      return '高校用户资料'
+    case 'college':
+      return '学院用户资料'
+    case 'middle_school':
+      return '中学用户资料'
+    case 'reviewer':
+      return '审核员资料'
+    case 'ordinary':
+      return '个人用户资料'
+    default:
+      return '用户资料'
   }
 }
 

@@ -775,10 +775,13 @@ const fetchMessages = async () => {
     
     // 构建查询参数 - 添加用户名和中学名过滤
     const queryParams = {
-      userId: userStore.userId,
+      userId: userStore.id,
       userType: 'school',
       userName: currentUser,
-      schoolName: currentSchool
+      schoolName: currentSchool,
+      toDept: '2', // 接收用户类型：2中学
+      toName: currentSchool,
+      toId: userStore.id
     }
     
     console.log('消息API请求参数:', queryParams)
@@ -789,25 +792,8 @@ const fetchMessages = async () => {
 
     // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
     if (response && response.code === 200 && response.rows) {
-      // 根据名字进行前端过滤（确保只显示给当前用户的消息）
-      const filteredMessages = response.rows.filter(message => {
-        // 检查消息是否属于当前用户 - 只根据名字判断
-        const isForCurrentUser = 
-          (message.toName === currentSchool) || // 中学名匹配
-          (message.toName === currentUser)      // 用户名匹配
-        
-        console.log(`消息 ${message.messageId} 过滤结果:`, {
-          messageToName: message.toName,
-          currentSchool,
-          currentUser,
-          isForCurrentUser
-        })
-        
-        return isForCurrentUser
-      })
-      
-      // 映射后端字段到前端期望的字段结构
-      messages.value = filteredMessages.map(message => ({
+      // 直接使用后端返回的消息列表，不再进行前端过滤
+      messages.value = response.rows.map(message => ({
         id: message.messageId,
         title: message.title,
         content: message.content,
@@ -823,8 +809,8 @@ const fetchMessages = async () => {
         endTime: message.endTime
       }))
       
-      console.log('成功获取并过滤消息数量:', messages.value.length)
-      console.log('过滤后的消息列表:', messages.value)
+      console.log('成功获取消息数量:', messages.value.length)
+      console.log('消息列表:', messages.value)
     } else {
       messages.value = []
       console.log('未获取到消息数据, response:', response)
