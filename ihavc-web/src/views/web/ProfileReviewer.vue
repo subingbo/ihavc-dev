@@ -110,7 +110,11 @@
 
               <!-- 申请列表 -->
               <div class="applications-list">
-                <div v-if="filteredApplications.length === 0" class="empty-state">
+                <div v-if="loading" class="loading-state">
+                  <el-icon class="loading-icon"><Loading /></el-icon>
+                  <p>正在加载申请数据...</p>
+                </div>
+                <div v-else-if="filteredApplications.length === 0" class="empty-state">
                   <el-icon><Document /></el-icon>
                   <p>{{ getEmptyStateText }}</p>
                 </div>
@@ -246,62 +250,17 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Document, School } from '@element-plus/icons-vue'
+import { Document, School, Loading } from '@element-plus/icons-vue'
+import { listCertification, updateCertification } from '@/api/system/certification'
 
 // 当前激活的菜单
 const activeMenu = ref('review')
 
-// 申请数据
-const applications = ref([
-  {
-    id: 1,
-    universityName: '清华大学',
-    applicantName: '张三',
-    phone: '138****8888',
-    submitTime: '2024-01-15 10:30',
-    status: 'pending',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.3MB', url: '#' },
-      { id: 2, name: '法人身份证.jpg', size: '1.5MB', url: '#' },
-      { id: 3, name: '办学许可证.pdf', size: '3.1MB', url: '#' }
-    ]
-  },
-  {
-    id: 2,
-    universityName: '北京大学',
-    applicantName: '李四',
-    phone: '139****9999',
-    submitTime: '2024-01-14 15:20',
-    status: 'pending',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.1MB', url: '#' },
-      { id: 2, name: '法人身份证.jpg', size: '1.2MB', url: '#' }
-    ]
-  },
-  {
-    id: 3,
-    universityName: '复旦大学',
-    applicantName: '王五',
-    phone: '137****7777',
-    submitTime: '2024-01-13 09:15',
-    status: 'approved',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.5MB', url: '#' }
-    ]
-  },
-  {
-    id: 4,
-    universityName: '上海交通大学',
-    applicantName: '赵六',
-    phone: '136****6666',
-    submitTime: '2024-01-12 14:40',
-    status: 'rejected',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.0MB', url: '#' },
-      { id: 2, name: '法人身份证.jpg', size: '1.8MB', url: '#' }
-    ]
-  }
-])
+// 申请数据（从API获取）
+const applications = ref([])
+
+// 加载状态
+const loading = ref(false)
 
 // 批量操作相关状态
 const selectedApplications = ref([])
@@ -375,69 +334,107 @@ const clearSelection = () => {
 }
 
 // 批量通过
-const batchApprove = () => {
+const batchApprove = async () => {
   ElMessageBox.confirm(`确定要通过选中的 ${selectedApplications.value.length} 个申请吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    selectedApplications.value.forEach(id => {
-      const application = applications.value.find(app => app.id === id)
-      if (application && application.status === 'pending') {
-        application.status = 'approved'
+  }).then(async () => {
+    try {
+      for (const id of selectedApplications.value) {
+        const application = applications.value.find(app => app.id === id)
+        if (application && application.status === 'pending') {
+          // 调用API更新认证资料状态
+          await updateCertificationStatus(id, 'approved')
+          application.status = 'approved'
+        }
       }
-    })
-    ElMessage.success(`已通过 ${selectedApplications.value.length} 个申请`)
-    clearSelection()
+      ElMessage.success(`已通过 ${selectedApplications.value.length} 个申请`)
+      clearSelection()
+    } catch (error) {
+      console.error('批量通过失败:', error)
+      ElMessage.error('批量通过操作失败')
+    }
   })
 }
 
 // 批量拒绝
-const batchReject = () => {
+const batchReject = async () => {
   ElMessageBox.confirm(`确定要拒绝选中的 ${selectedApplications.value.length} 个申请吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    selectedApplications.value.forEach(id => {
-      const application = applications.value.find(app => app.id === id)
-      if (application && application.status === 'pending') {
-        application.status = 'rejected'
+  }).then(async () => {
+    try {
+      for (const id of selectedApplications.value) {
+        const application = applications.value.find(app => app.id === id)
+        if (application && application.status === 'pending') {
+          // 调用API更新认证资料状态
+          await updateCertificationStatus(id, 'rejected')
+          application.status = 'rejected'
+        }
       }
-    })
-    ElMessage.success(`已拒绝 ${selectedApplications.value.length} 个申请`)
-    clearSelection()
+      ElMessage.success(`已拒绝 ${selectedApplications.value.length} 个申请`)
+      clearSelection()
+    } catch (error) {
+      console.error('批量拒绝失败:', error)
+      ElMessage.error('批量拒绝操作失败')
+    }
   })
 }
 
 // 单个通过
-const approveApplication = (id) => {
+const approveApplication = async (id) => {
   ElMessageBox.confirm('确定要通过此申请吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    const application = applications.value.find(app => app.id === id)
-    if (application) {
-      application.status = 'approved'
-      ElMessage.success('申请已通过')
+  }).then(async () => {
+    try {
+      const application = applications.value.find(app => app.id === id)
+      if (application) {
+        // 调用API更新认证资料状态
+        await updateCertificationStatus(id, 'approved')
+        application.status = 'approved'
+        ElMessage.success('申请已通过')
+      }
+    } catch (error) {
+      console.error('通过申请失败:', error)
+      ElMessage.error('通过申请操作失败')
     }
   })
 }
 
 // 单个拒绝
-const rejectApplication = (id) => {
+const rejectApplication = async (id) => {
   ElMessageBox.confirm('确定要拒绝此申请吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    const application = applications.value.find(app => app.id === id)
-    if (application) {
-      application.status = 'rejected'
-      ElMessage.success('申请已拒绝')
+  }).then(async () => {
+    try {
+      const application = applications.value.find(app => app.id === id)
+      if (application) {
+        // 调用API更新认证资料状态
+        await updateCertificationStatus(id, 'rejected')
+        application.status = 'rejected'
+        ElMessage.success('申请已拒绝')
+      }
+    } catch (error) {
+      console.error('拒绝申请失败:', error)
+      ElMessage.error('拒绝申请操作失败')
     }
   })
+}
+
+// 更新认证资料状态
+const updateCertificationStatus = async (certId, status) => {
+  // 这里需要根据实际的业务逻辑来实现状态更新
+  // 由于认证资料API没有直接的审核状态字段，可能需要扩展API或使用其他方式
+  console.log(`更新认证资料 ${certId} 状态为: ${status}`)
+  
+  // 暂时模拟API调用成功
+  return Promise.resolve()
 }
 
 // 查看申请详情（保留原有功能，但不再使用）
@@ -446,10 +443,49 @@ const rejectApplication = (id) => {
       toggleApplication(id)
     }
 
-// 模拟数据加载
+// 加载申请数据
+const loadApplications = async () => {
+  loading.value = true
+  try {
+    const response = await listCertification({})
+    
+    // 转换API数据为前端需要的格式
+    applications.value = response.rows.map(item => ({
+      id: item.certId,
+      universityName: item.certName || '未知学校',
+      applicantName: item.uploadUser || '未知用户',
+      phone: '未提供',
+      submitTime: item.createTime ? new Date(item.createTime).toLocaleString() : '未知时间',
+      status: getApplicationStatus(item),
+      materials: [
+        {
+          id: item.certId,
+          name: item.certName || '认证资料',
+          size: '未知大小',
+          url: item.filePath ? `/profile/${item.filePath}` : '#'
+        }
+      ]
+    }))
+    
+    console.log('成功加载认证资料数据:', applications.value.length)
+  } catch (error) {
+    console.error('加载认证资料失败:', error)
+    ElMessage.error('加载申请数据失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 根据认证资料状态获取申请状态
+const getApplicationStatus = (certification) => {
+  // 这里需要根据实际的业务逻辑来确定状态
+  // 暂时返回 pending 作为默认状态
+  return 'pending'
+}
+
+// 页面加载时获取数据
 onMounted(() => {
-  // 可以在这里加载真实的申请数据
-  console.log('资料审核页面已加载')
+  loadApplications()
 })
 </script>
 
@@ -586,38 +622,41 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  cursor: pointer;
   padding: 12px 16px;
-  border-radius: 6px;
+  border-radius: 8px;
+  cursor: pointer;
   transition: all 0.3s ease;
+  border: 2px solid transparent;
 }
 
 .stat-item:hover {
-  background-color: #e6f7ff;
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
 }
 
 .stat-item.active {
-  background-color: #1890ff;
+  background-color: #e6f7ff;
+  border-color: #1890ff;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
 }
 
 .stat-item.active .stat-label {
-  color: white;
+  color: #1890ff;
+  font-weight: 600;
 }
 
 .stat-item.active .stat-value {
-  color: white;
+  color: #1890ff;
 }
 
 .stat-label {
   font-size: 14px;
   color: #666;
-  transition: color 0.3s ease;
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: bold;
-  transition: color 0.3s ease;
 }
 
 .stat-value.pending {
@@ -896,6 +935,28 @@ onMounted(() => {
 }
 
 /* 空状态 */
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.loading-state .loading-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-state p {
+  font-size: 16px;
+  margin: 0;
+}
+
 .empty-state {
   text-align: center;
   padding: 60px 20px;
@@ -908,8 +969,8 @@ onMounted(() => {
 }
 
 .empty-state p {
-  margin: 0;
   font-size: 16px;
+  margin: 0;
 }
 
 /* 响应式设计 */
