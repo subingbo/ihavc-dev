@@ -18,12 +18,18 @@ export function getCertification(certId) {
 }
 
 // 新增认证资料（支持文件上传）
-export function addCertification(file, messageId, certName) {
+export function addCertification(file, messageId, certName, uploadUser, uploadUserId) {
   const formData = new FormData()
   formData.append('file', file)
   formData.append('messageId', messageId)
   if (certName) {
     formData.append('certName', certName)
+  }
+  if (uploadUser) {
+    formData.append('uploadUser', uploadUser)
+  }
+  if (uploadUserId) {
+    formData.append('uploadUserId', uploadUserId)
   }
   
   return request({

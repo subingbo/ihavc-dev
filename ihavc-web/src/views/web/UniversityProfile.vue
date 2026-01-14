@@ -1138,8 +1138,8 @@ const submitFiles = async () => {
           file.file, // 文件对象
           userStore.universityId || 0, // messageId使用高校ID
           file.name, // 使用文件名作为认证资料名称
-          universityInfo.name, // 大学名称
-          userStore.id // 用户ID
+          userStore.username || '', // 用户ID（uploadUser字段）
+          userStore.id || 0 // 用户ID（uploadUserId字段）
         )
         
         // 检查API响应结果
@@ -2347,15 +2347,6 @@ const formatMessageTime = (timeString) => {
   }
 }
 
-// 自增ID计数器 - 与测试文件完全一致
-let autoIncrementId = 109; // 起始值，可以设置得大一些避免冲突
-
-// 生成大学ID函数 - 与测试文件完全一致
-const generateUniversityId = () => {
-  // 每次调用自增1
-  autoIncrementId++;
-  return autoIncrementId; // 自增ID
-}
 </script>
 
 <style scoped>
