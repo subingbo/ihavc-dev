@@ -252,6 +252,11 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Document, School, Loading } from '@element-plus/icons-vue'
 import { listCertification, updateCertification } from '@/api/system/certification'
+import { changePermission } from '@/api/system/user'
+import useUserStore from '@/store/modules/user'
+
+// 用户存储
+const userStore = useUserStore()
 
 // 当前激活的菜单
 const activeMenu = ref('review')
@@ -429,12 +434,51 @@ const rejectApplication = async (id) => {
 
 // 更新认证资料状态
 const updateCertificationStatus = async (certId, status) => {
-  // 这里需要根据实际的业务逻辑来实现状态更新
-  // 由于认证资料API没有直接的审核状态字段，可能需要扩展API或使用其他方式
-  console.log(`更新认证资料 ${certId} 状态为: ${status}`)
-  
-  // 暂时模拟API调用成功
-  return Promise.resolve()
+  try {
+    // 根据认证资料ID获取对应的申请数据
+    const application = applications.value.find(app => app.id === certId)
+    console.log('找到的申请数据:', application)
+    
+    if (!application) {
+      throw new Error('未找到对应的认证申请')
+    }
+    
+    // 获取用户ID
+    const userId = application.userId
+    console.log('获取到的用户ID:', userId)
+    console.log('完整的申请对象:', JSON.stringify(application, null, 2))
+    
+    if (!userId) {
+      throw new Error('无法获取用户ID，请确保认证资料数据包含uploadUserId字段')
+    }
+    
+    // 根据审核状态确定新的权限状态
+    let newPermission
+    if (status === 'approved') {
+      newPermission = 1 // 已认证状态
+    } else if (status === 'rejected') {
+      newPermission = 0 // 未认证状态
+    } else {
+      throw new Error('无效的审核状态')
+    }
+    
+    console.log(`准备调用changePermission API: userId=${userId}, permission=${newPermission}`)
+    
+    // 调用后端API更新用户权限状态
+    await changePermission(userId, newPermission)
+    
+    // 更新前端用户存储中的权限状态
+    if (userStore.user && userStore.user.userId === userId) {
+      userStore.setPermission(newPermission)
+    }
+    
+    console.log(`成功更新用户 ${userId} 的认证状态为: ${status} (权限: ${newPermission})`)
+    
+  } catch (error) {
+    console.error('更新认证状态失败:', error)
+    console.error('错误详情:', error.response || error)
+    throw new Error(`更新认证状态失败: ${error.message}`)
+  }
 }
 
 // 查看申请详情（保留原有功能，但不再使用）
@@ -449,9 +493,19 @@ const loadApplications = async () => {
   try {
     const response = await listCertification({})
     
+    console.log('认证资料API返回的原始数据:', response)
+    console.log('认证资料列表:', response.rows)
+    
+    if (response.rows && response.rows.length > 0) {
+      console.log('第一条认证资料的完整结构:', response.rows[0])
+      console.log('uploadUserId字段是否存在:', 'uploadUserId' in response.rows[0])
+      console.log('uploadUserId字段值:', response.rows[0].uploadUserId)
+    }
+    
     // 转换API数据为前端需要的格式
     applications.value = response.rows.map(item => ({
       id: item.certId,
+      userId: item.uploadUserId, // 添加用户ID
       universityName: item.certName || '未知学校',
       applicantName: item.uploadUser || '未知用户',
       phone: '未提供',
@@ -467,6 +521,7 @@ const loadApplications = async () => {
       ]
     }))
     
+    console.log('转换后的申请数据:', applications.value)
     console.log('成功加载认证资料数据:', applications.value.length)
   } catch (error) {
     console.error('加载认证资料失败:', error)

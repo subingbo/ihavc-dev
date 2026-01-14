@@ -11,7 +11,7 @@ const useUserStore = defineStore(
     persist: {
       key: 'user-state',
       storage: sessionStorage,  // 使用sessionStorage避免跨标签页冲突
-      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'universityId', 'schoolId', 'authStatus']
+      paths: ['id', 'name', 'nickName', 'avatar', 'roles', 'permissions', 'identity', 'username', 'deptId', 'universityId', 'schoolId', 'email', 'phonenumber', 'sex', 'permission', 'status', 'authStatus']
       // 不持久化token，因为token存储在cookie中
     },
     state: () => ({
@@ -28,11 +28,23 @@ const useUserStore = defineStore(
       userType: '', // 0高校用户，1学院用户，2中学用户，3个人用户，4资料审核员
       // 登录用户名（登录时用户填写的）
       username: '',
+      // 部门ID（后端返回）
+      deptId: null,
       // 高校用户ID（仅高校用户有）
       universityId: null,
       // 中学用户ID（仅中学用户有）
       schoolId: null,
-      // 高校认证状态（仅高校用户有）
+      // 用户邮箱
+      email: '',
+      // 手机号码
+      phonenumber: '',
+      // 用户性别
+      sex: '',
+      // 性别
+      permission: '',
+      // 认证状态（后端返回：0已认证 1未认证）
+      status: '',
+      // 账号状态（后端返回：0正常 1停用）
       authStatus: 'unverified' // unverified, verified
     }),
     actions: {
@@ -75,6 +87,14 @@ const useUserStore = defineStore(
                   this.userType = user.userType
                   console.log('从登录响应获取到用户类型:', this.userType)
                 }
+
+                // 保存其他用户信息字段
+                this.deptId = user.deptId || null
+                this.email = user.email || ''
+                this.phonenumber = user.phonenumber || ''
+                this.sex = user.sex || ''
+                this.permission = user.permission || ''
+                this.status = user.status || ''
 
                 if (res.roles && res.roles.length > 0) {
                   this.roles = res.roles
@@ -151,6 +171,36 @@ const useUserStore = defineStore(
       getAuthStatus() {
         return this.authStatus || 'unverified'
       },
+
+      // 设置部门ID
+      setDeptId(deptId) {
+        this.deptId = deptId
+      },
+
+      // 设置用户邮箱
+      setEmail(email) {
+        this.email = email
+      },
+
+      // 设置手机号码
+      setPhonenumber(phonenumber) {
+        this.phonenumber = phonenumber
+      },
+
+      // 设置用户性别
+      setSex(sex) {
+        this.sex = sex
+      },
+
+      // 设置认证状态
+      setPermission(permission) {
+        this.permission = permission
+      },
+
+      // 设置账号状态
+      setStatus(status) {
+        this.status = status
+      },
       // 获取用户信息
       getInfo() {
         return new Promise((resolve, reject) => {
@@ -176,6 +226,14 @@ const useUserStore = defineStore(
               this.userType = user.userType
               console.log('从getInfo接口获取到用户类型:', this.userType)
             }
+
+            // 保存其他用户信息字段
+            this.deptId = user.deptId || null
+            this.email = user.email || ''
+            this.phonenumber = user.phonenumber || ''
+            this.sex = user.sex || ''
+            this.permission = user.permission || ''
+            this.status = user.status || ''
 
             // 保存高校用户ID（如果当前用户是高校用户且后端返回了dept_id）
             // 注释：getInfo接口后端还未实现dept_id字段返回
@@ -217,8 +275,14 @@ const useUserStore = defineStore(
             this.identity = ''
             this.userType = ''
             this.username = ''
+            this.deptId = null
             this.universityId = null
             this.schoolId = null
+            this.email = ''
+            this.phonenumber = ''
+            this.sex = ''
+            this.permission = ''
+            this.status = ''
             this.authStatus = 'unverified'
             removeToken()
             resolve()
