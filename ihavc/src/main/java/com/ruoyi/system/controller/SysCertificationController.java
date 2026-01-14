@@ -87,7 +87,9 @@ public class SysCertificationController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestParam("file") MultipartFile file,
                           @RequestParam Long messageId,
-                          @RequestParam(required = false) String certName) throws Exception
+                          @RequestParam(required = false) String certName,
+                          @RequestParam(required = false) Long uploadUser,
+                          @RequestParam(required = false) Long uploadUserId) throws Exception
     {
         if (file.isEmpty())
         {
@@ -107,6 +109,8 @@ public class SysCertificationController extends BaseController
             sysCertification.setCertName(certName != null ? certName : file.getOriginalFilename());
             sysCertification.setFilePath(path);
             sysCertification.setFileType(FileUploadUtils.getExtension(file));
+            sysCertification.setUploadUser(uploadUser);
+            sysCertification.setUploadUserId(uploadUserId);
             
             // 保存到数据库
             int result = sysCertificationService.insertSysCertification(sysCertification);
