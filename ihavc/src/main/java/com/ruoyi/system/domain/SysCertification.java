@@ -36,7 +36,7 @@ public class SysCertification extends BaseEntity
 
     /** 上传用户名称 */
     @Excel(name = "上传用户名称")
-    private Long uploadUser;
+    private String uploadUser;
 
     /** 上传用户id */
     @Excel(name = "上传用户id")
@@ -92,12 +92,12 @@ public class SysCertification extends BaseEntity
         return fileType;
     }
 
-    public void setUploadUser(Long uploadUser) 
+    public void setUploadUser(String uploadUser) 
     {
         this.uploadUser = uploadUser;
     }
 
-    public Long getUploadUser() 
+    public String getUploadUser() 
     {
         return uploadUser;
     }

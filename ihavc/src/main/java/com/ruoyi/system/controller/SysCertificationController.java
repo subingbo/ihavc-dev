@@ -88,7 +88,7 @@ public class SysCertificationController extends BaseController
     public AjaxResult add(@RequestParam("file") MultipartFile file,
                           @RequestParam Long messageId,
                           @RequestParam(required = false) String certName,
-                          @RequestParam(required = false) Long uploadUser,
+                          @RequestParam(required = false) String uploadUser,
                           @RequestParam(required = false) Long uploadUserId) throws Exception
     {
         if (file.isEmpty())
