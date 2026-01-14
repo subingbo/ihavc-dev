@@ -144,4 +144,39 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <!-- 根据咨询会ID查询咨询会信息及参加的所有高校 -->
+    <resultMap type="com.ruoyi.system.domain.vo.LectureWithUniversitiesVo" id="LectureWithUniversitiesResult">
+        <id property="id" column="id" />
+        <result property="schoolName" column="schoolName" />
+        <result property="schoolLogo" column="schoolLogo" />
+        <result property="lectureTheme" column="lectureTheme" />
+        <result property="startTime" column="startTime" />
+        <result property="endTime" column="endTime" />
+        <result property="status" column="status" />
+        <result property="city" column="city" />
+        <result property="schoolType" column="schoolType" />
+        <result property="nature" column="nature" />
+        <result property="level" column="level" />
+        <collection property="universities" ofType="com.ruoyi.system.domain.vo.UniversitySimpleVo" 
+                    column="id" 
+                    select="com.ruoyi.system.mapper.SysLectureLivesMapper.selectUniversitiesByLectureId" />
+    </resultMap>
+
+    <select id="selectLectureWithUniversitiesByLectureId" parameterType="Long" resultMap="LectureWithUniversitiesResult">
+        SELECT
+            id,
+            schoolName,
+            schoolLogo,
+            lectureTheme,
+            startTime,
+            endTime,
+            status,
+            city,
+            schoolType,
+            nature,
+            level
+        FROM sys_midshcool_lecture
+        WHERE id = #{lectureId}
+    </select>
 </mapper>
