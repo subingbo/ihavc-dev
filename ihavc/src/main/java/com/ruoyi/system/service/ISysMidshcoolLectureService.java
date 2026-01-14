@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysMidshcoolLecture;
+import com.ruoyi.system.domain.vo.LectureWithUniversitiesVo;
 
 /**
  * 中学在线咨询会信息Service接口
@@ -97,4 +98,12 @@ public interface ISysMidshcoolLectureService
      * @return 中学在线咨询会信息集合
      */
     public List<SysMidshcoolLecture> selectSysMidshcoolLectureByEndTime(String endTime);
+
+    /**
+     * 根据咨询会ID查询咨询会信息及参加的所有高校
+     *
+     * @param lectureId 咨询会ID
+     * @return 咨询会及高校信息
+     */
+    public LectureWithUniversitiesVo selectLectureWithUniversitiesByLectureId(Long lectureId);
 }

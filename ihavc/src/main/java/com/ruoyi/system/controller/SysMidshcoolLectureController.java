@@ -259,14 +259,13 @@ public class SysMidshcoolLectureController extends BaseController
     }
 
     /**
-     * 查询咨询会下参加的所有高校
+     * 查询咨询会信息及参加的所有高校
      */
-    @ApiOperation("查询咨询会下参加的所有高校")
+    @ApiOperation("查询咨询会信息及参加的所有高校")
     @GetMapping("/universities")
     public AjaxResult getUniversitiesByLectureId(@RequestParam Long lectureId)
     {
-        List<UniversitySimpleVo> universities = sysLectureLivesService.selectUniversitiesByLectureId(lectureId);
-        return success(universities);
+        return success(sysMidshcoolLectureService.selectLectureWithUniversitiesByLectureId(lectureId));
     }
 
 }

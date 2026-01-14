@@ -1,6 +1,7 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.List;
+import com.ruoyi.system.domain.vo.LectureWithUniversitiesVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysMidshcoolLectureMapper;
@@ -148,6 +149,18 @@ public class SysMidshcoolLectureServiceImpl implements ISysMidshcoolLectureServi
     public List<SysMidshcoolLecture> selectSysMidshcoolLectureByEndTime(String endTime)
     {
         return sysMidshcoolLectureMapper.selectSysMidshcoolLectureByEndTime(endTime);
+    }
+
+    /**
+     * 根据咨询会ID查询咨询会信息及参加的所有高校
+     *
+     * @param lectureId 咨询会ID
+     * @return 咨询会及高校信息
+     */
+    @Override
+    public LectureWithUniversitiesVo selectLectureWithUniversitiesByLectureId(Long lectureId)
+    {
+        return sysMidshcoolLectureMapper.selectLectureWithUniversitiesByLectureId(lectureId);
     }
 
 }
