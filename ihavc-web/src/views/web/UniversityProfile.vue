@@ -1137,7 +1137,9 @@ const submitFiles = async () => {
         const response = await addCertification(
           file.file, // 文件对象
           userStore.universityId || 0, // messageId使用高校ID
-          file.name // 使用文件名作为认证资料名称
+          file.name, // 使用文件名作为认证资料名称
+          universityInfo.name, // 大学名称
+          userStore.id // 用户ID
         )
         
         // 检查API响应结果

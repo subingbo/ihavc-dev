@@ -756,7 +756,7 @@ const handlePasswordLogin = async () => {
           redirectPath = '/school-profile'
           break
         case 'reviewer':
-          redirectPath = '/university-profile'
+          redirectPath = '/reviewer-profile'
           break
         case 'ordinary':
           redirectPath = '/user-profile'
