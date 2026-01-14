@@ -1,6 +1,7 @@
 package com.ruoyi.system.service;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.ruoyi.system.domain.SysUniversityLectureStatus;
 
 /**
@@ -26,7 +27,7 @@ public interface ISysUniversityLectureStatusService
      * @param lectureId 宣讲会id
      * @return 报名状态
      */
-    public SysUniversityLectureStatus selectByUniversityIdAndLectureId(Long universityId, Long lectureId);
+    public SysUniversityLectureStatus selectByUniversityIdAndLectureId(@Param("universityId") Long universityId, @Param("lectureId") Long lectureId);
 
     /**
      * 查询院校报名中学宣讲会的状态表列表

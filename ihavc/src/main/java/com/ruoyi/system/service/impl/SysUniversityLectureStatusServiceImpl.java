@@ -2,6 +2,7 @@ package com.ruoyi.system.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysUniversityLectureStatusMapper;
@@ -40,7 +41,7 @@ public class SysUniversityLectureStatusServiceImpl implements ISysUniversityLect
      * @return 报名状态
      */
     @Override
-    public SysUniversityLectureStatus selectByUniversityIdAndLectureId(Long universityId, Long lectureId)
+    public SysUniversityLectureStatus selectByUniversityIdAndLectureId(@Param("universityId") Long universityId, @Param("lectureId") Long lectureId)
     {
         return sysUniversityLectureStatusMapper.selectByUniversityIdAndLectureId(universityId, lectureId);
     }
