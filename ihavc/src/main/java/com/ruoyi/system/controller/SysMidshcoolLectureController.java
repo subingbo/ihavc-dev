@@ -6,6 +6,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.ruoyi.system.domain.SysLectureLives;
 import com.ruoyi.system.domain.SysMessage;
 import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.system.domain.vo.UniversitySimpleVo;
 import com.ruoyi.system.service.ISysLectureLivesService;
 import com.ruoyi.system.service.ISysMessageService;
 import com.ruoyi.system.service.ISysUniversityService;
@@ -255,6 +256,17 @@ public class SysMidshcoolLectureController extends BaseController
         }
 
         return success("已向" + successCount + "所院校发送邀请");
+    }
+
+    /**
+     * 查询咨询会下参加的所有高校
+     */
+    @ApiOperation("查询咨询会下参加的所有高校")
+    @GetMapping("/{lectureId}/universities")
+    public AjaxResult getUniversitiesByLectureId(@PathVariable Long lectureId)
+    {
+        List<UniversitySimpleVo> universities = sysLectureLivesService.selectUniversitiesByLectureId(lectureId);
+        return success(universities);
     }
 
 }
