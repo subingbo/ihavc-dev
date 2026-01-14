@@ -3,6 +3,7 @@ package com.ruoyi.system.mapper;
 import java.util.List;
 import com.ruoyi.system.domain.SysLectureLives;
 import com.ruoyi.system.domain.vo.SysLectureLiveVo;
+import com.ruoyi.system.domain.vo.UniversitySimpleVo;
 
 /**
  * 查询中学宣讲会的直播间Mapper接口
@@ -73,4 +74,11 @@ public interface SysLectureLivesMapper
      * @return 直播间集合（包含中学详细信息）
      */
     List<SysLectureLiveVo> selectSysLectureLivesListWithMiddleSchool(SysLectureLives sysLectureLives);
+
+    /**
+     * 根据咨询会ID查询参加的所有高校（去重）
+     * @param lectureId 咨询会ID
+     * @return 高校简要信息列表
+     */
+    List<UniversitySimpleVo> selectUniversitiesByLectureId(Long lectureId);
 }

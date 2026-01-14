@@ -3,6 +3,7 @@ package com.ruoyi.system.service;
 import java.util.List;
 import com.ruoyi.system.domain.SysLectureLives;
 import com.ruoyi.system.domain.vo.SysLectureLiveVo;
+import com.ruoyi.system.domain.vo.UniversitySimpleVo;
 
 /**
  * 查询中学宣讲会的直播间Service接口
@@ -73,4 +74,11 @@ public interface ISysLectureLivesService
      * @return 直播间集合（包含中学详细信息）
      */
     public List<SysLectureLiveVo> selectSysLectureLivesListWithMiddleSchool(SysLectureLives sysLectureLives);
+
+    /**
+     * 根据咨询会ID查询参加的所有高校（去重）
+     * @param lectureId 咨询会ID
+     * @return 高校简要信息列表
+     */
+    public List<UniversitySimpleVo> selectUniversitiesByLectureId(Long lectureId);
 }

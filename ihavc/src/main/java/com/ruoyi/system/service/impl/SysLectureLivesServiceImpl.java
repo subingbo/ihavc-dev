@@ -3,6 +3,7 @@ package com.ruoyi.system.service.impl;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.system.domain.vo.SysLectureLiveVo;
+import com.ruoyi.system.domain.vo.UniversitySimpleVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysLectureLivesMapper;
@@ -113,5 +114,15 @@ public class SysLectureLivesServiceImpl implements ISysLectureLivesService
     @Override
     public List<SysLectureLiveVo> selectSysLectureLivesListWithMiddleSchool(SysLectureLives sysLectureLives) {
         return sysLectureLivesMapper.selectSysLectureLivesListWithMiddleSchool(sysLectureLives);
+    }
+
+    /**
+     * 根据咨询会ID查询参加的所有高校（去重）
+     * @param lectureId 咨询会ID
+     * @return 高校简要信息列表
+     */
+    @Override
+    public List<UniversitySimpleVo> selectUniversitiesByLectureId(Long lectureId) {
+        return sysLectureLivesMapper.selectUniversitiesByLectureId(lectureId);
     }
 }
