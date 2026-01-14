@@ -357,4 +357,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <!-- 根据咨询会ID查询参加的所有高校（去重） -->
+    <select id="selectUniversitiesByLectureId" parameterType="Long" resultType="com.ruoyi.system.domain.vo.UniversitySimpleVo">
+        SELECT DISTINCT 
+            sll.university_id as id,
+            sll.university_name as name
+        FROM sys_lecture_lives sll
+        WHERE sll.middle_school_id = #{lectureId}
+            AND sll.university_id IS NOT NULL
+            AND sll.university_name IS NOT NULL
+        ORDER BY sll.university_id
+    </select>
 </mapper>

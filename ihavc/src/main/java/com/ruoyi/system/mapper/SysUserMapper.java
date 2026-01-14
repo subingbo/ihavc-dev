@@ -87,6 +87,15 @@ public interface SysUserMapper
     public int updateUserStatus(@Param("userId") Long userId, @Param("status") String status);
 
     /**
+     * 修改用户认证状态
+     * 
+     * @param userId 用户ID
+     * @param permission 认证状态
+     * @return 结果
+     */
+    public int updateUserPermission(@Param("userId") Long userId, @Param("permission") String permission);
+
+    /**
      * 更新用户登录信息（IP和登录时间）
      * 
      * @param userId 用户ID
