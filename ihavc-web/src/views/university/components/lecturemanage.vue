@@ -519,12 +519,104 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 报名咨询会弹窗 -->
+    <el-dialog
+      v-model="showRegistrationDialog"
+      title="报名参加咨询会"
+      width="700px"
+      :close-on-click-modal="false"
+      class="registration-dialog"
+    >
+      <!-- 咨询会信息展示 -->
+      <div class="registration-info">
+        <div class="info-header">
+          <el-avatar :size="50" :src="registrationData.schoolLogo">
+            {{ registrationData.schoolName?.charAt(0) }}
+          </el-avatar>
+          <div class="info-details">
+            <h3 class="school-name">{{ registrationData.schoolName }}</h3>
+            <p class="lecture-theme">{{ registrationData.lectureTheme }}</p>
+          </div>
+        </div>
+        <div class="info-meta">
+          <div class="meta-item">
+            <el-icon><Calendar /></el-icon>
+            <span>举办时间：{{ registrationData.lectureTime }}</span>
+          </div>
+        </div>
+      </div>
+
+      <el-divider></el-divider>
+
+      <!-- 报名表单 -->
+      <el-form :model="registrationForm" label-width="120px">
+        <el-form-item label="宣讲标题" required>
+          <el-input
+            v-model="registrationForm.liveTitle"
+            placeholder="请输入您的咨询会宣讲标题"
+            clearable
+          ></el-input>
+        </el-form-item>
+
+        <el-form-item label="教师列表">
+          <div class="teacher-list-container">
+            <div class="teacher-header">
+              <span>已选教师（{{ registrationForm.teachers.length }}）</span>
+              <el-button
+                type="primary"
+                size="small"
+                @click="addTeacherToRegistration"
+                :icon="Plus"
+              >
+                添加教师
+              </el-button>
+            </div>
+
+            <div v-if="registrationForm.teachers.length === 0" class="no-teachers">
+              <el-empty description="暂无教师，请添加教师" :image-size="80"></el-empty>
+            </div>
+
+            <div v-else class="teacher-list">
+              <div
+                v-for="(teacher, index) in registrationForm.teachers"
+                :key="index"
+                class="teacher-item"
+              >
+                <el-avatar :size="32">{{ teacher.name?.charAt(0) }}</el-avatar>
+                <div class="teacher-info">
+                  <div class="teacher-name">{{ teacher.name }}</div>
+                  <div class="teacher-detail">{{ teacher.position || teacher.department }}</div>
+                </div>
+                <el-button
+                  type="danger"
+                  size="small"
+                  :icon="Delete"
+                  @click="removeTeacherFromRegistration(index)"
+                  circle
+                ></el-button>
+              </div>
+            </div>
+          </div>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="showRegistrationDialog = false">取消</el-button>
+          <el-button type="primary" @click="submitRegistration" :loading="submittingRegistration">
+            确认报名
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Promotion,
@@ -552,6 +644,9 @@ import {
 import useUserStore from '@/store/modules/user'
 import { listLectureLives } from '@/api/system/lectureLive'
 import { addTeacher, addTeacherWithLives, deleteTeacherWithLives, listTeacher } from '@/api/system/teacher'
+
+const router = useRouter()
+const route = useRoute()
 
 // 组件名称
 defineOptions({
@@ -1403,6 +1498,7 @@ const saveLecturer = async () => {
         id: Date.now() + Math.random() + index, // 确保唯一性
         name: row.name.trim(),
         department: row.department.trim(),
+        position: row.position || row.department.trim(),
         phone: row.phone ? row.phone.trim() : '', // 电话改为可选字段
         pass: row.pass ? row.pass.trim() : '',
         // 标识是否来自已有教师列表
@@ -1419,7 +1515,38 @@ const saveLecturer = async () => {
     return
   }
 
-  // 初始化lecturers数组（如果不存在）
+  // 判断是否为报名模式
+  const isRegistrationMode = currentLecture.value?.id === registrationData.value.lectureId
+
+  if (isRegistrationMode) {
+    // 报名模式：只添加到报名表单，不调用API
+    let addedCount = 0
+    for (const lecturer of processedLecturers) {
+      // 检查重复
+      const isDuplicate = registrationForm.value.teachers.some(existing =>
+        existing.name === lecturer.name && existing.phone === lecturer.phone
+      )
+
+      if (!isDuplicate) {
+        registrationForm.value.teachers.push(lecturer)
+        addedCount++
+      }
+    }
+
+    if (addedCount > 0) {
+      ElMessage.success(`成功添加 ${addedCount} 个教师`)
+    } else {
+      ElMessage.warning('所有教师都已存在，未添加新的教师')
+    }
+
+    showAddLecturerDialog.value = false
+    // 清空表单和选择器
+    lecturerForm.value = []
+    selectedTeacherId.value = null
+    return
+  }
+
+  // 正常模式：初始化lecturers数组（如果不存在）
   if (!currentLecture.value.lecturers) {
     currentLecture.value.lecturers = []
   }
@@ -1520,6 +1647,81 @@ const removeLecturer = (lecture, lecturer) => {
 // 删除确认弹窗相关数据
 const showDeleteConfirmDialog = ref(false)
 const deleteConfirmData = ref({})
+
+// 报名弹窗相关数据
+const showRegistrationDialog = ref(false)
+const submittingRegistration = ref(false)
+const registrationData = ref({
+  lectureTheme: '',
+  lectureTime: '',
+  schoolName: '',
+  schoolLogo: '',
+  lectureId: null
+})
+const registrationForm = ref({
+  liveTitle: '',
+  teachers: []
+})
+
+// 添加教师到报名表单
+const addTeacherToRegistration = () => {
+  // 打开添加教师对话框，复用现有的添加教师功能
+  // 创建一个临时lecture对象来存储教师
+  const tempLecture = {
+    id: registrationData.value.lectureId,
+    lecturers: registrationForm.value.teachers
+  }
+
+  currentLecture.value = tempLecture
+  showAddLecturerDialog.value = true
+  fetchAvailableTeachers()
+}
+
+// 从报名表单中移除教师
+const removeTeacherFromRegistration = (index) => {
+  registrationForm.value.teachers.splice(index, 1)
+}
+
+// 提交报名
+const submitRegistration = async () => {
+  // 验证表单
+  if (!registrationForm.value.liveTitle || !registrationForm.value.liveTitle.trim()) {
+    ElMessage.warning('请输入宣讲标题')
+    return
+  }
+
+  if (registrationForm.value.teachers.length === 0) {
+    ElMessage.warning('请至少添加一位教师')
+    return
+  }
+
+  submittingRegistration.value = true
+
+  try {
+    // 这里应该调用后端API提交报名信息
+    // 暂时模拟API调用
+    await new Promise(resolve => setTimeout(resolve, 1500))
+
+    ElMessage.success('报名成功！')
+
+    // 关闭弹窗
+    showRegistrationDialog.value = false
+
+    // 刷新咨询会列表
+    await fetchLectureLives()
+
+    // 清空表单
+    registrationForm.value = {
+      liveTitle: '',
+      teachers: []
+    }
+  } catch (error) {
+    console.error('报名失败:', error)
+    ElMessage.error('报名失败，请稍后重试')
+  } finally {
+    submittingRegistration.value = false
+  }
+}
 
 // 确认删除
 const confirmDelete = async () => {
@@ -1666,7 +1868,48 @@ const toggleBatchMode = () => {
 // 组件挂载时获取咨询会数据
 onMounted(() => {
   fetchLectureLives()
+
+  // 使用 nextTick 确保在 DOM 更新后再检查报名参数
+  nextTick(() => {
+    checkRegistrationParams()
+  })
 })
+
+// 监听路由变化
+watch(() => route.query, (newQuery) => {
+  // 当检测到 action=register 参数时，打开报名弹窗
+  if (newQuery.action === 'register') {
+    nextTick(() => {
+      checkRegistrationParams()
+    })
+  }
+}, { immediate: false, deep: true })
+
+// 检查路由参数，判断是否需要打开报名弹窗
+const checkRegistrationParams = () => {
+  const currentRoute = router.currentRoute.value
+  const query = currentRoute.query
+  const state = currentRoute.state || history.state
+
+  if (query.action === 'register' && state?.lectureData) {
+    // 设置报名数据
+    registrationData.value = {
+      lectureTheme: state.lectureData.lectureTheme || '',
+      lectureTime: state.lectureData.lectureTime || '',
+      schoolName: state.lectureData.schoolName || '',
+      schoolLogo: state.lectureData.schoolLogo || '',
+      lectureId: state.lectureData.id
+    }
+
+    // 清空URL参数（避免刷新后重复弹出）
+    router.replace({
+      query: { activeMenu: query.activeMenu }
+    }).then(() => {
+      // 打开报名弹窗
+      showRegistrationDialog.value = true
+    })
+  }
+}
 </script>
 
 <style scoped>
@@ -2667,6 +2910,129 @@ onMounted(() => {
       }
     }
   }
+}
+
+/* 报名咨询会弹窗样式 */
+.registration-dialog .registration-info {
+  padding: 20px;
+  background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.registration-dialog .info-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.registration-dialog .info-details {
+  flex: 1;
+}
+
+.registration-dialog .info-details .school-name {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.registration-dialog .info-details .lecture-theme {
+  margin: 0;
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.5;
+}
+
+.registration-dialog .info-meta {
+  display: flex;
+  gap: 24px;
+}
+
+.registration-dialog .meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.registration-dialog .teacher-list-container {
+  width: 100%;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  padding: 16px;
+  background-color: #fafafa;
+}
+
+.registration-dialog .teacher-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.registration-dialog .teacher-header span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #606266;
+}
+
+.registration-dialog .no-teachers {
+  padding: 20px 0;
+  text-align: center;
+}
+
+.registration-dialog .teacher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.registration-dialog .teacher-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #ebeef5;
+  transition: all 0.2s;
+}
+
+.registration-dialog .teacher-item:hover {
+  border-color: #FF7800;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.1);
+}
+
+.registration-dialog .teacher-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.registration-dialog .teacher-name {
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 2px;
+}
+
+.registration-dialog .teacher-detail {
+  font-size: 12px;
+  color: #909399;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.registration-dialog .dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 </style>
 

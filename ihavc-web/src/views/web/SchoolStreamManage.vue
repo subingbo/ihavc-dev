@@ -490,7 +490,7 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { getAllUniversityInfo } from '@/api/public/university'
-import { addLecture } from '@/api/system/lecture'
+import { addLecture, inviteUniversity } from '@/api/system/lecture'
 import { getSchool } from '@/api/system/school'
 import { batchMessage } from '@/api/system/message'
 
@@ -1415,73 +1415,46 @@ const sendInvitations = async () => {
     return
   }
 
-  if (!schoolInfo.value) {
-    ElMessage.error('中学信息未加载，请稍后重试')
+  if (!currentConsultation.value || !currentConsultation.value.id) {
+    ElMessage.error('咨询会信息未加载，请稍后重试')
     return
   }
 
   try {
     sendingInvitations.value = true
 
-    // 准备批量消息数据
-    const messageData = {
-      title: `邀请参加高校咨询会：${currentConsultation.value.title}`,
-      content: `${schoolInfo.value.name} 邀请您参加高校咨询会\n\n主题：${currentConsultation.value.title}\n时间：${currentConsultation.value.date} ${currentConsultation.value.time}\n地点：${currentConsultation.value.location || '待定'}\n状态：${getConsultationStatusText(currentConsultation.value.status)}`,
-      type: '1',
-      important: '0',
-      fromUser: schoolInfo.value.name,
-      lectureId: currentConsultation.value.id,
-      recipients: []
-    }
+    // 调用新的邀请接口
+    const res = await inviteUniversity(currentConsultation.value.id, inviteForm.selectedUniversities)
 
-    // 遍历选中的高校ID，添加到recipients数组
-    for (const univId of inviteForm.selectedUniversities) {
-      const university = universityList.value.find(u => u.id === univId)
-      if (university) {
-        messageData.recipients.push({
-          toDept: '0', // 高校
-          toName: university.schoolName || university.name
-        })
-      }
-    }
-
-    console.log('准备发送邀请消息，recipients数量:', messageData.recipients.length)
-
-    // 批量发送消息
-    if (messageData.recipients.length > 0) {
-      const messageRes = await batchMessage(messageData)
-      if (messageRes.code === 200) {
-        console.log(`成功向 ${messageData.recipients.length} 所高校发送邀请消息`)
-
-        // 将新邀请的高校添加到当前咨询会的参加高校列表
-        const newInvitedUniversities = inviteForm.selectedUniversities.map(univId => {
-          const university = universityList.value.find(u => u.id === univId)
-          return {
-            id: university.id,
-            name: university.schoolName || university.name,
-            logo: university.badge || '',
-            status: 'pending' // 初始状态为待确认
-          }
-        })
-
-        // 更新当前咨询会的参加高校列表
-        if (currentConsultation.value.participatingUniversities) {
-          currentConsultation.value.participatingUniversities.push(...newInvitedUniversities)
-        } else {
-          currentConsultation.value.participatingUniversities = newInvitedUniversities
+    if (res.code === 200) {
+      // 将新邀请的高校添加到当前咨询会的参加高校列表
+      const newInvitedUniversities = inviteForm.selectedUniversities.map(univId => {
+        const university = universityList.value.find(u => u.id === univId)
+        return {
+          id: university.id,
+          name: university.schoolName || university.name,
+          logo: university.badge || '',
+          status: 'pending' // 初始状态为待确认
         }
+      })
 
-        // 清空选择
-        inviteForm.selectedUniversities = []
-
-        ElMessage.success(`成功邀请 ${newInvitedUniversities.length} 所高校参加咨询会`)
+      // 更新当前咨询会的参加高校列表
+      if (currentConsultation.value.participatingUniversities) {
+        currentConsultation.value.participatingUniversities.push(...newInvitedUniversities)
       } else {
-        console.error(`批量发送邀请消息失败:`, messageRes.msg)
-        ElMessage.error(`发送邀请失败：${messageRes.msg || '未知错误'}`)
+        currentConsultation.value.participatingUniversities = newInvitedUniversities
       }
+
+      // 清空选择
+      inviteForm.selectedUniversities = []
+
+      ElMessage.success(`成功邀请 ${newInvitedUniversities.length} 所高校参加咨询会`)
+    } else {
+      console.error(`邀请高校失败:`, res.msg)
+      ElMessage.error(`发送邀请失败：${res.msg || '未知错误'}`)
     }
   } catch (error) {
-    console.error(`发送邀请消息时出错:`, error)
+    console.error(`邀请高校时出错:`, error)
     ElMessage.error('发送邀请失败，请稍后重试')
   } finally {
     sendingInvitations.value = false

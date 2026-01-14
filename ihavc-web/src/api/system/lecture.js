@@ -58,3 +58,15 @@ export function getUniversityLecturesBySchool(schoolId) {
     method: 'get'
   })
 }
+
+// 向院校发出邀请参加中学宣讲会
+export function inviteUniversity(lectureId, universityIds) {
+  return request({
+    url: '/system/lecture/invite',
+    method: 'post',
+    params: {
+      lectureId,
+      universityIds
+    }
+  })
+}
