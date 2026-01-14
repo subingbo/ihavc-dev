@@ -17,6 +17,9 @@ public class UniversitySimpleVo
     @ApiModelProperty("高校名称")
     private String name;
 
+    @ApiModelProperty("校徽图片")
+    private String logo;
+
     public Long getId()
     {
         return id;
@@ -37,12 +40,23 @@ public class UniversitySimpleVo
         this.name = name;
     }
 
+    public String getLogo()
+    {
+        return logo;
+    }
+
+    public void setLogo(String logo)
+    {
+        this.logo = logo;
+    }
+
     @Override
     public String toString()
     {
         return "UniversitySimpleVo{" +
                 "id=" + id +
                 ", name='" + name + '\'' +
+                ", logo='" + logo + '\'' +
                 '}';
     }
 }
