@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 大学报名中学宣讲会请求VO
@@ -51,21 +52,70 @@ public class LectureSignUpVo
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
-    // ========== 负责老师信息 ==========
-    @ApiModelProperty(value = "老师ID（已有老师时传入，新建老师时不传）")
-    private Long teacherId;
+    // ========== 负责老师信息（支持多个老师） ==========
+    @ApiModelProperty(value = "老师信息列表", required = true)
+    private List<TeacherInfo> teachers;
 
-    @ApiModelProperty(value = "老师名称（新建老师时必传）")
-    private String teacherName;
+    /**
+     * 老师信息内嵌类
+     */
+    @ApiModel("老师信息")
+    public static class TeacherInfo {
+        @ApiModelProperty(value = "老师ID（已有老师时传入，新建老师时不传）")
+        private Long teacherId;
 
-    @ApiModelProperty(value = "老师职位（新建老师时必传）")
-    private String teacherPosition;
+        @ApiModelProperty(value = "老师名称（新建老师时必传）")
+        private String teacherName;
 
-    @ApiModelProperty(value = "老师领域（新建老师时可选）")
-    private String teacherField;
+        @ApiModelProperty(value = "老师职位（新建老师时必传）")
+        private String teacherPosition;
 
-    @ApiModelProperty(value = "学院ID（新建老师时可选）")
-    private Long collegeId;
+        @ApiModelProperty(value = "老师领域（新建老师时可选）")
+        private String teacherField;
+
+        @ApiModelProperty(value = "学院ID（新建老师时可选）")
+        private Long collegeId;
+
+        public Long getTeacherId() {
+            return teacherId;
+        }
+
+        public void setTeacherId(Long teacherId) {
+            this.teacherId = teacherId;
+        }
+
+        public String getTeacherName() {
+            return teacherName;
+        }
+
+        public void setTeacherName(String teacherName) {
+            this.teacherName = teacherName;
+        }
+
+        public String getTeacherPosition() {
+            return teacherPosition;
+        }
+
+        public void setTeacherPosition(String teacherPosition) {
+            this.teacherPosition = teacherPosition;
+        }
+
+        public String getTeacherField() {
+            return teacherField;
+        }
+
+        public void setTeacherField(String teacherField) {
+            this.teacherField = teacherField;
+        }
+
+        public Long getCollegeId() {
+            return collegeId;
+        }
+
+        public void setCollegeId(Long collegeId) {
+            this.collegeId = collegeId;
+        }
+    }
 
     public Long getUniversityId() {
         return universityId;
@@ -155,43 +205,11 @@ public class LectureSignUpVo
         this.endTime = endTime;
     }
 
-    public Long getTeacherId() {
-        return teacherId;
+    public List<TeacherInfo> getTeachers() {
+        return teachers;
     }
 
-    public void setTeacherId(Long teacherId) {
-        this.teacherId = teacherId;
-    }
-
-    public String getTeacherName() {
-        return teacherName;
-    }
-
-    public void setTeacherName(String teacherName) {
-        this.teacherName = teacherName;
-    }
-
-    public String getTeacherPosition() {
-        return teacherPosition;
-    }
-
-    public void setTeacherPosition(String teacherPosition) {
-        this.teacherPosition = teacherPosition;
-    }
-
-    public String getTeacherField() {
-        return teacherField;
-    }
-
-    public void setTeacherField(String teacherField) {
-        this.teacherField = teacherField;
-    }
-
-    public Long getCollegeId() {
-        return collegeId;
-    }
-
-    public void setCollegeId(Long collegeId) {
-        this.collegeId = collegeId;
+    public void setTeachers(List<TeacherInfo> teachers) {
+        this.teachers = teachers;
     }
 }
