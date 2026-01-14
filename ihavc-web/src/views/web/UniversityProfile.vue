@@ -967,7 +967,7 @@ const fetchMessages = async () => {
       universityName: currentUniversity,
       toDept: '0', // 接收用户类型：0高校
       toName: currentUniversity,
-      toId: userStore.id
+      toUniversity: currentUniversity
     }
     
     console.log('消息API请求参数:', queryParams)
