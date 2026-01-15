@@ -101,13 +101,13 @@
               <div class="action-buttons-group">
                 <el-dropdown trigger="click">
                   <el-button type="primary" :icon="User">
-                    参加高校 ({{ consultation.participatingUniversities.filter(u => u.status === 'accepted').length }})
+                    参加高校 ({{ consultation.participatingUniversities.length }})
                     <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                   </el-button>
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item
-                        v-for="university in consultation.participatingUniversities.filter(u => u.status === 'accepted')"
+                        v-for="university in consultation.participatingUniversities"
                         :key="university.id"
                         disabled
                       >
@@ -119,7 +119,7 @@
                         </div>
                       </el-dropdown-item>
                       <el-dropdown-item
-                        v-if="consultation.participatingUniversities.filter(u => u.status === 'accepted').length === 0"
+                        v-if="consultation.participatingUniversities.length === 0"
                         disabled
                       >
                         暂无参加高校
@@ -370,9 +370,7 @@
               <div class="university-details">
                 <div class="university-name-row">
                   <span class="university-name">{{ university.name }}</span>
-                  <el-tag :type="getUniversityStatusType(university.status)" size="small">
-                    {{ getUniversityStatusText(university.status) }}
-                  </el-tag>
+                  <el-tag type="success" size="small">已参加</el-tag>
                 </div>
               </div>
             </div>
@@ -382,7 +380,6 @@
                 size="small"
                 :icon="Delete"
                 @click="removeUniversity(university)"
-                :disabled="university.status === 'rejected'"
               >
                 移出会议
               </el-button>
@@ -490,7 +487,7 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { getAllUniversityInfo } from '@/api/public/university'
-import { addLecture, inviteUniversity, getMidschoolLectureInfo, getLectureUniversities } from '@/api/system/lecture'
+import { addLecture, inviteUniversity, getLecturesBySchoolName } from '@/api/system/lecture'
 import { getSchool } from '@/api/system/school'
 import { batchMessage } from '@/api/system/message'
 
@@ -596,64 +593,53 @@ const hostedConsultations = ref([])
 // 加载举办的咨询会数据
 const loadHostedConsultations = async () => {
   try {
-    // 先获取咨询会列表
-    const lectureRes = await getMidschoolLectureInfo()
-    if (lectureRes.code === 200 && lectureRes.data) {
-      const lectures = lectureRes.data
+    // 确保有中学信息
+    if (!schoolInfo.value || !schoolInfo.value.name) {
+      console.warn('中学信息未加载，跳过加载咨询会数据')
+      hostedConsultations.value = []
+      return
+    }
 
-      // 为每个咨询会获取参加的高校列表
-      const consultationsWithUniversities = await Promise.all(
-        lectures.map(async (lecture) => {
-          try {
-            const universitiesRes = await getLectureUniversities(lecture.id)
-            const universities = (universitiesRes.code === 200 && universitiesRes.data) || []
+    // 调用接口获取当前中学的咨询会列表（包含参加的高校）
+    const res = await getLecturesBySchoolName(schoolInfo.value.name)
 
-            // 转换高校数据格式
-            const participatingUniversities = universities.map(u => ({
-              id: u.id || u.universityId,
-              name: u.schoolName || u.universityName || u.name,
-              logo: u.badge || u.logo || '',
-              status: u.status || 'pending'
-            }))
+    if (res.code === 200 && res.data) {
+      const lectures = res.data
 
-            // 转换咨询会数据格式
-            return {
-              id: lecture.id,
-              title: lecture.lectureTheme || lecture.title,
-              date: lecture.startTime ? lecture.startTime.split(' ')[0] : '',
-              time: lecture.startTime && lecture.endTime
-                ? `${lecture.startTime.split(' ')[1].substring(0, 5)}-${lecture.endTime.split(' ')[1].substring(0, 5)}`
-                : '',
-              location: lecture.city || '待定地点',
-              status: lecture.status || 'signing',
-              participatingUniversities,
-              createTime: lecture.createTime || new Date().toISOString(),
-              startTime: lecture.startTime,
-              endTime: lecture.endTime
-            }
-          } catch (error) {
-            console.error(`获取咨询会 ${lecture.id} 的高校列表失败:`, error)
-            // 如果获取高校列表失败，仍然返回咨询会基本信息
-            return {
-              id: lecture.id,
-              title: lecture.lectureTheme || lecture.title,
-              date: lecture.startTime ? lecture.startTime.split(' ')[0] : '',
-              time: lecture.startTime && lecture.endTime
-                ? `${lecture.startTime.split(' ')[1].substring(0, 5)}-${lecture.endTime.split(' ')[1].substring(0, 5)}`
-                : '',
-              location: lecture.city || '待定地点',
-              status: lecture.status || 'signing',
-              participatingUniversities: [],
-              createTime: lecture.createTime || new Date().toISOString(),
-              startTime: lecture.startTime,
-              endTime: lecture.endTime
-            }
-          }
-        })
-      )
+      // 转换数据格式
+      const consultations = lectures.map(lecture => {
+        // 转换高校列表，所有高校默认为已参加状态
+        const participatingUniversities = (lecture.universities || []).map(u => ({
+          id: u.id,
+          name: u.name,
+          logo: u.logo || '',
+          status: 'accepted' // 默认为已参加
+        }))
 
-      hostedConsultations.value = consultationsWithUniversities
-      console.log('举办的咨询会数据加载成功，共', consultationsWithUniversities.length, '个')
+        // 格式化时间
+        const startTime = lecture.startTime || ''
+        const endTime = lecture.endTime || ''
+        const date = startTime ? startTime.split(' ')[0] : ''
+        const time = startTime && endTime
+          ? `${startTime.split(' ')[1].substring(0, 5)}-${endTime.split(' ')[1].substring(0, 5)}`
+          : ''
+
+        return {
+          id: lecture.id,
+          title: lecture.lectureTheme || '咨询会',
+          date,
+          time,
+          location: lecture.city || '待定地点',
+          status: lecture.status || 'signing',
+          participatingUniversities,
+          createTime: lecture.createTime || new Date().toISOString(),
+          startTime,
+          endTime
+        }
+      })
+
+      hostedConsultations.value = consultations
+      console.log('举办的咨询会数据加载成功，共', consultations.length, '个')
     } else {
       hostedConsultations.value = []
     }
@@ -853,26 +839,6 @@ const getConsultationStatusText = (status) => {
     'ongoing': '进行中',
     'ended': '已结束',
     'cancelled': '已取消'
-  }
-  return statusMap[status] || '未知'
-}
-
-// 高校参与状态类型
-const getUniversityStatusType = (status) => {
-  const typeMap = {
-    'accepted': 'success',
-    'pending': 'warning',
-    'rejected': 'danger'
-  }
-  return typeMap[status] || 'info'
-}
-
-// 高校参与状态文本
-const getUniversityStatusText = (status) => {
-  const statusMap = {
-    'accepted': '已参加',
-    'pending': '待确认',
-    'rejected': '已拒绝'
   }
   return statusMap[status] || '未知'
 }
@@ -1408,7 +1374,7 @@ const sendInvitations = async () => {
       // 清空选择
       inviteForm.selectedUniversities = []
 
-      ElMessage.success(`成功邀请 ${invitedCount} 所高校参加咨询会`)
+      ElMessage.success(`成功添加 ${invitedCount} 所高校参加咨询会`)
     } else {
       console.error(`邀请高校失败:`, res.msg)
       ElMessage.error(`发送邀请失败：${res.msg || '未知错误'}`)
@@ -1449,13 +1415,11 @@ const removeUniversity = (university) => {
 
 // 页面加载时初始化数据
 const initData = () => {
-  // 加载举办的咨询会数据
-  loadHostedConsultations()
   // 加载咨询活动数据
   loadConsultationActivities()
   // 加载高校列表（异步加载，不阻塞页面）
   // loadUniversityList()
-  // 加载中学信息
+  // 加载中学信息（会在加载成功后自动加载咨询会列表）
   loadSchoolInfo()
 }
 
@@ -1467,6 +1431,8 @@ const loadSchoolInfo = async () => {
       if (res.code === 200 && res.data) {
         schoolInfo.value = res.data
         console.log('中学信息加载成功:', schoolInfo.value)
+        // 中学信息加载成功后，加载咨询会列表
+        await loadHostedConsultations()
       }
     } catch (error) {
       console.error('加载中学信息失败:', error)

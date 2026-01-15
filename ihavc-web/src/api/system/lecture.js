@@ -81,3 +81,14 @@ export function getLectureUniversities(lectureId) {
     }
   })
 }
+
+// 根据中学名查询所有宣讲会信息及参加的所有高校
+export function getLecturesBySchoolName(schoolName) {
+  return request({
+    url: '/system/lecture/universities/bySchool',
+    method: 'get',
+    params: {
+      schoolName
+    }
+  })
+}
