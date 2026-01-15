@@ -8,6 +8,7 @@ import com.ruoyi.system.domain.SysMessage;
 import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.domain.vo.UniversitySimpleVo;
 import com.ruoyi.system.domain.vo.ReviewSignUpVo;
+import com.ruoyi.system.domain.vo.LiveReviewVo;
 import com.ruoyi.system.service.ISysLectureLivesService;
 import com.ruoyi.system.service.ISysMessageService;
 import com.ruoyi.system.service.ISysUniversityService;
@@ -385,6 +386,27 @@ public class SysMidshcoolLectureController extends BaseController
         }).start();
 
         return success(resultMessage);
+    }
+
+    /**
+     * 查询直播间审核详情
+     * 用于中学审核时查看高校直播间详细内容（包括 live_title 和 description）
+     */
+    @ApiOperation("查询直播间审核详情")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:query')")
+    @GetMapping("/liveReview/{liveId}")
+    public AjaxResult getLiveReviewDetail(@PathVariable("liveId") Long liveId)
+    {
+        if (liveId == null) {
+            return error("直播间ID不能为空");
+        }
+
+        LiveReviewVo liveReview = sysLectureLivesService.selectLiveReviewDetailById(liveId);
+        if (liveReview == null) {
+            return error("直播间信息不存在");
+        }
+
+        return success(liveReview);
     }
 
     /**

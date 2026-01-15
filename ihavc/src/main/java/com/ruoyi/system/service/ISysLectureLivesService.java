@@ -4,6 +4,7 @@ import java.util.List;
 import com.ruoyi.system.domain.SysLectureLives;
 import com.ruoyi.system.domain.vo.SysLectureLiveVo;
 import com.ruoyi.system.domain.vo.UniversitySimpleVo;
+import com.ruoyi.system.domain.vo.LiveReviewVo;
 
 /**
  * 查询中学宣讲会的直播间Service接口
@@ -81,4 +82,13 @@ public interface ISysLectureLivesService
      * @return 高校简要信息列表
      */
     public List<UniversitySimpleVo> selectUniversitiesByLectureId(Long lectureId);
+
+    /**
+     * 查询直播间审核详情
+     * 用于中学审核时查看高校直播间详细内容
+     * 
+     * @param liveId 直播间ID
+     * @return 直播间审核详情VO
+     */
+    public LiveReviewVo selectLiveReviewDetailById(Long liveId);
 }

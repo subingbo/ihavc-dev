@@ -381,4 +381,63 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             AND sll.university_name IS NOT NULL
         ORDER BY sll.university_id
     </select>
+
+    <!-- 直播间审核详情ResultMap -->
+    <resultMap type="com.ruoyi.system.domain.vo.LiveReviewVo" id="LiveReviewVoResult">
+        <id property="id" column="id" />
+        <result property="lectureId" column="lecture_id" />
+        <result property="lectureTheme" column="lecture_theme" />
+        <result property="universityId" column="university_id" />
+        <result property="universityName" column="university_name" />
+        <result property="liveTitle" column="live_title" />
+        <result property="liveTopic" column="live_topic" />
+        <result property="lecturer" column="lecturer" />
+        <result property="description" column="description" />
+        <result property="liveTime" column="live_time" />
+        <result property="startTime" column="start_time" />
+        <result property="endTime" column="end_time" />
+        <result property="auditStatus" column="audit_status" />
+        <result property="status" column="status" />
+        <result property="maxViewers" column="max_viewers" />
+        <result property="createTime" column="create_time" />
+        <!-- 老师列表 -->
+        <collection property="teachers" ofType="com.ruoyi.system.domain.vo.LiveReviewVo$TeacherInfo" notNullColumn="teacher_id">
+            <result property="teacherId" column="teacher_id" />
+            <result property="teacherName" column="teacher_name" />
+            <result property="teacherPosition" column="teacher_position" />
+            <result property="teacherField" column="teacher_field" />
+            <result property="collegeId" column="college_id" />
+        </collection>
+    </resultMap>
+
+    <!-- 查询直播间审核详情 -->
+    <select id="selectLiveReviewDetailById" parameterType="Long" resultMap="LiveReviewVoResult">
+        SELECT 
+            sll.id,
+            sll.lecture_id,
+            sml.lecture_theme,
+            sll.university_id,
+            sll.university_name,
+            sll.live_title,
+            sll.live_topic,
+            sll.lecturer,
+            sll.description,
+            sll.live_time,
+            sll.start_time,
+            sll.end_time,
+            sll.audit_status,
+            sll.status,
+            sll.max_viewers,
+            sll.create_time,
+            sut.teacher_id,
+            sut.teacher_name,
+            sut.teacher_position,
+            sut.teacher_field,
+            sut.college_id
+        FROM sys_lecture_lives sll
+        LEFT JOIN sys_midshcool_lecture sml ON sll.lecture_id = sml.id
+        LEFT JOIN sys_live_teacher slt ON sll.id = slt.live_id
+        LEFT JOIN sys_university_teacher sut ON slt.teacher_id = sut.teacher_id
+        WHERE sll.id = #{liveId}
+    </select>
 </mapper>

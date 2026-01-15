@@ -125,4 +125,16 @@ public class SysLectureLivesServiceImpl implements ISysLectureLivesService
     public List<UniversitySimpleVo> selectUniversitiesByLectureId(Long lectureId) {
         return sysLectureLivesMapper.selectUniversitiesByLectureId(lectureId);
     }
+
+    /**
+     * 查询直播间审核详情
+     * 用于中学审核时查看高校直播间详细内容
+     * 
+     * @param liveId 直播间ID
+     * @return 直播间审核详情VO
+     */
+    @Override
+    public LiveReviewVo selectLiveReviewDetailById(Long liveId) {
+        return sysLectureLivesMapper.selectLiveReviewDetailById(liveId);
+    }
 }
