@@ -70,3 +70,14 @@ export function inviteUniversity(lectureId, universityIds) {
     }
   })
 }
+
+// 查询咨询会下参加的所有高校
+export function getLectureUniversities(lectureId) {
+  return request({
+    url: '/system/lecture/universities',
+    method: 'get',
+    params: {
+      lectureId
+    }
+  })
+}
