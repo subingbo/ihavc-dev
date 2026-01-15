@@ -68,3 +68,11 @@ export function batchMessage(data) {
         data: data
     })
 }
+
+// 批量删除消息
+export function batchDelMessage(messageIds) {
+    return request({
+        url: '/system/message/' + messageIds.join(','),
+        method: 'delete'
+    })
+}

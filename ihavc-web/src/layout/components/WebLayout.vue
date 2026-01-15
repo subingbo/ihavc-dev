@@ -161,6 +161,7 @@ import { BellFilled, ArrowDown, Setting, ChatDotRound, More } from '@element-plu
 import useUserStore from '@/store/modules/user'
 import { getToken } from '@/utils/auth'
 import { getUniversity } from '@/api/system/university'
+import { listMessage, markAsRead } from '@/api/system/message'
 
 const route = useRoute()
 const router = useRouter()
@@ -204,17 +205,21 @@ const isLoggedIn = computed(() => {
   return hasToken && hasUserInfo
 })
 
-// 消息相关计算属性（暂时为空，新store中暂未实现消息功能）
+// 消息相关数据
+const messages = ref([])
+
+// 消息相关计算属性
 const unreadMessageCount = computed(() => {
-  return 0
+  return messages.value.filter(msg => !msg.read).length
 })
 
 const totalMessageCount = computed(() => {
-  return 0
+  return messages.value.length
 })
 
 const recentMessages = computed(() => {
-  return []
+  // 显示最近5条消息
+  return messages.value.slice(0, 5)
 })
 
 // 获取大学信息
@@ -233,6 +238,69 @@ const fetchUniversityInfo = async () => {
     }
   } catch (error) {
     console.error('获取大学信息失败:', error)
+  }
+}
+
+// 获取消息数据
+const fetchMessages = async () => {
+  try {
+    console.log('开始获取消息...')
+    console.log('登录状态:', isLoggedIn.value)
+    console.log('用户信息:', {
+      id: userStore.id,
+      name: userStore.name,
+      username: userStore.username,
+      identity: userStore.identity
+    })
+    
+    if (!isLoggedIn.value) {
+      console.log('用户未登录，跳过消息获取')
+      return
+    }
+    
+    // 构建与UniversityProfile页面一致的查询参数
+    const currentUser = userStore.username || userStore.name
+    const currentUniversity = userStore.identity === 'university' ? 
+      (universityInfo.value?.name || userStore.username || '大学用户') : 
+      (userStore.name || userStore.username || '用户')
+    
+    const queryParams = {
+      pageNum: 1,
+      pageSize: 50,
+      userId: userStore.id,
+      userType: userStore.identity,
+      userName: currentUser,
+      universityName: userStore.identity === 'university' ? currentUniversity : undefined,
+      toDept: getToDeptByIdentity(userStore.identity),
+      toName: currentUniversity,
+      toUniversity: userStore.identity === 'university' ? currentUniversity : undefined
+    }
+    
+    console.log('消息API请求参数:', queryParams)
+    
+    const response = await listMessage(queryParams)
+    console.log('消息API完整响应:', response)
+
+    if (response && response.code === 200 && response.rows) {
+      console.log('获取到消息数据:', response.rows)
+      messages.value = response.rows.map(message => ({
+        id: message.messageId,
+        title: message.title,
+        content: message.content,
+        time: message.createTime,
+        type: message.type || 'system',
+        read: message.status === '1' // 将字符串状态转换为布尔值
+      }))
+      
+      console.log('成功获取消息数量:', messages.value.length)
+      console.log('未读消息数量:', unreadMessageCount.value)
+    } else {
+      messages.value = []
+      console.log('未获取到消息数据, response:', response)
+    }
+  } catch (error) {
+    console.error('获取消息失败:', error)
+    messages.value = []
   }
 }
 
@@ -274,7 +342,7 @@ const handleUserCommand = (command) => {
         router.push('/school-profile')
         break
       case 'reviewer':
-        router.push('/university-profile')
+        router.push('/reviewer-profile')
         break
       case 'ordinary':
         router.push('/user-profile')
@@ -315,9 +383,28 @@ const handleMessageCommand = (command) => {
   console.log('消息命令:', command)
 }
 
-const handleMessageClick = (message) => {
-  // 暂时不处理消息点击，新store中暂未实现消息功能
-  ElMessage.info('消息功能暂未实现')
+// 处理消息点击
+const handleMessageClick = async (message) => {
+  try {
+    // 根据消息类型处理不同的跳转逻辑
+    switch (message.type) {
+      case 'lecture':
+        router.push('/lecture')
+        break
+      case 'reservation':
+        router.push('/briefing')
+        break
+      case 'contact':
+        router.push('/communication')
+        break
+      default:
+        // 默认跳转到消息页面
+        goToMessagesPage()
+    }
+  } catch (error) {
+    console.error('处理消息点击失败:', error)
+    ElMessage.error('处理消息失败')
+  }
 }
 
 const goToMessagesPage = () => {
@@ -325,30 +412,45 @@ const goToMessagesPage = () => {
   const identity = userInfo.value.identity || userStore.identity
   switch (identity) {
     case 'university':
-      router.push('/university-profile')
+      router.push('/university-profile?activeMenu=messages')
       break
     case 'college':
-      router.push('/college-profile')
+      router.push('/college-profile?activeMenu=messages')
       break
     case 'middle_school':
-      router.push('/school-profile')
+      router.push('/school-profile?activeMenu=messages')
       break
     case 'reviewer':
-      router.push('/university-profile')
+      router.push('/reviewer-profile?activeMenu=messages')
       break
     case 'ordinary':
-      router.push('/profile')
+      router.push('/profile?activeMenu=messages')
       break
     default:
-      router.push('/university-profile')
+      router.push('/university-profile?activeMenu=messages')
   }
+}
+
+// 根据用户身份获取部门代码
+const getToDeptByIdentity = (identity) => {
+  const deptMap = {
+    'university': '0', // 高校用户
+    'college': '1',    // 学院用户
+    'middle_school': '2', // 中学用户
+    'ordinary': '2',   // 普通用户
+    'reviewer': '3'    // 审核员
+  }
+  return deptMap[identity] || '2'
 }
 
 const getMessageTypeText = (type) => {
   const typeMap = {
     'system': '系统',
     'notification': '通知',
-    'reminder': '提醒'
+    'lecture': '宣讲',
+    'reservation': '预约',
+    'contact': '沟通',
+    'info': '资讯'
   }
   return typeMap[type] || '消息'
 }
@@ -383,6 +485,17 @@ watch(() => route.path, (newPath, oldPath) => {
   updateNavFromRoute()
 }, { immediate: true })
 
+// 监听登录状态变化
+watch(isLoggedIn, (newVal) => {
+  if (newVal) {
+    // 用户登录后获取消息数据
+    fetchMessages()
+  } else {
+    // 用户退出登录后清空消息数据
+    messages.value = []
+  }
+})
+
 // 方法
 const setCurrentNav = (nav) => {
   currentNav.value = nav
@@ -396,9 +509,19 @@ const handleSearch = () => {
 onMounted(() => {
   updateNavFromRoute()
   
-  // 如果是高校用户，获取大学信息
+  // 如果是高校用户，先获取大学信息再获取消息
   if (userStore.identity === 'university' && userStore.universityId) {
-    fetchUniversityInfo()
+    fetchUniversityInfo().then(() => {
+      // 大学信息获取完成后获取消息
+      fetchMessages()
+    }).catch(error => {
+      console.error('获取大学信息失败:', error)
+      // 即使获取大学信息失败，也尝试获取消息
+      fetchMessages()
+    })
+  } else {
+    // 非高校用户直接获取消息
+    fetchMessages()
   }
 })
 </script>
@@ -830,14 +953,44 @@ onMounted(() => {
   color: #73D13D;
 }
 
-.message-type.reminder {
+.message-type.lecture {
+  background-color: #FFF0F6;
+  color: #EB2F96;
+}
+
+.dark-mode .message-type.lecture {
+  background-color: #2A0D14;
+  color: #F759AB;
+}
+
+.message-type.reservation {
+  background-color: #F0F5FF;
+  color: #2F54EB;
+}
+
+.dark-mode .message-type.reservation {
+  background-color: #131629;
+  color: #597EF7;
+}
+
+.message-type.contact {
   background-color: #FFF7E6;
   color: #FA8C16;
 }
 
-.dark-mode .message-type.reminder {
+.dark-mode .message-type.contact {
   background-color: #2B2111;
   color: #FFA940;
+}
+
+.message-type.info {
+  background-color: #F6FFED;
+  color: #52C41A;
+}
+
+.dark-mode .message-type.info {
+  background-color: #162312;
+  color: #73D13D;
 }
 
 .message-time {

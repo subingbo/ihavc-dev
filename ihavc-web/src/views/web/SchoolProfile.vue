@@ -660,7 +660,7 @@ import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 import { addCertification } from '../../api/system/certification'
 import { getSchool, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
-import { listMessage, markAsRead, delMessage, updateMessage } from '@/api/system/message.js'
+import { listMessage, markAsRead, delMessage, updateMessage, batchDelMessage } from '@/api/system/message.js'
 import { getToken } from '@/utils/auth'
 
 // 导入JSON数据（作为备用数据）
@@ -1584,15 +1584,30 @@ const markAllAsUnread = () => {
   ElMessage.success('所有消息已标记为未读')
 }
 
-const deleteMessage = (messageId) => {
-  ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    userStore.deleteMessage(messageId)
-    ElMessage.success('消息删除成功')
-  })
+const deleteMessage = async (messageId) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    // 调用API删除消息
+    const response = await delMessage(messageId)
+    
+    if (response.code === 200) {
+      // API调用成功，重新获取消息数据
+      await fetchMessages()
+      ElMessage.success('消息删除成功')
+    } else {
+      ElMessage.error(`删除失败: ${response.msg || '未知错误'}`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除消息API调用失败:', error)
+      ElMessage.error('网络异常，删除失败')
+    }
+  }
 }
 
 const clearAllMessages = () => {
@@ -1654,18 +1669,38 @@ const batchToggleImportant = () => {
   clearSelection()
 }
 
-const batchDeleteMessages = () => {
-  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    selectedMessages.value.forEach(messageId => {
-      userStore.deleteMessage(messageId)
+const batchDeleteMessages = async () => {
+  try {
+    if (selectedMessages.value.length === 0) {
+      ElMessage.warning('请选择要删除的消息')
+      return
+    }
+    
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     })
-    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
+    
+    // 使用批量删除API
+    const messageIdsToDelete = [...selectedMessages.value]
+    const response = await batchDelMessage(messageIdsToDelete)
+    
+    if (response.code === 200) {
+      // 批量删除成功，重新获取消息数据
+      await fetchMessages()
+      ElMessage.success(`已成功删除 ${messageIdsToDelete.length} 条消息`)
+    } else {
+      ElMessage.error(`批量删除失败: ${response.msg || '未知错误'}`)
+    }
+    
     clearSelection()
-  })
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('批量删除消息失败:', error)
+      ElMessage.error('批量删除失败，请稍后重试')
+    }
+  }
 }
 
 // 重要标记切换方法
