@@ -43,7 +43,7 @@ public class SysCertificationController extends BaseController
      * 查询认证资料列表
      */
     @ApiOperation("查询认证资料列表")
-    @PreAuthorize("@ss.hasPermi('system:certification:list')")
+//    @PreAuthorize("@ss.hasPermi('system:certification:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysCertification sysCertification)
     {
@@ -132,7 +132,7 @@ public class SysCertificationController extends BaseController
      * 修改认证资料
      */
     @ApiOperation("修改认证资料")
-    @PreAuthorize("@ss.hasPermi('system:certification:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:certification:edit')")
     @Log(title = "认证资料", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody SysCertification sysCertification)

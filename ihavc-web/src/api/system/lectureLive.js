@@ -42,3 +42,12 @@ export function delLectureLive(liveId) {
     method: 'delete'
   })
 }
+
+// 大学报名中学宣讲会
+export function universitySignUp(data) {
+  return request({
+    url: '/system/university/signUp',
+    method: 'post',
+    data: data
+  })
+}

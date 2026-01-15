@@ -58,3 +58,37 @@ export function getUniversityLecturesBySchool(schoolId) {
     method: 'get'
   })
 }
+
+// 向院校发出邀请参加中学宣讲会
+export function inviteUniversity(lectureId, universityIds) {
+  return request({
+    url: '/system/lecture/invite',
+    method: 'post',
+    params: {
+      lectureId,
+      universityIds
+    }
+  })
+}
+
+// 查询咨询会下参加的所有高校
+export function getLectureUniversities(lectureId) {
+  return request({
+    url: '/system/lecture/universities',
+    method: 'get',
+    params: {
+      lectureId
+    }
+  })
+}
+
+// 根据中学名查询所有宣讲会信息及参加的所有高校
+export function getLecturesBySchoolName(schoolName) {
+  return request({
+    url: '/system/lecture/universities/bySchool',
+    method: 'get',
+    params: {
+      schoolName
+    }
+  })
+}

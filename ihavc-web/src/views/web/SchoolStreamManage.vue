@@ -101,13 +101,13 @@
               <div class="action-buttons-group">
                 <el-dropdown trigger="click">
                   <el-button type="primary" :icon="User">
-                    参加高校 ({{ consultation.participatingUniversities.filter(u => u.status === 'accepted').length }})
+                    参加高校 ({{ consultation.participatingUniversities.length }})
                     <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                   </el-button>
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item
-                        v-for="university in consultation.participatingUniversities.filter(u => u.status === 'accepted')"
+                        v-for="university in consultation.participatingUniversities"
                         :key="university.id"
                         disabled
                       >
@@ -119,7 +119,7 @@
                         </div>
                       </el-dropdown-item>
                       <el-dropdown-item
-                        v-if="consultation.participatingUniversities.filter(u => u.status === 'accepted').length === 0"
+                        v-if="consultation.participatingUniversities.length === 0"
                         disabled
                       >
                         暂无参加高校
@@ -370,9 +370,7 @@
               <div class="university-details">
                 <div class="university-name-row">
                   <span class="university-name">{{ university.name }}</span>
-                  <el-tag :type="getUniversityStatusType(university.status)" size="small">
-                    {{ getUniversityStatusText(university.status) }}
-                  </el-tag>
+                  <el-tag type="success" size="small">已参加</el-tag>
                 </div>
               </div>
             </div>
@@ -382,7 +380,6 @@
                 size="small"
                 :icon="Delete"
                 @click="removeUniversity(university)"
-                :disabled="university.status === 'rejected'"
               >
                 移出会议
               </el-button>
@@ -490,7 +487,7 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { getAllUniversityInfo } from '@/api/public/university'
-import { addLecture } from '@/api/system/lecture'
+import { addLecture, inviteUniversity, getLecturesBySchoolName } from '@/api/system/lecture'
 import { getSchool } from '@/api/system/school'
 import { batchMessage } from '@/api/system/message'
 
@@ -591,51 +588,66 @@ const universityTypes = ref([
 const consultationActivities = ref([])
 
 // 举办的咨询会数据
-const hostedConsultations = ref([
-  {
-    id: 1,
-    title: '2024年春季高校招生咨询会',
-    date: '2024-03-15',
-    time: '09:00-17:00',
-    location: '学校大礼堂',
-    status: 'signing',
-    participatingUniversities: [
-      { id: 1, name: '清华大学', logo: 'https://static-data.gaokao.cn/upload/logo/132.jpg', status: 'accepted' },
-      { id: 2, name: '北京大学', logo: 'https://static-data.gaokao.cn/upload/logo/131.jpg', status: 'accepted' },
-      { id: 3, name: '复旦大学', logo: 'https://static-data.gaokao.cn/upload/logo/133.jpg', status: 'pending' },
-      { id: 4, name: '上海交通大学', logo: 'https://static-data.gaokao.cn/upload/logo/134.jpg', status: 'accepted' }
-    ],
-    createTime: '2024-02-15 10:00'
-  },
-  {
-    id: 2,
-    title: '艺术类专场咨询会',
-    date: '2024-04-20',
-    time: '14:00-18:00',
-    location: '艺术楼报告厅',
-    status: 'ongoing',
-    participatingUniversities: [
-      { id: 5, name: '中央美术学院', logo: 'https://static-data.gaokao.cn/upload/logo/201.jpg', status: 'accepted' },
-      { id: 6, name: '中国美术学院', logo: 'https://static-data.gaokao.cn/upload/logo/202.jpg', status: 'accepted' }
-    ],
-    createTime: '2024-03-10 09:30'
-  },
-  {
-    id: 3,
-    title: '综合类大学专场',
-    date: '2024-05-10',
-    time: '09:00-16:00',
-    location: '体育馆',
-    status: 'ended',
-    participatingUniversities: [
-      { id: 7, name: '浙江大学', logo: 'https://static-data.gaokao.cn/upload/logo/135.jpg', status: 'accepted' },
-      { id: 8, name: '南京大学', logo: 'https://static-data.gaokao.cn/upload/logo/136.jpg', status: 'accepted' },
-      { id: 9, name: '中山大学', logo: 'https://static-data.gaokao.cn/upload/logo/137.jpg', status: 'rejected' },
-      { id: 10, name: '武汉大学', logo: 'https://static-data.gaokao.cn/upload/logo/138.jpg', status: 'accepted' }
-    ],
-    createTime: '2024-04-01 14:20'
+const hostedConsultations = ref([])
+
+// 加载举办的咨询会数据
+const loadHostedConsultations = async () => {
+  try {
+    // 确保有中学信息
+    if (!schoolInfo.value || !schoolInfo.value.name) {
+      console.warn('中学信息未加载，跳过加载咨询会数据')
+      hostedConsultations.value = []
+      return
+    }
+
+    // 调用接口获取当前中学的咨询会列表（包含参加的高校）
+    const res = await getLecturesBySchoolName(schoolInfo.value.name)
+
+    if (res.code === 200 && res.data) {
+      const lectures = res.data
+
+      // 转换数据格式
+      const consultations = lectures.map(lecture => {
+        // 转换高校列表，所有高校默认为已参加状态
+        const participatingUniversities = (lecture.universities || []).map(u => ({
+          id: u.id,
+          name: u.name,
+          logo: u.logo || '',
+          status: 'accepted' // 默认为已参加
+        }))
+
+        // 格式化时间
+        const startTime = lecture.startTime || ''
+        const endTime = lecture.endTime || ''
+        const date = startTime ? startTime.split(' ')[0] : ''
+        const time = startTime && endTime
+          ? `${startTime.split(' ')[1].substring(0, 5)}-${endTime.split(' ')[1].substring(0, 5)}`
+          : ''
+
+        return {
+          id: lecture.id,
+          title: lecture.lectureTheme || '咨询会',
+          date,
+          time,
+          location: lecture.city || '待定地点',
+          status: lecture.status || 'signing',
+          participatingUniversities,
+          createTime: lecture.createTime || new Date().toISOString(),
+          startTime,
+          endTime
+        }
+      })
+
+      hostedConsultations.value = consultations
+      console.log('举办的咨询会数据加载成功，共', consultations.length, '个')
+    } else {
+      hostedConsultations.value = []
+    }
+  } catch (error) {
+    console.error('加载举办的咨询会数据失败:', error)
+    hostedConsultations.value = []
   }
-])
+}
 
 // 加载咨询活动数据
 const loadConsultationActivities = async () => {
@@ -827,26 +839,6 @@ const getConsultationStatusText = (status) => {
     'ongoing': '进行中',
     'ended': '已结束',
     'cancelled': '已取消'
-  }
-  return statusMap[status] || '未知'
-}
-
-// 高校参与状态类型
-const getUniversityStatusType = (status) => {
-  const typeMap = {
-    'accepted': 'success',
-    'pending': 'warning',
-    'rejected': 'danger'
-  }
-  return typeMap[status] || 'info'
-}
-
-// 高校参与状态文本
-const getUniversityStatusText = (status) => {
-  const statusMap = {
-    'accepted': '已参加',
-    'pending': '待确认',
-    'rejected': '已拒绝'
   }
   return statusMap[status] || '未知'
 }
@@ -1293,61 +1285,8 @@ const submitConsultation = async () => {
         }
       }
 
-      // 根据邀请的高校ID获取高校详细信息（仅用于本地显示）
-      const invitedUniversityDetails = consultationForm.invitedUniversities.map(univId => {
-        const university = universityList.value.find(u => u.id === univId)
-        return {
-          id: university.id,
-          name: university.schoolName || university.name,
-          logo: university.badge || '',
-          status: 'pending' // 初始状态为待确认
-        }
-      })
-
-      // 创建新的咨询活动（仅用于前端显示）
-      const newConsultation = {
-        id: res.data || Date.now(), // 使用后端返回的ID，如果没有则使用时间戳
-        title: consultationForm.title.trim(),
-        universityName: '待定高校',
-        universityLogo: '',
-        type: 'other',
-        description: consultationForm.description.trim(),
-        date: consultationForm.startTime ? consultationForm.startTime.split(' ')[0] : new Date().toISOString().split('T')[0],
-        time: consultationForm.startTime ? consultationForm.startTime.split(' ')[1].substring(0, 5) : '14:00',
-        duration: '2小时',
-        platform: '待定平台',
-        status: 'signing',
-        viewCount: 0,
-        lecturer: null,
-        lecturerTitle: '',
-        materials: [],
-        contactPerson: consultationForm.contactPerson.trim(),
-        contactPhone: consultationForm.contactPhone.trim(),
-        startTime: consultationForm.startTime,
-        deadline: consultationForm.deadline,
-        important: consultationForm.important,
-        participatingUniversities: invitedUniversityDetails,
-        createTime: new Date().toISOString()
-      }
-
-      // 同时添加到举办的咨询会列表
-      const newHostedConsultation = {
-        id: newConsultation.id,
-        title: newConsultation.title,
-        date: newConsultation.date,
-        time: newConsultation.time,
-        location: '待定地点',
-        status: 'signing',
-        participatingUniversities: invitedUniversityDetails,
-        startTime: consultationForm.startTime,
-        deadline: consultationForm.deadline,
-        createTime: newConsultation.createTime
-      }
-
-      // 添加到咨询活动列表
-      consultationActivities.value.unshift(newConsultation)
-      // 添加到举办的咨询会列表
-      hostedConsultations.value.unshift(newHostedConsultation)
+      // 重新加载举办的咨询会列表
+      await loadHostedConsultations()
 
       creatingConsultation.value = false
       showCreateDialog.value = false
@@ -1415,73 +1354,33 @@ const sendInvitations = async () => {
     return
   }
 
-  if (!schoolInfo.value) {
-    ElMessage.error('中学信息未加载，请稍后重试')
+  if (!currentConsultation.value || !currentConsultation.value.id) {
+    ElMessage.error('咨询会信息未加载，请稍后重试')
     return
   }
 
   try {
     sendingInvitations.value = true
 
-    // 准备批量消息数据
-    const messageData = {
-      title: `邀请参加高校咨询会：${currentConsultation.value.title}`,
-      content: `${schoolInfo.value.name} 邀请您参加高校咨询会\n\n主题：${currentConsultation.value.title}\n时间：${currentConsultation.value.date} ${currentConsultation.value.time}\n地点：${currentConsultation.value.location || '待定'}\n状态：${getConsultationStatusText(currentConsultation.value.status)}`,
-      type: '1',
-      important: '0',
-      fromUser: schoolInfo.value.name,
-      lectureId: currentConsultation.value.id,
-      recipients: []
-    }
+    // 调用新的邀请接口
+    const res = await inviteUniversity(currentConsultation.value.id, inviteForm.selectedUniversities)
 
-    // 遍历选中的高校ID，添加到recipients数组
-    for (const univId of inviteForm.selectedUniversities) {
-      const university = universityList.value.find(u => u.id === univId)
-      if (university) {
-        messageData.recipients.push({
-          toDept: '0', // 高校
-          toName: university.schoolName || university.name
-        })
-      }
-    }
+    if (res.code === 200) {
+      const invitedCount = inviteForm.selectedUniversities.length
 
-    console.log('准备发送邀请消息，recipients数量:', messageData.recipients.length)
+      // 重新加载举办的咨询会列表
+      await loadHostedConsultations()
 
-    // 批量发送消息
-    if (messageData.recipients.length > 0) {
-      const messageRes = await batchMessage(messageData)
-      if (messageRes.code === 200) {
-        console.log(`成功向 ${messageData.recipients.length} 所高校发送邀请消息`)
+      // 清空选择
+      inviteForm.selectedUniversities = []
 
-        // 将新邀请的高校添加到当前咨询会的参加高校列表
-        const newInvitedUniversities = inviteForm.selectedUniversities.map(univId => {
-          const university = universityList.value.find(u => u.id === univId)
-          return {
-            id: university.id,
-            name: university.schoolName || university.name,
-            logo: university.badge || '',
-            status: 'pending' // 初始状态为待确认
-          }
-        })
-
-        // 更新当前咨询会的参加高校列表
-        if (currentConsultation.value.participatingUniversities) {
-          currentConsultation.value.participatingUniversities.push(...newInvitedUniversities)
-        } else {
-          currentConsultation.value.participatingUniversities = newInvitedUniversities
-        }
-
-        // 清空选择
-        inviteForm.selectedUniversities = []
-
-        ElMessage.success(`成功邀请 ${newInvitedUniversities.length} 所高校参加咨询会`)
-      } else {
-        console.error(`批量发送邀请消息失败:`, messageRes.msg)
-        ElMessage.error(`发送邀请失败：${messageRes.msg || '未知错误'}`)
-      }
+      ElMessage.success(`成功添加 ${invitedCount} 所高校参加咨询会`)
+    } else {
+      console.error(`邀请高校失败:`, res.msg)
+      ElMessage.error(`发送邀请失败：${res.msg || '未知错误'}`)
     }
   } catch (error) {
-    console.error(`发送邀请消息时出错:`, error)
+    console.error(`邀请高校时出错:`, error)
     ElMessage.error('发送邀请失败，请稍后重试')
   } finally {
     sendingInvitations.value = false
@@ -1520,7 +1419,7 @@ const initData = () => {
   loadConsultationActivities()
   // 加载高校列表（异步加载，不阻塞页面）
   // loadUniversityList()
-  // 加载中学信息
+  // 加载中学信息（会在加载成功后自动加载咨询会列表）
   loadSchoolInfo()
 }
 
@@ -1532,6 +1431,8 @@ const loadSchoolInfo = async () => {
       if (res.code === 200 && res.data) {
         schoolInfo.value = res.data
         console.log('中学信息加载成功:', schoolInfo.value)
+        // 中学信息加载成功后，加载咨询会列表
+        await loadHostedConsultations()
       }
     } catch (error) {
       console.error('加载中学信息失败:', error)

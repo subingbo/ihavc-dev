@@ -694,10 +694,19 @@ const handleRegistrationClick = (lecture, event) => {
     return
   }
 
-  // 跳转到高校管理页面的中学在线咨询管理模块
+  // 跳转到高校管理页面的中学在线咨询管理模块，并传递lecture信息
   router.push({
     name: 'UniversityProfile',
-    query: { activeMenu: 'lecture', action: 'register', lectureId: lecture.id }
+    query: { activeMenu: 'lecture', action: 'register', lectureId: lecture.id },
+    state: {
+      lectureData: {
+        id: lecture.id,
+        lectureTheme: lecture.lectureTheme,
+        lectureTime: lecture.lectureTime,
+        schoolName: lecture.schoolName,
+        schoolLogo: lecture.schoolLogo
+      }
+    }
   }).catch(err => {
     console.error('跳转失败:', err)
     ElMessage.error('跳转失败，请稍后重试')

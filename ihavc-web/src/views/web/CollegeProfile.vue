@@ -583,8 +583,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
 import {
   User,
   ChatDotRound,
@@ -979,8 +980,26 @@ const getStatusText = (status) => {
   return statusMap[status] || '未知状态'
 }
 
+// 路由实例
+const route = useRoute()
+
+// 监听路由查询参数变化，自动切换到对应的tab
+watch(
+  () => route.query.activeMenu,
+  (newActiveMenu) => {
+    if (newActiveMenu && ['profile', 'messages'].includes(newActiveMenu)) {
+      activeMenu.value = newActiveMenu
+    }
+  }
+)
+
 // 模拟数据加载
 onMounted(() => {
+  // 初始化时检查路由参数，设置正确的activeMenu
+  if (route.query.activeMenu && ['profile', 'messages'].includes(route.query.activeMenu)) {
+    activeMenu.value = route.query.activeMenu
+  }
+  
   const savedInfo = localStorage.getItem('collegeInfo')
   if (savedInfo) {
     Object.assign(collegeInfo, JSON.parse(savedInfo))

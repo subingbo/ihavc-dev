@@ -655,6 +655,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
@@ -678,7 +679,7 @@ import {
 
 import useUserStore from '@/store/modules/user'
 import { getUserProfile, updateUserProfile, uploadAvatar } from '@/api/system/profile.js'
-import { listMessage, updateMessage } from '@/api/system/message.js'
+import { listMessage, updateMessage, delMessage, batchDelMessage } from '@/api/system/message.js'
 import { getToken } from '@/utils/auth'
 
 // 用户存储
@@ -1172,15 +1173,30 @@ const markAllAsRead = () => {
 }
 
 // 删除单条消息
-const deleteMessage = (messageId) => {
-  ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    userStore.deleteMessage(messageId)
-    ElMessage.success('消息删除成功')
-  })
+const deleteMessage = async (messageId) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    // 调用API删除消息
+    const response = await delMessage(messageId)
+    
+    if (response.code === 200) {
+      // API调用成功，重新获取消息数据
+      await fetchMessages()
+      ElMessage.success('消息删除成功')
+    } else {
+      ElMessage.error(`删除失败: ${response.msg || '未知错误'}`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除消息API调用失败:', error)
+      ElMessage.error('网络异常，删除失败')
+    }
+  }
 }
 
 // 清空所有消息
@@ -1270,18 +1286,38 @@ const batchToggleImportant = () => {
 }
 
 // 批量删除
-const batchDelete = () => {
-  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    selectedMessages.value.forEach(id => {
-      userStore.deleteMessage(id)
+const batchDelete = async () => {
+  try {
+    if (selectedMessages.value.length === 0) {
+      ElMessage.warning('请选择要删除的消息')
+      return
+    }
+    
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     })
-    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
+    
+    // 使用批量删除API
+    const messageIdsToDelete = [...selectedMessages.value]
+    const response = await batchDelMessage(messageIdsToDelete)
+    
+    if (response.code === 200) {
+      // 批量删除成功，重新获取消息数据
+      await fetchMessages()
+      ElMessage.success(`已成功删除 ${messageIdsToDelete.length} 条消息`)
+    } else {
+      ElMessage.error(`批量删除失败: ${response.msg || '未知错误'}`)
+    }
+    
     clearSelection()
-  })
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('批量删除消息失败:', error)
+      ElMessage.error('批量删除失败，请稍后重试')
+    }
+  }
 }
 
 // 切换重要标记
@@ -1431,8 +1467,26 @@ const getStatusText = (status) => {
   return statusMap[status] || '未知状态'
 }
 
+// 路由实例
+const route = useRoute()
+
+// 监听路由查询参数变化，自动切换到对应的tab
+watch(
+  () => route.query.activeMenu,
+  (newActiveMenu) => {
+    if (newActiveMenu && ['profile', 'messages', 'reservations', 'lectures'].includes(newActiveMenu)) {
+      activeMenu.value = newActiveMenu
+    }
+  }
+)
+
 // 模拟数据加载
 onMounted(() => {
+  // 初始化时检查路由参数，设置正确的activeMenu
+  if (route.query.activeMenu && ['profile', 'messages', 'reservations', 'lectures'].includes(route.query.activeMenu)) {
+    activeMenu.value = route.query.activeMenu
+  }
+  
   // 从API获取用户信息
   fetchUserProfile()
   

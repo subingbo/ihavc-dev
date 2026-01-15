@@ -251,7 +251,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Document, School, Loading } from '@element-plus/icons-vue'
-import { listCertification, updateCertification } from '@/api/system/certification'
+import { listCertification, updateCertification, delCertification } from '@/api/system/certification'
 import { changePermission } from '@/api/system/user'
 import useUserStore from '@/store/modules/user'
 
@@ -340,21 +340,26 @@ const clearSelection = () => {
 
 // 批量通过
 const batchApprove = async () => {
-  ElMessageBox.confirm(`确定要通过选中的 ${selectedApplications.value.length} 个申请吗？`, '提示', {
+  ElMessageBox.confirm(`确定要通过选中的 ${selectedApplications.value.length} 个申请吗？通过后认证资料将被删除。`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
     try {
+      const approvedIds = []
       for (const id of selectedApplications.value) {
         const application = applications.value.find(app => app.id === id)
         if (application && application.status === 'pending') {
           // 调用API更新认证资料状态
           await updateCertificationStatus(id, 'approved')
-          application.status = 'approved'
+          approvedIds.push(id)
         }
       }
-      ElMessage.success(`已通过 ${selectedApplications.value.length} 个申请`)
+      
+      // 从列表中移除已通过的申请
+      applications.value = applications.value.filter(app => !approvedIds.includes(app.id))
+      
+      ElMessage.success(`已通过 ${approvedIds.length} 个申请，认证资料已删除`)
       clearSelection()
     } catch (error) {
       console.error('批量通过失败:', error)
@@ -365,21 +370,26 @@ const batchApprove = async () => {
 
 // 批量拒绝
 const batchReject = async () => {
-  ElMessageBox.confirm(`确定要拒绝选中的 ${selectedApplications.value.length} 个申请吗？`, '提示', {
+  ElMessageBox.confirm(`确定要拒绝选中的 ${selectedApplications.value.length} 个申请吗？拒绝后认证资料将被删除。`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
     try {
+      const rejectedIds = []
       for (const id of selectedApplications.value) {
         const application = applications.value.find(app => app.id === id)
         if (application && application.status === 'pending') {
           // 调用API更新认证资料状态
           await updateCertificationStatus(id, 'rejected')
-          application.status = 'rejected'
+          rejectedIds.push(id)
         }
       }
-      ElMessage.success(`已拒绝 ${selectedApplications.value.length} 个申请`)
+      
+      // 从列表中移除已拒绝的申请
+      applications.value = applications.value.filter(app => !rejectedIds.includes(app.id))
+      
+      ElMessage.success(`已拒绝 ${rejectedIds.length} 个申请，认证资料已删除`)
       clearSelection()
     } catch (error) {
       console.error('批量拒绝失败:', error)
@@ -390,7 +400,7 @@ const batchReject = async () => {
 
 // 单个通过
 const approveApplication = async (id) => {
-  ElMessageBox.confirm('确定要通过此申请吗？', '提示', {
+  ElMessageBox.confirm('确定要通过此申请吗？通过后认证资料将被删除。', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
@@ -400,8 +410,9 @@ const approveApplication = async (id) => {
       if (application) {
         // 调用API更新认证资料状态
         await updateCertificationStatus(id, 'approved')
-        application.status = 'approved'
-        ElMessage.success('申请已通过')
+        // 从列表中移除已通过的申请
+        applications.value = applications.value.filter(app => app.id !== id)
+        ElMessage.success('申请已通过，认证资料已删除')
       }
     } catch (error) {
       console.error('通过申请失败:', error)
@@ -412,7 +423,7 @@ const approveApplication = async (id) => {
 
 // 单个拒绝
 const rejectApplication = async (id) => {
-  ElMessageBox.confirm('确定要拒绝此申请吗？', '提示', {
+  ElMessageBox.confirm('确定要拒绝此申请吗？拒绝后认证资料将被删除。', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
@@ -422,8 +433,9 @@ const rejectApplication = async (id) => {
       if (application) {
         // 调用API更新认证资料状态
         await updateCertificationStatus(id, 'rejected')
-        application.status = 'rejected'
-        ElMessage.success('申请已拒绝')
+        // 从列表中移除已拒绝的申请
+        applications.value = applications.value.filter(app => app.id !== id)
+        ElMessage.success('申请已拒绝，认证资料已删除')
       }
     } catch (error) {
       console.error('拒绝申请失败:', error)
@@ -473,6 +485,11 @@ const updateCertificationStatus = async (certId, status) => {
     }
     
     console.log(`成功更新用户 ${userId} 的认证状态为: ${status} (权限: ${newPermission})`)
+    
+    // 在通过或拒绝后删除认证资料
+    console.log(`准备删除认证资料: certId=${certId}`)
+    await delCertification(certId)
+    console.log(`成功删除认证资料: certId=${certId}`)
     
   } catch (error) {
     console.error('更新认证状态失败:', error)
