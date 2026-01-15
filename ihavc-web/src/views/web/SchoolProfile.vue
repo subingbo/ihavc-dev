@@ -25,7 +25,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'stream-manage', disabled: !schoolInfo.verified }"
+                :class="{ active: activeMenu === 'stream-manage', disabled: userStore.permission !== '1' }"
                 @click="handleMenuClick('stream-manage')"
             >
               <el-icon><VideoCamera /></el-icon>
@@ -85,13 +85,13 @@
                       <div class="school-name-display">
                         <h2>{{ schoolInfo.name || userStore.username || '中学用户' }}</h2>
                         <el-button
-                            :type="schoolInfo.verified ? 'success' : 'warning'"
+                            :type="userStore.permission === '1' ? 'success' : 'warning'"
                             @click="toggleVerification"
                             class="auth-btn"
                         >
-                          <el-icon v-if="schoolInfo.verified"><SuccessFilled /></el-icon>
+                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
                           <el-icon v-else><WarningFilled /></el-icon>
-                          {{ schoolInfo.verified ? '已认证' : '未认证' }}
+                          {{ userStore.permission === '1' ? '已认证' : '未认证' }}
                         </el-button>
                       </div>
                       <div class="school-meta">
@@ -577,26 +577,23 @@
         <div class="preview-section">
           <div class="preview-title">图片预览</div>
           <div class="preview-container">
-            <div v-if="dialogPreviewUrl" class="preview-image">
-              <img :src="dialogPreviewUrl" alt="校徽预览" />
-              <div class="preview-info">
-                <div class="file-name">{{ dialogTempFile?.name }}</div>
-                <div class="file-size">{{ formatFileSize(dialogTempFile?.size) }}</div>
-              </div>
-            </div>
+            <img v-if="dialogPreviewUrl" :src="dialogPreviewUrl" alt="校徽预览" class="preview-image" />
             <div v-else class="preview-placeholder">
               <el-icon><Picture /></el-icon>
-              <span>请选择图片进行预览</span>
+              <span>请选择图片</span>
             </div>
           </div>
         </div>
 
         <!-- 上传操作区域 -->
         <div class="upload-section">
-          <div class="upload-title">上传操作</div>
+          <div class="upload-tip">支持 JPG、JPEG、PNG、GIF 格式，文件大小不超过 2MB</div>
           <div class="upload-actions">
-            <el-button type="primary" @click="$refs.dialogFileInput.click()">
-              <el-icon><FolderOpened /></el-icon>
+            <el-button 
+              type="primary" 
+              @click="$refs.dialogFileInput.click()"
+            >
+              <el-icon><Upload /></el-icon>
               选择图片
             </el-button>
             <input
@@ -606,34 +603,7 @@
                 accept=".jpg,.jpeg,.png,.gif"
                 style="display: none"
             />
-            <el-button 
-              type="success" 
-              @click="submitDialogUpload" 
-              :disabled="!dialogTempFile"
-            >
-              <el-icon><Check /></el-icon>
-              保存校徽
-            </el-button>
-            <el-button @click="handleDialogReset">
-              <el-icon><Refresh /></el-icon>
-              重新选择
-            </el-button>
           </div>
-          <div v-if="dialogTempFile" class="upload-tips">
-            <el-icon><InfoFilled /></el-icon>
-            <span>已选择: {{ dialogTempFile.name }} ({{ formatFileSize(dialogTempFile.size) }})</span>
-          </div>
-        </div>
-
-        <!-- 上传要求 -->
-        <div class="upload-requirements">
-          <div class="requirements-title">上传要求</div>
-          <ul class="requirements-list">
-            <li>支持格式：JPG、JPEG、PNG、GIF</li>
-            <li>文件大小：不超过 2MB</li>
-            <li>建议尺寸：200×200 像素以上</li>
-            <li>建议比例：1:1 正方形</li>
-          </ul>
         </div>
       </div>
 
@@ -927,31 +897,20 @@ const handleSaveAll = async () => {
 
 // 认证状态切换
 const toggleVerification = () => {
-  if (schoolInfo.verified) {
-    ElMessageBox.confirm('确定要取消认证吗？取消认证后学校资料将不再显示认证状态', '取消认证', {
-      confirmButtonText: '确定取消',
-      cancelButtonText: '保持认证',
+  if (userStore.permission === '1') {
+    // 已认证状态，显示认证信息
+    ElMessage.info('您的学校资料已通过认证')
+  } else {
+    // 未认证状态，点击前往认证
+    ElMessageBox.confirm('您的学校资料尚未认证，是否立即完成认证？', '认证提示', {
+      confirmButtonText: '立即认证',
+      cancelButtonText: '暂不认证',
       type: 'warning'
     }).then(() => {
-      schoolInfo.verified = false
-      // 标记有未保存的更改
-      hasUnsavedChanges.value = true
-      ElMessage.success('认证已取消')
+      // 这里应该调用后端API进行认证，暂时模拟认证成功
+      ElMessage.success('认证申请已提交，请等待管理员审核')
     }).catch(() => {
-      ElMessage.info('保持认证状态')
-    })
-  } else {
-    ElMessageBox.confirm('确定要申请认证吗？认证通过后学校资料将显示认证状态', '申请认证', {
-      confirmButtonText: '确定申请',
-      cancelButtonText: '取消',
-      type: 'info'
-    }).then(() => {
-      schoolInfo.verified = true
-      // 标记有未保存的更改
-      hasUnsavedChanges.value = true
-      ElMessage.success('认证申请已提交，请等待审核')
-    }).catch(() => {
-      ElMessage.info('已取消认证申请')
+      ElMessage.info('您可以选择稍后认证')
     })
   }
 }
@@ -1416,7 +1375,7 @@ const handleMenuClick = (menuName) => {
   // 需要认证的菜单项
   const authRequiredMenus = ['stream-manage']
   
-  if (authRequiredMenus.includes(menuName) && !schoolInfo.verified) {
+  if (authRequiredMenus.includes(menuName) && userStore.permission !== '1') {
     ElMessage.warning('请先完成学校认证才能使用此功能')
     return
   }
@@ -3214,156 +3173,76 @@ onMounted(() => {
 }
 
 /* 上传弹窗样式 */
-.dialog-content {
-  padding: 0 20px;
+.badge-upload-dialog {
+  text-align: center;
 }
 
 .preview-section {
   margin-bottom: 24px;
 }
 
+.preview-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
 .preview-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 200px;
+  width: 200px;
+  height: 200px;
   border: 2px dashed #e5e5e5;
   border-radius: 50%;
-  padding: 20px;
-  background: #fafafa;
-  transition: all 0.3s ease;
-  aspect-ratio: 1/1;
-  max-width: 300px;
+  background-color: #fafafa;
+  transition: border-color 0.3s ease;
   margin: 0 auto;
 }
 
 .preview-container:hover {
-  border-color: #409eff;
-  background: #f0f7ff;
+  border-color: #FF7800;
 }
 
-.preview-area {
-  text-align: center;
-  width: 100%;
-}
-
-.image-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-}
-
-.preview-image {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-}
-
-.preview-image img {
-  width: 100%;
-  height: 100%;
-  max-width: 200px;
-  max-height: 200px;
-  object-fit: cover;
+img.preview-image {
+  width: 190px;
+  height: 190px;
   border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-}
-
-.preview-image img:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-.preview-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 300px;
-}
-
-.file-info {
-  text-align: center;
-  width: 100%;
-}
-
-.file-name {
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 4px;
-  word-break: break-all;
-}
-
-.file-size {
-  font-size: 12px;
-  color: #909399;
+  border: 3px solid #FF7800;
+  object-fit: cover;
 }
 
 .preview-placeholder {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  color: #909399;
-  width: 100%;
-  height: 100%;
-  min-height: 160px;
-  border-radius: 50%;
+  gap: 8px;
+  color: #999;
 }
 
 .preview-placeholder .el-icon {
   font-size: 48px;
-  color: #c0c4cc;
-  transition: all 0.3s ease;
 }
 
-.preview-placeholder:hover .el-icon {
-  color: #409eff;
-  transform: scale(1.1);
+.upload-section {
+  margin-bottom: 24px;
 }
 
-.placeholder-text {
+.upload-tip {
   font-size: 14px;
-  text-align: center;
-  max-width: 200px;
-  line-height: 1.5;
+  color: #999;
+  margin-bottom: 16px;
 }
 
 .upload-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
-  margin-bottom: 24px;
+  ine-height: 1.5;
 }
+  
 
-.upload-requirements {
-  background-color: #F8F9FA;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 24px;
-}
-
-.upload-requirements h4 {
-  margin: 0 0 8px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #333;
-}
-
-.upload-requirements ul {
-  margin: 0;
-  padding-left: 20px;
-  color: #666;
-  font-size: 13px;
-  line-height: 1.5;
-}
 
 .upload-requirements li {
   margin-bottom: 4px;

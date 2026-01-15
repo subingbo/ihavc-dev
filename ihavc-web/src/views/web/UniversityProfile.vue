@@ -25,7 +25,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'livestream', disabled: authStatus !== 'verified' }"
+                :class="{ active: activeMenu === 'livestream', disabled: userStore.permission !== '1' }"
                 @click="handleMenuClick('livestream')"
             >
               <el-icon><VideoCamera /></el-icon>
@@ -33,7 +33,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'lecture', disabled: authStatus !== 'verified' }"
+                :class="{ active: activeMenu === 'lecture', disabled: userStore.permission !== '1' }"
                 @click="handleMenuClick('lecture')"
             >
               <el-icon><Promotion /></el-icon>
@@ -41,7 +41,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'openday', disabled: authStatus !== 'verified' }"
+                :class="{ active: activeMenu === 'openday', disabled: userStore.permission !== '1' }"
                 @click="handleMenuClick('openday')"
             >
               <el-icon><Calendar /></el-icon>
@@ -108,13 +108,13 @@
                       <div class="university-name-display">
                         <h2>{{ universityInfo.name || userStore.username || '大学用户' }}</h2>
                         <el-button
-                            :type="authStatus === 'verified' ? 'success' : 'warning'"
+                            :type="userStore.permission === '1' ? 'success' : 'warning'"
                             @click="handleAuthStatus"
                             class="auth-btn"
                         >
-                          <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
+                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
                           <el-icon v-else><WarningFilled /></el-icon>
-                          {{ authStatus === 'verified' ? '已认证' : '未认证' }}
+                          {{ userStore.permission === '1' ? '已认证' : '未认证' }}
                         </el-button>
                       </div>
                       <div class="university-meta">
@@ -438,26 +438,23 @@
                 <div class="preview-section">
                   <div class="preview-title">图片预览</div>
                   <div class="preview-container">
-                    <div v-if="dialogPreviewUrl" class="preview-image">
-                      <img :src="dialogPreviewUrl" alt="校徽预览" />
-                      <div class="preview-info">
-                        <div class="file-name">{{ dialogTempFile?.name }}</div>
-                        <div class="file-size">{{ formatFileSize(dialogTempFile?.size) }}</div>
-                      </div>
-                    </div>
+                    <img v-if="dialogPreviewUrl" :src="dialogPreviewUrl" alt="校徽预览" class="preview-image" />
                     <div v-else class="preview-placeholder">
                       <el-icon><Picture /></el-icon>
-                      <span>请选择图片进行预览</span>
+                      <span>请选择图片</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- 上传操作区域 -->
                 <div class="upload-section">
-                  <div class="upload-title">上传操作</div>
+                  <div class="upload-tip">支持 JPG、JPEG、PNG、GIF 格式，文件大小不超过 2MB</div>
                   <div class="upload-actions">
-                    <el-button type="primary" @click="$refs.dialogFileInput.click()">
-                      <el-icon><FolderOpened /></el-icon>
+                    <el-button 
+                      type="primary" 
+                      @click="$refs.dialogFileInput.click()"
+                    >
+                      <el-icon><Upload /></el-icon>
                       选择图片
                     </el-button>
                     <input
@@ -467,34 +464,7 @@
                         accept=".jpg,.jpeg,.png,.gif"
                         style="display: none"
                     />
-                    <el-button 
-                      type="success" 
-                      @click="submitDialogUpload" 
-                      :disabled="!dialogTempFile"
-                    >
-                      <el-icon><Check /></el-icon>
-                      保存校徽
-                    </el-button>
-                    <el-button @click="handleDialogReset">
-                      <el-icon><Refresh /></el-icon>
-                      重新选择
-                    </el-button>
                   </div>
-                  <div v-if="dialogTempFile" class="upload-tips">
-                    <el-icon><InfoFilled /></el-icon>
-                    <span>已选择: {{ dialogTempFile.name }} ({{ formatFileSize(dialogTempFile.size) }})</span>
-                  </div>
-                </div>
-
-                <!-- 上传要求 -->
-                <div class="upload-requirements">
-                  <div class="requirements-title">上传要求</div>
-                  <ul class="requirements-list">
-                    <li>支持格式：JPG、JPEG、PNG、GIF</li>
-                    <li>文件大小：不超过 2MB</li>
-                    <li>建议尺寸：200×200 像素以上</li>
-                    <li>建议比例：1:1 正方形</li>
-                  </ul>
                 </div>
               </div>
 
@@ -879,11 +849,10 @@ const route = useRoute()
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
-// 认证状态 - 从 store 中获取，默认为未认证
-// 使用 store 的认证状态，已经持久化到 localStorage
-const authStatus = computed({
-  get: () => userStore.authStatus || 'unverified',
-  set: (value) => userStore.setAuthStatus(value)
+// 认证状态 - 从 store 中获取，基于 permission 字段判断
+// permission 字段：0未认证 1已认证
+const authStatus = computed(() => {
+  return userStore.permission === '1' ? 'verified' : 'unverified'
 })
 
 // 备份高校信息，用于取消编辑时恢复
@@ -1271,7 +1240,7 @@ const handleMenuClick = (menuName) => {
   // 需要认证的菜单项
   const authRequiredMenus = ['livestream', 'lecture', 'openday']
   
-  if (authRequiredMenus.includes(menuName) && authStatus.value !== 'verified') {
+  if (authRequiredMenus.includes(menuName) && userStore.permission !== '1') {
     ElMessage.warning('请先完成学校认证才能使用此功能')
     return
   }
@@ -1819,16 +1788,15 @@ const handleQuickImport = () => {
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (authStatus.value === 'unverified') {
+  if (userStore.permission !== '1') {
     // 未认证状态，点击前往认证后立即完成认证
     ElMessageBox.confirm('您的学校资料尚未认证，是否立即完成认证？', '认证提示', {
       confirmButtonText: '立即认证',
       cancelButtonText: '暂不认证',
       type: 'warning'
     }).then(() => {
-      // 立即完成认证
-      authStatus.value = 'verified'
-      ElMessage.success('认证成功！您的学校资料已通过认证')
+      // 这里应该调用后端API进行认证，暂时模拟认证成功
+      ElMessage.success('认证申请已提交，请等待管理员审核')
     }).catch(() => {
       ElMessage.info('您可以选择稍后认证')
     })
@@ -3986,7 +3954,7 @@ const formatMessageTime = (timeString) => {
 
 /* 校徽上传弹窗样式 */
 .badge-upload-dialog {
-  padding: 0 8px;
+  text-align: center;
 }
 
 .preview-section {
@@ -4001,48 +3969,28 @@ const formatMessageTime = (timeString) => {
 }
 
 .preview-container {
-  border: 1px solid #e5e5e5;
-  border-radius: 50%;
-  padding: 20px;
-  background-color: #f8f9fa;
   display: flex;
-  align-items: center;
   justify-content: center;
-  min-height: 200px;
-  width: 340px;
-  height: 340px;
+  align-items: center;
+  width: 200px;
+  height: 200px;
+  border: 2px dashed #e5e5e5;
+  border-radius: 50%;
+  background-color: #fafafa;
+  transition: border-color 0.3s ease;
   margin: 0 auto;
 }
 
-.preview-image {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
+.preview-container:hover {
+  border-color: #FF7800;
 }
 
-.preview-image img {
-  width: 300px;
-  height: 300px;
-  object-fit: contain;
-  border-radius: 50%;  /* 这里从6px改成了50% */
-  border: 1px solid #dcdfe6;
-  background-color: white;
-}
-
-.preview-info {
-  text-align: center;
-  font-size: 14px;
-  color: #666;
-}
-
-.file-name {
-  font-weight: 500;
-  margin-bottom: 4px;
-}
-
-.file-size {
-  color: #999;
+img.preview-image {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  border: 3px solid #FF7800;
+  object-fit: cover;
 }
 
 .preview-placeholder {
@@ -4061,62 +4009,16 @@ const formatMessageTime = (timeString) => {
   margin-bottom: 24px;
 }
 
-.upload-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 12px;
+.upload-tip {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 16px;
 }
 
 .upload-actions {
   display: flex;
+  justify-content: center;
   gap: 12px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.upload-tips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: #67c23a;
-  background-color: #f0f9ff;
-  padding: 8px 12px;
-  border-radius: 4px;
-  border-left: 4px solid #67c23a;
-}
-
-.upload-requirements {
-  margin-bottom: 16px;
-}
-
-.requirements-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 12px;
-}
-
-.requirements-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.requirements-list li {
-  font-size: 14px;
-  color: #666;
-  padding: 4px 0;
-  position: relative;
-  padding-left: 16px;
-}
-
-.requirements-list li::before {
-  content: "•";
-  color: #ff7800;
-  position: absolute;
-  left: 0;
 }
 
 /* 当前校徽显示区域 */
@@ -4271,17 +4173,5 @@ const formatMessageTime = (timeString) => {
 
 .file-size {
   color: #999;
-}
-
-.preview-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: #999;
-}
-
-.preview-placeholder .el-icon {
-  font-size: 48px;
 }
 </style>
