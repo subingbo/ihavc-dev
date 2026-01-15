@@ -243,7 +243,7 @@
         <!-- API加载状态 -->
         <div v-if="apiLoading" class="api-loading-container">
           <div class="api-loading-spinner"></div>
-          <p>正在加载高校宣讲会数据...</p>
+          <p>正在加载咨询会场次数据...</p>
         </div>
 
         <!-- API错误状态 -->
@@ -251,7 +251,7 @@
           <el-icon class="error-icon"><Warning /></el-icon>
           <h3>数据加载失败</h3>
           <p>{{ apiError }}</p>
-          <el-button type="primary" @click="fetchUniversityLectures(props.id)">
+          <el-button type="primary" @click="loadSchoolData(props.id)">
             重新加载
           </el-button>
         </div>
@@ -346,7 +346,7 @@ import { Clock, View } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Warning, VideoPlay, ChatDotRound, Search, Star, Link, LocationInformation, Position, User, Calendar } from '@element-plus/icons-vue'
-import { getUniversityLecturesBySchool, getLecture } from '@/api/system/lecture'
+import { getLecturesBySchoolName, getLecture } from '@/api/system/lecture'
 
 // 接收路由参数
 const props = defineProps({
@@ -370,7 +370,7 @@ const selectedSession = ref(null)
 const currentSession = ref(null)
 
 // API 数据存储
-const universityLectures = ref([])
+const lectureSessions = ref([]) // 存储咨询会场次列表
 const apiLoading = ref(false)
 const apiError = ref(null)
 const schoolData = ref(null) // 存储学校详情数据
@@ -418,8 +418,8 @@ const schoolTags = computed(() => currentSchoolData.value.tags || [])
 
 // 场次分组计算属性 - 基于API数据进行分组
 const groupedSessions = computed(() => {
-  // 获取API数据中的讲座列表
-  const lectures = universityLectures.value || []
+  // 获取API数据中的场次列表
+  const sessions = lectureSessions.value || []
 
   const groups = {
     ongoing: [],    // 正在进行
@@ -427,71 +427,54 @@ const groupedSessions = computed(() => {
     finished: []    // 已结束
   }
 
-  // 如果没有API数据，创建默认场次显示所有讲座
-  if (lectures.length > 0) {
-    // 按状态分组
-    lectures.forEach(lecture => {
-      switch (lecture.status) {
-        case '咨询中':
-        case '直播中':
-          groups.ongoing.push(lecture)
-          break
-        case '即将开始':
-        case '未开始':
-        case '直播准备中':
-          groups.upcoming.push(lecture)
-          break
-        case '已结束':
-          groups.finished.push(lecture)
-          break
-        default:
-          // 如果状态未知，归类到即将开始
-          groups.upcoming.push(lecture)
-      }
-    })
-
-    // 为每个组创建场次对象
-    const createSession = (title, sessionLectures, status, description) => {
-      return {
-        sessionId: `auto_${title}`,
-        title: title,
-        time: sessionLectures.length > 0 ? sessionLectures.map(l => l.time).join(', ') : '',
-        status: status,
-        description: description,
-        universities: sessionLectures
-      }
-    }
-
-    const resultSessions = []
-
-    if (groups.ongoing.length > 0) {
-      resultSessions.push(createSession('正在进行', groups.ongoing, '正在进行', '正在进行的咨询会'))
-    }
-
-    if (groups.upcoming.length > 0) {
-      resultSessions.push(createSession('即将开始', groups.upcoming, '即将开始', '即将开始的咨询会'))
-    }
-
-    if (groups.finished.length > 0) {
-      resultSessions.push(createSession('已结束', groups.finished, '已结束', '已结束的咨询会'))
-    }
-
-    return {
-      ongoing: resultSessions.filter(s => s.status === '正在进行'),
-      upcoming: resultSessions.filter(s => s.status === '即将开始'),
-      finished: resultSessions.filter(s => s.status === '已结束')
-    }
+  // 如果没有API数据，返回空分组
+  if (sessions.length === 0) {
+    return groups
   }
 
-  // 如果没有数据，返回空分组
+  // 按状态分组
+  sessions.forEach(session => {
+    const transformedSession = {
+      sessionId: session.id, // 使用咨询会ID作为sessionId
+      id: session.id,
+      title: session.lectureTheme || '咨询会', // 使用lectureTheme作为标题
+      time: `${session.startTime} - ${session.endTime}`,
+      status: session.status,
+      description: `${session.startTime} 至 ${session.endTime}`,
+      universities: session.universities || [], // 保留高校列表引用
+      rawData: session // 保存原始数据
+    }
+
+    switch (session.status) {
+      case '进入':
+      case '咨询中':
+      case '直播中':
+        groups.ongoing.push(transformedSession)
+        break
+      case '报名中':
+      case '即将开始':
+      case '未开始':
+      case '直播准备中':
+        groups.upcoming.push(transformedSession)
+        break
+      case '已结束':
+        groups.finished.push(transformedSession)
+        break
+      default:
+        // 如果状态未知，归类到即将开始
+        groups.upcoming.push(transformedSession)
+    }
+  })
+
   return groups
 })
 
 // 获取当前选中场次的高校列表
 const currentSessionUniversities = computed(() => {
   if (!selectedSession.value) {
-    // 如果没有选中场次，显示所有API数据中的讲座
-    return universityLectures.value || []
+    // 如果没有选中场次，返回空数组或显示所有场次的所有高校
+    // 这里我们选择返回空数组，让用户选择场次
+    return []
   }
 
   // 从场次分组中查找选中的场次
@@ -502,7 +485,13 @@ const currentSessionUniversities = computed(() => {
   ]
 
   const session = allSessions.find(s => s.sessionId === selectedSession.value)
-  return session ? session.universities : []
+
+  if (!session) {
+    return []
+  }
+
+  // 返回该场次的高校列表
+  return session.universities || []
 })
 
 // 筛选选项 - 简化版本
@@ -520,17 +509,20 @@ const timeSlots = ref([
 ])
 
 const displayedLectures = computed(() => {
-  // 优先使用选中场次的数据，如果没有选中场次则使用所有API数据
   let lectures = []
 
   if (selectedSession.value) {
-    // 如果选中了场次，显示该场次的讲座
-    lectures = currentSessionUniversities.value
+    // 如果选中了场次，显示该场次的高校
+    lectures = transformUniversityList(currentSessionUniversities.value)
   } else {
-    // 如果没有选中场次，显示所有API数据
-    lectures = universityLectures.value.length > 0
-      ? [...universityLectures.value]
-      : currentSessionUniversities.value
+    // 如果没有选中场次，显示所有场次的所有高校
+    const allUniversities = []
+    lectureSessions.value.forEach(session => {
+      if (session.universities && session.universities.length > 0) {
+        allUniversities.push(...session.universities)
+      }
+    })
+    lectures = transformUniversityList(allUniversities)
   }
 
   // 搜索筛选
@@ -544,6 +536,27 @@ const displayedLectures = computed(() => {
 
   return lectures
 })
+
+// 转换高校列表为组件需要的格式
+const transformUniversityList = (universities) => {
+  if (!universities || universities.length === 0) {
+    return []
+  }
+
+  return universities.map(uni => ({
+    id: uni.id,
+    universityName: uni.name || '未知高校',
+    universityLogo: uni.logo || 'https://static-data.gaokao.cn/upload/logo/1001.jpg',
+    title: '在线咨询',
+    time: '时间待定',
+    speaker: '招办老师',
+    description: '欢迎咨询',
+    status: '报名中',
+    statusClass: 'registering',
+    queueCount: 0,
+    boothNumber: null
+  }))
+}
 
 // 移除了不再使用的计算属性 totalLectures 和 nextLectureTime
 
@@ -648,87 +661,32 @@ const stopAutoPlay = () => {
   }
 }
 
-// 获取高校宣讲会数据
-const fetchUniversityLectures = async (schoolId) => {
+// 获取咨询会场次数据
+const fetchLectureSessions = async (schoolName) => {
   try {
     apiLoading.value = true
     apiError.value = null
 
-    const response = await getUniversityLecturesBySchool(schoolId)
+    const response = await getLecturesBySchoolName(schoolName)
 
-    if (response.code === 200 && response.rows) {
-      // 将API数据转换为组件需要的格式
-      const transformedData = transformApiData(response.rows)
-      universityLectures.value = transformedData
+    if (response.code === 200 && response.data) {
+      // 直接存储场次数据
+      lectureSessions.value = response.data
     } else {
       apiError.value = response.msg || '获取数据失败'
       ElMessage.error(apiError.value)
-      universityLectures.value = []
+      lectureSessions.value = []
     }
   } catch (error) {
     apiError.value = error.message || '网络请求失败'
-    ElMessage.error('获取高校宣讲会数据失败')
-    universityLectures.value = []
+    ElMessage.error('获取咨询会场次数据失败')
+    lectureSessions.value = []
   } finally {
     apiLoading.value = false
   }
 }
 
-// 转换API数据为组件需要的格式
-const transformApiData = (apiData) => {
-  if (!apiData) {
-    return []
-  }
-
-  // 如果API返回的是单个对象，转换为数组
-  if (!Array.isArray(apiData)) {
-    apiData = [apiData]
-  }
-
-  return apiData.map(item => ({
-    id: item.id,
-    universityName: item.universityName || '未知高校',
-    universityLogo: 'https://static-data.gaokao.cn/upload/logo/1001.jpg', // 默认logo
-    title: item.liveTitle || item.liveTopic || '宣讲会',
-    time: item.liveTime || '时间待定',
-    speaker: item.lecturer || item.teacherName || '主讲人',
-    description: item.description || '暂无描述',
-    status: mapStatus(item.status),
-    statusClass: mapStatusClass(item.status),
-    queueCount: item.lineLength || 0,
-    boothNumber: null, // API返回的数据中没有这个字段
-    liveUrl: item.liveUrl,
-    viewerCount: item.viewerCount || 0,
-    maxViewers: item.maxViewers || 1000,
-    collegeId: item.collegeId,
-    teacherId: item.teacherId
-  }))
-}
-
-// 状态映射函数
-const mapStatus = (status) => {
-  const statusMap = {
-    '直播中': '咨询中',
-    '未开始': '即将开始',
-    '已结束': '已结束',
-    '直播准备中': '即将开始',
-    '咨询中': '咨询中',  // 直接映射
-    '即将开始': '即将开始'  // 直接映射
-  }
-  return statusMap[status] || '即将开始'
-}
-
-const mapStatusClass = (status) => {
-  const classMap = {
-    '直播中': 'consulting',
-    '未开始': 'upcoming',
-    '已结束': 'finished',
-    '直播准备中': 'upcoming',
-    '咨询中': 'consulting',  // 直接映射
-    '即将开始': 'upcoming'   // 直接映射
-  }
-  return classMap[status] || 'upcoming'
-}
+// 移除了不再使用的 transformApiData, mapStatus, mapStatusClass 函数
 
 // 加载学校数据
 const loadSchoolData = async (schoolId) => {
@@ -740,8 +698,11 @@ const loadSchoolData = async (schoolId) => {
 
     if (response.code === 200 && response.data) {
       schoolData.value = response.data
-      // 获取高校宣讲会数据
-      fetchUniversityLectures(schoolId)
+      // 使用学校名称获取咨询会场次数据
+      const schoolName = response.data.schoolName
+      if (schoolName) {
+        await fetchLectureSessions(schoolName)
+      }
       loading.value = false
     } else {
       ElMessage.error('未找到该学校信息')
