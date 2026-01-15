@@ -81,6 +81,7 @@
                 <div class="school-details">
                   <h4 class="school-name">{{ lecture.schoolName }}</h4>
                   <p class="lecture-title">{{ lecture.title }}</p>
+                  <p class="lecture-theme" v-if="lecture.lectureTheme">{{ lecture.lectureTheme }}</p>
                 </div>
               </div>
               <div class="lecture-meta">
@@ -642,7 +643,7 @@ import {
   WarningFilled
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
-import { listLectureLives } from '@/api/system/lectureLive'
+import { listLectureLives, universitySignUp } from '@/api/system/lectureLive'
 import { addTeacher, addTeacherWithLives, deleteTeacherWithLives, listTeacher } from '@/api/system/teacher'
 
 const router = useRouter()
@@ -1073,6 +1074,7 @@ const fetchLectureLives = async () => {
         schoolName: item.middleSchoolName || '未知中学',
         schoolLogo: '',
         title: item.liveTitle || item.liveTopic || '在线咨询会',
+        lectureTheme: item.lectureTheme || '',
         description: item.description || '',
         lectureTime: item.liveTime || item.startTime,
         contactPerson: '', // API中没有这个字段
@@ -1698,22 +1700,60 @@ const submitRegistration = async () => {
   submittingRegistration.value = true
 
   try {
-    // 这里应该调用后端API提交报名信息
-    // 暂时模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    // 构建请求数据
+    const requestData = {
+      universityId: userStore.universityId,
+      lectureId: registrationData.value.lectureId,
+      liveTitle: registrationForm.value.liveTitle.trim(),
+      liveTopic: registrationData.value.lectureTheme || '',
+      liveTime: registrationData.value.lectureTime || '',
+      lecturer: '',
+      liveUrl: '',
+      maxViewers: null,
+      description: '',
+      startTime: '',
+      endTime: '',
+      teacherId: null,
+      teacherName: '',
+      teacherPosition: '',
+      teacherField: '',
+      collegeId: null
+    }
 
-    ElMessage.success('报名成功！')
+    // 处理教师信息
+    // 根据接口文档，如果选择了已有教师，传递teacherId；如果是新建教师，传递teacherName等字段
+    const firstTeacher = registrationForm.value.teachers[0]
 
-    // 关闭弹窗
-    showRegistrationDialog.value = false
+    if (firstTeacher.isExistingTeacher && firstTeacher.teacherId) {
+      // 已有教师
+      requestData.teacherId = firstTeacher.teacherId
+    } else {
+      // 新建教师
+      requestData.teacherName = firstTeacher.name
+      requestData.teacherPosition = firstTeacher.position || firstTeacher.department || ''
+      requestData.teacherField = firstTeacher.department || ''
+      requestData.collegeId = userStore.universityId || null
+    }
 
-    // 刷新咨询会列表
-    await fetchLectureLives()
+    // 调用后端API提交报名信息
+    const response = await universitySignUp(requestData)
 
-    // 清空表单
-    registrationForm.value = {
-      liveTitle: '',
-      teachers: []
+    if (response.code === 200) {
+      ElMessage.success('报名成功！')
+
+      // 关闭弹窗
+      showRegistrationDialog.value = false
+
+      // 刷新咨询会列表
+      await fetchLectureLives()
+
+      // 清空表单
+      registrationForm.value = {
+        liveTitle: '',
+        teachers: []
+      }
+    } else {
+      ElMessage.error(response.msg || '报名失败，请稍后重试')
     }
   } catch (error) {
     console.error('报名失败:', error)
@@ -1988,9 +2028,17 @@ const checkRegistrationParams = () => {
 }
 
 .lecture-title {
-  margin: 0;
+  margin: 0 0 4px 0;
   color: #606266;
   font-size: 14px;
+}
+
+.lecture-theme {
+  margin: 0;
+  color: #FF7800;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .lecture-meta {
