@@ -7,6 +7,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="SysLectureLives" id="SysLectureLivesResult">
         <result property="id"    column="id"    />
         <result property="middleSchoolId"    column="middle_school_id"    />
+        <result property="lectureId"    column="lecture_id"    />
+        <result property="auditStatus"    column="audit_status"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
         <result property="liveTitle"    column="live_title"    />
@@ -113,7 +115,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSysLectureLivesVo">
-        select id, middle_school_id, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time from sys_lecture_lives
+        select id, middle_school_id, lecture_id, audit_status, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time from sys_lecture_lives
     </sql>
 
     <sql id="selectSysLectureLiveVoWithTeacher">
@@ -151,6 +153,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSysLectureLivesVo"/>
         <where>  
             <if test="middleSchoolId != null "> and middle_school_id = #{middleSchoolId}</if>
+            <if test="lectureId != null "> and lecture_id = #{lectureId}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and audit_status = #{auditStatus}</if>
             <if test="universityId != null "> and university_id = #{universityId}</if>
             <if test="universityName != null  and universityName != ''"> and university_name like concat('%', #{universityName}, '%')</if>
             <if test="liveTitle != null  and liveTitle != ''"> and live_title = #{liveTitle}</if>
@@ -279,6 +283,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into sys_lecture_lives
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="middleSchoolId != null">middle_school_id,</if>
+            <if test="lectureId != null">lecture_id,</if>
+            <if test="auditStatus != null">audit_status,</if>
             <if test="universityId != null">university_id,</if>
             <if test="universityName != null">university_name,</if>
             <if test="liveTitle != null">live_title,</if>
@@ -300,6 +306,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="middleSchoolId != null">#{middleSchoolId},</if>
+            <if test="lectureId != null">#{lectureId},</if>
+            <if test="auditStatus != null">#{auditStatus},</if>
             <if test="universityId != null">#{universityId},</if>
             <if test="universityName != null">#{universityName},</if>
             <if test="liveTitle != null">#{liveTitle},</if>
@@ -325,6 +333,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update sys_lecture_lives
         <trim prefix="SET" suffixOverrides=",">
             <if test="middleSchoolId != null">middle_school_id = #{middleSchoolId},</if>
+            <if test="lectureId != null">lecture_id = #{lectureId},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
             <if test="universityId != null">university_id = #{universityId},</if>
             <if test="universityName != null">university_name = #{universityName},</if>
             <if test="liveTitle != null">live_title = #{liveTitle},</if>

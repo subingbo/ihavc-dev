@@ -141,7 +141,7 @@ public class SysMessageController extends BaseController
     @Log(title = "审核报名申请", businessType = BusinessType.UPDATE)
     @PostMapping("/handleLectureApplication")
     public AjaxResult handleLectureApplication(
-            @RequestParam Long universityId,
+            @RequestParam Long liveId,
             @RequestParam Long lectureId,
             @RequestParam String approvalStatus,
             @RequestParam(required = false) Long messageId)
@@ -154,7 +154,7 @@ public class SysMessageController extends BaseController
 
         // 查询报名状态记录
         SysUniversityLectureStatus lectureStatus = universityLectureStatusService
-                .selectByUniversityIdAndLectureId(universityId, lectureId);
+                .selectByLiveIdAndLectureId(liveId, lectureId);
         
         if (lectureStatus == null)
         {

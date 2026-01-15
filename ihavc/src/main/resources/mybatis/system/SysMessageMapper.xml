@@ -16,6 +16,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="toName"    column="to_name"    />
         <result property="toId"    column="to_id"    />
         <result property="fromUser"    column="from_user"    />
+        <result property="fromDeptId"    column="from_dept_id"    />
+        <result property="liveId"    column="live_id"    />
         <result property="lectureId"    column="lecture_id"    />
         <result property="startTime"    column="start_time"    />
         <result property="endTime"    column="end_time"    />
@@ -37,6 +39,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="toName"    column="to_name"    />
         <result property="toId"    column="to_id"    />
         <result property="fromUser"    column="from_user"    />
+        <result property="fromDeptId"    column="from_dept_id"    />
+        <result property="liveId"    column="live_id"    />
         <result property="lectureId"    column="lecture_id"    />
         <result property="startTime"    column="start_time"    />
         <result property="endTime"    column="end_time"    />
@@ -60,7 +64,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSysMessageVo">
-        select message_id, title, content, type, important, status, handle_status, to_dept, to_name, to_id, from_user, lecture_id, start_time, end_time, create_time, create_by, update_time, update_by from sys_message
+        select message_id, title, content, type, important, status, handle_status, to_dept, to_name, to_id, from_user, from_dept_id, live_id, lecture_id, start_time, end_time, create_time, create_by, update_time, update_by from sys_message
     </sql>
 
     <select id="selectSysMessageList" parameterType="SysMessage" resultMap="SysMessageResult">
@@ -95,7 +99,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectSysMessageVoByMessageId" parameterType="Long" resultMap="SysMessageVoResult">
         select 
             m.message_id, m.title, m.content, m.type, m.important, m.status, m.handle_status, 
-            m.to_dept, m.to_name, m.to_id, m.from_user, m.lecture_id, m.start_time, m.end_time, 
+            m.to_dept, m.to_name, m.to_id, m.from_user, m.from_dept_id, m.live_id, m.lecture_id, m.start_time, m.end_time, 
             m.create_time, m.create_by, m.update_time, m.update_by,
             c.cert_id, c.cert_name, c.file_path, c.file_type, c.upload_user, c.upload_user_id,
             c.create_time as cert_create_time, c.create_by as cert_create_by, 
@@ -118,6 +122,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="toName != null">to_name,</if>
             <if test="toId != null">to_id,</if>
             <if test="fromUser != null">from_user,</if>
+            <if test="fromDeptId != null">from_dept_id,</if>
+            <if test="liveId != null">live_id,</if>
             <if test="lectureId != null">lecture_id,</if>
             <if test="startTime != null">start_time,</if>
             <if test="endTime != null">end_time,</if>
@@ -137,6 +143,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="toName != null">#{toName},</if>
             <if test="toId != null">#{toId},</if>
             <if test="fromUser != null">#{fromUser},</if>
+            <if test="fromDeptId != null">#{fromDeptId},</if>
+            <if test="liveId != null">#{liveId},</if>
             <if test="lectureId != null">#{lectureId},</if>
             <if test="startTime != null">#{startTime},</if>
             <if test="endTime != null">#{endTime},</if>
@@ -149,7 +157,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <insert id="insertSysMessageBatch" parameterType="java.util.List">
         insert into sys_message
-        (title, content, type, important, status, handle_status, to_dept, to_name, to_id, from_user, lecture_id, start_time, end_time, create_time, create_by, update_time, update_by)
+        (title, content, type, important, status, handle_status, to_dept, to_name, to_id, from_user, from_dept_id, live_id, lecture_id, start_time, end_time, create_time, create_by, update_time, update_by)
         values
         <foreach collection="list" item="item" separator=",">
             (
@@ -163,6 +171,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 #{item.toName},
                 #{item.toId},
                 #{item.fromUser},
+                #{item.fromDeptId},
+                #{item.liveId},
                 #{item.lectureId},
                 #{item.startTime},
                 #{item.endTime},
@@ -187,6 +197,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="toName != null">to_name = #{toName},</if>
             <if test="toId != null">to_id = #{toId},</if>
             <if test="fromUser != null">from_user = #{fromUser},</if>
+            <if test="fromDeptId != null">from_dept_id = #{fromDeptId},</if>
+            <if test="liveId != null">live_id = #{liveId},</if>
             <if test="lectureId != null">lecture_id = #{lectureId},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
             <if test="endTime != null">end_time = #{endTime},</if>

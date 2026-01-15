@@ -7,6 +7,7 @@ import com.ruoyi.system.domain.SysLectureLives;
 import com.ruoyi.system.domain.SysMessage;
 import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.domain.vo.UniversitySimpleVo;
+import com.ruoyi.system.domain.vo.ReviewSignUpVo;
 import com.ruoyi.system.service.ISysLectureLivesService;
 import com.ruoyi.system.service.ISysMessageService;
 import com.ruoyi.system.service.ISysUniversityService;
@@ -256,6 +257,134 @@ public class SysMidshcoolLectureController extends BaseController
         }
 
         return success("已向" + successCount + "所院校发送邀请");
+    }
+
+    /**
+     * 中学审核高校报名
+     */
+    @ApiOperation("中学审核高校报名")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:edit')")
+    @Log(title = "中学审核高校报名", businessType = BusinessType.UPDATE)
+    @PostMapping("/reviewSignUp")
+    public AjaxResult reviewSignUp(@RequestBody ReviewSignUpVo reviewVo)
+    {
+        // 验证参数
+        if (reviewVo.getMessageId() == null) {
+            return error("消息ID不能为空");
+        }
+        if (reviewVo.getApproved() == null) {
+            return error("请选择同意或拒绝");
+        }
+        if (!reviewVo.getApproved() && (reviewVo.getReason() == null || reviewVo.getReason().trim().isEmpty())) {
+            return error("拒绝时必须填写拒绝原因");
+        }
+
+        // 获取消息信息
+        SysMessage message = sysMessageService.selectSysMessageByMessageId(reviewVo.getMessageId());
+        if (message == null) {
+            return error("消息不存在");
+        }
+
+        // 检查是否已经处理
+        if ("1".equals(message.getHandleStatus())) {
+            return error("该消息已经处理过了");
+        }
+
+        // 检查消息类型
+        if (!"大学报名中学宣讲会".equals(message.getType())) {
+            return error("该消息不是报名类型消息");
+        }
+
+        // 获取直播间ID、高校ID和宣讲会ID
+        Long liveId = message.getLiveId();
+        Long universityId = message.getFromDeptId();
+        Long lectureId = message.getLectureId();
+
+        if (liveId == null) {
+            return error("消息中未包含直播间信息");
+        }
+        if (universityId == null) {
+            return error("消息中未包含高校信息");
+        }
+        if (lectureId == null) {
+            return error("消息中未包含宣讲会信息");
+        }
+
+        // 查询直播间信息
+        SysLectureLives live = new SysLectureLives();
+        live.setId(liveId);
+        List<SysLectureLives> liveList = sysLectureLivesService.selectSysLectureLivesList(live);
+        if (liveList == null || liveList.isEmpty()) {
+            return error("直播间信息不存在");
+        }
+        SysLectureLives targetLive = liveList.get(0);
+
+        // 检查直播间审核状态
+        if (!"1".equals(targetLive.getAuditStatus())) {
+            return error("该直播间不是审核中状态，无法审核");
+        }
+
+        // 获取高校信息
+        SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+        if (university == null) {
+            return error("高校信息不存在");
+        }
+
+        // 获取宣讲会信息
+        SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(lectureId);
+        if (lecture == null) {
+            return error("宣讲会信息不存在");
+        }
+
+        // 在主线程获取当前用户信息
+        String currentUsername = getUsername();
+
+        // 根据审核结果更新直播间状态
+        SysLectureLives updateLive = new SysLectureLives();
+        updateLive.setId(liveId);
+        String resultMessage;
+        String notifyContent;
+
+        if (reviewVo.getApproved()) {
+            // 同意
+            updateLive.setAuditStatus("2"); // 已同意
+            sysLectureLivesService.updateSysLectureLives(updateLive);
+            resultMessage = "已同意" + university.getName() + "的报名申请";
+            notifyContent = "您的报名申请已通过审核，请及时准备直播内容。";
+        } else {
+            // 拒绝
+            updateLive.setAuditStatus("3"); // 已拒绝
+            sysLectureLivesService.updateSysLectureLives(updateLive);
+            resultMessage = "已拒绝" + university.getName() + "的报名申请";
+            notifyContent = "您的报名申请被拒绝，拒绝原因：" + reviewVo.getReason();
+        }
+
+        // 更新消息状态
+        message.setHandleStatus("1"); // 已处理
+        message.setStatus("1"); // 已读
+        sysMessageService.updateSysMessage(message);
+
+        // 异步发送通知消息给高校
+        new Thread(() -> {
+            SysMessage notifyMessage = new SysMessage();
+            notifyMessage.setTitle("报名审核结果通知");
+            notifyMessage.setContent(lecture.getSchoolName() + "对您报名【" + lecture.getLectureTheme() + "】宣讲会的审核结果：" + notifyContent);
+            notifyMessage.setType("报名审核通知");
+            notifyMessage.setImportant("1");
+            notifyMessage.setHandleStatus("1"); // 通知类消息默认已处理
+            notifyMessage.setFromUser(currentUsername);
+            notifyMessage.setToDept("0"); // 发送给高校
+            notifyMessage.setToName(university.getName());
+            notifyMessage.setToId(universityId);
+            notifyMessage.setLectureId(lectureId);
+            notifyMessage.setLiveId(liveId);
+            notifyMessage.setStartTime(message.getStartTime());
+            notifyMessage.setEndTime(message.getEndTime());
+            notifyMessage.setStatus("0"); // 未读
+            sysMessageService.insertSysMessage(notifyMessage);
+        }).start();
+
+        return success(resultMessage);
     }
 
     /**

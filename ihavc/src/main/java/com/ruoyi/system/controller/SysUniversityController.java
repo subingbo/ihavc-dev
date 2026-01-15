@@ -391,21 +391,6 @@ public class SysUniversityController extends BaseController
             return error("直播开始时间不能晚于结束时间");
         }
 
-        // 检查该时间段是否与该大学的其他报名时间冲突
-        SysLectureLives queryLive = new SysLectureLives();
-        queryLive.setMiddleSchoolId(middleSchool.getId().longValue());
-        queryLive.setUniversityId(universityId);
-        List<SysLectureLives> existingLives = sysLectureLivesService.selectSysLectureLivesList(queryLive);
-        if (existingLives != null && !existingLives.isEmpty()) {
-            // 检查时间冲突
-            for (SysLectureLives existingLive : existingLives) {
-                // 新时间段的开始时间在已有时间段内，或结束时间在已有时间段内，或完全包含已有时间段
-                if ((signUpVo.getStartTime().before(existingLive.getEndTime()) && signUpVo.getEndTime().after(existingLive.getStartTime()))) {
-                    return error("该时间段与已报名的时间段冲突（" + existingLive.getStartTime() + " 至 " + existingLive.getEndTime() + "）");
-                }
-            }
-        }
-
         // 验证老师信息列表
         List<LectureSignUpVo.TeacherInfo> teachers = signUpVo.getTeachers();
         if (teachers == null || teachers.isEmpty()) {
@@ -415,6 +400,8 @@ public class SysUniversityController extends BaseController
         // ========== 创建直播记录 ==========
         SysLectureLives live = new SysLectureLives();
         live.setMiddleSchoolId(middleSchool.getId().longValue()); // 从中学表获取中学ID
+        live.setLectureId(lectureId); // 设置宣讲会ID
+        live.setAuditStatus("1"); // 设置审核状态为审核中
         live.setUniversityId(universityId);
         live.setUniversityName(university.getName());
         live.setLiveTitle(signUpVo.getLiveTitle());
@@ -479,6 +466,8 @@ public class SysUniversityController extends BaseController
             sysMessage.setImportant("1");
             sysMessage.setHandleStatus("0");
             sysMessage.setFromUser(fromDeptName);
+            sysMessage.setFromDeptId(universityId); // 设置发送者单位id（高校ID）
+            sysMessage.setLiveId(live.getId()); // 设置直播间ID
             sysMessage.setToDept("2"); // 发送给中学
             sysMessage.setToName(lecture.getSchoolName());
             sysMessage.setLectureId(lectureId);

@@ -15,19 +15,19 @@ public interface SysUniversityLectureStatusMapper
     /**
      * 查询院校报名中学宣讲会的状态表
      * 
-     * @param universityId 院校报名中学宣讲会的状态表主键
+     * @param liveId 院校直播间id
      * @return 院校报名中学宣讲会的状态表
      */
-    public SysUniversityLectureStatus selectSysUniversityLectureStatusByUniversityId(Long universityId);
+    public SysUniversityLectureStatus selectSysUniversityLectureStatusByLiveId(Long liveId);
 
     /**
-     * 根据院校id和宣讲会id查询报名状态
+     * 根据院校直播间id和宣讲会id查询报名状态
      * 
-     * @param universityId 院校id
+     * @param liveId 院校直播间id
      * @param lectureId 宣讲会id
      * @return 报名状态
      */
-    public SysUniversityLectureStatus selectByUniversityIdAndLectureId(@Param("universityId") Long universityId, @Param("lectureId") Long lectureId);
+    public SysUniversityLectureStatus selectByLiveIdAndLectureId(@Param("liveId") Long liveId, @Param("lectureId") Long lectureId);
 
     /**
      * 查询院校报名中学宣讲会的状态表列表
@@ -56,16 +56,16 @@ public interface SysUniversityLectureStatusMapper
     /**
      * 删除院校报名中学宣讲会的状态表
      * 
-     * @param universityId 院校报名中学宣讲会的状态表主键
+     * @param liveId 院校直播间id
      * @return 结果
      */
-    public int deleteSysUniversityLectureStatusByUniversityId(Long universityId);
+    public int deleteSysUniversityLectureStatusByLiveId(Long liveId);
 
     /**
      * 批量删除院校报名中学宣讲会的状态表
      * 
-     * @param universityIds 需要删除的数据主键集合
+     * @param liveIds 需要删除的数据主键集合
      * @return 结果
      */
-    public int deleteSysUniversityLectureStatusByUniversityIds(Long[] universityIds);
+    public int deleteSysUniversityLectureStatusByLiveIds(Long[] liveIds);
 }

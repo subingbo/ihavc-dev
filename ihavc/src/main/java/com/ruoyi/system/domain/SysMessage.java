@@ -61,6 +61,14 @@ public class SysMessage extends BaseEntity
     @Excel(name = "发送者")
     private String fromUser;
 
+    /** 发送者单位id(在报名业务中存储高校id) */
+    @Excel(name = "发送者单位id")
+    private Long fromDeptId;
+
+    /** 直播间id(用于审核报名) */
+    @Excel(name = "直播间id")
+    private Long liveId;
+
     /** 宣讲会id */
     @Excel(name = "宣讲会id")
     private Long lectureId;
@@ -185,6 +193,26 @@ public class SysMessage extends BaseEntity
         return fromUser;
     }
 
+    public void setFromDeptId(Long fromDeptId) 
+    {
+        this.fromDeptId = fromDeptId;
+    }
+
+    public Long getFromDeptId() 
+    {
+        return fromDeptId;
+    }
+
+    public void setLiveId(Long liveId) 
+    {
+        this.liveId = liveId;
+    }
+
+    public Long getLiveId() 
+    {
+        return liveId;
+    }
+
     public void setLectureId(Long lectureId) 
     {
         this.lectureId = lectureId;
@@ -229,6 +257,8 @@ public class SysMessage extends BaseEntity
             .append("toName", getToName())
             .append("toId", getToId())
             .append("fromUser", getFromUser())
+            .append("fromDeptId", getFromDeptId())
+            .append("liveId", getLiveId())
             .append("lectureId", getLectureId())
             .append("startTime", getStartTime())
             .append("endTime", getEndTime())

@@ -70,10 +70,10 @@ public class SysUniversityLectureStatusController extends BaseController
      */
     @ApiOperation("获取院校报名中学宣讲会的状态表详细信息")
     @PreAuthorize("@ss.hasPermi('system:status:query')")
-    @GetMapping(value = "/{universityId}")
-    public AjaxResult getInfo(@PathVariable("universityId") Long universityId)
+    @GetMapping(value = "/{liveId}")
+    public AjaxResult getInfo(@PathVariable("liveId") Long liveId)
     {
-        return success(sysUniversityLectureStatusService.selectSysUniversityLectureStatusByUniversityId(universityId));
+        return success(sysUniversityLectureStatusService.selectSysUniversityLectureStatusByLiveId(liveId));
     }
 
     /**
@@ -106,9 +106,9 @@ public class SysUniversityLectureStatusController extends BaseController
     @ApiOperation("删除院校报名中学宣讲会的状态表")
     @PreAuthorize("@ss.hasPermi('system:status:remove')")
     @Log(title = "院校报名中学宣讲会的状态表", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{universityIds}")
-    public AjaxResult remove(@PathVariable Long[] universityIds)
+	@DeleteMapping("/{liveIds}")
+    public AjaxResult remove(@PathVariable Long[] liveIds)
     {
-        return toAjax(sysUniversityLectureStatusService.deleteSysUniversityLectureStatusByUniversityIds(universityIds));
+        return toAjax(sysUniversityLectureStatusService.deleteSysUniversityLectureStatusByLiveIds(liveIds));
     }
 }

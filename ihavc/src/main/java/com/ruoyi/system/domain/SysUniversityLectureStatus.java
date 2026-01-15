@@ -15,8 +15,8 @@ public class SysUniversityLectureStatus extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 院校id */
-    private Long universityId;
+    /** 院校直播间id */
+    private Long liveId;
 
     /** 中学宣讲会id */
     private Long lectureId;
@@ -25,14 +25,14 @@ public class SysUniversityLectureStatus extends BaseEntity
     @Excel(name = "院校报名中学宣讲会的状态(0 未报名 1 审核中 2 同意 3 拒绝)")
     private String status;
 
-    public void setUniversityId(Long universityId) 
+    public void setLiveId(Long liveId) 
     {
-        this.universityId = universityId;
+        this.liveId = liveId;
     }
 
-    public Long getUniversityId() 
+    public Long getLiveId() 
     {
-        return universityId;
+        return liveId;
     }
 
     public void setLectureId(Long lectureId) 
@@ -58,7 +58,7 @@ public class SysUniversityLectureStatus extends BaseEntity
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-            .append("universityId", getUniversityId())
+            .append("liveId", getLiveId())
             .append("lectureId", getLectureId())
             .append("status", getStatus())
             .append("createTime", getCreateTime())

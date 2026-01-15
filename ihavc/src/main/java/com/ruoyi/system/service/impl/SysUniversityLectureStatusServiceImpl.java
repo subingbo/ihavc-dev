@@ -24,26 +24,26 @@ public class SysUniversityLectureStatusServiceImpl implements ISysUniversityLect
     /**
      * 查询院校报名中学宣讲会的状态表
      * 
-     * @param universityId 院校报名中学宣讲会的状态表主键
+     * @param liveId 院校直播间id
      * @return 院校报名中学宣讲会的状态表
      */
     @Override
-    public SysUniversityLectureStatus selectSysUniversityLectureStatusByUniversityId(Long universityId)
+    public SysUniversityLectureStatus selectSysUniversityLectureStatusByLiveId(Long liveId)
     {
-        return sysUniversityLectureStatusMapper.selectSysUniversityLectureStatusByUniversityId(universityId);
+        return sysUniversityLectureStatusMapper.selectSysUniversityLectureStatusByLiveId(liveId);
     }
 
     /**
-     * 根据院校id和宣讲会id查询报名状态
+     * 根据院校直播间id和宣讲会id查询报名状态
      * 
-     * @param universityId 院校id
+     * @param liveId 院校直播间id
      * @param lectureId 宣讲会id
      * @return 报名状态
      */
     @Override
-    public SysUniversityLectureStatus selectByUniversityIdAndLectureId(@Param("universityId") Long universityId, @Param("lectureId") Long lectureId)
+    public SysUniversityLectureStatus selectByLiveIdAndLectureId(@Param("liveId") Long liveId, @Param("lectureId") Long lectureId)
     {
-        return sysUniversityLectureStatusMapper.selectByUniversityIdAndLectureId(universityId, lectureId);
+        return sysUniversityLectureStatusMapper.selectByLiveIdAndLectureId(liveId, lectureId);
     }
 
     /**
@@ -87,24 +87,24 @@ public class SysUniversityLectureStatusServiceImpl implements ISysUniversityLect
     /**
      * 批量删除院校报名中学宣讲会的状态表
      * 
-     * @param universityIds 需要删除的院校报名中学宣讲会的状态表主键
+     * @param liveIds 需要删除的院校直播间id集合
      * @return 结果
      */
     @Override
-    public int deleteSysUniversityLectureStatusByUniversityIds(Long[] universityIds)
+    public int deleteSysUniversityLectureStatusByLiveIds(Long[] liveIds)
     {
-        return sysUniversityLectureStatusMapper.deleteSysUniversityLectureStatusByUniversityIds(universityIds);
+        return sysUniversityLectureStatusMapper.deleteSysUniversityLectureStatusByLiveIds(liveIds);
     }
 
     /**
      * 删除院校报名中学宣讲会的状态表信息
      * 
-     * @param universityId 院校报名中学宣讲会的状态表主键
+     * @param liveId 院校直播间id
      * @return 结果
      */
     @Override
-    public int deleteSysUniversityLectureStatusByUniversityId(Long universityId)
+    public int deleteSysUniversityLectureStatusByLiveId(Long liveId)
     {
-        return sysUniversityLectureStatusMapper.deleteSysUniversityLectureStatusByUniversityId(universityId);
+        return sysUniversityLectureStatusMapper.deleteSysUniversityLectureStatusByLiveId(liveId);
     }
 }
