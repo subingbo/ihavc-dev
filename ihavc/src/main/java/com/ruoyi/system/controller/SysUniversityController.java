@@ -351,7 +351,7 @@ public class SysUniversityController extends BaseController
     }
 
     /**
-     * 大学报名中学宣讲会（包含直播信息和负责老师）
+     * 大学报名中学宣讲会（包含直播信息和多个负责老师）
      */
     @ApiOperation("大学报名中学宣讲会")
 //    @PreAuthorize("@ss.hasPermi('system:university:edit')")
@@ -380,13 +380,36 @@ public class SysUniversityController extends BaseController
             return error("未找到对应的中学信息：" + lecture.getSchoolName());
         }
 
-        // 检查是否已经报名过（通过 sys_lecture_lives 表查询）
+        // 验证时间段是否在宣讲会时间范围内
+        if (signUpVo.getStartTime() == null || signUpVo.getEndTime() == null) {
+            return error("直播开始时间和结束时间不能为空");
+        }
+        if (signUpVo.getStartTime().before(lecture.getStartTime()) || signUpVo.getEndTime().after(lecture.getEndTime())) {
+            return error("直播时间段必须在宣讲会时间范围内（" + lecture.getStartTime() + " 至 " + lecture.getEndTime() + "）");
+        }
+        if (signUpVo.getStartTime().after(signUpVo.getEndTime())) {
+            return error("直播开始时间不能晚于结束时间");
+        }
+
+        // 检查该时间段是否与该大学的其他报名时间冲突
         SysLectureLives queryLive = new SysLectureLives();
         queryLive.setMiddleSchoolId(middleSchool.getId().longValue());
         queryLive.setUniversityId(universityId);
         List<SysLectureLives> existingLives = sysLectureLivesService.selectSysLectureLivesList(queryLive);
         if (existingLives != null && !existingLives.isEmpty()) {
-            return error("大学已经报名过此宣讲会");
+            // 检查时间冲突
+            for (SysLectureLives existingLive : existingLives) {
+                // 新时间段的开始时间在已有时间段内，或结束时间在已有时间段内，或完全包含已有时间段
+                if ((signUpVo.getStartTime().before(existingLive.getEndTime()) && signUpVo.getEndTime().after(existingLive.getStartTime()))) {
+                    return error("该时间段与已报名的时间段冲突（" + existingLive.getStartTime() + " 至 " + existingLive.getEndTime() + "）");
+                }
+            }
+        }
+
+        // 验证老师信息列表
+        List<LectureSignUpVo.TeacherInfo> teachers = signUpVo.getTeachers();
+        if (teachers == null || teachers.isEmpty()) {
+            return error("至少需要指定一位负责老师");
         }
 
         // ========== 创建直播记录 ==========
@@ -408,37 +431,39 @@ public class SysUniversityController extends BaseController
         live.setLineLength(0L);
         sysLectureLivesService.insertSysLectureLives(live);
 
-        // ========== 处理负责老师信息 ==========
-        Long finalTeacherId = signUpVo.getTeacherId();
-        
-        // 如果传入了teacherId，检查老师是否存在
-        if (finalTeacherId != null) {
-            SysUniversityTeacher existingTeacher = sysUniversityTeacherService.selectSysUniversityTeacherByTeacherId(finalTeacherId);
-            if (existingTeacher == null) {
-                throw new RuntimeException("指定的老师不存在");
-            }
-        } else {
-            // 没有传入teacherId，创建新老师
-            if (StringUtils.isEmpty(signUpVo.getTeacherName()) || StringUtils.isEmpty(signUpVo.getTeacherPosition())) {
-                return error("新建老师时，老师名称和职位为必填项");
-            }
+        // ========== 处理多个负责老师信息 ==========
+        for (LectureSignUpVo.TeacherInfo teacherInfo : teachers) {
+            Long finalTeacherId = teacherInfo.getTeacherId();
             
-            SysUniversityTeacher newTeacher = new SysUniversityTeacher();
-            newTeacher.setUniversityId(universityId);
-            newTeacher.setCollegeId(signUpVo.getCollegeId());
-            newTeacher.setTeacherName(signUpVo.getTeacherName());
-            newTeacher.setTeacherPosition(signUpVo.getTeacherPosition());
-            newTeacher.setTeacherField(signUpVo.getTeacherField());
-            newTeacher.setStatus("在线"); // 默认状态
-            sysUniversityTeacherService.insertSysUniversityTeacher(newTeacher);
-            finalTeacherId = newTeacher.getTeacherId();
-        }
+            // 如果传入了teacherId，检查老师是否存在
+            if (finalTeacherId != null) {
+                SysUniversityTeacher existingTeacher = sysUniversityTeacherService.selectSysUniversityTeacherByTeacherId(finalTeacherId);
+                if (existingTeacher == null) {
+                    throw new RuntimeException("指定的老师不存在：teacherId=" + finalTeacherId);
+                }
+            } else {
+                // 没有传入teacherId，创建新老师
+                if (StringUtils.isEmpty(teacherInfo.getTeacherName()) || StringUtils.isEmpty(teacherInfo.getTeacherPosition())) {
+                    return error("新建老师时，老师名称和职位为必填项");
+                }
+                
+                SysUniversityTeacher newTeacher = new SysUniversityTeacher();
+                newTeacher.setUniversityId(universityId);
+                newTeacher.setCollegeId(teacherInfo.getCollegeId());
+                newTeacher.setTeacherName(teacherInfo.getTeacherName());
+                newTeacher.setTeacherPosition(teacherInfo.getTeacherPosition());
+                newTeacher.setTeacherField(teacherInfo.getTeacherField());
+                newTeacher.setStatus("在线"); // 默认状态
+                sysUniversityTeacherService.insertSysUniversityTeacher(newTeacher);
+                finalTeacherId = newTeacher.getTeacherId();
+            }
 
-        // ========== 建立直播和老师的关联 ==========
-        SysLiveTeacher liveTeacher = new SysLiveTeacher();
-        liveTeacher.setLiveId(live.getId());
-        liveTeacher.setTeacherId(finalTeacherId);
-        sysLiveTeacherMapper.insertSysLiveTeacher(liveTeacher);
+            // ========== 建立直播和老师的关联 ==========
+            SysLiveTeacher liveTeacher = new SysLiveTeacher();
+            liveTeacher.setLiveId(live.getId());
+            liveTeacher.setTeacherId(finalTeacherId);
+            sysLiveTeacherMapper.insertSysLiveTeacher(liveTeacher);
+        }
 
         // 在主线程获取当前登录用户信息和单位名称
         LoginUser loginUser = getLoginUser();
@@ -449,7 +474,7 @@ public class SysUniversityController extends BaseController
         new Thread(() -> {
             SysMessage sysMessage = new SysMessage();
             sysMessage.setTitle(university.getName() + "报名参加宣讲会");
-            sysMessage.setContent(university.getName() + "申请报名参加【" + lecture.getLectureTheme() + "】宣讲会，请及时处理。");
+            sysMessage.setContent(university.getName() + "申请报名参加【" + lecture.getLectureTheme() + "】宣讲会，时间段：" + signUpVo.getStartTime() + " 至 " + signUpVo.getEndTime() + "，请及时处理。");
             sysMessage.setType("大学报名中学宣讲会"); // 报名类型
             sysMessage.setImportant("1");
             sysMessage.setHandleStatus("0");
@@ -457,13 +482,13 @@ public class SysUniversityController extends BaseController
             sysMessage.setToDept("2"); // 发送给中学
             sysMessage.setToName(lecture.getSchoolName());
             sysMessage.setLectureId(lectureId);
-            sysMessage.setStartTime(lecture.getStartTime());
-            sysMessage.setEndTime(lecture.getEndTime());
+            sysMessage.setStartTime(signUpVo.getStartTime());
+            sysMessage.setEndTime(signUpVo.getEndTime());
             sysMessage.setStatus("0");
             sysMessageService.insertSysMessage(sysMessage);
         }).start();
 
-        return success("报名申请已提交，直播和负责老师信息已创建");
+        return success("报名申请已提交，直播和" + teachers.size() + "位负责老师信息已创建");
     }
 
     /**

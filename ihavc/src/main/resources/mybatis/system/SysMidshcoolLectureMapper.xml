@@ -179,4 +179,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         FROM sys_midshcool_lecture
         WHERE id = #{lectureId}
     </select>
+
+    <!-- 根据中学名查询所有宣讲会信息及参加的所有高校 -->
+    <select id="selectLecturesWithUniversitiesBySchoolName" parameterType="String" resultMap="LectureWithUniversitiesResult">
+        SELECT
+            id,
+            schoolName,
+            schoolLogo,
+            lectureTheme,
+            startTime,
+            endTime,
+            status,
+            city,
+            schoolType,
+            nature,
+            level
+        FROM sys_midshcool_lecture
+        WHERE schoolName = #{schoolName}
+        ORDER BY startTime ASC
+    </select>
 </mapper>
