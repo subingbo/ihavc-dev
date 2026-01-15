@@ -268,4 +268,14 @@ public class SysMidshcoolLectureController extends BaseController
         return success(sysMidshcoolLectureService.selectLectureWithUniversitiesByLectureId(lectureId));
     }
 
+    /**
+     * 根据中学名查询所有宣讲会信息及参加的所有高校
+     */
+    @ApiOperation("根据中学名查询所有宣讲会信息及参加的所有高校")
+    @GetMapping("/universities/bySchool")
+    public AjaxResult getLecturesWithUniversitiesBySchoolName(@RequestParam String schoolName)
+    {
+        return success(sysMidshcoolLectureService.selectLecturesWithUniversitiesBySchoolName(schoolName));
+    }
+
 }

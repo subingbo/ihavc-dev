@@ -109,4 +109,12 @@ public interface SysMidshcoolLectureMapper
      */
     public LectureWithUniversitiesVo selectLectureWithUniversitiesByLectureId(Long lectureId);
 
+    /**
+     * 根据中学名查询所有宣讲会信息及参加的所有高校
+     * 
+     * @param schoolName 中学名
+     * @return 宣讲会及高校信息集合
+     */
+    public List<LectureWithUniversitiesVo> selectLecturesWithUniversitiesBySchoolName(String schoolName);
+
 }
