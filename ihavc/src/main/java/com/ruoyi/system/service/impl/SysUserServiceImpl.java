@@ -1,6 +1,7 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -12,14 +13,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import com.ruoyi.common.annotation.DataScope;
+import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanValidators;
 import com.ruoyi.common.utils.spring.SpringUtils;
+import com.ruoyi.framework.web.service.SysPermissionService;
+import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.domain.SysUserRole;
@@ -62,6 +68,15 @@ public class SysUserServiceImpl implements ISysUserService
 
     @Autowired
     private ISysDeptService deptService;
+
+    @Autowired
+    private RedisCache redisCache;
+
+    @Autowired
+    private TokenService tokenService;
+
+    @Autowired
+    private SysPermissionService permissionService;
 
     @Autowired
     protected Validator validator;
@@ -340,6 +355,35 @@ public class SysUserServiceImpl implements ISysUserService
     public int updateUserPermission(SysUser user)
     {
         return userMapper.updateUserPermission(user.getUserId(), user.getPermission());
+    }
+
+    /**
+     * 刷新用户缓存
+     * 
+     * @param userId 用户ID
+     */
+    @Override
+    public void refreshUserCache(Long userId)
+    {
+        SysUser user = userMapper.selectUserById(userId);
+        if (StringUtils.isNotNull(user))
+        {
+            // 获取所有缓存中的用户Token
+            Collection<String> keys = redisCache.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
+            for (String key : keys)
+            {
+                LoginUser loginUser = redisCache.getCacheObject(key);
+                if (StringUtils.isNotNull(loginUser) && loginUser.getUserId().equals(userId))
+                {
+                    // 更新用户信息
+                    loginUser.setUser(user);
+                    // 重新获取权限信息
+                    loginUser.setPermissions(permissionService.getMenuPermission(user));
+                    // 刷新缓存
+                    tokenService.setLoginUser(loginUser);
+                }
+            }
+        }
     }
 
     /**
