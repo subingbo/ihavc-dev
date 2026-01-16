@@ -88,6 +88,7 @@ public class SysCertificationController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestParam("files") List<MultipartFile> files,
                           @RequestParam Long messageId,
+                          @RequestParam(required = false) String toDept,
                           @RequestParam(required = false) String uploadUser,
                           @RequestParam(required = false) Long uploadUserId) throws Exception
     {
@@ -114,6 +115,7 @@ public class SysCertificationController extends BaseController
                 sysCertification.setCertName(file.getOriginalFilename());
                 sysCertification.setFilePath(path);
                 sysCertification.setFileType(FileUploadUtils.getExtension(file));
+                sysCertification.setToDept(toDept);
                 sysCertification.setUploadUser(uploadUser);
                 sysCertification.setUploadUserId(uploadUserId);
 
