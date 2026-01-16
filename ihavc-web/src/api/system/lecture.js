@@ -66,7 +66,10 @@ export function inviteUniversity(lectureId, universityIds) {
     method: 'post',
     params: {
       lectureId,
-      universityIds
+      'universityIds': universityIds
+    },
+    paramsSerializer: {
+      indexes: null // 禁用数组索引，格式为 universityIds=1&universityIds=2
     }
   })
 }
