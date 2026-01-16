@@ -415,7 +415,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         SELECT 
             sll.id,
             sll.lecture_id,
-            sml.lecture_theme,
+            sml.lectureTheme as lecture_theme,
             sll.university_id,
             sll.university_name,
             sll.live_title,
