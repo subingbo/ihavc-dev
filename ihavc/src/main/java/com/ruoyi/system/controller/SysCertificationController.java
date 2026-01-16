@@ -97,6 +97,18 @@ public class SysCertificationController extends BaseController
             return error("上传文件不能为空");
         }
 
+        // 检查该用户是否已上传过认证资料
+        if (uploadUserId != null)
+        {
+            SysCertification queryCert = new SysCertification();
+            queryCert.setUploadUserId(uploadUserId);
+            List<SysCertification> existingCerts = sysCertificationService.selectSysCertificationList(queryCert);
+            if (existingCerts != null && !existingCerts.isEmpty())
+            {
+                return error("您的认证资料正在审核中，请勿重复提交");
+            }
+        }
+
         try {
             // 使用认证资料目录
             String certificationPath = RuoYiConfig.getCertificationPath();
