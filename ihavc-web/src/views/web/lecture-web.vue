@@ -348,6 +348,8 @@ const getLectureList = async () => {
       lectureTheme: item.lectureTheme,
       format: '线上宣讲', // 这个字段后端没有，使用默认值
       lectureTime: item.startTime, // 使用startTime作为lectureTime
+      startTime: item.startTime, // 保留原始的startTime
+      endTime: item.endTime, // 保留原始的endTime
       target: '高中生', // 后端没有，使用默认值
       deadline: item.endTime, // 使用endTime作为deadline
       status: item.status,
@@ -703,6 +705,8 @@ const handleRegistrationClick = (lecture, event) => {
         id: lecture.id,
         lectureTheme: lecture.lectureTheme,
         lectureTime: lecture.lectureTime,
+        startTime: lecture.startTime,
+        endTime: lecture.endTime,
         schoolName: lecture.schoolName,
         schoolLogo: lecture.schoolLogo
       }
