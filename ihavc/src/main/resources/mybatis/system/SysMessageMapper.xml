@@ -81,6 +81,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="toName != null  and toName != ''"> and to_name like concat('%', #{toName}, '%')</if>
             <if test="toId != null "> and to_id = #{toId}</if>
             <if test="fromUser != null  and fromUser != ''"> and from_user = #{fromUser}</if>
+            <if test="fromDeptId != null "> and from_dept_id = #{fromDeptId}</if>
+            <if test="liveId != null "> and live_id = #{liveId}</if>
             <if test="lectureId != null "> and lecture_id = #{lectureId}</if>
             <if test="startTime != null "> and start_time = #{startTime}</if>
             <if test="endTime != null "> and end_time = #{endTime}</if>
