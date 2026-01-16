@@ -66,7 +66,10 @@ export function inviteUniversity(lectureId, universityIds) {
     method: 'post',
     params: {
       lectureId,
-      universityIds
+      'universityIds': universityIds
+    },
+    paramsSerializer: {
+      indexes: null // 禁用数组索引，格式为 universityIds=1&universityIds=2
     }
   })
 }
@@ -90,5 +93,14 @@ export function getLecturesBySchoolName(schoolName) {
     params: {
       schoolName
     }
+  })
+}
+
+// 中学审核高校报名
+export function reviewSignUp(data) {
+  return request({
+    url: '/system/lecture/reviewSignUp',
+    method: 'post',
+    data: data
   })
 }

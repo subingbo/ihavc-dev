@@ -1656,6 +1656,8 @@ const submittingRegistration = ref(false)
 const registrationData = ref({
   lectureTheme: '',
   lectureTime: '',
+  startTime: '',
+  endTime: '',
   schoolName: '',
   schoolLogo: '',
   lectureId: null
@@ -1692,6 +1694,8 @@ const submitRegistration = async () => {
     return
   }
 
+  console.log('当前教师列表:', registrationForm.value.teachers)
+
   if (registrationForm.value.teachers.length === 0) {
     ElMessage.warning('请至少添加一位教师')
     return
@@ -1700,40 +1704,46 @@ const submitRegistration = async () => {
   submittingRegistration.value = true
 
   try {
+    // 构建 teachers 数组
+    const teachers = registrationForm.value.teachers.map(teacher => {
+      if (teacher.isExistingTeacher && teacher.teacherId) {
+        // 已有教师：只传 teacherId
+        return {
+          teacherId: teacher.teacherId,
+          teacherName: null,
+          teacherPosition: null,
+          teacherField: null,
+          collegeId: null
+        }
+      } else {
+        // 新建教师：传递所有信息
+        return {
+          teacherId: null,
+          teacherName: teacher.name || '',
+          teacherPosition: teacher.position || teacher.department || '',
+          teacherField: teacher.department || '',
+          collegeId: userStore.universityId || null
+        }
+      }
+    })
+
     // 构建请求数据
     const requestData = {
       universityId: userStore.universityId,
       lectureId: registrationData.value.lectureId,
       liveTitle: registrationForm.value.liveTitle.trim(),
       liveTopic: registrationData.value.lectureTheme || '',
-      liveTime: registrationData.value.lectureTime || '',
       lecturer: '',
+      liveTime: registrationData.value.lectureTime || '',
       liveUrl: '',
       maxViewers: null,
       description: '',
-      startTime: '',
-      endTime: '',
-      teacherId: null,
-      teacherName: '',
-      teacherPosition: '',
-      teacherField: '',
-      collegeId: null
+      startTime: registrationData.value.startTime || '',
+      endTime: registrationData.value.endTime || '',
+      teachers: teachers  // 使用 teachers 数组
     }
 
-    // 处理教师信息
-    // 根据接口文档，如果选择了已有教师，传递teacherId；如果是新建教师，传递teacherName等字段
-    const firstTeacher = registrationForm.value.teachers[0]
-
-    if (firstTeacher.isExistingTeacher && firstTeacher.teacherId) {
-      // 已有教师
-      requestData.teacherId = firstTeacher.teacherId
-    } else {
-      // 新建教师
-      requestData.teacherName = firstTeacher.name
-      requestData.teacherPosition = firstTeacher.position || firstTeacher.department || ''
-      requestData.teacherField = firstTeacher.department || ''
-      requestData.collegeId = userStore.universityId || null
-    }
+    console.log('提交报名数据:', requestData)
 
     // 调用后端API提交报名信息
     const response = await universitySignUp(requestData)
@@ -1936,6 +1946,8 @@ const checkRegistrationParams = () => {
     registrationData.value = {
       lectureTheme: state.lectureData.lectureTheme || '',
       lectureTime: state.lectureData.lectureTime || '',
+      startTime: state.lectureData.startTime || '',
+      endTime: state.lectureData.endTime || '',
       schoolName: state.lectureData.schoolName || '',
       schoolLogo: state.lectureData.schoolLogo || '',
       lectureId: state.lectureData.id

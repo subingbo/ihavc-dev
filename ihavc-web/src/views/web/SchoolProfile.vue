@@ -451,10 +451,10 @@
                     </div>
                   </div>
 
-                  <!-- 操作按钮区域 - 悬停时显示 -->
+                  <!-- 操作按钮区域 -->
                   <div class="message-actions">
-                    <!-- 单个消息操作按钮 -->
-                    <div class="action-buttons">
+                    <!-- 左侧：标记已读/未读按钮 -->
+                    <div class="action-left">
                       <el-button
                           v-if="!message.read"
                           type="success"
@@ -473,8 +473,32 @@
                       >
                         标记未读
                       </el-button>
+                    </div>
 
-                      <div v-if="!message.read && message.type === '邀请'" class="review-buttons">
+                    <!-- 中间：审核按钮（仅对特定类型的未读消息显示） -->
+                    <div class="action-center">
+                      <!-- 大学报名中学宣讲会类型的审核按钮 -->
+                      <template v-if="!message.read && message.type === '大学报名中学宣讲会'">
+                        <el-button
+                            type="success"
+                            size="small"
+                            @click="approveSignUp(message)"
+                            class="approve-btn"
+                        >
+                          同意
+                        </el-button>
+                        <el-button
+                            type="danger"
+                            size="small"
+                            @click="rejectSignUp(message)"
+                            class="reject-btn"
+                        >
+                          不同意
+                        </el-button>
+                      </template>
+
+                      <!-- 邀请类型的审核按钮 -->
+                      <template v-if="!message.read && message.type === '邀请'">
                         <el-button
                             type="success"
                             size="small"
@@ -491,11 +515,11 @@
                         >
                           拒绝参加
                         </el-button>
-                      </div>
+                      </template>
                     </div>
 
-                    <!-- 回复按钮 - 悬停显示 -->
-                    <div class="reply-action">
+                    <!-- 右侧：回复和删除按钮 -->
+                    <div class="action-right">
                       <el-tooltip content="回复消息" placement="top">
                         <el-button
                             type="primary"
@@ -506,10 +530,7 @@
                             :icon="ChatDotRound"
                         />
                       </el-tooltip>
-                    </div>
 
-                    <!-- 删除按钮 - 悬停显示 -->
-                    <div class="delete-action">
                       <el-tooltip content="删除消息" placement="top">
                         <el-button
                             type="danger"
@@ -952,29 +973,19 @@ const fetchMessages = async () => {
   try {
     console.log('开始获取消息数据...')
     
-    // 获取当前用户信息
-    const currentUser = userStore.username || userStore.name
-    const currentSchool = schoolInfo.name || userStore.username || '中学用户'
-    
-    console.log('当前用户信息:', {
-      username: currentUser,
+    // 获取当前中学名称
+    const currentSchool = schoolInfo.name
+
+    console.log('当前中学信息:', {
       schoolName: currentSchool,
-      userId: userStore.userId,
-      schoolInfoName: schoolInfo.name,
-      userStoreUsername: userStore.username
+      schoolInfoName: schoolInfo.name
     })
-    
-    // 构建查询参数 - 添加用户名和中学名过滤
+
+    // 构建查询参数 - 只传入toName字段（中学名称）
     const queryParams = {
-      userId: userStore.id,
-      userType: 'school',
-      userName: currentUser,
-      schoolName: currentSchool,
-      toDept: '2', // 接收用户类型：2中学
-      toName: currentSchool,
-      toId: userStore.id
+      toName: currentSchool
     }
-    
+
     console.log('消息API请求参数:', queryParams)
     
     // 调用消息API接口
@@ -1813,10 +1824,10 @@ const rejectMessage = async (messageId) => {
       ElMessage.error('未找到该消息')
       return
     }
-    
+
     // 调用API标记消息为已读
     await markMessageAsRead(messageId)
-    
+
     if (message.type === 'lecture') {
       // 处理宣讲邀请消息
       if (message.lectureData) {
@@ -1826,10 +1837,52 @@ const rejectMessage = async (messageId) => {
     } else {
       ElMessage.success('申请已拒绝')
     }
-    
+
     // 更新本地状态
     message.read = true
-    
+
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
+  }
+}
+
+// 同意大学报名中学宣讲会（暂不调用接口，仅处理前端逻辑）
+const approveSignUp = async (message) => {
+  try {
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+
+    // 暂时只标记消息为已读
+    await markMessageAsRead(message.id)
+    ElMessage.success('已同意该报名申请')
+
+    // TODO: 后续需要调用后端审核接口
+    console.log('同意报名申请，消息ID:', message.id)
+
+  } catch (error) {
+    console.error('处理消息失败:', error)
+    ElMessage.error('处理消息失败，请稍后重试')
+  }
+}
+
+// 不同意大学报名中学宣讲会（暂不调用接口，仅处理前端逻辑）
+const rejectSignUp = async (message) => {
+  try {
+    if (!message) {
+      ElMessage.error('未找到该消息')
+      return
+    }
+
+    // 暂时只标记消息为已读
+    await markMessageAsRead(message.id)
+    ElMessage.success('已拒绝该报名申请')
+
+    // TODO: 后续需要调用后端审核接口
+    console.log('拒绝报名申请，消息ID:', message.id)
+
   } catch (error) {
     console.error('处理消息失败:', error)
     ElMessage.error('处理消息失败，请稍后重试')
@@ -3388,6 +3441,26 @@ onMounted(() => {
 
 .message-item:hover .message-actions {
   opacity: 1;
+}
+
+/* 左侧区域：标记已读/未读 */
+.action-left {
+  display: flex;
+  align-items: center;
+}
+
+/* 中间区域：审核按钮 */
+.action-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 右侧区域：回复和删除 */
+.action-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .action-buttons {
