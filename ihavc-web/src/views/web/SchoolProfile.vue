@@ -973,17 +973,25 @@ const fetchMessages = async () => {
   try {
     console.log('开始获取消息数据...')
     
-    // 获取当前中学名称
+    // 获取当前用户信息
+    const currentUser = userStore.username || userStore.name
     const currentSchool = schoolInfo.name
 
-    console.log('当前中学信息:', {
+    console.log('当前用户信息:', {
+      userName: currentUser,
       schoolName: currentSchool,
       schoolInfoName: schoolInfo.name
     })
 
-    // 构建查询参数 - 只传入toName字段（中学名称）
+    // 构建查询参数 - 添加用户名和中学名过滤
     const queryParams = {
-      toName: currentSchool
+      userId: userStore.id,
+      userType: 'school',
+      userName: currentUser,
+      schoolName: currentSchool,
+      toDept: '1', // 接收用户类型：1中学
+      toName: currentUser,
+      toSchool: currentSchool
     }
 
     console.log('消息API请求参数:', queryParams)
@@ -1563,7 +1571,7 @@ const previewFile = (file) => {
   }
 }
 
-// 提交认证资料文件
+// 提交认证资料文件（支持多文件上传）
 const submitFiles = async () => {
   if (uploadedFiles.value.length === 0) {
     ElMessage.warning('请先上传文件再提交!')
@@ -1582,59 +1590,29 @@ const submitFiles = async () => {
     
     console.log('开始提交认证资料文件，数量:', uploadedFiles.value.length)
     
-    // 使用学校API上传每个文件
-    const uploadPromises = uploadedFiles.value.map(async (file) => {
-      try {
-        console.log('开始上传文件:', file.name)
-        
-        // 调用认证资料上传API
-        const response = await addCertification(
-          file.file, // 文件对象
-          userStore.schoolId || 0, // 使用学校ID作为messageId
-          file.name, // 使用文件名作为认证资料名称
-          userStore.username || '', // 用户ID（uploadUser字段）
-          userStore.id || 0 // 用户ID（uploadUserId字段）
-        )
-        
-        // 检查API响应结果
-        console.log('文件上传API响应:', response)
-        if (response && (response.code === 200 || response.success)) {
-          console.log(`文件 ${file.name} 上传成功:`, response)
-          return { success: true, file: file }
-        } else {
-          console.log(`文件 ${file.name} API调用成功但可能未完全处理:`, response)
-          console.error('文件上传失败:', response?.msg || '未知错误')
-          return { success: false, file: file, error: response?.msg || '上传失败' }
-        }
-      } catch (error) {
-        console.error('文件上传异常:', error)
-        return { success: false, file: file, error: error.message || '上传异常' }
-      }
-    })
+    // 准备文件数组
+    const files = uploadedFiles.value.map(file => file.file)
     
-    // 等待所有文件上传完成
-    const results = await Promise.all(uploadPromises)
+    // 调用认证资料上传API（多文件上传）
+    const response = await addCertification(
+      files, // 文件对象数组
+      0, // messageId设置为null
+      userStore.username || '', // 上传用户
+      userStore.id || 0, // 上传用户ID
+      '1' // 接收用户类型：1中学
+    )
     
-    // 统计上传结果
-    const successCount = results.filter(r => r.success).length
-    const failCount = results.filter(r => !r.success).length
-    
-    if (failCount === 0) {
-      console.log('所有认证资料文件上传成功')
-      ElMessage.success(`成功提交 ${successCount} 个认证资料文件!`)
+    // 检查API响应结果
+    console.log('认证资料上传API响应:', response)
+    if (response && (response.code === 200 || response.success)) {
+      console.log('认证资料上传成功:', response)
+      ElMessage.success(`成功提交 ${uploadedFiles.value.length} 个认证资料文件!`)
       
       // 提交成功后清空文件列表
       uploadedFiles.value = []
-    } else if (successCount > 0) {
-      console.log(`部分文件上传成功: ${successCount} 成功, ${failCount} 失败`)
-      ElMessage.warning(`成功提交 ${successCount} 个文件，${failCount} 个文件提交失败!`)
-      
-      // 只清空成功上传的文件
-      const failedFiles = results.filter(r => !r.success).map(r => r.file)
-      uploadedFiles.value = failedFiles
     } else {
-      console.log('所有文件上传失败')
-      ElMessage.error('所有文件提交失败，请重试!')
+      console.log('认证资料上传失败:', response)
+      ElMessage.error('文件提交失败，请重试!')
     }
     
   } catch (error) {

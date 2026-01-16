@@ -252,7 +252,8 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Document, School, Loading } from '@element-plus/icons-vue'
 import { listCertification, updateCertification, delCertification } from '@/api/system/certification'
-import { changePermission } from '@/api/system/user'
+import { changePermission, getUser } from '@/api/system/user'
+import { batchMessage } from '@/api/system/message'
 import useUserStore from '@/store/modules/user'
 
 // 用户存储
@@ -444,11 +445,64 @@ const rejectApplication = async (id) => {
   })
 }
 
-// 更新认证资料状态
-const updateCertificationStatus = async (certId, status) => {
+// 发送审核结果消息
+const sendReviewMessage = async (userId, status, universityName, toDept) => {
   try {
-    // 根据认证资料ID获取对应的申请数据
-    const application = applications.value.find(app => app.id === certId)
+    let messageTitle, messageContent
+    
+    if (status === 'approved') {
+      messageTitle = '高校认证申请已通过'
+      messageContent = `恭喜！您提交的${universityName}高校认证申请已通过审核。您现在可以享受认证用户的专属权益。`
+    } else if (status === 'rejected') {
+      messageTitle = '高校认证申请未通过'
+      messageContent = `很遗憾，您提交的${universityName}高校认证申请未通过审核。如有疑问，请联系客服。`
+    } else {
+      return // 无效状态不发送消息
+    }
+    
+    // 获取用户名
+    let toName = ''
+    try {
+      const userInfo = await getUser(userId)
+      if (userInfo && userInfo.data) {
+        // 获取用户名
+        if (userInfo.data.nickName) {
+          toName = userInfo.data.nickName
+        } else if (userInfo.data.userName) {
+          toName = userInfo.data.userName
+        }
+        console.log(`获取到用户 ${userId} 的用户名: ${toName}`)
+      }
+    } catch (userError) {
+      console.warn(`无法获取用户 ${userId} 的信息:`, userError)
+      // 如果无法获取用户信息，继续发送消息但不设置toName
+    }
+    
+    const messageData = {
+      title: messageTitle,
+      content: messageContent,
+      type: 'system',
+      important: '0',
+      recipients: [{
+        toId: userId,
+        toName: toName,
+        ...(toDept && { toDept: toDept }) // 使用认证资料中的toDept参数
+      }]
+    }
+    
+    await batchMessage(messageData)
+    console.log(`成功发送${status === 'approved' ? '通过' : '拒绝'}消息给用户 ${userId}，使用toDept: ${toDept}`)
+  } catch (error) {
+    console.error('发送审核消息失败:', error)
+    // 消息发送失败不影响主要审核流程
+  }
+}
+
+// 更新认证资料状态
+const updateCertificationStatus = async (applicationId, status) => {
+  try {
+    // 根据申请ID获取对应的申请数据
+    const application = applications.value.find(app => app.id === applicationId)
     console.log('找到的申请数据:', application)
     
     if (!application) {
@@ -486,10 +540,19 @@ const updateCertificationStatus = async (certId, status) => {
     
     console.log(`成功更新用户 ${userId} 的认证状态为: ${status} (权限: ${newPermission})`)
     
-    // 在通过或拒绝后删除认证资料
-    console.log(`准备删除认证资料: certId=${certId}`)
-    await delCertification(certId)
-    console.log(`成功删除认证资料: certId=${certId}`)
+    // 发送审核结果消息给用户
+    await sendReviewMessage(userId, status, application.universityName, application.toDept)
+    
+    // 在通过或拒绝后批量删除该申请的所有认证资料
+    console.log(`准备删除申请 ${applicationId} 的所有认证资料，数量: ${application.materials.length}`)
+    
+    // 批量删除所有认证资料
+    const deletePromises = application.materials.map(material => 
+      delCertification(material.certId)
+    )
+    
+    await Promise.all(deletePromises)
+    console.log(`成功删除申请 ${applicationId} 的所有认证资料`)
     
   } catch (error) {
     console.error('更新认证状态失败:', error)
@@ -519,24 +582,38 @@ const loadApplications = async () => {
       console.log('uploadUserId字段值:', response.rows[0].uploadUserId)
     }
     
-    // 转换API数据为前端需要的格式
-    applications.value = response.rows.map(item => ({
-      id: item.certId,
-      userId: item.uploadUserId, // 添加用户ID
-      universityName: item.certName || '未知学校',
-      applicantName: item.uploadUser || '未知用户',
-      phone: '未提供',
-      submitTime: item.createTime ? new Date(item.createTime).toLocaleString() : '未知时间',
-      status: getApplicationStatus(item),
-      materials: [
-        {
-          id: item.certId,
-          name: item.certName || '认证资料',
-          size: '未知大小',
-          url: item.filePath ? `/profile/${item.filePath}` : '#'
+    // 按messageId分组，处理多文件上传的情况
+    const applicationsByMessageId = {}
+    
+    response.rows.forEach(item => {
+      const messageId = item.messageId || 'unknown'
+      
+      if (!applicationsByMessageId[messageId]) {
+        applicationsByMessageId[messageId] = {
+          id: messageId, // 使用messageId作为申请ID
+          userId: item.uploadUserId,
+          universityName: item.uploadUser || '未知学校',
+          applicantName: item.uploadUser || '未知用户',
+          phone: '未提供',
+          submitTime: item.createTime ? new Date(item.createTime).toLocaleString() : '未知时间',
+          status: getApplicationStatus(item),
+          toDept: item.toDept , 
+          materials: []
         }
-      ]
-    }))
+      }
+      
+      // 添加材料到对应的申请
+      applicationsByMessageId[messageId].materials.push({
+        id: item.certId,
+        name: item.certName || '认证资料',
+        size: '未知大小',
+        url: item.filePath ? `/profile/${item.filePath}` : '#',
+        certId: item.certId // 保留认证资料ID用于删除操作
+      })
+    })
+    
+    // 转换为数组
+    applications.value = Object.values(applicationsByMessageId)
     
     console.log('转换后的申请数据:', applications.value)
     console.log('成功加载认证资料数据:', applications.value.length)
