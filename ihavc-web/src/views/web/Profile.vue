@@ -39,6 +39,14 @@
               <el-icon><Microphone /></el-icon>
               <span>我的宣讲</span>
             </div>
+            <div
+                class="menu-item"
+                :class="{ active: activeMenu === 'settings' }"
+                @click="activeMenu = 'settings'"
+            >
+              <el-icon><Setting /></el-icon>
+              <span>账户设置</span>
+            </div>
           </div>
         </div>
 
@@ -588,6 +596,143 @@
                 </div>
               </div>
             </div>
+
+            <!-- 账户设置 -->
+            <div v-if="activeMenu === 'settings'" class="settings-section">
+              <div class="section-header">
+                <h2 class="section-title">账户设置</h2>
+              </div>
+
+              <!-- 更改密码 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Lock /></el-icon>
+                    <span>更改密码</span>
+                  </div>
+                  <el-button type="primary" @click="showChangePassword = true">修改密码</el-button>
+                </div>
+                <div class="setting-description">
+                  定期更改密码可以保护您的账户安全
+                </div>
+              </div>
+
+              <!-- 更改绑定手机号 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Phone /></el-icon>
+                    <span>绑定手机号</span>
+                  </div>
+                  <div class="setting-status">
+                    <span v-if="userInfo.phone" class="phone-number">{{ userInfo.phone }}</span>
+                    <span v-else class="not-bound">未绑定</span>
+                    <el-button type="primary" @click="showChangePhone = true">{{ userInfo.phone ? '更换' : '绑定' }}</el-button>
+                  </div>
+                </div>
+                <div class="setting-description">
+                  绑定手机号可用于找回密码和接收重要通知
+                </div>
+              </div>
+
+              <!-- 第三方帐号绑定 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Link /></el-icon>
+                    <span>第三方帐号绑定</span>
+                  </div>
+                </div>
+                <div class="third-party-bindings">
+                  <div class="binding-item">
+                    <div class="binding-info">
+                      <el-icon class="binding-icon wechat"><Message /></el-icon>
+                      <span>微信</span>
+                    </div>
+                    <el-button 
+                      :type="isWechatBound ? 'info' : 'primary'" 
+                      @click="handleWechatBinding"
+                    >
+                      {{ isWechatBound ? '已绑定' : '绑定' }}
+                    </el-button>
+                  </div>
+                  <div class="binding-item">
+                    <div class="binding-info">
+                      <el-icon class="binding-icon alipay"><Coin /></el-icon>
+                      <span>支付宝</span>
+                    </div>
+                    <el-button 
+                      :type="isAlipayBound ? 'info' : 'primary'" 
+                      @click="handleAlipayBinding"
+                    >
+                      {{ isAlipayBound ? '已绑定' : '绑定' }}
+                    </el-button>
+                  </div>
+                  <div class="binding-item">
+                    <div class="binding-info">
+                      <el-icon class="binding-icon github"><Monitor /></el-icon>
+                      <span>GitHub</span>
+                    </div>
+                    <el-button 
+                      :type="isGithubBound ? 'info' : 'primary'" 
+                      @click="handleGithubBinding"
+                    >
+                      {{ isGithubBound ? '已绑定' : '绑定' }}
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 贡献与动态 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Trophy /></el-icon>
+                    <span>贡献与动态</span>
+                  </div>
+                </div>
+                <div class="contribution-stats">
+                  <div class="stat-item">
+                    <div class="stat-value">{{ userStats.totalContributions || 0 }}</div>
+                    <div class="stat-label">总贡献</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-value">{{ userStats.activeDays || 0 }}</div>
+                    <div class="stat-label">活跃天数</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-value">{{ userStats.reputation || 0 }}</div>
+                    <div class="stat-label">声望值</div>
+                  </div>
+                </div>
+                <div class="activity-timeline">
+                  <div class="timeline-title">最近动态</div>
+                  <div v-if="userActivities.length === 0" class="empty-activities">
+                    <el-icon><Refresh /></el-icon>
+                    <span>暂无动态记录</span>
+                  </div>
+                  <div v-else class="activities-list">
+                    <div 
+                      v-for="activity in userActivities" 
+                      :key="activity.id" 
+                      class="activity-item"
+                    >
+                      <div class="activity-icon">
+                        <el-icon>
+                          <Trophy v-if="activity.type === 'contribution'" />
+                          <Key v-else-if="activity.type === 'login'" />
+                          <Refresh v-else />
+                        </el-icon>
+                      </div>
+                      <div class="activity-content">
+                        <div class="activity-title">{{ activity.title }}</div>
+                        <div class="activity-time">{{ activity.time }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -650,6 +795,89 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 更改密码弹窗 -->
+    <el-dialog
+        v-model="showChangePassword"
+        title="更改密码"
+        width="500px"
+        :close-on-click-modal="false"
+    >
+      <el-form :model="passwordForm" :rules="passwordRules" ref="passwordFormRef" label-width="100px">
+        <el-form-item label="当前密码" prop="currentPassword">
+          <el-input
+              v-model="passwordForm.currentPassword"
+              type="password"
+              placeholder="请输入当前密码"
+              show-password
+          />
+        </el-form-item>
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input
+              v-model="passwordForm.newPassword"
+              type="password"
+              placeholder="请输入新密码"
+              show-password
+          />
+        </el-form-item>
+        <el-form-item label="确认密码" prop="confirmPassword">
+          <el-input
+              v-model="passwordForm.confirmPassword"
+              type="password"
+              placeholder="请再次输入新密码"
+              show-password
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showChangePassword = false">取消</el-button>
+          <el-button type="primary" @click="submitPasswordChange">确认修改</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 更改手机号弹窗 -->
+    <el-dialog
+        v-model="showChangePhone"
+        :title="userInfo.phone ? '更换手机号' : '绑定手机号'"
+        width="500px"
+        :close-on-click-modal="false"
+    >
+      <el-form :model="phoneForm" :rules="phoneRules" ref="phoneFormRef" label-width="100px">
+        <el-form-item label="手机号" prop="phone">
+          <el-input
+              v-model="phoneForm.phone"
+              placeholder="请输入手机号"
+              maxlength="11"
+          />
+        </el-form-item>
+        <el-form-item label="验证码" prop="code">
+          <div class="code-input-container">
+            <el-input
+                v-model="phoneForm.code"
+                placeholder="请输入验证码"
+                maxlength="6"
+                style="width: 200px;"
+            />
+            <el-button 
+              type="primary" 
+              :disabled="codeCountdown > 0"
+              @click="sendVerificationCode"
+              style="margin-left: 10px;"
+            >
+              {{ codeCountdown > 0 ? `${codeCountdown}秒后重发` : '获取验证码' }}
+            </el-button>
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showChangePhone = false">取消</el-button>
+          <el-button type="primary" @click="submitPhoneChange">确认{{ userInfo.phone ? '更换' : '绑定' }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -674,12 +902,23 @@ import {
   WarningFilled,
   Document,
   Check,
-  Upload
+  Upload,
+  Setting,
+  Lock,
+  Phone,
+  Link,
+  Trophy,
+  Refresh,
+  Key,
+  Message,
+  Coin,
+  Monitor
 } from '@element-plus/icons-vue'
 
 import useUserStore from '@/store/modules/user'
 import { getUserProfile, updateUserProfile, uploadAvatar } from '@/api/system/profile.js'
 import { listMessage, updateMessage, delMessage, batchDelMessage } from '@/api/system/message.js'
+import { updateUserPwd } from '@/api/system/user.js'
 import { getToken } from '@/utils/auth'
 
 // 用户存储
@@ -997,6 +1236,78 @@ const reservations = ref([])
 
 // 宣讲数据
 const lectures = ref([])
+
+// 账户设置相关状态
+const showChangePassword = ref(false)
+const showChangePhone = ref(false)
+const codeCountdown = ref(0)
+
+// 第三方绑定状态
+const isWechatBound = ref(false)
+const isAlipayBound = ref(false)
+const isGithubBound = ref(false)
+
+// 用户统计和动态
+const userStats = reactive({
+  totalContributions: 0,
+  activeDays: 0,
+  reputation: 0
+})
+
+const userActivities = ref([])
+
+// 密码表单
+const passwordForm = reactive({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
+const passwordFormRef = ref(null)
+
+// 手机号表单
+const phoneForm = reactive({
+  phone: '',
+  code: ''
+})
+
+const phoneFormRef = ref(null)
+
+// 密码验证规则
+const passwordRules = {
+  currentPassword: [
+    { required: true, message: '请输入当前密码', trigger: 'blur' }
+  ],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认新密码', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (value !== passwordForm.newPassword) {
+          callback(new Error('两次输入密码不一致'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+}
+
+// 手机号验证规则
+const phoneRules = {
+  phone: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { pattern: /^\d{6}$/, message: '请输入6位验证码', trigger: 'blur' }
+  ]
+}
 
 // 消息数据 - 从API获取，初始为空
 const messages = ref([])
@@ -1480,10 +1791,168 @@ watch(
   }
 )
 
+// 账户设置相关函数
+const submitPasswordChange = async () => {
+  if (!passwordFormRef.value) return
+  
+  try {
+    await passwordFormRef.value.validate()
+    
+    // 调用API修改密码
+    const response = await updateUserPwd(passwordForm.currentPassword, passwordForm.newPassword)
+    
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      ElMessage.success('密码修改成功')
+      showChangePassword.value = false
+      
+      // 重置表单
+      passwordForm.currentPassword = ''
+      passwordForm.newPassword = ''
+      passwordForm.confirmPassword = ''
+    } else {
+      ElMessage.error('密码修改失败，请检查当前密码是否正确')
+    }
+  } catch (error) {
+    console.error('密码修改失败:', error)
+    ElMessage.error('密码修改失败，请检查当前密码是否正确')
+  }
+}
+
+const sendVerificationCode = () => {
+  if (!phoneFormRef.value) return
+  
+  // 验证手机号格式
+  phoneFormRef.value.validateField('phone', (valid) => {
+    if (valid) {
+      // 模拟发送验证码
+      codeCountdown.value = 60
+      const timer = setInterval(() => {
+        codeCountdown.value--
+        if (codeCountdown.value <= 0) {
+          clearInterval(timer)
+        }
+      }, 1000)
+      
+      ElMessage.success('验证码已发送')
+    } else {
+      ElMessage.error('请输入正确的手机号')
+    }
+  })
+}
+
+const submitPhoneChange = async () => {
+  if (!phoneFormRef.value) return
+  
+  try {
+    await phoneFormRef.value.validate()
+    
+    // 模拟API调用
+    userInfo.phone = phoneForm.phone
+    ElMessage.success(userInfo.phone ? '手机号更换成功' : '手机号绑定成功')
+    showChangePhone.value = false
+    
+    // 重置表单
+    phoneForm.phone = ''
+    phoneForm.code = ''
+    codeCountdown.value = 0
+  } catch (error) {
+    console.error('手机号操作失败:', error)
+    ElMessage.error('操作失败，请检查输入')
+  }
+}
+
+// 第三方绑定处理
+const handleWechatBinding = () => {
+  if (isWechatBound.value) {
+    ElMessageBox.confirm('确定要解绑微信账号吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      isWechatBound.value = false
+      ElMessage.success('微信账号已解绑')
+    })
+  } else {
+    ElMessage.info('微信绑定功能开发中...')
+  }
+}
+
+const handleAlipayBinding = () => {
+  if (isAlipayBound.value) {
+    ElMessageBox.confirm('确定要解绑支付宝账号吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      isAlipayBound.value = false
+      ElMessage.success('支付宝账号已解绑')
+    })
+  } else {
+    ElMessage.info('支付宝绑定功能开发中...')
+  }
+}
+
+const handleGithubBinding = () => {
+  if (isGithubBound.value) {
+    ElMessageBox.confirm('确定要解绑GitHub账号吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      isGithubBound.value = false
+      ElMessage.success('GitHub账号已解绑')
+    })
+  } else {
+    ElMessage.info('GitHub绑定功能开发中...')
+  }
+}
+
+// 加载用户统计和动态数据
+const loadUserStatsAndActivities = () => {
+  // 模拟用户统计数据
+  userStats.totalContributions = 15
+  userStats.activeDays = 28
+  userStats.reputation = 120
+  
+  // 模拟用户动态数据
+  userActivities.value = [
+    {
+      id: 1,
+      type: 'contribution',
+      title: '完成了一次宣讲活动',
+      time: '2024-01-15 14:30'
+    },
+    {
+      id: 2,
+      type: 'login',
+      title: '登录了系统',
+      time: '2024-01-15 09:15'
+    },
+    {
+      id: 3,
+      type: 'contribution',
+      title: '回答了用户问题',
+      time: '2024-01-14 16:45'
+    },
+    {
+      id: 4,
+      type: 'other',
+      title: '更新了个人资料',
+      time: '2024-01-14 10:20'
+    }
+  ]
+}
+
 // 模拟数据加载
 onMounted(() => {
   // 初始化时检查路由参数，设置正确的activeMenu
-  if (route.query.activeMenu && ['profile', 'messages', 'reservations', 'lectures'].includes(route.query.activeMenu)) {
+  if (route.query.activeMenu && ['profile', 'messages', 'reservations', 'lectures', 'settings'].includes(route.query.activeMenu)) {
     activeMenu.value = route.query.activeMenu
   }
   
@@ -1492,6 +1961,9 @@ onMounted(() => {
   
   // 获取消息数据
   fetchMessages()
+  
+  // 加载用户统计和动态数据
+  loadUserStatsAndActivities()
   
   // 同时保留从本地存储加载的备用逻辑
   const savedUserInfo = localStorage.getItem('userInfo')
@@ -1937,6 +2409,244 @@ onMounted(() => {
   background-color: #e6f7ff;
   border-color: #1890ff;
   box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+}
+
+/* 账户设置页面样式 */
+.settings-section {
+  max-width: 800px;
+}
+
+.setting-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 20px;
+  border: 1px solid #e9ecef;
+}
+
+.setting-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.setting-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.setting-title .el-icon {
+  color: #FF7800;
+}
+
+.setting-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.phone-number {
+  color: #28a745;
+  font-weight: 500;
+}
+
+.not-bound {
+  color: #dc3545;
+  font-style: italic;
+}
+
+.setting-description {
+  color: #6c757d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 第三方绑定样式 */
+.third-party-bindings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.binding-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+}
+
+.binding-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.binding-icon {
+  font-size: 24px;
+}
+
+.binding-icon.wechat {
+  color: #07c160;
+}
+
+.binding-icon.alipay {
+  color: #1677ff;
+}
+
+.binding-icon.github {
+  color: #333;
+}
+
+/* 贡献统计样式 */
+.contribution-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: bold;
+  color: #FF7800;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #6c757d;
+}
+
+/* 动态时间线样式 */
+.activity-timeline {
+  margin-top: 24px;
+}
+
+.timeline-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #FF7800;
+}
+
+.empty-activities {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #6c757d;
+}
+
+.empty-activities .el-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.activities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+  transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f9fa;
+  border-radius: 50%;
+  color: #FF7800;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.activity-time {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+/* 验证码输入容器 */
+.code-input-container {
+  display: flex;
+  align-items: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .contribution-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .setting-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .binding-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .code-input-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .code-input-container .el-button {
+    width: 100%;
+    margin-left: 0 !important;
+  }
 }
 
 .stat-item.active .stat-label {
