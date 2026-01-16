@@ -672,55 +672,7 @@
                 </div>
               </div>
 
-              <!-- 贡献与动态 -->
-              <div class="setting-card">
-                <div class="setting-header">
-                  <div class="setting-title">
-                    <el-icon><Trophy /></el-icon>
-                    <span>贡献与动态</span>
-                  </div>
-                </div>
-                <div class="contribution-stats">
-                  <div class="stat-item">
-                    <div class="stat-value">{{ userStats.totalContributions || 0 }}</div>
-                    <div class="stat-label">总贡献</div>
-                  </div>
-                  <div class="stat-item">
-                    <div class="stat-value">{{ userStats.activeDays || 0 }}</div>
-                    <div class="stat-label">活跃天数</div>
-                  </div>
-                  <div class="stat-item">
-                    <div class="stat-value">{{ userStats.reputation || 0 }}</div>
-                    <div class="stat-label">声望值</div>
-                  </div>
-                </div>
-                <div class="activity-timeline">
-                  <div class="timeline-title">最近动态</div>
-                  <div v-if="userActivities.length === 0" class="empty-activities">
-                    <el-icon><Refresh /></el-icon>
-                    <span>暂无动态记录</span>
-                  </div>
-                  <div v-else class="activities-list">
-                    <div 
-                      v-for="activity in userActivities" 
-                      :key="activity.id" 
-                      class="activity-item"
-                    >
-                      <div class="activity-icon">
-                        <el-icon>
-                          <Trophy v-if="activity.type === 'contribution'" />
-                          <Key v-else-if="activity.type === 'login'" />
-                          <Refresh v-else />
-                        </el-icon>
-                      </div>
-                      <div class="activity-content">
-                        <div class="activity-title">{{ activity.title }}</div>
-                        <div class="activity-time">{{ activity.time }}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              
             </div>
           </div>
         </div>
@@ -3082,35 +3034,61 @@ onMounted(() => {
 
 /* 消息统计 */
 .messages-stats {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 0;
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: 20px 16px;
+  border-radius: 16px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   border: 2px solid transparent;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
 }
 
 .stat-item:hover {
-  background-color: #f0f0f0;
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border-color: #e2e8f0;
+}
+
+.stat-item:hover::before {
+  transform: scaleX(1);
 }
 
 .stat-item.active {
-  background-color: #e6f7ff;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border-color: #1890ff;
-  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+  box-shadow: 0 8px 25px rgba(24, 144, 255, 0.15);
+}
+
+.stat-item.active::before {
+  background: linear-gradient(90deg, #1890ff 0%, #36cfc9 100%);
+  transform: scaleX(1);
 }
 
 .stat-item.active .stat-label {
@@ -3120,16 +3098,21 @@ onMounted(() => {
 
 .stat-item.active .stat-value {
   color: #1890ff;
+  text-shadow: 0 2px 4px rgba(24, 144, 255, 0.2);
 }
 
 .stat-label {
   font-size: 14px;
-  color: #666;
+  color: #64748b;
+  font-weight: 500;
+  letter-spacing: 0.5px;
 }
 
 .stat-value {
-  font-size: 24px;
-  font-weight: bold;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  transition: all 0.3s ease;
 }
 
 .stat-value.unread {
@@ -3138,6 +3121,10 @@ onMounted(() => {
 
 .stat-value.total {
   color: #1890ff;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-value.ongoing {
@@ -3149,15 +3136,27 @@ onMounted(() => {
 }
 
 .stat-value.processed {
-  color: #67C23A;
+  color: #10b981;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-value.unprocessed {
-  color: #ff4d4f;
+  color: #ef4444;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-value.rejected {
-  color: #909399;
+  color: #f59e0b;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-value.important {
@@ -3168,31 +3167,47 @@ onMounted(() => {
 .messages-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
 }
 
 .message-item {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  padding: 16px;
-  background-color: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  border-left: 4px solid #e5e7eb;
-  transition: all 0.3s ease;
+  gap: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  border-left: 6px solid #e2e8f0;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #f0f0f0;
+  border: 1px solid #f1f5f9;
+}
+
+.message-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .message-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  transform: translateY(-2px);
-  border-color: #d0d7de;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+  border-color: #cbd5e1;
+}
+
+.message-item:hover::before {
+  opacity: 1;
 }
 
 /* 消息选择框 */
@@ -3207,52 +3222,55 @@ onMounted(() => {
 
 /* 消息项状态样式 */
 .message-item.selected {
-  background-color: #f0f7ff;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border-color: #1890ff;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
 }
 
 .message-item.important {
-  border-left-color: #FF7800;
+  border-left-color: #f59e0b;
+  background: linear-gradient(135deg, #fff7e6 0%, #fffbeb 100%);
 }
 
 .message-item.selected.important {
-  background-color: #fff7e6;
-  border-color: #FF7800;
+  background: linear-gradient(135deg, #fff7e6 0%, #fffbeb 100%);
+  border-color: #f59e0b;
 }
 
 .message-item.unread {
-  background-color: #f0f7ff;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border-left-color: #1890ff;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
 }
 
 .message-item.system {
-  border-left-color: #52c41a;
-  background-color: #f6ffed;
+  border-left-color: #10b981;
+  background: linear-gradient(135deg, #f6ffed 0%, #f0ffe6 100%);
 }
 
 .message-item.reservation {
-  border-left-color: #fa8c16;
-  background-color: #fff7e6;
+  border-left-color: #f59e0b;
+  background: linear-gradient(135deg, #fff7e6 0%, #fffbeb 100%);
 }
 
 .message-item.contact {
-  border-left-color: #722ed1;
-  background-color: #f9f0ff;
+  border-left-color: #8b5cf6;
+  background: linear-gradient(135deg, #f9f0ff 0%, #f5f3ff 100%);
 }
 
 .message-item.lecture {
-  border-left-color: #13c2c2;
-  background-color: #e6fffb;
+  border-left-color: #06b6d4;
+  background: linear-gradient(135deg, #e6fffb 0%, #f0fdfa 100%);
 }
 
 .message-item.cooperation {
-  border-left-color: #13c2c2;
-  background-color: #e6fffb;
+  border-left-color: #06b6d4;
+  background: linear-gradient(135deg, #e6fffb 0%, #f0fdfa 100%);
 }
 
 .message-item.info {
-  border-left-color: #1890ff;
-  background-color: #f0f7ff;
+  border-left-color: #3b82f6;
+  background: linear-gradient(135deg, #f0f7ff 0%, #eff6ff 100%);
 }
 
 /* 消息图标 */
@@ -3260,22 +3278,71 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.message-icon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.message-item:hover .message-icon {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.message-item:hover .message-icon::before {
+  opacity: 1;
 }
 
 .message-item.unread .message-icon {
   background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
-  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.3);
+}
+
+.message-item.system .message-icon {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.message-item.reservation .message-icon {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.message-item.contact .message-icon {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.message-item.lecture .message-icon {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+}
+
+.message-item.cooperation .message-icon {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+}
+
+.message-item.info .message-icon {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
 }
 
 .message-icon .el-icon {
-  font-size: 20px;
+  font-size: 24px;
   color: white;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .message-item.unread .message-icon .el-icon {
@@ -3449,18 +3516,59 @@ onMounted(() => {
 /* 空状态 */
 .empty-state {
   text-align: center;
-  padding: 60px 20px;
-  color: #999;
+  padding: 80px 40px;
+  color: #64748b;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 20px;
+  border: 2px dashed #cbd5e1;
+  margin: 40px 0;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.empty-state::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.empty-state:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-color: #94a3b8;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.empty-state:hover::before {
+  opacity: 1;
 }
 
 .empty-state .el-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
+  font-size: 64px;
+  margin-bottom: 20px;
+  color: #94a3b8;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+  transition: all 0.3s ease;
+}
+
+.empty-state:hover .el-icon {
+  color: #64748b;
+  transform: scale(1.1);
 }
 
 .empty-state p {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #475569;
 }
 
 /* 回复对话框样式 */
