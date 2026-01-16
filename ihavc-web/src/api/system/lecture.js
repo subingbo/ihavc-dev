@@ -95,3 +95,12 @@ export function getLecturesBySchoolName(schoolName) {
     }
   })
 }
+
+// 中学审核高校报名
+export function reviewSignUp(data) {
+  return request({
+    url: '/system/lecture/reviewSignUp',
+    method: 'post',
+    data: data
+  })
+}
