@@ -353,7 +353,27 @@ const handleUserCommand = (command) => {
   } else if (command === 'manage') {
     router.push('/university-manage')
     } else if (command === 'settings') {
-    ElMessage.info('账户设置功能开发中...')
+    // 根据用户身份跳转到对应的资料页面
+    const identity = userInfo.value.identity || userStore.identity
+    switch (identity) {
+      case 'university':
+        router.push('/university-profile?activeMenu=settings')
+        break
+      case 'college':
+        router.push('/college-profile?activeMenu=settings')
+        break
+      case 'middle_school':
+        router.push('/school-profile?activeMenu=settings')
+        break
+      case 'reviewer':
+        router.push('/reviewer-profile?activeMenu=settings')
+        break
+      case 'ordinary':
+        router.push('/profile?activeMenu=settings')
+        break
+      default:
+        router.push('/university-profile?activeMenu=settings')
+    }
   }
 }
 
