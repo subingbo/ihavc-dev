@@ -27,6 +27,14 @@ public class SysLectureLiveVo extends BaseEntity {
     @Excel(name = "所属中学id")
     private Long middleSchoolId;
 
+    /** 宣讲会id */
+    @Excel(name = "宣讲会id")
+    private Long lectureId;
+
+    /** 审核状态(0未报名 1审核中 2已同意 3已拒绝 4已取消) */
+    @Excel(name = "审核状态")
+    private String auditStatus;
+
     /** 直播院校id */
     @Excel(name = "直播院校id")
     private Long universityId;
@@ -160,6 +168,22 @@ public class SysLectureLiveVo extends BaseEntity {
 
     public void setMiddleSchoolId(Long middleSchoolId) {
         this.middleSchoolId = middleSchoolId;
+    }
+
+    public Long getLectureId() {
+        return lectureId;
+    }
+
+    public void setLectureId(Long lectureId) {
+        this.lectureId = lectureId;
+    }
+
+    public String getAuditStatus() {
+        return auditStatus;
+    }
+
+    public void setAuditStatus(String auditStatus) {
+        this.auditStatus = auditStatus;
     }
 
     public Long getUniversityId() {
@@ -399,6 +423,8 @@ public class SysLectureLiveVo extends BaseEntity {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
                 .append("middleSchoolId", getMiddleSchoolId())
+                .append("lectureId", getLectureId())
+                .append("auditStatus", getAuditStatus())
                 .append("universityId", getUniversityId())
                 .append("universityName", getUniversityName())
                 .append("liveTitle", getLiveTitle())

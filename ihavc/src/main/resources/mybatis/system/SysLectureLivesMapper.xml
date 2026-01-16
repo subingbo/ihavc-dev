@@ -71,6 +71,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="com.ruoyi.system.domain.vo.SysLectureLiveVo" id="SysLectureLiveVoWithMiddleSchoolResult">
         <id property="id"    column="id"    />
         <result property="middleSchoolId"    column="middle_school_id"    />
+        <result property="lectureId"    column="lecture_id"    />
+        <result property="auditStatus"    column="audit_status"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
         <result property="liveTitle"    column="live_title"    />
@@ -221,6 +223,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select 
             sll.id, 
             sll.middle_school_id, 
+            sll.lecture_id, 
+            sll.audit_status, 
             sll.university_id, 
             sll.university_name, 
             sll.live_title, 
@@ -261,6 +265,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left join sys_midshcool_lecture sml on sms.name = sml.schoolName
         <where>  
             <if test="middleSchoolId != null "> and sll.middle_school_id = #{middleSchoolId}</if>
+            <if test="lectureId != null "> and sll.lecture_id = #{lectureId}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and sll.audit_status = #{auditStatus}</if>
             <if test="universityId != null "> and sll.university_id = #{universityId}</if>
             <if test="universityName != null  and universityName != ''"> and sll.university_name like concat('%', #{universityName}, '%')</if>
             <if test="liveTitle != null  and liveTitle != ''"> and sll.live_title = #{liveTitle}</if>
