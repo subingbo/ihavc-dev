@@ -1,5 +1,6 @@
 package com.ruoyi.system.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
@@ -85,13 +86,12 @@ public class SysCertificationController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:certification:add')")
     @Log(title = "认证资料", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestParam("file") MultipartFile file,
+    public AjaxResult add(@RequestParam("files") List<MultipartFile> files,
                           @RequestParam Long messageId,
-                          @RequestParam(required = false) String certName,
                           @RequestParam(required = false) String uploadUser,
                           @RequestParam(required = false) Long uploadUserId) throws Exception
     {
-        if (file.isEmpty())
+        if (files == null || files.isEmpty())
         {
             return error("上传文件不能为空");
         }
@@ -99,28 +99,34 @@ public class SysCertificationController extends BaseController
         try {
             // 使用认证资料目录
             String certificationPath = RuoYiConfig.getCertificationPath();
-            String path = FileUploadUtils.upload(certificationPath, file);
+            List<SysCertification> certifications = new ArrayList<>();
 
-            logger.info("认证资料文件保存成功: {}", path);
+            for (MultipartFile file : files) {
+                if (file.isEmpty()) {
+                    continue;
+                }
+                String path = FileUploadUtils.upload(certificationPath, file);
+                logger.info("认证资料文件保存成功: {}", path);
 
-            // 创建认证资料对象
-            SysCertification sysCertification = new SysCertification();
-            sysCertification.setMessageId(messageId);
-            sysCertification.setCertName(certName != null ? certName : file.getOriginalFilename());
-            sysCertification.setFilePath(path);
-            sysCertification.setFileType(FileUploadUtils.getExtension(file));
-            sysCertification.setUploadUser(uploadUser);
-            sysCertification.setUploadUserId(uploadUserId);
-            
-            // 保存到数据库
-            int result = sysCertificationService.insertSysCertification(sysCertification);
+                // 创建认证资料对象
+                SysCertification sysCertification = new SysCertification();
+                sysCertification.setMessageId(messageId);
+                sysCertification.setCertName(file.getOriginalFilename());
+                sysCertification.setFilePath(path);
+                sysCertification.setFileType(FileUploadUtils.getExtension(file));
+                sysCertification.setUploadUser(uploadUser);
+                sysCertification.setUploadUserId(uploadUserId);
 
-            AjaxResult ajax = AjaxResult.success();
-            ajax.put("certId", sysCertification.getCertId());
-            ajax.put("filePath", path);
-            ajax.put("fileName", file.getOriginalFilename());
-            ajax.put("fileType", sysCertification.getFileType());
-            return ajax;
+                // 保存到数据库
+                sysCertificationService.insertSysCertification(sysCertification);
+                certifications.add(sysCertification);
+            }
+
+            if (certifications.isEmpty()) {
+                return error("没有有效的文件被上传");
+            }
+
+            return success(certifications);
 
         } catch (Exception e) {
             logger.error("认证资料上传失败", e);
