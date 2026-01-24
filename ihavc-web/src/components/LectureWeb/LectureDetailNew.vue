@@ -346,7 +346,7 @@ import { Clock, View } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Warning, VideoPlay, ChatDotRound, Search, Star, Link, LocationInformation, Position, User, Calendar } from '@element-plus/icons-vue'
-import { getLecturesBySchoolName, getLecture } from '@/api/system/lecture'
+import { getLecturesBySchoolName, getLecture, getUniversityLecturesBySchool } from '@/api/system/lecture'
 
 // 接收路由参数
 const props = defineProps({
@@ -416,10 +416,10 @@ const currentSchoolData = computed(() => {
 // 获取学校标签
 const schoolTags = computed(() => currentSchoolData.value.tags || [])
 
-// 场次分组计算属性 - 基于API数据进行分组
+// 场次分组计算属性 - 基于咨询会状态进行分组
 const groupedSessions = computed(() => {
-  // 获取API数据中的场次列表
-  const sessions = lectureSessions.value || []
+  // 获取API数据中的咨询会列表
+  const lectures = lectureSessions.value || []
 
   const groups = {
     ongoing: [],    // 正在进行
@@ -428,24 +428,23 @@ const groupedSessions = computed(() => {
   }
 
   // 如果没有API数据，返回空分组
-  if (sessions.length === 0) {
+  if (lectures.length === 0) {
     return groups
   }
 
-  // 按状态分组
-  sessions.forEach(session => {
+  // 按状态分组咨询会
+  lectures.forEach(lecture => {
     const transformedSession = {
-      sessionId: session.id, // 使用咨询会ID作为sessionId
-      id: session.id,
-      title: session.lectureTheme || '咨询会', // 使用lectureTheme作为标题
-      time: `${session.startTime} - ${session.endTime}`,
-      status: session.status,
-      description: `${session.startTime} 至 ${session.endTime}`,
-      universities: session.universities || [], // 保留高校列表引用
-      rawData: session // 保存原始数据
+      sessionId: lecture.id, // 使用咨询会ID作为sessionId
+      id: lecture.id,
+      title: lecture.liveTitle || '咨询会', // 使用liveTitle作为标题
+      time: lecture.liveTime || `${lecture.startTime} - ${lecture.endTime}`,
+      status: lecture.status,
+      description: lecture.liveTopic || '',
+      rawData: lecture // 保存原始数据
     }
 
-    switch (session.status) {
+    switch (lecture.status) {
       case '进入':
       case '咨询中':
       case '直播中':
@@ -511,18 +510,17 @@ const timeSlots = ref([
 const displayedLectures = computed(() => {
   let lectures = []
 
+  // 如果选中了场次，只显示该场次的咨询会
   if (selectedSession.value) {
-    // 如果选中了场次，显示该场次的高校
-    lectures = transformUniversityList(currentSessionUniversities.value)
+    const selectedLecture = lectureSessions.value.find(l => l.id === selectedSession.value)
+    if (selectedLecture) {
+      lectures = transformLectureData([selectedLecture])
+    }
   } else {
-    // 如果没有选中场次，显示所有场次的所有高校
-    const allUniversities = []
-    lectureSessions.value.forEach(session => {
-      if (session.universities && session.universities.length > 0) {
-        allUniversities.push(...session.universities)
-      }
-    })
-    lectures = transformUniversityList(allUniversities)
+    // 如果没有选中场次，显示所有咨询会
+    if (lectureSessions.value && lectureSessions.value.length > 0) {
+      lectures = transformLectureData(lectureSessions.value)
+    }
   }
 
   // 搜索筛选
@@ -537,7 +535,46 @@ const displayedLectures = computed(() => {
   return lectures
 })
 
-// 转换高校列表为组件需要的格式
+// 转换新接口返回的咨询会数据为组件需要的格式
+const transformLectureData = (lectures) => {
+  if (!lectures || lectures.length === 0) {
+    return []
+  }
+
+  return lectures.map(lecture => {
+    // 根据状态映射到对应的样式类
+    let statusClass = 'upcoming'
+    if (lecture.status === '未开始' || lecture.status === '报名中') {
+      statusClass = 'registering'
+    } else if (lecture.status === '直播中' || lecture.status === '咨询中') {
+      statusClass = 'consulting'
+    } else if (lecture.status === '已结束') {
+      statusClass = 'finished'
+    }
+
+    return {
+      id: lecture.id,
+      universityId: lecture.universityId,
+      universityName: lecture.universityName || '未知高校',
+      universityLogo: `https://static-data.gaokao.cn/upload/logo/${lecture.universityId}.jpg`,
+      title: lecture.liveTitle || lecture.liveTopic || '在线咨询',
+      time: lecture.liveTime || '时间待定',
+      speaker: lecture.lecturer || '招办老师',
+      description: lecture.description || '欢迎咨询',
+      status: lecture.status || '未开始',
+      statusClass: statusClass,
+      queueCount: 0,
+      boothNumber: null,
+      liveUrl: lecture.liveUrl,
+      lineLength: lecture.lineLength,
+      maxViewers: lecture.maxViewers,
+      startTime: lecture.startTime,
+      endTime: lecture.endTime
+    }
+  })
+}
+
+// 转换高校列表为组件需要的格式（保留旧函数以兼容其他地方）
 const transformUniversityList = (universities) => {
   if (!universities || universities.length === 0) {
     return []
@@ -662,16 +699,16 @@ const stopAutoPlay = () => {
 }
 
 // 获取咨询会场次数据
-const fetchLectureSessions = async (schoolName) => {
+const fetchLectureSessions = async (schoolId) => {
   try {
     apiLoading.value = true
     apiError.value = null
 
-    const response = await getLecturesBySchoolName(schoolName)
+    const response = await getUniversityLecturesBySchool(schoolId)
 
-    if (response.code === 200 && response.data) {
-      // 直接存储场次数据
-      lectureSessions.value = response.data
+    if (response.code === 200 && response.rows) {
+      // 存储高校咨询会数据
+      lectureSessions.value = response.rows
     } else {
       apiError.value = response.msg || '获取数据失败'
       ElMessage.error(apiError.value)
@@ -698,11 +735,8 @@ const loadSchoolData = async (schoolId) => {
 
     if (response.code === 200 && response.data) {
       schoolData.value = response.data
-      // 使用学校名称获取咨询会场次数据
-      const schoolName = response.data.schoolName
-      if (schoolName) {
-        await fetchLectureSessions(schoolName)
-      }
+      // 使用学校ID获取咨询会场次数据
+      await fetchLectureSessions(schoolId)
       loading.value = false
     } else {
       ElMessage.error('未找到该学校信息')
