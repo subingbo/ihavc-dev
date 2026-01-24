@@ -645,6 +645,7 @@ import {
 import useUserStore from '@/store/modules/user'
 import { listLectureLives, universitySignUp } from '@/api/system/lectureLive'
 import { addTeacher, addTeacherWithLives, deleteTeacherWithLives, listTeacher } from '@/api/system/teacher'
+import { batchMessage } from '@/api/system/message'
 
 const router = useRouter()
 const route = useRoute()
@@ -1749,6 +1750,55 @@ const submitRegistration = async () => {
     const response = await universitySignUp(requestData)
 
     if (response.code === 200) {
+      // 发送报名成功消息
+      try {
+        // 构建教师信息字符串
+        const teachersInfo = registrationForm.value.teachers
+          .map(teacher => {
+            const details = []
+            details.push(teacher.name)
+            if (teacher.position || teacher.department) {
+              details.push(teacher.position || teacher.department)
+            }
+            return details.join(' - ')
+          })
+          .join('；')
+
+        // 构建消息内容
+        const messageContent = `您已成功报名参加咨询会！
+
+【咨询会信息】
+学校：${registrationData.value.schoolName}
+主题：${registrationData.value.lectureTheme}
+时间：${registrationData.value.lectureTime}
+
+【报名信息】
+宣讲标题：${registrationForm.value.liveTitle}
+参会教师：${teachersInfo}
+
+感谢您的参与！`
+
+        // 使用批量接口发送消息（避免类型转换问题）
+        await batchMessage({
+          title: '报名成功',
+          content: messageContent,
+          type: 'notice',
+          important: '0',
+          fromUser: userStore.username,
+          lectureId: registrationData.value.lectureId,
+          recipients: [
+            {
+              toId: userStore.id,
+              toName: registrationData.value.schoolName || userStore.name,
+              toDept: '0'  // 0=高校
+            }
+          ]
+        })
+      } catch (messageError) {
+        console.error('发送消息失败:', messageError)
+        // 消息发送失败不影响报名成功的结果
+      }
+
       ElMessage.success('报名成功！')
 
       // 关闭弹窗
