@@ -9,6 +9,7 @@ import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.domain.vo.UniversitySimpleVo;
 import com.ruoyi.system.domain.vo.ReviewSignUpVo;
 import com.ruoyi.system.domain.vo.LiveReviewVo;
+import com.ruoyi.system.domain.vo.SysLectureLiveVo;
 import com.ruoyi.system.service.ISysLectureLivesService;
 import com.ruoyi.system.service.ISysMessageService;
 import com.ruoyi.system.service.ISysUniversityService;
@@ -270,8 +271,8 @@ public class SysMidshcoolLectureController extends BaseController
     public AjaxResult reviewSignUp(@RequestBody ReviewSignUpVo reviewVo)
     {
         // 验证参数
-        if (reviewVo.getMessageId() == null) {
-            return error("消息ID不能为空");
+        if (reviewVo.getLiveId() == null) {
+            return error("直播间ID不能为空");
         }
         if (reviewVo.getApproved() == null) {
             return error("请选择同意或拒绝");
@@ -280,59 +281,25 @@ public class SysMidshcoolLectureController extends BaseController
             return error("拒绝时必须填写拒绝原因");
         }
 
-        // 获取消息信息
-        SysMessage message = sysMessageService.selectSysMessageByMessageId(reviewVo.getMessageId());
-        if (message == null) {
-            return error("消息不存在");
-        }
-
-        // 检查是否已经处理
-        if ("1".equals(message.getHandleStatus())) {
-            return error("该消息已经处理过了");
-        }
-
-        // 检查消息类型
-        if (!"大学报名中学宣讲会".equals(message.getType())) {
-            return error("该消息不是报名类型消息");
-        }
-
-        // 获取直播间ID、高校ID和宣讲会ID
-        Long liveId = message.getLiveId();
-        Long universityId = message.getFromDeptId();
-        Long lectureId = message.getLectureId();
-
-        if (liveId == null) {
-            return error("消息中未包含直播间信息");
-        }
-        if (universityId == null) {
-            return error("消息中未包含高校信息");
-        }
-        if (lectureId == null) {
-            return error("消息中未包含宣讲会信息");
-        }
-
-        // 查询直播间信息
-        SysLectureLives live = new SysLectureLives();
-        live.setId(liveId);
-        List<SysLectureLives> liveList = sysLectureLivesService.selectSysLectureLivesList(live);
-        if (liveList == null || liveList.isEmpty()) {
+        // 根据 liveId 查询直播间信息（返回 VO 对象）
+        SysLectureLiveVo liveVo = sysLectureLivesService.selectSysLectureLivesById(reviewVo.getLiveId());
+        if (liveVo == null) {
             return error("直播间信息不存在");
         }
-        SysLectureLives targetLive = liveList.get(0);
 
         // 检查直播间审核状态
-        if (!"1".equals(targetLive.getAuditStatus())) {
+        if (!"1".equals(liveVo.getAuditStatus())) {
             return error("该直播间不是审核中状态，无法审核");
         }
 
         // 获取高校信息
-        SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+        SysUniversity university = sysUniversityService.selectSysUniversityById(liveVo.getUniversityId());
         if (university == null) {
             return error("高校信息不存在");
         }
 
         // 获取宣讲会信息
-        SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(lectureId);
+        SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(liveVo.getLectureId());
         if (lecture == null) {
             return error("宣讲会信息不存在");
         }
@@ -342,7 +309,7 @@ public class SysMidshcoolLectureController extends BaseController
 
         // 根据审核结果更新直播间状态
         SysLectureLives updateLive = new SysLectureLives();
-        updateLive.setId(liveId);
+        updateLive.setId(reviewVo.getLiveId());
         String resultMessage;
         String notifyContent;
 
@@ -360,11 +327,6 @@ public class SysMidshcoolLectureController extends BaseController
             notifyContent = "您的报名申请被拒绝，拒绝原因：" + reviewVo.getReason();
         }
 
-        // 更新消息状态
-        message.setHandleStatus("1"); // 已处理
-        message.setStatus("1"); // 已读
-        sysMessageService.updateSysMessage(message);
-
         // 异步发送通知消息给高校
         new Thread(() -> {
             SysMessage notifyMessage = new SysMessage();
@@ -376,11 +338,11 @@ public class SysMidshcoolLectureController extends BaseController
             notifyMessage.setFromUser(currentUsername);
             notifyMessage.setToDept("0"); // 发送给高校
             notifyMessage.setToName(university.getName());
-            notifyMessage.setToId(universityId);
-            notifyMessage.setLectureId(lectureId);
-            notifyMessage.setLiveId(liveId);
-            notifyMessage.setStartTime(message.getStartTime());
-            notifyMessage.setEndTime(message.getEndTime());
+            notifyMessage.setToId(liveVo.getUniversityId());
+            notifyMessage.setLectureId(liveVo.getLectureId());
+            notifyMessage.setLiveId(reviewVo.getLiveId());
+            notifyMessage.setStartTime(liveVo.getStartTime());
+            notifyMessage.setEndTime(liveVo.getEndTime());
             notifyMessage.setStatus("0"); // 未读
             sysMessageService.insertSysMessage(notifyMessage);
         }).start();

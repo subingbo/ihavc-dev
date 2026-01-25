@@ -5,14 +5,14 @@ import io.swagger.annotations.ApiModelProperty;
 
 /**
  * 中学审核高校报名请求VO
- * 
+ *
  * @author ruoyi
  */
 @ApiModel("中学审核高校报名请求VO")
 public class ReviewSignUpVo
 {
-    @ApiModelProperty(value = "消息ID", required = true)
-    private Long messageId;
+    @ApiModelProperty(value = "直播间ID", required = true)
+    private Long liveId;
 
     @ApiModelProperty(value = "是否同意(true同意/false拒绝)", required = true)
     private Boolean approved;
@@ -20,12 +20,12 @@ public class ReviewSignUpVo
     @ApiModelProperty(value = "拒绝原因(拒绝时必填)")
     private String reason;
 
-    public Long getMessageId() {
-        return messageId;
+    public Long getLiveId() {
+        return liveId;
     }
 
-    public void setMessageId(Long messageId) {
-        this.messageId = messageId;
+    public void setLiveId(Long liveId) {
+        this.liveId = liveId;
     }
 
     public Boolean getApproved() {

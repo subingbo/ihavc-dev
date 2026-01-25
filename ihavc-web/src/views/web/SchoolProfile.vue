@@ -1879,12 +1879,18 @@ const approveSignUp = async (message) => {
       return
     }
 
+    // 从消息ID中提取直播间ID（格式为 "lecture_21"）
+    const liveId = message.id.startsWith('lecture_') ? message.id.replace('lecture_', '') : message.originalData?.id
+
+    if (!liveId) {
+      ElMessage.error('无法获取直播间ID')
+      return
+    }
+
     // 调用审核接口
     const reviewData = {
-      middleSchoolId: userStore.schoolId,
-      lectureId: message.lectureId,
-      universityId: message.universityId,
-      auditStatus: '2' // 2表示同意通过
+      liveId: parseInt(liveId), // 确保是数字类型
+      approved: true // 同意
     }
 
     console.log('同意报名申请，审核数据:', reviewData)
@@ -1893,9 +1899,13 @@ const approveSignUp = async (message) => {
     console.log('审核API响应:', response)
 
     if (response && response.code === 200) {
-      // 标记消息为已读
-      await markMessageAsRead(message.id)
+      // 只有消息ID不是以"lecture_"开头的才标记为已读（高校报名的消息不在message表中）
+      if (!message.id.startsWith('lecture_')) {
+        await markMessageAsRead(message.id)
+      }
       ElMessage.success('已同意该报名申请')
+      // 刷新消息列表
+      await fetchMessages()
     } else {
       ElMessage.error(response.msg || '审核失败，请稍后重试')
     }
@@ -1914,12 +1924,19 @@ const rejectSignUp = async (message) => {
       return
     }
 
+    // 从消息ID中提取直播间ID（格式为 "lecture_21"）
+    const liveId = message.id.startsWith('lecture_') ? message.id.replace('lecture_', '') : message.originalData?.id
+
+    if (!liveId) {
+      ElMessage.error('无法获取直播间ID')
+      return
+    }
+
     // 调用审核接口
     const reviewData = {
-      middleSchoolId: userStore.schoolId,
-      lectureId: message.lectureId,
-      universityId: message.universityId,
-      auditStatus: '0' // 0表示拒绝
+      liveId: parseInt(liveId), // 确保是数字类型
+      approved: false, // 拒绝
+      reason: '' // 拒绝原因（可选）
     }
 
     console.log('拒绝报名申请，审核数据:', reviewData)
@@ -1928,9 +1945,13 @@ const rejectSignUp = async (message) => {
     console.log('审核API响应:', response)
 
     if (response && response.code === 200) {
-      // 标记消息为已读
-      await markMessageAsRead(message.id)
+      // 只有消息ID不是以"lecture_"开头的才标记为已读（高校报名的消息不在message表中）
+      if (!message.id.startsWith('lecture_')) {
+        await markMessageAsRead(message.id)
+      }
       ElMessage.success('已拒绝该报名申请')
+      // 刷新消息列表
+      await fetchMessages()
     } else {
       ElMessage.error(response.msg || '审核失败，请稍后重试')
     }
@@ -3250,6 +3271,8 @@ onMounted(() => {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .message-item:hover {
@@ -3270,6 +3293,8 @@ onMounted(() => {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 1;
 }
 
 /* 消息项状态样式 */
@@ -3338,6 +3363,7 @@ onMounted(() => {
   box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
   transition: all 0.3s ease;
   position: relative;
+  z-index: 1;
   overflow: hidden;
 }
 
@@ -3409,6 +3435,8 @@ onMounted(() => {
   overflow: hidden;
   word-wrap: break-word;
   word-break: break-word;
+  position: relative;
+  z-index: 1;
 }
 
 .message-header {
@@ -3489,6 +3517,8 @@ onMounted(() => {
   align-items: center;
   opacity: 0;
   transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
 }
 
 .message-item:hover .message-actions {
