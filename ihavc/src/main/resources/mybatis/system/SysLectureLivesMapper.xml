@@ -380,15 +380,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
 
-    <!-- 根据咨询会ID查询参加的所有高校（去重） -->
+    <!-- 根据咨询会ID查询参加的所有高校（去重，只返回已审核通过的高校） -->
     <select id="selectUniversitiesByLectureId" parameterType="Long" resultType="com.ruoyi.system.domain.vo.UniversitySimpleVo">
-        SELECT DISTINCT 
+        SELECT DISTINCT
             sll.university_id as id,
             sll.university_name as name,
             su.logo as logo
         FROM sys_lecture_lives sll
         LEFT JOIN sys_university su ON sll.university_id = su.id
-        WHERE sll.middle_school_id = #{lectureId}
+        WHERE sll.lecture_id = #{lectureId}
+            AND sll.audit_status = '2'
             AND sll.university_id IS NOT NULL
             AND sll.university_name IS NOT NULL
         ORDER BY sll.university_id
