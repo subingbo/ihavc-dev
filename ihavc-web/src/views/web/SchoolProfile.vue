@@ -404,7 +404,7 @@
                     <!-- 选择框 -->
                     <div class="message-checkbox">
                       <el-checkbox
-                          :label="message.id"
+                          
                           @click.stop
                       />
                     </div>
@@ -867,6 +867,7 @@ import { addCertification } from '../../api/system/certification'
 import { getSchool, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
 import { listMessage, markAsRead, delMessage, updateMessage, batchDelMessage } from '@/api/system/message.js'
 import { updateUserPwd } from '@/api/system/user.js'
+import { getUniversityLecturesBySchool, reviewSignUp } from '@/api/system/lecture.js'
 import { getToken } from '@/utils/auth'
 
 // 导入JSON数据（作为备用数据）
@@ -1018,12 +1019,57 @@ const fetchMessages = async () => {
         startTime: message.startTime,
         endTime: message.endTime
       }))
-      
+
       console.log('成功获取消息数量:', messages.value.length)
       console.log('消息列表:', messages.value)
     } else {
       messages.value = []
       console.log('未获取到消息数据, response:', response)
+    }
+
+    // 获取高校报名的咨询会信息（auditStatus为"1"的未通过申请）
+    try {
+      if (userStore.schoolId) {
+        console.log('开始获取高校报名咨询会信息...')
+        const lectureResponse = await getUniversityLecturesBySchool(userStore.schoolId)
+        console.log('高校报名咨询会API响应:', lectureResponse)
+
+        if (lectureResponse && lectureResponse.code === 200 && lectureResponse.rows) {
+          // 筛选auditStatus为"1"的数据（高校申请报名未通过）
+          const rejectedLectures = lectureResponse.rows.filter(item => item.auditStatus === '1')
+
+          console.log('筛选出未通过的高校报名申请:', rejectedLectures.length)
+
+          // 将这些数据转换为消息格式并添加到messages列表
+          const lectureMessages = rejectedLectures.map(lecture => ({
+            id: `lecture_${lecture.id}`, // 使用前缀区分消息类型
+            title: `${lecture.universityName} 申请报名您的咨询会`,
+            content: `直播标题：${lecture.liveTitle}\n直播主题：${lecture.liveTopic}\n申请时间：${lecture.createTime}`,
+            time: lecture.createTime,
+            type: '大学报名中学宣讲会',
+            read: false, // 默认未读
+            important: false,
+            handleStatus: '0',
+            fromUser: lecture.universityName,
+            toName: currentUser,
+            lectureId: lecture.lectureId,
+            liveTitle: lecture.liveTitle,
+            universityId: lecture.universityId,
+            universityName: lecture.universityName,
+            startTime: lecture.startTime,
+            endTime: lecture.endTime,
+            auditStatus: lecture.auditStatus,
+            originalData: lecture // 保存原始数据用于后续处理
+          }))
+
+          // 合并消息列表
+          messages.value = [...messages.value, ...lectureMessages]
+          console.log('合并后的消息列表:', messages.value)
+        }
+      }
+    } catch (lectureError) {
+      console.error('获取高校报名咨询会信息失败:', lectureError)
+      // 不影响主消息列表的显示，仅记录错误
     }
   } catch (error) {
     console.error('获取消息失败:', error)
@@ -1825,7 +1871,7 @@ const rejectMessage = async (messageId) => {
   }
 }
 
-// 同意大学报名中学宣讲会（暂不调用接口，仅处理前端逻辑）
+// 同意大学报名中学宣讲会
 const approveSignUp = async (message) => {
   try {
     if (!message) {
@@ -1833,12 +1879,26 @@ const approveSignUp = async (message) => {
       return
     }
 
-    // 暂时只标记消息为已读
-    await markMessageAsRead(message.id)
-    ElMessage.success('已同意该报名申请')
+    // 调用审核接口
+    const reviewData = {
+      middleSchoolId: userStore.schoolId,
+      lectureId: message.lectureId,
+      universityId: message.universityId,
+      auditStatus: '2' // 2表示同意通过
+    }
 
-    // TODO: 后续需要调用后端审核接口
-    console.log('同意报名申请，消息ID:', message.id)
+    console.log('同意报名申请，审核数据:', reviewData)
+
+    const response = await reviewSignUp(reviewData)
+    console.log('审核API响应:', response)
+
+    if (response && response.code === 200) {
+      // 标记消息为已读
+      await markMessageAsRead(message.id)
+      ElMessage.success('已同意该报名申请')
+    } else {
+      ElMessage.error(response.msg || '审核失败，请稍后重试')
+    }
 
   } catch (error) {
     console.error('处理消息失败:', error)
@@ -1846,7 +1906,7 @@ const approveSignUp = async (message) => {
   }
 }
 
-// 不同意大学报名中学宣讲会（暂不调用接口，仅处理前端逻辑）
+// 不同意大学报名中学宣讲会
 const rejectSignUp = async (message) => {
   try {
     if (!message) {
@@ -1854,12 +1914,26 @@ const rejectSignUp = async (message) => {
       return
     }
 
-    // 暂时只标记消息为已读
-    await markMessageAsRead(message.id)
-    ElMessage.success('已拒绝该报名申请')
+    // 调用审核接口
+    const reviewData = {
+      middleSchoolId: userStore.schoolId,
+      lectureId: message.lectureId,
+      universityId: message.universityId,
+      auditStatus: '0' // 0表示拒绝
+    }
 
-    // TODO: 后续需要调用后端审核接口
-    console.log('拒绝报名申请，消息ID:', message.id)
+    console.log('拒绝报名申请，审核数据:', reviewData)
+
+    const response = await reviewSignUp(reviewData)
+    console.log('审核API响应:', response)
+
+    if (response && response.code === 200) {
+      // 标记消息为已读
+      await markMessageAsRead(message.id)
+      ElMessage.success('已拒绝该报名申请')
+    } else {
+      ElMessage.error(response.msg || '审核失败，请稍后重试')
+    }
 
   } catch (error) {
     console.error('处理消息失败:', error)
