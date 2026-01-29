@@ -26,6 +26,7 @@ import com.ruoyi.system.domain.SysMiddleSchool;
 import com.ruoyi.system.service.ISysMiddleSchoolService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.system.domain.vo.SysMiddleSchoolWithLecturesVo;
 
 /**
  * 中学信息Controller
@@ -262,5 +263,15 @@ public class SysMiddleSchoolController extends BaseController
             logger.error("删除校徽失败", e);
             return error("删除校徽失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 获取中学信息及其宣讲会列表
+     */
+    @ApiOperation("获取中学信息及其宣讲会列表")
+    @GetMapping(value = "/withLectures/{id}")
+    public AjaxResult getSchoolWithLectures(@PathVariable("id") Long id)
+    {
+        return success(sysMiddleSchoolService.selectSysMiddleSchoolWithLecturesById(id));
     }
 }
