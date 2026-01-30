@@ -8,6 +8,9 @@ import com.ruoyi.system.mapper.SysCollegeMapper;
 import com.ruoyi.system.mapper.SysMiddleSchoolMapper;
 import com.ruoyi.system.mapper.SysUniversityMapper;
 import com.ruoyi.system.service.ISysDeptService;
+import com.ruoyi.system.service.ISysUniversityService;
+import com.ruoyi.system.service.ISysCollegeService;
+import com.ruoyi.system.service.ISysMiddleSchoolService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import com.ruoyi.common.constant.CacheConstants;
@@ -50,13 +53,13 @@ public class SysRegisterService
     private ISysDeptService deptService;
 
     @Autowired
-    private SysUniversityMapper sysUniversityMapper;
+    private ISysUniversityService sysUniversityService;
 
     @Autowired
-    private SysCollegeMapper sysCollegeMapper;
+    private ISysCollegeService sysCollegeService;
 
     @Autowired
-    private SysMiddleSchoolMapper sysMiddleSchoolMapper;
+    private ISysMiddleSchoolService sysMiddleSchoolService;
 
     /**
      * 注册
@@ -148,7 +151,7 @@ public class SysRegisterService
                 {
                     SysUniversity queryUniversity = new SysUniversity();
                     queryUniversity.setName(registerBody.getDeptName());
-                    List<SysUniversity> universities = sysUniversityMapper.selectSysUniversityList(queryUniversity);
+                    List<SysUniversity> universities = sysUniversityService.selectSysUniversityList(queryUniversity);
                     if (universities != null && !universities.isEmpty())
                     {
                         sysUser.setDeptId(universities.get(0).getId());
@@ -163,7 +166,7 @@ public class SysRegisterService
                     SysCollege queryCollege = new SysCollege();
                     queryCollege.setCollegeName(registerBody.getDeptName());
                     queryCollege.setUniversityId(registerBody.getUniversityId());
-                    List<SysCollege> colleges = sysCollegeMapper.selectSysCollegeList(queryCollege);
+                    List<SysCollege> colleges = sysCollegeService.selectSysCollegeList(queryCollege);
                     if (colleges != null && !colleges.isEmpty())
                     {
                         sysUser.setDeptId(colleges.get(0).getCollegeId());
@@ -175,7 +178,7 @@ public class SysRegisterService
                 // 中学用户
                 if (StringUtils.isNotEmpty(registerBody.getDeptName()))
                 {
-                    SysMiddleSchool middleSchool = sysMiddleSchoolMapper.selectSysMiddleSchoolByName(registerBody.getDeptName());
+                    SysMiddleSchool middleSchool = sysMiddleSchoolService.selectSysMiddleSchoolByName(registerBody.getDeptName());
                     if (middleSchool != null)
                     {
                         sysUser.setDeptId(middleSchool.getId());

@@ -127,4 +127,13 @@ public class SysMiddleSchoolServiceImpl implements ISysMiddleSchoolService
         }
         return null;
     }
+
+    /**
+     * 根据名称查询中学信息
+     */
+    @Override
+    public SysMiddleSchool selectSysMiddleSchoolByName(String name)
+    {
+        return sysMiddleSchoolMapper.selectSysMiddleSchoolByName(name);
+    }
 }
