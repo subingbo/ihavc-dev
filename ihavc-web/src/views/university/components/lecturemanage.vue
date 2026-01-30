@@ -552,10 +552,20 @@
 
       <!-- 报名表单 -->
       <el-form :model="registrationForm" label-width="120px">
-        <el-form-item label="宣讲标题" required>
+        <el-form-item label="咨询标题" required>
           <el-input
             v-model="registrationForm.liveTitle"
             placeholder="请输入您的咨询会宣讲标题"
+            clearable
+          ></el-input>
+        </el-form-item>
+
+        <el-form-item label="咨询会简介">
+          <el-input
+            v-model="registrationForm.description"
+            type="textarea"
+            :rows="4"
+            placeholder="请输入咨询会简介内容（选填）"
             clearable
           ></el-input>
         </el-form-item>
@@ -1665,6 +1675,7 @@ const registrationData = ref({
 })
 const registrationForm = ref({
   liveTitle: '',
+  description: '',
   teachers: []
 })
 
@@ -1738,7 +1749,7 @@ const submitRegistration = async () => {
       liveTime: registrationData.value.lectureTime || '',
       liveUrl: '',
       maxViewers: null,
-      description: '',
+      description: registrationForm.value.description || '',
       startTime: registrationData.value.startTime || '',
       endTime: registrationData.value.endTime || '',
       teachers: teachers  // 使用 teachers 数组
