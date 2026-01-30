@@ -138,76 +138,7 @@
     </div>
 
     <!-- 我的高校咨询活动 -->
-    <div class="section" v-if="filteredLectures.length > 0">
-      <h3 class="section-title">
-        <el-icon><Promotion /></el-icon>
-        受邀参加咨询会的高校 ({{ filteredLectures.length }})
-      </h3>
-
-      <div class="lecture-list">
-        <el-card
-          v-for="lecture in filteredLectures"
-          :key="lecture.id"
-          class="lecture-card"
-          shadow="hover"
-        >
-          <div class="lecture-header">
-            <div class="lecture-info">
-              <div class="school-info">
-                <el-avatar :size="40" :src="lecture.universityLogo">
-                  {{ lecture.universityName.charAt(0) }}
-                </el-avatar>
-                <div class="school-details">
-                  <h4 class="school-name">{{ lecture.universityName }}</h4>
-                  <p class="lecture-title">{{ lecture.title }}</p>
-                </div>
-              </div>
-              <div class="lecture-meta">
-                <el-tag :type="getStatusType(lecture.status)">{{ getStatusText(lecture.status) }}</el-tag>
-                <span class="lecture-date">
-                  <el-icon><Calendar /></el-icon>
-                  {{ formatDateTime(lecture.lectureTime) }}
-                </span>
-                <span class="lecture-deadline" v-if="lecture.deadline">
-                  <el-icon><Clock /></el-icon>
-                  截止: {{ formatDateTime(lecture.deadline) }}
-                </span>
-              </div>
-            </div>
-            <div class="lecture-actions">
-              
-<!--              <el-dropdown @command="(command) => handleLectureCommand(command, lecture)">-->
-<!--                <el-button type="primary" :icon="More">-->
-<!--                  操作 <el-icon class="el-icon&#45;&#45;right"><arrow-down /></el-icon>-->
-<!--                </el-button>-->
-                <el-button type="success" @click="">接受邀请</el-button>
-                <el-button type="primary" @click="">拒绝邀请</el-button>
-<!--                <template #dropdown>-->
-<!--                  <el-dropdown-menu>-->
-<!--                    <el-dropdown-item command="view">-->
-<!--                      <el-icon><View /></el-icon>查看详情-->
-<!--                    </el-dropdown-item>-->
-<!--                    <el-dropdown-item command="accept" divided>-->
-<!--                      <el-icon><Check /></el-icon>接受邀请-->
-<!--                    </el-dropdown-item>-->
-<!--                    <el-dropdown-item command="reject">-->
-<!--                      <el-icon><Close /></el-icon>拒绝邀请-->
-<!--                    </el-dropdown-item>-->
-<!--                    <el-dropdown-item command="delete" divided>-->
-<!--                      <el-icon><Delete /></el-icon>删除活动-->
-<!--                    </el-dropdown-item>-->
-<!--                  </el-dropdown-menu>-->
-<!--                </template>-->
-<!--              </el-dropdown>-->
-            </div>
-          </div>
-
-
-
-
-        </el-card>
-      </div>
-    </div>
+    
 
     <!-- 空状态 -->
     <el-empty

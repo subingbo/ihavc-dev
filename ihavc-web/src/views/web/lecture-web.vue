@@ -635,7 +635,7 @@ const isRegistrationClosed = (lecture) => {
   }
 
   // 只有状态为"报名中"时才能报名
-  return lecture.status !== '报名中'
+  return  lecture.status !== 'signing' && lecture.status !== '报名中'
 }
 
 // 获取报名按钮文本
