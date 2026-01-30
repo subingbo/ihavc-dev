@@ -1,12 +1,16 @@
 package com.ruoyi.system.service.impl;
 
+import java.util.Collections;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysMiddleSchoolMapper;
 import com.ruoyi.system.domain.SysMiddleSchool;
+import com.ruoyi.system.domain.SysMidshcoolLecture;
+import com.ruoyi.system.domain.vo.SysMiddleSchoolWithLecturesVo;
 import com.ruoyi.system.service.ISysMiddleSchoolService;
+import com.ruoyi.system.service.ISysMidshcoolLectureService;
 
 /**
  * 中学信息Service业务层处理
@@ -19,6 +23,9 @@ public class SysMiddleSchoolServiceImpl implements ISysMiddleSchoolService
 {
     @Autowired
     private SysMiddleSchoolMapper sysMiddleSchoolMapper;
+
+    @Autowired
+    private ISysMidshcoolLectureService sysMidshcoolLectureService;
 
     /**
      * 查询中学信息
@@ -92,5 +99,32 @@ public class SysMiddleSchoolServiceImpl implements ISysMiddleSchoolService
     public int deleteSysMiddleSchoolById(Long id)
     {
         return sysMiddleSchoolMapper.deleteSysMiddleSchoolById(id);
+    }
+
+    /**
+     * 根据中学ID获取中学信息及其宣讲会列表
+     */
+    @Override
+    public SysMiddleSchoolWithLecturesVo selectSysMiddleSchoolWithLecturesById(Long id)
+    {
+        SysMiddleSchool school = sysMiddleSchoolMapper.selectSysMiddleSchoolById(id);
+        if (school != null) {
+            // 根据中学名称查询其所有宣讲会
+            SysMidshcoolLecture lectureQuery = new SysMidshcoolLecture();
+            lectureQuery.setSchoolName(school.getName());
+            List<SysMidshcoolLecture> lectures = sysMidshcoolLectureService.selectSysMidshcoolLectureList(lectureQuery);
+
+            SysMiddleSchoolWithLecturesVo vo = new SysMiddleSchoolWithLecturesVo();
+
+            if (lectures == null){
+                lectures = Collections.emptyList();
+                vo.setLectures(lectures);
+            }
+
+            vo.setSchool(school);
+            vo.setLectures(lectures);
+            return vo;
+        }
+        return null;
     }
 }
