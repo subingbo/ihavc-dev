@@ -136,7 +136,6 @@
                     <el-checkbox-group v-model="selectedApplications">
                       <div class="application-checkbox">
                         <el-checkbox
-                            :label="application.id"
                             :disabled="application.status !== 'pending'"
                             @change="toggleApplicationSelect"
                         />

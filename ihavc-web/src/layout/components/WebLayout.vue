@@ -73,7 +73,7 @@
             <div v-if="isLoggedIn" class="message-bell">
               <el-dropdown @command="handleMessageCommand" trigger="click">
                 <div class="bell-container" @click="goToMessagesPage">
-                  <el-badge :value="unreadMessageCount" :max="99" class="bell-badge">
+                  <el-badge :value="totalNotificationCount" :max="99" class="bell-badge">
                     <el-icon class="bell-icon">
                       <BellFilled />
                     </el-icon>
@@ -82,15 +82,31 @@
                 <template #dropdown>
                   <el-dropdown-menu class="message-dropdown">
                     <div class="message-header">
-                      <span class="message-title">我的消息</span>
+                      <span class="message-title">我的通知</span>
                       <span class="message-count">
-                        <span class="unread-count">{{ unreadMessageCount }}</span>/{{ totalMessageCount }}
+                        <span class="unread-count">{{ totalNotificationCount }}</span>/{{ totalMessageCount + pendingCertificationCount }}
                       </span>
                     </div>
-                    <el-dropdown-item divided class="message-item" v-if="recentMessages.length === 0">
+                    
+                    <!-- 审核资料通知 -->
+                    <el-dropdown-item 
+                      v-if="userStore.identity === 'reviewer' && pendingCertificationCount > 0"
+                      class="message-item certification-notification"
+                      @click="goToReviewerProfile"
+                    >
+                      <div class="message-content">
+                        <div class="message-title-line">
+                          <span class="message-type certification">审核</span>
+                          <span class="message-time">待处理</span>
+                        </div>
+                        <div class="message-text">有 {{ pendingCertificationCount }} 个认证申请等待审核</div>
+                      </div>
+                    </el-dropdown-item>
+                    
+                    <el-dropdown-item divided class="message-item" v-if="recentMessages.length === 0 && pendingCertificationCount === 0">
                       <div class="empty-message">
                         <el-icon><ChatDotRound /></el-icon>
-                        <span>暂无消息通知</span>
+                        <span>暂无通知</span>
                       </div>
                     </el-dropdown-item>
                     <el-dropdown-item 
@@ -162,6 +178,7 @@ import useUserStore from '@/store/modules/user'
 import { getToken } from '@/utils/auth'
 import { getUniversity } from '@/api/system/university'
 import { listMessage, markAsRead } from '@/api/system/message'
+import { listCertification } from '@/api/system/certification'
 
 const route = useRoute()
 const router = useRouter()
@@ -208,6 +225,24 @@ const isLoggedIn = computed(() => {
 // 消息相关数据
 const messages = ref([])
 
+// 审核资料相关数据
+const certificationApplications = ref([])
+
+// 审核资料数量计算属性
+const pendingCertificationCount = computed(() => {
+  if (userStore.identity !== 'reviewer') {
+    return 0
+  }
+  return certificationApplications.value.filter(app => app.status === 'pending').length
+})
+
+// 合并通知数量（消息 + 审核资料）
+const totalNotificationCount = computed(() => {
+  const messageCount = messages.value.filter(msg => !msg.read).length
+  const certCount = pendingCertificationCount.value
+  return messageCount + certCount
+})
+
 // 消息相关计算属性
 const unreadMessageCount = computed(() => {
   return messages.value.filter(msg => !msg.read).length
@@ -239,6 +274,92 @@ const fetchUniversityInfo = async () => {
   } catch (error) {
     console.error('获取大学信息失败:', error)
   }
+}
+
+// 获取审核资料数据
+const fetchCertificationApplications = async () => {
+  try {
+    if (!isLoggedIn.value || userStore.identity !== 'reviewer') {
+      console.log('用户未登录或不是审核员，跳过审核资料获取')
+      certificationApplications.value = []
+      return
+    }
+    
+    console.log('开始获取审核资料...')
+    const response = await listCertification({})
+    console.log('审核资料API返回的原始数据:', response)
+    
+    if (response.rows && response.rows.length > 0) {
+      console.log('审核资料列表:', response.rows)
+      
+      // 改进的分组逻辑：按用户ID和消息ID组合分组
+      const applicationsMap = new Map()
+      
+      response.rows.forEach(item => {
+        // 使用用户ID和消息ID的组合作为唯一标识
+        const userId = item.uploadUserId || 'unknown'
+        const messageId = item.messageId || 'unknown'
+        const applicationKey = `${userId}_${messageId}`
+        
+        if (!applicationsMap.has(applicationKey)) {
+          applicationsMap.set(applicationKey, {
+            id: applicationKey,
+            userId: userId,
+            universityName: getUniversityName(item) || '未知学校',
+            applicantName: item.uploadUser || '未知用户',
+            submitTime: item.createTime ? new Date(item.createTime).toLocaleString() : '未知时间',
+            status: 'pending', // 审核资料默认状态为待审核
+            materials: []
+          })
+        }
+        
+        // 添加材料到对应的申请
+        const application = applicationsMap.get(applicationKey)
+        if (application) {
+          application.materials.push({
+            id: item.certId,
+            name: item.certName || '认证资料',
+            certId: item.certId
+          })
+        }
+      })
+      
+      // 转换为数组
+      certificationApplications.value = Array.from(applicationsMap.values())
+      
+      console.log('转换后的审核申请数据:', certificationApplications.value)
+      console.log('待审核申请数量:', pendingCertificationCount.value)
+    } else {
+      certificationApplications.value = []
+      console.log('未获取到审核资料数据')
+    }
+  } catch (error) {
+    console.error('获取审核资料失败:', error)
+    certificationApplications.value = []
+  }
+}
+
+// 获取高校名称的辅助函数
+const getUniversityName = (certification) => {
+  // 优先使用uploadUser字段，如果包含高校信息
+  if (certification.uploadUser && certification.uploadUser.includes('大学')) {
+    return certification.uploadUser
+  }
+  
+  // 根据toDept字段推断高校名称
+  if (certification.toDept === '0') {
+    return '高校认证申请'
+  } else if (certification.toDept === '1') {
+    return '学院认证申请'
+  } else if (certification.toDept === '2') {
+    return '中学认证申请'
+  } else if (certification.toDept === '3') {
+    return '个人认证申请'
+  } else if (certification.toDept === '4') {
+    return '审核员认证申请'
+  }
+  
+  return '未知学校'
 }
 
 // 获取消息数据
@@ -323,6 +444,33 @@ const updateNavFromRoute = () => {
     currentNav.value = 'profile'
   }
 }
+
+// 加载所有通知数据
+const loadAllNotifications = async () => {
+  await fetchMessages()
+  await fetchCertificationApplications()
+}
+
+// 监听登录状态变化，自动刷新通知数据
+watch(isLoggedIn, (newVal) => {
+  if (newVal) {
+    loadAllNotifications()
+  } else {
+    messages.value = []
+    certificationApplications.value = []
+  }
+})
+
+// 页面加载时获取数据
+onMounted(() => {
+  updateNavFromRoute()
+  fetchUniversityInfo()
+  
+  // 如果已登录，加载通知数据
+  if (isLoggedIn.value) {
+    loadAllNotifications()
+  }
+})
 
 // 处理用户下拉菜单命令
 const handleUserCommand = (command) => {
@@ -449,6 +597,11 @@ const goToMessagesPage = () => {
     default:
       router.push('/university-profile?activeMenu=messages')
   }
+}
+
+// 跳转到审核员资料页面（审核功能）
+const goToReviewerProfile = () => {
+  router.push('/reviewer-profile?activeMenu=review')
 }
 
 // 根据用户身份获取部门代码
