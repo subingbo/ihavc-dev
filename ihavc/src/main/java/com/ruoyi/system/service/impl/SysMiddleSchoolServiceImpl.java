@@ -116,13 +116,8 @@ public class SysMiddleSchoolServiceImpl implements ISysMiddleSchoolService
 
             SysMiddleSchoolWithLecturesVo vo = new SysMiddleSchoolWithLecturesVo();
 
-            if (lectures == null){
-                lectures = Collections.emptyList();
-                vo.setLectures(lectures);
-            }
-
             vo.setSchool(school);
-            vo.setLectures(lectures);
+            vo.setLectures(lectures != null ? lectures : Collections.emptyList());
             return vo;
         }
         return null;
