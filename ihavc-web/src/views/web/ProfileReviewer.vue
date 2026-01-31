@@ -133,14 +133,15 @@
                   <!-- 卡片内容区域（水平布局） -->
                   <div class="application-main-content">
                     <!-- 选择框 -->
-                    <div class="application-checkbox">
-                      <el-checkbox
-                          v-model="selectedApplications"
-                          :label="application.id"
-                          :disabled="application.status !== 'pending'"
-                          @change="toggleApplicationSelect"
-                      />
-                    </div>
+                    <el-checkbox-group v-model="selectedApplications">
+                      <div class="application-checkbox">
+                        <el-checkbox
+                            :label="application.id"
+                            :disabled="application.status !== 'pending'"
+                            @change="toggleApplicationSelect"
+                        />
+                      </div>
+                    </el-checkbox-group>
                     
                     <div class="application-icon">
                       <el-icon><School /></el-icon>
@@ -226,14 +227,36 @@
                       </el-button>
                     </div>
                     <div class="materials-list">
-                      <div 
-                        v-for="material in application.materials" 
+                      <div
+                        v-for="material in application.materials"
                         :key="material.id"
                         class="material-item"
+                        @click="previewMaterial(material)"
                       >
-                        <el-icon><Document /></el-icon>
-                        <span class="material-name">{{ material.name }}</span>
-                        <span class="material-size">({{ material.size }})</span>
+                        <div class="material-icon">
+                          <el-image
+                            v-if="isImage(material.name)"
+                            :src="material.url"
+                            :preview-src-list="[material.url]"
+                            :initial-index="0"
+                            fit="cover"
+                            class="material-thumbnail"
+                            preview-teleported
+                          >
+                            <template #error>
+                              <el-icon><Picture /></el-icon>
+                            </template>
+                          </el-image>
+                          <div v-else-if="isPdf(material.name)" class="pdf-icon">
+                            <span class="pdf-badge">PDF</span>
+                          </div>
+                          <el-icon v-else><Document /></el-icon>
+                        </div>
+                        <div class="material-info">
+                          <span class="material-name">{{ material.name }}</span>
+                          <span class="material-size">{{ material.size }}</span>
+                        </div>
+                        <el-icon class="preview-icon"><ZoomIn /></el-icon>
                       </div>
                     </div>
                   </div>
@@ -244,17 +267,21 @@
         </div>
       </div>
     </div>
+
+    <!-- 图片/PDF预览组件 - 放在最外层确保始终可用 -->
+    <MaterialPreview ref="materialPreviewRef" />
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Document, School, Loading } from '@element-plus/icons-vue'
+import { Document, School, Loading, Picture, ZoomIn, ArrowUp } from '@element-plus/icons-vue'
 import { listCertification, updateCertification, delCertification } from '@/api/system/certification'
 import { changePermission, getUser } from '@/api/system/user'
 import { batchMessage } from '@/api/system/message'
 import useUserStore from '@/store/modules/user'
+import MaterialPreview from '@/components/MaterialPreview.vue'
 
 // 用户存储
 const userStore = useUserStore()
@@ -272,6 +299,9 @@ const loading = ref(false)
 const selectedApplications = ref([])
 const isSelecting = computed(() => selectedApplications.value.length > 0)
 const expandedApplication = ref(null) // 当前展开的申请ID
+
+// 预览组件引用
+const materialPreviewRef = ref(null)
 
 // 审核筛选状态
 const reviewFilter = ref('all') // 筛选状态：all, pending, approved, rejected
@@ -562,10 +592,37 @@ const updateCertificationStatus = async (applicationId, status) => {
 }
 
 // 查看申请详情（保留原有功能，但不再使用）
-    const viewApplication = (id) => {
-      // 现在使用展开/折叠方式，此方法保留但不使用
-      toggleApplication(id)
-    }
+const viewApplication = (id) => {
+  // 现在使用展开/折叠方式，此方法保留但不使用
+  toggleApplication(id)
+}
+
+// 判断文件是否为图片
+const isImage = (fileName) => {
+  if (!fileName) return false
+  const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.svg']
+  const lowerFileName = fileName.toLowerCase()
+  return imageExtensions.some(ext => lowerFileName.endsWith(ext))
+}
+
+// 判断文件是否为PDF（用于模板显示图标）
+const isPdf = (fileName) => {
+  if (!fileName) return false
+  const lowerFileName = fileName.toLowerCase()
+  return lowerFileName.endsWith('.pdf')
+}
+
+// 预览材料
+const previewMaterial = (material) => {
+  if (isImage(material.name)) {
+    // 如果是图片，使用 el-image 的预览功能（已通过 :preview-src-list 处理）
+    return
+  }
+  // 其他文件类型使用预览组件
+  if (materialPreviewRef.value) {
+    materialPreviewRef.value.openPreview(material)
+  }
+}
 
 // 加载申请数据
 const loadApplications = async () => {
@@ -603,11 +660,22 @@ const loadApplications = async () => {
       }
       
       // 添加材料到对应的申请
+      // 构造文件URL，避免重复添加 /profile/ 前缀
+      let fileUrl = '#'
+      if (item.filePath) {
+        // 检查是否已经包含 /profile/ 前缀
+        if (item.filePath.startsWith('/profile/')) {
+          fileUrl = item.filePath
+        } else {
+          fileUrl = `/profile/${item.filePath}`
+        }
+      }
+
       applicationsByMessageId[messageId].materials.push({
         id: item.certId,
         name: item.certName || '认证资料',
         size: '未知大小',
-        url: item.filePath ? `/profile/${item.filePath}` : '#',
+        url: fileUrl,
         certId: item.certId // 保留认证资料ID用于删除操作
       })
     })
@@ -1416,27 +1484,95 @@ onMounted(() => {
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   transition: all 0.2s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
 }
 
 .material-item:hover {
   border-color: #1890ff;
   box-shadow: 0 2px 8px rgba(24, 144, 255, 0.1);
+  transform: translateX(4px);
 }
 
-.material-item .el-icon {
+.material-icon {
+  width: 48px;
+  height: 48px;
+  margin-right: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f5;
+  flex-shrink: 0;
+}
+
+.material-thumbnail {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.material-thumbnail :deep(.el-image__inner) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.material-icon .el-icon {
+  font-size: 24px;
   color: #1890ff;
-  margin-right: 8px;
+}
+
+.pdf-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ff4d4d 0%, #ff7875 100%);
+}
+
+.pdf-badge {
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.material-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .material-name {
   font-weight: 500;
   color: #333;
-  margin-right: 8px;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .material-size {
   color: #999;
   font-size: 12px;
+}
+
+.preview-icon {
+  color: #1890ff;
+  font-size: 18px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  margin-left: 8px;
+}
+
+.material-item:hover .preview-icon {
+  opacity: 1;
 }
 
 /* 展开动画 */

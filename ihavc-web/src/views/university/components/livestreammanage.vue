@@ -215,7 +215,7 @@
           />
         </el-form-item>
 
-        <el-form-item label="主播信息" required>
+        <el-form-item label="主播姓名" required>
           <div class="anchor-info-section">
             <el-input
               v-model="form.userName"
