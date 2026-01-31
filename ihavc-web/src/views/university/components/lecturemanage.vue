@@ -70,6 +70,7 @@
           shadow="hover"
         >
           <div class="lecture-header">
+            <!-- 左边：学校信息 -->
             <div class="lecture-info">
               <div class="school-info">
                 <el-avatar :size="40" :src="lecture.schoolLogo">
@@ -82,11 +83,9 @@
                 </div>
               </div>
             </div>
-            <div class="lecture-meta">
-              <!-- 审核状态标签 -->
-              <el-tag :type="getAuditStatusType(lecture.auditStatus)" size="small">
-                {{ getAuditStatusText(lecture.auditStatus) }}
-              </el-tag>
+
+            <!-- 中间：时间信息 -->
+            <div class="lecture-time">
               <span class="lecture-date">
                 <el-icon><Calendar /></el-icon>
                 {{ formatDateTime(lecture.lectureTime) }}
@@ -95,6 +94,13 @@
                 <el-icon><Clock /></el-icon>
                 截止: {{ formatDateTime(lecture.deadline) }}
               </span>
+            </div>
+
+            <!-- 右边：状态标签 -->
+            <div class="lecture-status">
+              <el-tag :type="getAuditStatusType(lecture.auditStatus)" size="small">
+                {{ getAuditStatusText(lecture.auditStatus) }}
+              </el-tag>
             </div>
 <!--            <div class="lecture-actions">-->
 <!--              <el-dropdown @command="(command) => handleLectureCommand(command, lecture)">-->
@@ -2144,14 +2150,42 @@ const checkRegistrationParams = () => {
 .lecture-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 16px;
+  position: relative;
 }
 
 .school-info {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.lecture-info {
+  flex: 0 0 auto;
+}
+
+.lecture-time {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.lecture-status {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  justify-content: center;
 }
 
 .school-details h4 {
@@ -2175,15 +2209,6 @@ const checkRegistrationParams = () => {
   line-height: 1.4;
 }
 
-.lecture-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-end;
-  flex-shrink: 0;
-  margin-left: 16px;
-}
-
 .lecture-date,
 .lecture-deadline {
   display: flex;
@@ -2191,6 +2216,7 @@ const checkRegistrationParams = () => {
   gap: 4px;
   color: #909399;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .section-subtitle {
@@ -2448,11 +2474,20 @@ const checkRegistrationParams = () => {
   .lecture-header {
     flex-direction: column;
     gap: 12px;
+    align-items: flex-start;
+    position: relative;
   }
 
-  .lecture-meta {
+  .lecture-time {
+    position: static;
+    transform: none;
     align-items: flex-start;
-    margin-left: 0;
+    width: 100%;
+  }
+
+  .lecture-status {
+    align-items: flex-start;
+    width: 100%;
   }
 
   .lecture-actions {
