@@ -693,7 +693,7 @@
                       </div>
 
                       <!-- 回复按钮 - 悬停显示 -->
-                      <div class="reply-action">
+                      <!-- <div class="reply-action">
                         <el-tooltip content="回复消息" placement="top">
                           <el-button
                               type="primary"
@@ -704,7 +704,7 @@
                               :icon="ChatDotRound"
                           />
                         </el-tooltip>
-                      </div>
+                      </div> -->
 
                       <!-- 删除按钮 - 悬停显示 -->
                       <div class="delete-action">
