@@ -864,7 +864,7 @@ import {
 import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 import { addCertification } from '../../api/system/certification'
-import { getSchool, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
+import { getSchool, getSchoolWithLectures, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
 import { listMessage, markAsRead, delMessage, updateMessage, batchDelMessage } from '@/api/system/message.js'
 import { updateUserPwd } from '@/api/system/user.js'
 import { getUniversityLecturesBySchool, reviewSignUp } from '@/api/system/lecture.js'
@@ -895,7 +895,7 @@ const hasUnsavedChanges = ref(false)
 const fetchSchoolInfo = async () => {
   try {
     console.log('开始获取中学信息...')
-    
+
     // 检查是否有中学ID
     if (!userStore.schoolId) {
       console.log('用户没有关联的中学ID')
@@ -903,15 +903,17 @@ const fetchSchoolInfo = async () => {
       Object.assign(schoolInfo, schoolProfileData.schoolInfo)
       return
     }
-    
-    // 调用中学信息API接口
-    const response = await getSchool(userStore.schoolId)
+
+    // 调用中学信息及宣讲会列表API接口
+    const response = await getSchoolWithLectures(userStore.schoolId)
     console.log('中学信息API响应:', response)
-    
+
     // 处理响应数据
     if (response && response.data) {
+      // 新接口返回结构: { school: {...}, lectures: [...] }
+      const schoolData = response.data.school || response.data
       // 将API返回的数据合并到schoolInfo中
-      Object.assign(schoolInfo, response.data)
+      Object.assign(schoolInfo, schoolData)
       console.log('成功获取中学信息:', schoolInfo.name)
     } else {
       console.log('未获取到中学信息，使用备用数据')
