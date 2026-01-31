@@ -97,11 +97,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="lectureTheme != null and lectureTheme != ''">lectureTheme,</if>
             <if test="startTime != null">startTime,</if>
             <if test="endTime != null">endTime,</if>
-            <if test="status != null">status,</if>
-            <if test="city != null and city != ''">city,</if>
-            <if test="schoolType != null">schoolType,</if>
-            <if test="nature != null">nature,</if>
-            <if test="level != null">level,</if>
+            <if test="status != null and status != ''">status,</if>
+            city,
+            schoolType,
+            nature,
+            level,
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="schoolName != null and schoolName != ''">#{schoolName},</if>
@@ -109,11 +109,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="lectureTheme != null and lectureTheme != ''">#{lectureTheme},</if>
             <if test="startTime != null">DATE_FORMAT(#{startTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="endTime != null">DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i:00'),</if>
-            <if test="status != null">#{status},</if>
+            <if test="status != null and status != ''">#{status},</if>
             <if test="city != null and city != ''">#{city},</if>
-            <if test="schoolType != null">#{schoolType},</if>
-            <if test="nature != null">#{nature},</if>
-            <if test="level != null">#{level},</if>
+            <if test="city == null or city == ''">'',</if>
+            <if test="schoolType != null and schoolType != ''">#{schoolType},</if>
+            <if test="schoolType == null or schoolType == ''">'',</if>
+            <if test="nature != null and nature != ''">#{nature},</if>
+            <if test="nature == null or nature == ''">'',</if>
+            <if test="level != null and level != ''">#{level},</if>
+            <if test="level == null or level == ''">'',</if>
          </trim>
     </insert>
 
