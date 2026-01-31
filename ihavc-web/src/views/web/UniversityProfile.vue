@@ -528,6 +528,60 @@
                 </div>
               </div>
 
+              <!-- 批量操作区域 -->
+              <div v-if="filteredMessages.length > 0" class="batch-actions-bar">
+                <div class="batch-actions-left">
+                  <el-checkbox
+                    v-model="selectAll"
+                    :indeterminate="isIndeterminate"
+                    @change="handleSelectAll"
+                  >
+                    全选
+                  </el-checkbox>
+                  <span v-if="selectedMessages.length > 0" class="selected-count">
+                    已选择 {{ selectedMessages.length }} 条消息
+                  </span>
+                </div>
+                <div class="batch-actions-right">
+                  <el-button
+                    v-if="selectedMessages.length > 0"
+                    type="success"
+                    size="small"
+                    @click="batchMarkAsRead"
+                    :disabled="selectedMessages.length === 0"
+                  >
+                    批量标记已读
+                  </el-button>
+                  <el-button
+                    v-if="selectedMessages.length > 0"
+                    type="info"
+                    size="small"
+                    @click="batchMarkAsUnread"
+                    :disabled="selectedMessages.length === 0"
+                  >
+                    批量标记未读
+                  </el-button>
+                  <el-button
+                    v-if="selectedMessages.length > 0"
+                    type="warning"
+                    size="small"
+                    @click="batchToggleImportant"
+                    :disabled="selectedMessages.length === 0"
+                  >
+                    批量重要标记
+                  </el-button>
+                  <el-button
+                    v-if="selectedMessages.length > 0"
+                    type="danger"
+                    size="small"
+                    @click="batchDeleteMessages"
+                    :disabled="selectedMessages.length === 0"
+                  >
+                    批量删除
+                  </el-button>
+                </div>
+              </div>
+
               <div class="messages-list">
                 <div v-if="filteredMessages.length === 0" class="empty-state">
                   <el-icon><ChatDotRound /></el-icon>
@@ -550,7 +604,6 @@
                     <!-- 选择框 -->
                     <div class="message-checkbox">
                       <el-checkbox
-                          :label="message.id"
                           @click.stop
                       />
                     </div>
@@ -1211,6 +1264,37 @@ const lectures = ref([])
 
 // 新增：选中的消息ID数组
 const selectedMessages = ref([])
+
+// 全选状态
+const selectAll = ref(false)
+const isIndeterminate = ref(false)
+
+// 监听选中变化，更新全选状态
+watch(selectedMessages, (newVal) => {
+  const filteredLength = filteredMessages.value.length
+  if (filteredLength === 0) {
+    selectAll.value = false
+    isIndeterminate.value = false
+  } else if (newVal.length === 0) {
+    selectAll.value = false
+    isIndeterminate.value = false
+  } else if (newVal.length === filteredLength) {
+    selectAll.value = true
+    isIndeterminate.value = false
+  } else {
+    selectAll.value = false
+    isIndeterminate.value = true
+  }
+})
+
+// 全选/取消全选
+const handleSelectAll = (checked) => {
+  if (checked) {
+    selectedMessages.value = filteredMessages.value.map(msg => msg.id)
+  } else {
+    selectedMessages.value = []
+  }
+}
 
 // 回复相关状态
 const replyDialogVisible = ref(false)
@@ -2823,22 +2907,18 @@ onMounted(() => {
 /* 消息操作区域布局优化 */
 .message-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 8px;
   flex-shrink: 0;
-  align-items: flex-end;
-  min-width: 120px;
+  align-items: center;
   opacity: 0;
-  transform: translateX(10px) translateY(-50%);
   transition: all 0.3s ease;
-  position: absolute;
-  right: 16px;
-  top: 50%;
+  position: relative;
+  z-index: 1;
 }
 
 .message-item:hover .message-actions {
   opacity: 1;
-  transform: translateX(0) translateY(-50%);
 }
 
 .action-buttons {
@@ -2850,10 +2930,11 @@ onMounted(() => {
 
 .review-buttons {
   display: flex;
-  gap: 4px;
+  gap: 8px;
+  align-items: center;
 }
 
-/* 删除按钮和回复按钮水平排列 */
+/* 回复按钮和删除按钮水平排列 */
 .reply-action,
 .delete-action {
   margin-top: 0;
@@ -2884,6 +2965,30 @@ onMounted(() => {
 }
 
 /* 批量操作区域 */
+.batch-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e2e8f0;
+}
+
+.batch-actions-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.batch-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .batch-actions {
   display: flex;
   align-items: center;
@@ -2965,26 +3070,10 @@ onMounted(() => {
   border: 1px solid #f1f5f9;
 }
 
-.message-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
 .message-item:hover {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   transform: translateY(-4px);
   border-color: #cbd5e1;
-}
-
-.message-item:hover::before {
-  opacity: 1;
 }
 
 .message-item.unread {
@@ -3130,10 +3219,6 @@ onMounted(() => {
   transition: all 0.3s ease;
 }
 
-.message-item:hover .message-title {
-  color: #0f172a;
-}
-
 .message-item.unread .message-title {
   color: #1890ff;
   font-weight: 800;
@@ -3155,7 +3240,6 @@ onMounted(() => {
 
 .message-item:hover .message-time {
   background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-  color: #475569;
 }
 
 .message-body {
@@ -3171,7 +3255,6 @@ onMounted(() => {
 }
 
 .message-item:hover .message-body {
-  color: #334155;
   border-bottom-color: #e2e8f0;
 }
 
@@ -3187,7 +3270,6 @@ onMounted(() => {
 }
 
 .message-item:hover .message-sender {
-  color: #475569;
   border-top-color: #e2e8f0;
 }
 
@@ -3302,6 +3384,30 @@ onMounted(() => {
 
 /* 响应式调整 */
 @media (max-width: 768px) {
+  .batch-actions-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .batch-actions-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .batch-actions-right {
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .batch-actions-right .el-button {
+    width: 100%;
+  }
+
   .batch-actions {
     flex-direction: column;
     align-items: flex-start;
@@ -3313,17 +3419,26 @@ onMounted(() => {
   }
 
   .message-actions {
-    flex-direction: row;
+    flex-direction: column;
     width: 100%;
-    justify-content: space-between;
     min-width: auto;
     opacity: 1;
-    transform: none;
+    margin-top: 12px;
+    align-items: stretch;
   }
 
   .action-buttons {
-    flex-direction: row;
-    gap: 4px;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .action-buttons .el-button {
+    width: 100%;
+  }
+
+  .review-buttons {
+    flex-direction: column;
+    width: 100%;
   }
 
   .message-item {
@@ -3353,16 +3468,6 @@ onMounted(() => {
 
   .message-icon {
     align-self: center;
-  }
-
-  .action-buttons {
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-  }
-
-  .action-buttons .el-button {
-    width: 100%;
   }
 }
 
