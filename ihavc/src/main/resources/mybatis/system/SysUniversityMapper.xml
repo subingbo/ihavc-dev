@@ -56,7 +56,7 @@
     <select id="selectSysUniversityList" parameterType="SysUniversity" resultMap="SysUniversityResult">
         <include refid="selectSysUniversityVo"/>
         <where>
-            <if test="name != null and name != ''">and su.name like concat('%', #{name}, '%')</if>
+            <if test="name != null and name != ''">and su.name = #{name}</if>
             <if test="provinceId != null ">and su.province_id = #{provinceId}</if>
             <if test="department != null and department != ''">and su.department = #{department}</if>
             <if test="eucationalLevel != null and eucationalLevel != ''">and su.eucational_level = #{eucationalLevel}</if>
@@ -117,7 +117,7 @@
         </foreach>
     </insert>
 
-    <insert id="insertSysUniversity" parameterType="SysUniversity">
+    <insert id="insertSysUniversity" parameterType="SysUniversity" useGeneratedKeys="true" keyProperty="id">
         insert into sys_university
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="id != null">id,</if>

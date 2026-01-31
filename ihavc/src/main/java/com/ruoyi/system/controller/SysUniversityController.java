@@ -135,7 +135,7 @@ public class SysUniversityController extends BaseController
     @ApiOperation("删除大学信息")
     @PreAuthorize("@ss.hasPermi('system:university:remove')")
     @Log(title = "大学信息", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(sysUniversityService.deleteSysUniversityByIds(ids));

@@ -60,7 +60,12 @@ public class SysUniversityServiceImpl implements ISysUniversityService
     {
         return sysUniversityMapper.selectSysUniversityList(sysUniversity);
     }
-    
+
+    @Override
+    public int insertSysUniversity(SysUniversity sysUniversity) {
+        return sysUniversityMapper.insertSysUniversity(sysUniversity);
+    }
+
     /**
      * 新增大学信息
      * 
