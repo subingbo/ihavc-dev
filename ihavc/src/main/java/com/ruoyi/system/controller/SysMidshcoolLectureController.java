@@ -6,6 +6,10 @@ import javax.servlet.http.HttpServletResponse;
 import com.ruoyi.system.domain.SysLectureLives;
 import com.ruoyi.system.domain.SysMessage;
 import com.ruoyi.system.domain.SysUniversity;
+import com.ruoyi.system.domain.vo.UniversitySimpleVo;
+import com.ruoyi.system.domain.vo.ReviewSignUpVo;
+import com.ruoyi.system.domain.vo.LiveReviewVo;
+import com.ruoyi.system.domain.vo.SysLectureLiveVo;
 import com.ruoyi.system.service.ISysLectureLivesService;
 import com.ruoyi.system.service.ISysMessageService;
 import com.ruoyi.system.service.ISysUniversityService;
@@ -203,7 +207,7 @@ public class SysMidshcoolLectureController extends BaseController
 //    @PreAuthorize("@ss.hasPermi('system:lecture:edit')")
     @Log(title = "向院校发出邀请", businessType = BusinessType.INSERT)
     @PostMapping("/invite")
-    public AjaxResult inviteUniversity(@RequestParam Long lectureId, @RequestParam Long universityId)
+    public AjaxResult inviteUniversity(@RequestParam Long lectureId, @RequestParam Long[] universityIds)
     {
         // 获取宣讲会信息
         SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(lectureId);
@@ -211,35 +215,180 @@ public class SysMidshcoolLectureController extends BaseController
             return error("宣讲会信息不存在");
         }
 
-        // 获取院校信息
-        SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
-        if (university == null) {
-            return error("院校信息不存在");
+        // 校验院校ID数组
+        if (universityIds == null || universityIds.length == 0) {
+            return error("请至少选择一所院校");
         }
 
         // 在主线程获取用户名
         String currentUsername = getUsername();
 
-        // 异步发送邀请消息给院校
+        // 循环处理每个院校
+        int successCount = 0;
+        for (Long universityId : universityIds) {
+            // 获取院校信息
+            SysUniversity university = sysUniversityService.selectSysUniversityById(universityId);
+            if (university == null) {
+                continue; // 跳过不存在的院校
+            }
+
+            // 异步发送邀请消息给院校
+            new Thread(() -> {
+                SysMessage sysMessage = new SysMessage();
+                sysMessage.setTitle(lecture.getSchoolName() + "邀请您参加宣讲会");
+                sysMessage.setContent(lecture.getSchoolName() + "邀请您参加【" + lecture.getLectureTheme() + "】宣讲会,请及时处理。");
+                sysMessage.setType("邀请"); // 邀请类型
+                sysMessage.setImportant("1");
+                sysMessage.setHandleStatus("0");
+                sysMessage.setFromUser(currentUsername);
+                sysMessage.setToDept("0"); // 发送给高校
+                sysMessage.setToName(university.getName());
+                sysMessage.setToId(university.getId());
+                sysMessage.setLectureId(lectureId);
+                sysMessage.setStartTime(lecture.getStartTime());
+                sysMessage.setEndTime(lecture.getEndTime());
+                sysMessage.setStatus("0");
+                sysMessageService.insertSysMessage(sysMessage);
+            }).start();
+            
+            successCount++;
+        }
+
+        if (successCount == 0) {
+            return error("所有院校信息均不存在");
+        }
+
+        return success("已向" + successCount + "所院校发送邀请");
+    }
+
+    /**
+     * 中学审核高校报名
+     */
+    @ApiOperation("中学审核高校报名")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:edit')")
+    @Log(title = "中学审核高校报名", businessType = BusinessType.UPDATE)
+    @PostMapping("/reviewSignUp")
+    public AjaxResult reviewSignUp(@RequestBody ReviewSignUpVo reviewVo)
+    {
+        // 验证参数
+        if (reviewVo.getLiveId() == null) {
+            return error("直播间ID不能为空");
+        }
+        if (reviewVo.getApproved() == null) {
+            return error("请选择同意或拒绝");
+        }
+        if (!reviewVo.getApproved() && (reviewVo.getReason() == null || reviewVo.getReason().trim().isEmpty())) {
+            return error("拒绝时必须填写拒绝原因");
+        }
+
+        // 根据 liveId 查询直播间信息（返回 VO 对象）
+        SysLectureLiveVo liveVo = sysLectureLivesService.selectSysLectureLivesById(reviewVo.getLiveId());
+        if (liveVo == null) {
+            return error("直播间信息不存在");
+        }
+
+        // 检查直播间审核状态
+        if (!"1".equals(liveVo.getAuditStatus())) {
+            return error("该直播间不是审核中状态，无法审核");
+        }
+
+        // 获取高校信息
+        SysUniversity university = sysUniversityService.selectSysUniversityById(liveVo.getUniversityId());
+        if (university == null) {
+            return error("高校信息不存在");
+        }
+
+        // 获取宣讲会信息
+        SysMidshcoolLecture lecture = sysMidshcoolLectureService.selectSysMidshcoolLectureById(liveVo.getLectureId());
+        if (lecture == null) {
+            return error("宣讲会信息不存在");
+        }
+
+        // 在主线程获取当前用户信息
+        String currentUsername = getUsername();
+
+        // 根据审核结果更新直播间状态
+        SysLectureLives updateLive = new SysLectureLives();
+        updateLive.setId(reviewVo.getLiveId());
+        String resultMessage;
+        String notifyContent;
+
+        if (reviewVo.getApproved()) {
+            // 同意
+            updateLive.setAuditStatus("2"); // 已同意
+            sysLectureLivesService.updateSysLectureLives(updateLive);
+            resultMessage = "已同意" + university.getName() + "的报名申请";
+            notifyContent = "您的报名申请已通过审核，请及时准备直播内容。";
+        } else {
+            // 拒绝
+            updateLive.setAuditStatus("3"); // 已拒绝
+            sysLectureLivesService.updateSysLectureLives(updateLive);
+            resultMessage = "已拒绝" + university.getName() + "的报名申请";
+            notifyContent = "您的报名申请被拒绝，拒绝原因：" + reviewVo.getReason();
+        }
+
+        // 异步发送通知消息给高校
         new Thread(() -> {
-            SysMessage sysMessage = new SysMessage();
-            sysMessage.setTitle(lecture.getSchoolName() + "邀请您参加宣讲会");
-            sysMessage.setContent(lecture.getSchoolName() + "邀请您参加【" + lecture.getLectureTheme() + "】宣讲会，请及时处理。");
-            sysMessage.setType("邀请"); // 邀请类型
-            sysMessage.setImportant("1");
-            sysMessage.setHandleStatus("0");
-            sysMessage.setFromUser(currentUsername);
-            sysMessage.setToDept("0"); // 发送给高校
-            sysMessage.setToName(university.getName());
-            sysMessage.setToId(university.getId());
-            sysMessage.setLectureId(lectureId);
-            sysMessage.setStartTime(lecture.getStartTime());
-            sysMessage.setEndTime(lecture.getEndTime());
-            sysMessage.setStatus("0");
-            sysMessageService.insertSysMessage(sysMessage);
+            SysMessage notifyMessage = new SysMessage();
+            notifyMessage.setTitle("报名审核结果通知");
+            notifyMessage.setContent(lecture.getSchoolName() + "对您报名【" + lecture.getLectureTheme() + "】宣讲会的审核结果：" + notifyContent);
+            notifyMessage.setType("报名审核通知");
+            notifyMessage.setImportant("1");
+            notifyMessage.setHandleStatus("1"); // 通知类消息默认已处理
+            notifyMessage.setFromUser(currentUsername);
+            notifyMessage.setToDept("0"); // 发送给高校
+            notifyMessage.setToName(university.getName());
+            notifyMessage.setToId(liveVo.getUniversityId());
+            notifyMessage.setLectureId(liveVo.getLectureId());
+            notifyMessage.setLiveId(reviewVo.getLiveId());
+            notifyMessage.setStartTime(liveVo.getStartTime());
+            notifyMessage.setEndTime(liveVo.getEndTime());
+            notifyMessage.setStatus("0"); // 未读
+            sysMessageService.insertSysMessage(notifyMessage);
         }).start();
 
-        return success("邀请已发送");
+        return success(resultMessage);
+    }
+
+    /**
+     * 查询直播间审核详情
+     * 用于中学审核时查看高校直播间详细内容（包括 live_title 和 description）
+     */
+    @ApiOperation("查询直播间审核详情")
+//    @PreAuthorize("@ss.hasPermi('system:lecture:query')")
+    @GetMapping("/liveReview/{liveId}")
+    public AjaxResult getLiveReviewDetail(@PathVariable("liveId") Long liveId)
+    {
+        if (liveId == null) {
+            return error("直播间ID不能为空");
+        }
+
+        LiveReviewVo liveReview = sysLectureLivesService.selectLiveReviewDetailById(liveId);
+        if (liveReview == null) {
+            return error("直播间信息不存在");
+        }
+
+        return success(liveReview);
+    }
+
+    /**
+     * 查询咨询会信息及参加的所有高校
+     */
+    @ApiOperation("查询咨询会信息及参加的所有高校")
+    @GetMapping("/universities")
+    public AjaxResult getUniversitiesByLectureId(@RequestParam Long lectureId)
+    {
+        return success(sysMidshcoolLectureService.selectLectureWithUniversitiesByLectureId(lectureId));
+    }
+
+    /**
+     * 根据中学名查询所有宣讲会信息及参加的所有高校
+     */
+    @ApiOperation("根据中学名查询所有宣讲会信息及参加的所有高校")
+    @GetMapping("/universities/bySchool")
+    public AjaxResult getLecturesWithUniversitiesBySchoolName(@RequestParam String schoolName)
+    {
+        return success(sysMidshcoolLectureService.selectLecturesWithUniversitiesBySchoolName(schoolName));
     }
 
 }

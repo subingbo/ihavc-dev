@@ -7,6 +7,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="SysLectureLives" id="SysLectureLivesResult">
         <result property="id"    column="id"    />
         <result property="middleSchoolId"    column="middle_school_id"    />
+        <result property="lectureId"    column="lecture_id"    />
+        <result property="auditStatus"    column="audit_status"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
         <result property="liveTitle"    column="live_title"    />
@@ -30,6 +32,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="com.ruoyi.system.domain.vo.SysLectureLiveVo" id="SysLectureLiveVoResult">
         <id property="id"    column="id"    />
         <result property="middleSchoolId"    column="middle_school_id"    />
+        <result property="lectureId"    column="lecture_id"    />
+        <result property="auditStatus"    column="audit_status"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
         <result property="liveTitle"    column="live_title"    />
@@ -54,6 +58,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="teacherPosition"    column="teacher_position"    />
         <result property="teacherField"    column="teacher_field"    />
         <result property="teacherStatus"    column="teacher_status"    />
+        <result property="lectureTheme"    column="lecture_theme"    />
         <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher" notNullColumn="teacher_id">
             <id property="teacherId"    column="teacher_id"    />
             <result property="collegeId"    column="college_id"    />
@@ -68,6 +73,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="com.ruoyi.system.domain.vo.SysLectureLiveVo" id="SysLectureLiveVoWithMiddleSchoolResult">
         <id property="id"    column="id"    />
         <result property="middleSchoolId"    column="middle_school_id"    />
+        <result property="lectureId"    column="lecture_id"    />
+        <result property="auditStatus"    column="audit_status"    />
         <result property="universityId"    column="university_id"    />
         <result property="universityName"    column="university_name"    />
         <result property="liveTitle"    column="live_title"    />
@@ -99,6 +106,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="middleSchoolLogo"    column="middle_school_logo"    />
         <result property="middleSchoolBuildYear"    column="middle_school_build_year"    />
         <result property="middleSchoolCity"    column="middle_school_city"    />
+        <result property="lectureTheme"    column="lecture_theme"    />
         <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher" notNullColumn="teacher_id">
             <id property="teacherId"    column="teacher_id"    />
             <result property="collegeId"    column="college_id"    />
@@ -111,13 +119,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSysLectureLivesVo">
-        select id, middle_school_id, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time from sys_lecture_lives
+        select id, middle_school_id, lecture_id, audit_status, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time from sys_lecture_lives
     </sql>
 
     <sql id="selectSysLectureLiveVoWithTeacher">
         select 
             sll.id, 
             sll.middle_school_id, 
+            sll.lecture_id, 
+            sll.audit_status, 
             sll.university_id, 
             sll.university_name, 
             sll.live_title, 
@@ -149,6 +159,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSysLectureLivesVo"/>
         <where>  
             <if test="middleSchoolId != null "> and middle_school_id = #{middleSchoolId}</if>
+            <if test="lectureId != null "> and lecture_id = #{lectureId}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and audit_status = #{auditStatus}</if>
             <if test="universityId != null "> and university_id = #{universityId}</if>
             <if test="universityName != null  and universityName != ''"> and university_name like concat('%', #{universityName}, '%')</if>
             <if test="liveTitle != null  and liveTitle != ''"> and live_title = #{liveTitle}</if>
@@ -170,6 +182,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select 
             sll.id, 
             sll.middle_school_id, 
+            sll.lecture_id, 
+            sll.audit_status, 
             sll.university_id, 
             sll.university_name, 
             sll.live_title, 
@@ -194,24 +208,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sut.teacher_name,
             sut.teacher_position,
             sut.teacher_field,
-            sut.status as teacher_status
+            sut.status as teacher_status,
+            sml.lectureTheme as lecture_theme
         from sys_lecture_lives sll
         left join sys_live_teacher slt on sll.id = slt.live_id
         left join sys_university_teacher sut on slt.teacher_id = sut.teacher_id
+        left join sys_middle_school sms on sll.middle_school_id = sms.id
+        left join sys_midshcool_lecture sml on sms.name = sml.schoolName
         where sll.id = #{id}
     </select>
 
 
     <select id="selectSysLectureLivesByMidshcoolId" resultMap="SysLectureLivesResult">
-        select id, middle_school_id, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time
+        select id, middle_school_id, lecture_id, audit_status, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time
         from sys_lecture_lives
-        where middle_school_id = #{lectureId}
+        where middle_school_id = #{MidshcoolId}
     </select>
 
     <select id="selectSysLectureLivesListWithMiddleSchool" parameterType="SysLectureLives" resultMap="SysLectureLiveVoWithMiddleSchoolResult">
         select 
             sll.id, 
             sll.middle_school_id, 
+            sll.lecture_id, 
+            sll.audit_status, 
             sll.university_id, 
             sll.university_name, 
             sll.live_title, 
@@ -243,13 +262,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sut.teacher_name,
             sut.teacher_position,
             sut.teacher_field,
-            sut.status as teacher_status
+            sut.status as teacher_status,
+            sml.lectureTheme as lecture_theme
         from sys_lecture_lives sll
         left join sys_middle_school sms on sll.middle_school_id = sms.id
         left join sys_live_teacher slt on sll.id = slt.live_id
         left join sys_university_teacher sut on slt.teacher_id = sut.teacher_id
+        left join sys_midshcool_lecture sml on sms.name = sml.schoolName
         <where>  
             <if test="middleSchoolId != null "> and sll.middle_school_id = #{middleSchoolId}</if>
+            <if test="lectureId != null "> and sll.lecture_id = #{lectureId}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and sll.audit_status = #{auditStatus}</if>
             <if test="universityId != null "> and sll.university_id = #{universityId}</if>
             <if test="universityName != null  and universityName != ''"> and sll.university_name like concat('%', #{universityName}, '%')</if>
             <if test="liveTitle != null  and liveTitle != ''"> and sll.live_title = #{liveTitle}</if>
@@ -272,6 +295,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into sys_lecture_lives
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="middleSchoolId != null">middle_school_id,</if>
+            <if test="lectureId != null">lecture_id,</if>
+            <if test="auditStatus != null">audit_status,</if>
             <if test="universityId != null">university_id,</if>
             <if test="universityName != null">university_name,</if>
             <if test="liveTitle != null">live_title,</if>
@@ -293,6 +318,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="middleSchoolId != null">#{middleSchoolId},</if>
+            <if test="lectureId != null">#{lectureId},</if>
+            <if test="auditStatus != null">#{auditStatus},</if>
             <if test="universityId != null">#{universityId},</if>
             <if test="universityName != null">#{universityName},</if>
             <if test="liveTitle != null">#{liveTitle},</if>
@@ -318,6 +345,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update sys_lecture_lives
         <trim prefix="SET" suffixOverrides=",">
             <if test="middleSchoolId != null">middle_school_id = #{middleSchoolId},</if>
+            <if test="lectureId != null">lecture_id = #{lectureId},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
             <if test="universityId != null">university_id = #{universityId},</if>
             <if test="universityName != null">university_name = #{universityName},</if>
             <if test="liveTitle != null">live_title = #{liveTitle},</if>
@@ -350,4 +379,78 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <!-- 根据咨询会ID查询参加的所有高校（去重，只返回已审核通过的高校） -->
+    <select id="selectUniversitiesByLectureId" parameterType="Long" resultType="com.ruoyi.system.domain.vo.UniversitySimpleVo">
+        SELECT DISTINCT
+            sll.university_id as id,
+            sll.university_name as name,
+            su.logo as logo
+        FROM sys_lecture_lives sll
+        LEFT JOIN sys_university su ON sll.university_id = su.id
+        WHERE sll.lecture_id = #{lectureId}
+            AND sll.audit_status = '2'
+            AND sll.university_id IS NOT NULL
+            AND sll.university_name IS NOT NULL
+        ORDER BY sll.university_id
+    </select>
+
+    <!-- 直播间审核详情ResultMap -->
+    <resultMap type="com.ruoyi.system.domain.vo.LiveReviewVo" id="LiveReviewVoResult">
+        <id property="id" column="id" />
+        <result property="lectureId" column="lecture_id" />
+        <result property="lectureTheme" column="lecture_theme" />
+        <result property="universityId" column="university_id" />
+        <result property="universityName" column="university_name" />
+        <result property="liveTitle" column="live_title" />
+        <result property="liveTopic" column="live_topic" />
+        <result property="lecturer" column="lecturer" />
+        <result property="description" column="description" />
+        <result property="liveTime" column="live_time" />
+        <result property="startTime" column="start_time" />
+        <result property="endTime" column="end_time" />
+        <result property="auditStatus" column="audit_status" />
+        <result property="status" column="status" />
+        <result property="maxViewers" column="max_viewers" />
+        <result property="createTime" column="create_time" />
+        <!-- 老师列表 -->
+        <collection property="teachers" ofType="com.ruoyi.system.domain.vo.LiveReviewVo$TeacherInfo" notNullColumn="teacher_id">
+            <result property="teacherId" column="teacher_id" />
+            <result property="teacherName" column="teacher_name" />
+            <result property="teacherPosition" column="teacher_position" />
+            <result property="teacherField" column="teacher_field" />
+            <result property="collegeId" column="college_id" />
+        </collection>
+    </resultMap>
+
+    <!-- 查询直播间审核详情 -->
+    <select id="selectLiveReviewDetailById" parameterType="Long" resultMap="LiveReviewVoResult">
+        SELECT 
+            sll.id,
+            sll.lecture_id,
+            sml.lectureTheme as lecture_theme,
+            sll.university_id,
+            sll.university_name,
+            sll.live_title,
+            sll.live_topic,
+            sll.lecturer,
+            sll.description,
+            sll.live_time,
+            sll.start_time,
+            sll.end_time,
+            sll.audit_status,
+            sll.status,
+            sll.max_viewers,
+            sll.create_time,
+            sut.teacher_id,
+            sut.teacher_name,
+            sut.teacher_position,
+            sut.teacher_field,
+            sut.college_id
+        FROM sys_lecture_lives sll
+        LEFT JOIN sys_midshcool_lecture sml ON sll.lecture_id = sml.id
+        LEFT JOIN sys_live_teacher slt ON sll.id = slt.live_id
+        LEFT JOIN sys_university_teacher sut ON slt.teacher_id = sut.teacher_id
+        WHERE sll.id = #{liveId}
+    </select>
 </mapper>

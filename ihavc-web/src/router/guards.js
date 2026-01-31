@@ -20,6 +20,7 @@ export function setupRouterGuards(routerInstance) {
     '/briefing',
     '/lecture',
     '/open-day',
+    '/user-profile',
     '/404',
     '/open-day/:id',
     '/open-day-live/:collegeId',

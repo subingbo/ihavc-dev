@@ -1,6 +1,7 @@
 package com.ruoyi.system.domain;
 
 import java.util.Date;
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
@@ -23,6 +24,18 @@ public class SysMiddleSchool extends BaseEntity
     /** 中学名称 */
     @Excel(name = "中学名称")
     private String name;
+
+    /** 毕业生情况 */
+    @Excel(name = "毕业生情况")
+    private String graduateSituation;
+
+    /** 联系人 */
+    @Excel(name = "联系人")
+    private String contacts;
+
+    /** 学校简介 */
+    @Excel(name = "学校简介")
+    private String introduce;
 
     /** 中学地址 */
     @Excel(name = "中学地址")
@@ -62,6 +75,17 @@ public class SysMiddleSchool extends BaseEntity
     @Excel(name = "咨询结束时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date endTime;
 
+    /** 中学特色标签列表  示范性高中，重点高中，实验学校等*/
+    private List<Integer> labels;
+
+    /** 中学类型 */
+    @Excel(name = "中学类型（普通高中，完全中学，九年一贯制等）")
+    private String schoolType;
+
+    /** 办学性质 */
+    @Excel(name = "办学性质（公办，民办，中外合办）")
+    private String nature;
+
     public void setId(Long id) 
     {
         this.id = id;
@@ -80,6 +104,36 @@ public class SysMiddleSchool extends BaseEntity
     public String getName() 
     {
         return name;
+    }
+
+    public void setGraduateSituation(String graduateSituation) 
+    {
+        this.graduateSituation = graduateSituation;
+    }
+
+    public String getGraduateSituation() 
+    {
+        return graduateSituation;
+    }
+
+    public void setContacts(String contacts) 
+    {
+        this.contacts = contacts;
+    }
+
+    public String getContacts() 
+    {
+        return contacts;
+    }
+
+    public void setIntroduce(String introduce) 
+    {
+        this.introduce = introduce;
+    }
+
+    public String getIntroduce() 
+    {
+        return introduce;
     }
 
     public void setAddress(String address) 
@@ -172,11 +226,44 @@ public class SysMiddleSchool extends BaseEntity
         return endTime;
     }
 
+    public void setLabels(List<Integer> labels) 
+    {
+        this.labels = labels;
+    }
+
+    public List<Integer> getLabels() 
+    {
+        return labels;
+    }
+
+    public void setSchoolType(String schoolType) 
+    {
+        this.schoolType = schoolType;
+    }
+
+    public String getSchoolType() 
+    {
+        return schoolType;
+    }
+
+    public void setNature(String nature) 
+    {
+        this.nature = nature;
+    }
+
+    public String getNature() 
+    {
+        return nature;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("name", getName())
+            .append("graduateSituation", getGraduateSituation())
+            .append("contacts", getContacts())
+            .append("introduce", getIntroduce())
             .append("address", getAddress())
             .append("phone", getPhone())
             .append("email", getEmail())

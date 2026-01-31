@@ -12,7 +12,7 @@
                 @click="activeMenu = 'profile'"
             >
               <el-icon><User /></el-icon>
-              <span>高校用户资料</span>
+              <span>{{ getProfileTitle() }}</span>
             </div>
             <div
                 class="menu-item"
@@ -38,6 +38,14 @@
             >
               <el-icon><Microphone /></el-icon>
               <span>我的宣讲</span>
+            </div>
+            <div
+                class="menu-item"
+                :class="{ active: activeMenu === 'settings' }"
+                @click="activeMenu = 'settings'"
+            >
+              <el-icon><Setting /></el-icon>
+              <span>账户设置</span>
             </div>
           </div>
         </div>
@@ -98,7 +106,20 @@
                     </div>
                     <div class="user-title-section">
                       <div class="user-name-display">
-                        <h2>{{ userInfo.name || '高校用户资料' }}</h2>
+                        <div class="name-edit-section" @click="startEditing('name')">
+                          <h2 v-if="editingField !== 'name'">{{ userInfo.name || getProfileTitle() }}</h2>
+                          <div class="name-edit-input" v-else>
+                            <el-input
+                                v-model="userInfo.name"
+                                placeholder="请输入用户名"
+                                clearable
+                                @blur="saveField('name')"
+                                @keyup.enter="saveField('name')"
+                                size="large"
+                                style="width: 300px; font-size: 28px; font-weight: 600;"
+                            />
+                          </div>
+                        </div>
                         <el-button
                             v-if="!isEditing"
                             :type="authStatus === 'verified' ? 'success' : 'warning'"
@@ -208,6 +229,27 @@
                         </div>
                       </div>
                     </div>
+                    
+                    <!-- 右下角按钮区域 -->
+                    <div class="bottom-actions">
+                      <el-button
+                          type="primary"
+                          @click="handleQuickImport"
+                          class="quick-import-btn"
+                      >
+                        <el-icon><Upload /></el-icon>
+                        一键导入
+                      </el-button>
+                      
+                      <el-button
+                          type="primary"
+                          @click="saveAllChanges"
+                          class="save-all-btn"
+                      >
+                        <el-icon><Check /></el-icon>
+                        提交
+                      </el-button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -246,7 +288,7 @@
                   <el-button
                       type="primary"
                       text
-                      @click="batchMarkAsRead"
+                      @click="handleBatchMarkAsRead"
                       :disabled="selectedMessages.length === 0"
                   >
                     标记已读
@@ -290,19 +332,27 @@
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'unread' }"
-                  @click="messageFilter = 'unread'"
+                  :class="{ active: messageFilter === 'processed' }"
+                  @click="messageFilter = 'processed'"
                 >
-                  <span class="stat-label">未读消息</span>
-                  <span class="stat-value unread">{{ unreadCount }}</span>
+                  <span class="stat-label">已处理消息</span>
+                  <span class="stat-value processed">{{ processedCount }}</span>
                 </div>
                 <div 
                   class="stat-item" 
-                  :class="{ active: messageFilter === 'important' }"
-                  @click="messageFilter = 'important'"
+                  :class="{ active: messageFilter === 'unprocessed' }"
+                  @click="messageFilter = 'unprocessed'"
                 >
-                  <span class="stat-label">重要消息</span>
-                  <span class="stat-value important">{{ importantCount }}</span>
+                  <span class="stat-label">未处理消息</span>
+                  <span class="stat-value unprocessed">{{ unprocessedCount }}</span>
+                </div>
+                <div 
+                  class="stat-item" 
+                  :class="{ active: messageFilter === 'rejected' }"
+                  @click="messageFilter = 'rejected'"
+                >
+                  <span class="stat-label">不予处理消息</span>
+                  <span class="stat-value rejected">{{ rejectedCount }}</span>
                 </div>
               </div>
 
@@ -333,14 +383,16 @@
                   </div>
                   
                   <div class="message-icon">
-                    <el-icon v-if="message.type === 'system'"><InfoFilled /></el-icon>
-                    <el-icon v-else-if="message.type === 'reservation'"><VideoCamera /></el-icon>
-                    <el-icon v-else-if="message.type === 'contact'"><ChatDotRound /></el-icon>
-                    <el-icon v-else-if="message.type === 'lecture'"><Microphone /></el-icon>
-                    <el-icon v-else><Bell /></el-icon>
+                    <el-icon>
+                      <ChatDotRound v-if="message.type === '邀请'" />
+                      <Bell v-else-if="message.type === '通知'" />
+                      <Promotion v-else-if="message.type === '预约'" />
+                      <Phone v-else-if="message.type === '沟通'" />
+                      <InfoFilled v-else />
+                    </el-icon>
                   </div>
                   
-                  <div class="message-content" @click="markAsRead(message.id)">
+                  <div class="message-content" @click="handleMarkAsRead(message.id)">
                     <div class="message-header">
                       <div class="message-title-wrapper">
                         <!-- 重要标记图标 -->
@@ -367,64 +419,66 @@
                     </div>
                   </div>
                   
+                  <!-- 操作按钮区域 - 悬停时显示 -->
                   <div class="message-actions">
+                    <!-- 单个消息操作按钮 -->
                     <div class="action-buttons">
                       <el-button
                           v-if="!message.read"
-                          type="primary"
-                          text
+                          type="success"
                           size="small"
-                          @click="markAsRead(message.id)"
+                          @click="markMessageAsRead(message.id)"
+                          class="read-btn"
                       >
                         标记已读
                       </el-button>
                       <el-button
                           v-else
-                          type="primary"
-                          text
+                          type="info"
                           size="small"
                           @click="markAsUnread(message.id)"
+                          class="unread-btn"
                       >
                         标记未读
                       </el-button>
-                      
-                      <!-- 宣讲相关操作 -->
+
+                      <div v-if="!message.read && message.type === '邀请'" class="review-buttons">
+                        <el-button
+                            type="success"
+                            size="small"
+                            @click="approveMessage(message.id)"
+                            class="approve-btn"
+                        >
+                          同意参加
+                        </el-button>
+                        <el-button
+                            type="danger"
+                            size="small"
+                            @click="rejectMessage(message.id)"
+                            class="reject-btn"
+                        >
+                          拒绝参加
+                        </el-button>
+                      </div>
+
+                      <!-- 回复按钮 - 悬停显示 -->
                       <el-button
-                          v-if="message.type === 'lecture' && message.status === 'pending'"
-                          type="success"
-                          size="small"
-                          @click="approveMessage(message.id)"
-                      >
-                        通过
-                      </el-button>
-                      <el-button
-                          v-if="message.type === 'lecture' && message.status === 'pending'"
-                          type="danger"
-                          size="small"
-                          @click="rejectMessage(message.id)"
-                      >
-                        拒绝
-                      </el-button>
-                      
-                      <el-button
-                          type="danger"
-                          text
-                          size="small"
-                          @click="deleteMessage(message.id)"
-                      >
-                        删除
-                      </el-button>
-                    </div>
-                    
-                    <!-- 回复按钮 -->
-                    <div class="reply-action">
-                      <el-button
-                          v-if="message.type === 'contact'"
-                          class="reply-btn"
+                          v-if="message.type === '沟通'"
+                          type="primary"
                           size="small"
                           @click="openReplyDialog(message)"
+                          class="reply-btn"
                       >
                         回复
+                      </el-button>
+
+                      <el-button
+                          type="danger"
+                          size="small"
+                          @click="deleteMessage(message.id)"
+                          class="delete-btn"
+                      >
+                        删除
                       </el-button>
                     </div>
                   </div>
@@ -542,6 +596,143 @@
                 </div>
               </div>
             </div>
+
+            <!-- 账户设置 -->
+            <div v-if="activeMenu === 'settings'" class="settings-section">
+              <div class="section-header">
+                <h2 class="section-title">账户设置</h2>
+              </div>
+
+              <!-- 更改密码 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Lock /></el-icon>
+                    <span>更改密码</span>
+                  </div>
+                  <el-button type="primary" @click="showChangePassword = true">修改密码</el-button>
+                </div>
+                <div class="setting-description">
+                  定期更改密码可以保护您的账户安全
+                </div>
+              </div>
+
+              <!-- 更改绑定手机号 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Phone /></el-icon>
+                    <span>绑定手机号</span>
+                  </div>
+                  <div class="setting-status">
+                    <span v-if="userInfo.phone" class="phone-number">{{ userInfo.phone }}</span>
+                    <span v-else class="not-bound">未绑定</span>
+                    <el-button type="primary" @click="showChangePhone = true">{{ userInfo.phone ? '更换' : '绑定' }}</el-button>
+                  </div>
+                </div>
+                <div class="setting-description">
+                  绑定手机号可用于找回密码和接收重要通知
+                </div>
+              </div>
+
+              <!-- 第三方帐号绑定 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Link /></el-icon>
+                    <span>第三方帐号绑定</span>
+                  </div>
+                </div>
+                <div class="third-party-bindings">
+                  <div class="binding-item">
+                    <div class="binding-info">
+                      <el-icon class="binding-icon wechat"><Message /></el-icon>
+                      <span>微信</span>
+                    </div>
+                    <el-button 
+                      :type="isWechatBound ? 'info' : 'primary'" 
+                      @click="handleWechatBinding"
+                    >
+                      {{ isWechatBound ? '已绑定' : '绑定' }}
+                    </el-button>
+                  </div>
+                  <div class="binding-item">
+                    <div class="binding-info">
+                      <el-icon class="binding-icon alipay"><Coin /></el-icon>
+                      <span>支付宝</span>
+                    </div>
+                    <el-button 
+                      :type="isAlipayBound ? 'info' : 'primary'" 
+                      @click="handleAlipayBinding"
+                    >
+                      {{ isAlipayBound ? '已绑定' : '绑定' }}
+                    </el-button>
+                  </div>
+                  <div class="binding-item">
+                    <div class="binding-info">
+                      <el-icon class="binding-icon github"><Monitor /></el-icon>
+                      <span>GitHub</span>
+                    </div>
+                    <el-button 
+                      :type="isGithubBound ? 'info' : 'primary'" 
+                      @click="handleGithubBinding"
+                    >
+                      {{ isGithubBound ? '已绑定' : '绑定' }}
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 贡献与动态 -->
+              <div class="setting-card">
+                <div class="setting-header">
+                  <div class="setting-title">
+                    <el-icon><Trophy /></el-icon>
+                    <span>贡献与动态</span>
+                  </div>
+                </div>
+                <div class="contribution-stats">
+                  <div class="stat-item">
+                    <div class="stat-value">{{ userStats.totalContributions || 0 }}</div>
+                    <div class="stat-label">总贡献</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-value">{{ userStats.activeDays || 0 }}</div>
+                    <div class="stat-label">活跃天数</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-value">{{ userStats.reputation || 0 }}</div>
+                    <div class="stat-label">声望值</div>
+                  </div>
+                </div>
+                <div class="activity-timeline">
+                  <div class="timeline-title">最近动态</div>
+                  <div v-if="userActivities.length === 0" class="empty-activities">
+                    <el-icon><Refresh /></el-icon>
+                    <span>暂无动态记录</span>
+                  </div>
+                  <div v-else class="activities-list">
+                    <div 
+                      v-for="activity in userActivities" 
+                      :key="activity.id" 
+                      class="activity-item"
+                    >
+                      <div class="activity-icon">
+                        <el-icon>
+                          <Trophy v-if="activity.type === 'contribution'" />
+                          <Key v-else-if="activity.type === 'login'" />
+                          <Refresh v-else />
+                        </el-icon>
+                      </div>
+                      <div class="activity-content">
+                        <div class="activity-title">{{ activity.title }}</div>
+                        <div class="activity-time">{{ activity.time }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -604,11 +795,95 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 更改密码弹窗 -->
+    <el-dialog
+        v-model="showChangePassword"
+        title="更改密码"
+        width="500px"
+        :close-on-click-modal="false"
+    >
+      <el-form :model="passwordForm" :rules="passwordRules" ref="passwordFormRef" label-width="100px">
+        <el-form-item label="当前密码" prop="currentPassword">
+          <el-input
+              v-model="passwordForm.currentPassword"
+              type="password"
+              placeholder="请输入当前密码"
+              show-password
+          />
+        </el-form-item>
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input
+              v-model="passwordForm.newPassword"
+              type="password"
+              placeholder="请输入新密码"
+              show-password
+          />
+        </el-form-item>
+        <el-form-item label="确认密码" prop="confirmPassword">
+          <el-input
+              v-model="passwordForm.confirmPassword"
+              type="password"
+              placeholder="请再次输入新密码"
+              show-password
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showChangePassword = false">取消</el-button>
+          <el-button type="primary" @click="submitPasswordChange">确认修改</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 更改手机号弹窗 -->
+    <el-dialog
+        v-model="showChangePhone"
+        :title="userInfo.phone ? '更换手机号' : '绑定手机号'"
+        width="500px"
+        :close-on-click-modal="false"
+    >
+      <el-form :model="phoneForm" :rules="phoneRules" ref="phoneFormRef" label-width="100px">
+        <el-form-item label="手机号" prop="phone">
+          <el-input
+              v-model="phoneForm.phone"
+              placeholder="请输入手机号"
+              maxlength="11"
+          />
+        </el-form-item>
+        <el-form-item label="验证码" prop="code">
+          <div class="code-input-container">
+            <el-input
+                v-model="phoneForm.code"
+                placeholder="请输入验证码"
+                maxlength="6"
+                style="width: 200px;"
+            />
+            <el-button 
+              type="primary" 
+              :disabled="codeCountdown > 0"
+              @click="sendVerificationCode"
+              style="margin-left: 10px;"
+            >
+              {{ codeCountdown > 0 ? `${codeCountdown}秒后重发` : '获取验证码' }}
+            </el-button>
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showChangePhone = false">取消</el-button>
+          <el-button type="primary" @click="submitPhoneChange">确认{{ userInfo.phone ? '更换' : '绑定' }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
@@ -625,12 +900,29 @@ import {
   More,
   SuccessFilled,
   WarningFilled,
-  Document
+  Document,
+  Check,
+  Upload,
+  Setting,
+  Lock,
+  Phone,
+  Link,
+  Trophy,
+  Refresh,
+  Key,
+  Message,
+  Coin,
+  Monitor
 } from '@element-plus/icons-vue'
-import useMockUserStore from '@/store/modules/user-mock'
+
+import useUserStore from '@/store/modules/user'
+import { getUserProfile, updateUserProfile, uploadAvatar } from '@/api/system/profile.js'
+import { listMessage, updateMessage, delMessage, batchDelMessage } from '@/api/system/message.js'
+import { updateUserPwd } from '@/api/system/user.js'
+import { getToken } from '@/utils/auth'
 
 // 用户存储
-const userStore = useMockUserStore()
+const userStore = useUserStore()
 
 // 当前激活的菜单
 const activeMenu = ref('profile')
@@ -653,12 +945,12 @@ const dialogFileInput = ref(null)
 
 // 用户信息
 const userInfo = reactive({
-  name: '用户昵称',
-  email: 'user@example.com',
-  phone: '138****8888',
+  name: '',
+  email: '',
+  phone: '',
   identity: 'high_school_student',
-  bio: '这个人很懒，什么都没有留下...',
-  avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+  bio: '',
+  avatar: ''
 })
 
 // 身份选项
@@ -675,10 +967,92 @@ const startEditing = (fieldName) => {
 }
 
 // 保存字段编辑
-const saveField = (fieldName) => {
+const saveField = async (fieldName) => {
   // 这里可以添加字段验证逻辑
   editingField.value = ''
-  ElMessage.success('修改已保存')
+  
+  try {
+    // 调用API更新用户信息
+    const updateData = {
+      [fieldName]: userInfo[fieldName]
+    }
+    
+    const response = await updateUserProfile(updateData)
+    
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      ElMessage.success('修改已保存')
+    } else {
+      ElMessage.warning('修改已保存，但服务器同步可能失败')
+    }
+  } catch (error) {
+    console.error('保存用户信息失败:', error)
+    ElMessage.success('修改已保存（本地模式）')
+  }
+}
+
+// 获取用户信息
+const fetchUserProfile = async () => {
+  try {
+    const response = await getUserProfile()
+    console.log('用户信息API响应:', response)
+    
+    // 处理响应数据
+    if (response && response.data) {
+      // 将API返回的数据合并到userInfo中
+      Object.assign(userInfo, response.data)
+      console.log('成功获取用户信息:', userInfo.name)
+    } else {
+      console.log('未获取到用户信息，使用默认值')
+    }
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+    // 使用默认值
+    userInfo.name = userStore.username || '用户昵称'
+    userInfo.email = userStore.email || 'user@example.com'
+    userInfo.phone = userStore.phone || '138****8888'
+    userInfo.bio = '这个人很懒，什么都没有留下...'
+    userInfo.avatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+  }
+}
+
+// 一键导入功能
+const handleQuickImport = () => {
+  ElMessage.info('一键导入功能开发中...')
+  // 这里可以添加从外部系统导入用户信息的逻辑
+}
+
+// 提交所有更改
+const saveAllChanges = async () => {
+  try {
+    console.log('开始保存用户资料...')
+    
+    // 保存到本地存储
+    localStorage.setItem('userInfo', JSON.stringify(userInfo))
+    
+    // 调用API更新用户信息
+    const response = await updateUserProfile(userInfo)
+    
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      ElMessage.success('用户资料已成功保存')
+    } else {
+      ElMessage.warning('用户资料已保存到本地，但服务器同步可能失败')
+    }
+  } catch (error) {
+    console.error('保存用户资料失败:', error)
+    ElMessage.success('用户资料已成功保存（本地模式）')
+  }
 }
 
 // 处理认证状态
@@ -799,24 +1173,44 @@ const submitAvatarUpload = async () => {
 
     console.log('开始保存头像文件:', dialogTempFile.value.name)
 
-    // 这里可以添加实际的上传逻辑
-    // 例如调用API上传文件到服务器
+    // 调用API上传头像
+    const formData = new FormData()
+    formData.append('avatarfile', dialogTempFile.value)
+    
+    const response = await uploadAvatar(formData)
+    console.log('头像上传API响应:', response)
 
-    // 模拟上传延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      // 更新用户头像
+      const blobUrl = URL.createObjectURL(dialogTempFile.value)
+      userInfo.avatar = blobUrl
 
-    // 更新用户头像
-    const blobUrl = URL.createObjectURL(dialogTempFile.value)
-    userInfo.avatar = blobUrl
-
-    // 成功提示
-    ElMessage.success('头像已成功保存')
+      // 成功提示
+      ElMessage.success('头像已成功保存')
+    } else {
+      // 如果API调用失败，使用本地模式
+      const blobUrl = URL.createObjectURL(dialogTempFile.value)
+      userInfo.avatar = blobUrl
+      ElMessage.warning('头像已保存到本地，但服务器同步可能失败')
+    }
 
     // 关闭弹窗
     closeAvatarDialog()
   } catch (error) {
     console.error('头像上传失败:', error)
-    ElMessage.error('头像上传失败，请重试')
+    // 使用本地模式
+    const blobUrl = URL.createObjectURL(dialogTempFile.value)
+    userInfo.avatar = blobUrl
+    ElMessage.success('头像已成功保存（本地模式）')
+    
+    // 关闭弹窗
+    closeAvatarDialog()
   }
 }
 
@@ -843,14 +1237,141 @@ const reservations = ref([])
 // 宣讲数据
 const lectures = ref([])
 
-// 消息数据从用户存储中获取
-const messages = computed(() => {
-  return userStore.messages || []
+// 账户设置相关状态
+const showChangePassword = ref(false)
+const showChangePhone = ref(false)
+const codeCountdown = ref(0)
+
+// 第三方绑定状态
+const isWechatBound = ref(false)
+const isAlipayBound = ref(false)
+const isGithubBound = ref(false)
+
+// 用户统计和动态
+const userStats = reactive({
+  totalContributions: 0,
+  activeDays: 0,
+  reputation: 0
 })
+
+const userActivities = ref([])
+
+// 密码表单
+const passwordForm = reactive({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
+const passwordFormRef = ref(null)
+
+// 手机号表单
+const phoneForm = reactive({
+  phone: '',
+  code: ''
+})
+
+const phoneFormRef = ref(null)
+
+// 密码验证规则
+const passwordRules = {
+  currentPassword: [
+    { required: true, message: '请输入当前密码', trigger: 'blur' }
+  ],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认新密码', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (value !== passwordForm.newPassword) {
+          callback(new Error('两次输入密码不一致'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+}
+
+// 手机号验证规则
+const phoneRules = {
+  phone: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { pattern: /^\d{6}$/, message: '请输入6位验证码', trigger: 'blur' }
+  ]
+}
+
+// 消息数据 - 从API获取，初始为空
+const messages = ref([])
+
+// 获取消息数据
+const fetchMessages = async () => {
+  try {
+    console.log('开始获取消息数据...')
+    
+    // 获取当前用户信息
+    const currentUser = userStore.username || userStore.name
+    
+    console.log('当前用户信息:', {
+      username: currentUser,
+      userId: userStore.id,
+      userStoreUsername: userStore.username
+    })
+    
+    // 构建查询参数 - 添加用户名过滤
+    const queryParams = {
+      userId: userStore.id,
+      userName: currentUser,
+      toDept: '2', // 接收用户类型：2普通用户
+      toId: userStore.id
+    }
+    
+    console.log('消息API请求参数:', queryParams)
+    
+    // 调用消息API接口
+    const response = await listMessage(queryParams)
+    console.log('消息API响应:', response)
+
+    // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
+    if (response && response.code === 200 && response.rows) {
+      // 直接使用后端返回的消息列表，不再进行前端过滤
+      messages.value = response.rows.map(message => ({
+        id: message.messageId,
+        title: message.title,
+        content: message.content,
+        time: message.createTime,
+        type: message.type,
+        read: message.status === '1', // 将字符串状态转换为布尔值
+        important: message.important === '1', // 将字符串状态转换为布尔值
+        handleStatus: message.handleStatus,
+        fromUser: message.fromUser,
+        toName: message.toName
+      }))
+      
+      console.log('成功获取消息数量:', messages.value.length)
+      console.log('消息列表:', messages.value)
+    } else {
+      messages.value = []
+      console.log('未获取到消息数据, response:', response)
+    }
+  } catch (error) {
+    console.error('获取消息失败:', error)
+    ElMessage.error('获取消息失败，请稍后重试')
+    messages.value = []
+  }
+}
 
 // 计算未读消息数量
 const unreadCount = computed(() => {
-  return userStore.unreadMessageCount || 0
+  return messages.value.filter(msg => !msg.read).length
 })
 
 // 批量操作相关状态
@@ -863,18 +1384,30 @@ const replyContent = ref('')
 // 消息过滤状态
 const messageFilter = ref('all') // 'all', 'unread', 'important'
 
-// 计算重要消息数量
-const importantCount = computed(() => {
-  return messages.value.filter(msg => msg.important).length
+// 已处理消息数量（已读且不是拒绝状态）
+const processedCount = computed(() => {
+  return messages.value.filter(msg => msg.read && msg.status !== 'rejected').length
+})
+
+// 未处理消息数量（未读且不是拒绝状态）
+const unprocessedCount = computed(() => {
+  return messages.value.filter(msg => !msg.read && msg.status !== 'rejected').length
+})
+
+// 不予处理消息数量（拒绝状态）
+const rejectedCount = computed(() => {
+  return messages.value.filter(msg => msg.status === 'rejected').length
 })
 
 // 过滤后的消息列表
 const filteredMessages = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return messages.value.filter(msg => !msg.read)
-    case 'important':
-      return messages.value.filter(msg => msg.important)
+    case 'processed':
+      return messages.value.filter(msg => msg.read && msg.status !== 'rejected')
+    case 'unprocessed':
+      return messages.value.filter(msg => !msg.read && msg.status !== 'rejected')
+    case 'rejected':
+      return messages.value.filter(msg => msg.status === 'rejected')
     default:
       return messages.value
   }
@@ -883,10 +1416,12 @@ const filteredMessages = computed(() => {
 // 空状态文本
 const getEmptyStateText = computed(() => {
   switch (messageFilter.value) {
-    case 'unread':
-      return '暂无未读消息'
-    case 'important':
-      return '暂无重要消息'
+    case 'processed':
+      return '暂无已处理消息'
+    case 'unprocessed':
+      return '暂无未处理消息'
+    case 'rejected':
+      return '暂无不予处理消息'
     default:
       return '暂无消息通知'
   }
@@ -901,9 +1436,45 @@ const getBatchImportantText = computed(() => {
 })
 
 // 标记单条消息为已读
-const markAsRead = (messageId) => {
-  userStore.markMessageAsRead(messageId)
-  ElMessage.success('消息已标记为已读')
+const handleMarkAsRead = async (messageId) => {
+  try {
+    // 调用API更新消息状态为已读
+    await updateMessage({
+      messageId: messageId,
+      status: '1' // 已读状态
+    })
+    // 更新本地消息状态
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      message.read = true
+      message.status = 'processed'
+    }
+    ElMessage.success('消息已标记为已读')
+  } catch (error) {
+    console.error('标记消息为已读失败:', error)
+    ElMessage.error('标记失败，请重试')
+  }
+}
+
+// 标记消息为已读（与UniversityProfile.vue保持一致）
+const markMessageAsRead = async (messageId) => {
+  try {
+    // 调用API更新消息状态为已读
+    await updateMessage({
+      messageId: messageId,
+      status: '1' // 已读状态
+    })
+    // 更新本地消息状态
+    const message = messages.value.find(msg => msg.id === messageId)
+    if (message) {
+      message.read = true
+      message.status = 'processed'
+    }
+    ElMessage.success('消息已标记为已读')
+  } catch (error) {
+    console.error('标记消息为已读失败:', error)
+    ElMessage.error('标记失败，请重试')
+  }
 }
 
 // 标记所有消息为已读
@@ -913,15 +1484,30 @@ const markAllAsRead = () => {
 }
 
 // 删除单条消息
-const deleteMessage = (messageId) => {
-  ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    userStore.deleteMessage(messageId)
-    ElMessage.success('消息删除成功')
-  })
+const deleteMessage = async (messageId) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    // 调用API删除消息
+    const response = await delMessage(messageId)
+    
+    if (response.code === 200) {
+      // API调用成功，重新获取消息数据
+      await fetchMessages()
+      ElMessage.success('消息删除成功')
+    } else {
+      ElMessage.error(`删除失败: ${response.msg || '未知错误'}`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除消息API调用失败:', error)
+      ElMessage.error('网络异常，删除失败')
+    }
+  }
 }
 
 // 清空所有消息
@@ -959,12 +1545,30 @@ const clearSelection = () => {
 }
 
 // 批量标记已读
-const batchMarkAsRead = () => {
-  selectedMessages.value.forEach(id => {
-    userStore.markMessageAsRead(id)
-  })
-  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
-  clearSelection()
+const handleBatchMarkAsRead = async () => {
+  try {
+    // 批量调用API更新消息状态
+    const updatePromises = selectedMessages.value.map(async (messageId) => {
+      const message = messages.value.find(msg => msg.id === messageId)
+      if (message) {
+        // 调用API更新消息状态为已读
+        await updateMessage({
+          messageId: messageId,
+          status: '1' // 已读状态
+        })
+        // 更新本地消息状态
+        message.read = true
+        message.status = 'processed'
+      }
+    })
+    
+    await Promise.all(updatePromises)
+    ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
+    clearSelection()
+  } catch (error) {
+    console.error('批量标记消息为已读失败:', error)
+    ElMessage.error('批量标记失败，请重试')
+  }
 }
 
 // 批量标记未读
@@ -993,18 +1597,38 @@ const batchToggleImportant = () => {
 }
 
 // 批量删除
-const batchDelete = () => {
-  ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    selectedMessages.value.forEach(id => {
-      userStore.deleteMessage(id)
+const batchDelete = async () => {
+  try {
+    if (selectedMessages.value.length === 0) {
+      ElMessage.warning('请选择要删除的消息')
+      return
+    }
+    
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedMessages.value.length} 条消息吗？`, '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     })
-    ElMessage.success(`已删除 ${selectedMessages.value.length} 条消息`)
+    
+    // 使用批量删除API
+    const messageIdsToDelete = [...selectedMessages.value]
+    const response = await batchDelMessage(messageIdsToDelete)
+    
+    if (response.code === 200) {
+      // 批量删除成功，重新获取消息数据
+      await fetchMessages()
+      ElMessage.success(`已成功删除 ${messageIdsToDelete.length} 条消息`)
+    } else {
+      ElMessage.error(`批量删除失败: ${response.msg || '未知错误'}`)
+    }
+    
     clearSelection()
-  })
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('批量删除消息失败:', error)
+      ElMessage.error('批量删除失败，请稍后重试')
+    }
+  }
 }
 
 // 切换重要标记
@@ -1016,16 +1640,16 @@ const toggleImportant = (messageId) => {
   }
 }
 
-// 通过宣讲
+// 同意参加邀请
 const approveMessage = (messageId) => {
-  userStore.approveLecture(messageId)
-  ElMessage.success('宣讲已通过')
+  userStore.approveMessage(messageId)
+  ElMessage.success('已同意参加邀请')
 }
 
-// 拒绝宣讲
+// 拒绝参加邀请
 const rejectMessage = (messageId) => {
-  userStore.rejectLecture(messageId)
-  ElMessage.success('宣讲已拒绝')
+  userStore.rejectMessage(messageId)
+  ElMessage.success('已拒绝参加邀请')
 }
 
 // 打开回复对话框
@@ -1080,6 +1704,12 @@ const resetForm = () => {
     Object.assign(userInfo, userInfoBackup.value)
     ElMessage.info('已重置表单')
   }
+}
+
+// 获取资料页面标题
+const getProfileTitle = () => {
+  // 优先使用userInfo中的用户名，如果为空则使用userStore中的用户名
+  return userInfo.name || userStore.username || userStore.name || '用户昵称'
 }
 
 // 获取身份标签
@@ -1148,9 +1778,194 @@ const getStatusText = (status) => {
   return statusMap[status] || '未知状态'
 }
 
+// 路由实例
+const route = useRoute()
+
+// 监听路由查询参数变化，自动切换到对应的tab
+watch(
+  () => route.query.activeMenu,
+  (newActiveMenu) => {
+    if (newActiveMenu && ['profile', 'messages', 'reservations', 'lectures'].includes(newActiveMenu)) {
+      activeMenu.value = newActiveMenu
+    }
+  }
+)
+
+// 账户设置相关函数
+const submitPasswordChange = async () => {
+  if (!passwordFormRef.value) return
+  
+  try {
+    await passwordFormRef.value.validate()
+    
+    // 调用API修改密码
+    const response = await updateUserPwd(passwordForm.currentPassword, passwordForm.newPassword)
+    
+    // 检查响应结果
+    const isSuccess = 
+      (response.data && (response.data.code === 200 || response.data.success)) ||
+      (response.code === 200 || response.success) ||
+      response.status === 200
+    
+    if (isSuccess) {
+      ElMessage.success('密码修改成功')
+      showChangePassword.value = false
+      
+      // 重置表单
+      passwordForm.currentPassword = ''
+      passwordForm.newPassword = ''
+      passwordForm.confirmPassword = ''
+    } else {
+      ElMessage.error('密码修改失败，请检查当前密码是否正确')
+    }
+  } catch (error) {
+    console.error('密码修改失败:', error)
+    ElMessage.error('密码修改失败，请检查当前密码是否正确')
+  }
+}
+
+const sendVerificationCode = () => {
+  if (!phoneFormRef.value) return
+  
+  // 验证手机号格式
+  phoneFormRef.value.validateField('phone', (valid) => {
+    if (valid) {
+      // 模拟发送验证码
+      codeCountdown.value = 60
+      const timer = setInterval(() => {
+        codeCountdown.value--
+        if (codeCountdown.value <= 0) {
+          clearInterval(timer)
+        }
+      }, 1000)
+      
+      ElMessage.success('验证码已发送')
+    } else {
+      ElMessage.error('请输入正确的手机号')
+    }
+  })
+}
+
+const submitPhoneChange = async () => {
+  if (!phoneFormRef.value) return
+  
+  try {
+    await phoneFormRef.value.validate()
+    
+    // 模拟API调用
+    userInfo.phone = phoneForm.phone
+    ElMessage.success(userInfo.phone ? '手机号更换成功' : '手机号绑定成功')
+    showChangePhone.value = false
+    
+    // 重置表单
+    phoneForm.phone = ''
+    phoneForm.code = ''
+    codeCountdown.value = 0
+  } catch (error) {
+    console.error('手机号操作失败:', error)
+    ElMessage.error('操作失败，请检查输入')
+  }
+}
+
+// 第三方绑定处理
+const handleWechatBinding = () => {
+  if (isWechatBound.value) {
+    ElMessageBox.confirm('确定要解绑微信账号吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      isWechatBound.value = false
+      ElMessage.success('微信账号已解绑')
+    })
+  } else {
+    ElMessage.info('微信绑定功能开发中...')
+  }
+}
+
+const handleAlipayBinding = () => {
+  if (isAlipayBound.value) {
+    ElMessageBox.confirm('确定要解绑支付宝账号吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      isAlipayBound.value = false
+      ElMessage.success('支付宝账号已解绑')
+    })
+  } else {
+    ElMessage.info('支付宝绑定功能开发中...')
+  }
+}
+
+const handleGithubBinding = () => {
+  if (isGithubBound.value) {
+    ElMessageBox.confirm('确定要解绑GitHub账号吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      isGithubBound.value = false
+      ElMessage.success('GitHub账号已解绑')
+    })
+  } else {
+    ElMessage.info('GitHub绑定功能开发中...')
+  }
+}
+
+// 加载用户统计和动态数据
+const loadUserStatsAndActivities = () => {
+  // 模拟用户统计数据
+  userStats.totalContributions = 15
+  userStats.activeDays = 28
+  userStats.reputation = 120
+  
+  // 模拟用户动态数据
+  userActivities.value = [
+    {
+      id: 1,
+      type: 'contribution',
+      title: '完成了一次宣讲活动',
+      time: '2024-01-15 14:30'
+    },
+    {
+      id: 2,
+      type: 'login',
+      title: '登录了系统',
+      time: '2024-01-15 09:15'
+    },
+    {
+      id: 3,
+      type: 'contribution',
+      title: '回答了用户问题',
+      time: '2024-01-14 16:45'
+    },
+    {
+      id: 4,
+      type: 'other',
+      title: '更新了个人资料',
+      time: '2024-01-14 10:20'
+    }
+  ]
+}
+
 // 模拟数据加载
 onMounted(() => {
-  // 从本地存储加载用户信息
+  // 初始化时检查路由参数，设置正确的activeMenu
+  if (route.query.activeMenu && ['profile', 'messages', 'reservations', 'lectures', 'settings'].includes(route.query.activeMenu)) {
+    activeMenu.value = route.query.activeMenu
+  }
+  
+  // 从API获取用户信息
+  fetchUserProfile()
+  
+  // 获取消息数据
+  fetchMessages()
+  
+  // 加载用户统计和动态数据
+  loadUserStatsAndActivities()
+  
+  // 同时保留从本地存储加载的备用逻辑
   const savedUserInfo = localStorage.getItem('userInfo')
   if (savedUserInfo) {
     Object.assign(userInfo, JSON.parse(savedUserInfo))
@@ -1421,68 +2236,140 @@ onMounted(() => {
   color: #C0C4CC !important;
 }
 
+/* 右下角按钮区域 */
+.bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #E5E5E5;
+}
+
+.quick-import-btn,
+.save-all-btn {
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.quick-import-btn .el-icon,
+.save-all-btn .el-icon {
+  margin-right: 8px;
+}
+
 /* 批量操作按钮区域 */
 .batch-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px;
-  background-color: #f0f7ff;
-  border: 1px solid #1890ff;
-  border-radius: 8px;
-  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 2px solid #1890ff;
+  border-radius: 16px;
+  margin-bottom: 32px;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.batch-actions::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1890ff 0%, #36cfc9 100%);
 }
 
 .batch-info {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
 .selected-count {
-  font-size: 14px;
+  font-size: 16px;
   color: #1890ff;
-  font-weight: 500;
+  font-weight: 600;
+  padding: 8px 16px;
+  background: rgba(24, 144, 255, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(24, 144, 255, 0.2);
 }
 
 .batch-buttons {
   display: flex;
   gap: 12px;
+  align-items: center;
 }
 
 /* 批量按钮样式 */
 .batch-buttons .el-button {
   font-size: 14px;
-  padding: 8px 16px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.batch-buttons .el-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.batch-buttons .el-button:hover::before {
+  opacity: 1;
 }
 
 .batch-buttons .el-button--primary {
-  background-color: #1890ff;
-  border-color: #1890ff;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
 }
 
 .batch-buttons .el-button--primary:hover {
-  background-color: #40a9ff;
-  border-color: #40a9ff;
+  background: linear-gradient(135deg, #40a9ff 0%, #5cdbd3 100%);
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.4);
+  transform: translateY(-2px);
 }
 
 .batch-buttons .el-button--warning {
-  background-color: #FF7800;
-  border-color: #FF7800;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
 }
 
 .batch-buttons .el-button--warning:hover {
-  background-color: #ff9c33;
-  border-color: #ff9c33;
+  background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+  transform: translateY(-2px);
 }
 
 .batch-buttons .el-button--danger {
-  background-color: #ff4d4f;
-  border-color: #ff4d4f;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
 }
 
 .batch-buttons .el-button--danger:hover {
-  background-color: #ff7875;
-  border-color: #ff7875;
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+  transform: translateY(-2px);
 }
 
 /* 修改标记按钮的字体颜色为白色，确保在所有状态下都可见 */
@@ -1542,66 +2429,355 @@ onMounted(() => {
 }
 /* 消息统计 */
 .messages-stats {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 0;
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  padding: 20px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+
+.stat-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border-color: #e2e8f0;
+}
+
+.stat-item:hover::before {
+  transform: scaleX(1);
+}
+
+.stat-item.active {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-color: #1890ff;
+  box-shadow: 0 8px 25px rgba(24, 144, 255, 0.15);
+}
+
+.stat-item.active::before {
+  background: linear-gradient(90deg, #1890ff 0%, #36cfc9 100%);
+  transform: scaleX(1);
+}
+
+/* 账户设置页面样式 */
+.settings-section {
+  max-width: 800px;
+}
+
+.setting-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 20px;
+  border: 1px solid #e9ecef;
+}
+
+.setting-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.setting-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.setting-title .el-icon {
+  color: #FF7800;
+}
+
+.setting-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.phone-number {
+  color: #28a745;
+  font-weight: 500;
+}
+
+.not-bound {
+  color: #dc3545;
+  font-style: italic;
+}
+
+.setting-description {
+  color: #6c757d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 第三方绑定样式 */
+.third-party-bindings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.binding-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+}
+
+.binding-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.binding-icon {
+  font-size: 24px;
+}
+
+.binding-icon.wechat {
+  color: #07c160;
+}
+
+.binding-icon.alipay {
+  color: #1677ff;
+}
+
+.binding-icon.github {
+  color: #333;
+}
+
+/* 贡献统计样式 */
+.contribution-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: bold;
+  color: #FF7800;
+  margin-bottom: 8px;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #666;
+  color: #6c757d;
+}
+
+/* 动态时间线样式 */
+.activity-timeline {
+  margin-top: 24px;
+}
+
+.timeline-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #FF7800;
+}
+
+.empty-activities {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #6c757d;
+}
+
+.empty-activities .el-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.activities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+  transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f9fa;
+  border-radius: 50%;
+  color: #FF7800;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.activity-time {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+/* 验证码输入容器 */
+.code-input-container {
+  display: flex;
+  align-items: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .contribution-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .setting-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .binding-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .code-input-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .code-input-container .el-button {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+}
+
+.stat-item.active .stat-label {
+  color: #1890ff;
+  font-weight: 600;
+}
+
+.stat-item.active .stat-value {
+  color: #1890ff;
+  text-shadow: 0 2px 4px rgba(24, 144, 255, 0.2);
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+  letter-spacing: 0.5px;
 }
 
 .stat-value {
-  font-size: 24px;
-  font-weight: bold;
-}
-
-.stat-value.unread {
-  color: #ff4d4f;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  transition: all 0.3s ease;
 }
 
 .stat-value.total {
   color: #1890ff;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.stat-value.important {
-  color: #FF7800;
+.stat-value.processed {
+  color: #10b981;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-/* 消息统计项激活状态 */
-.stat-item {
-  cursor: pointer;
-  padding: 12px 16px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
+.stat-value.unprocessed {
+  color: #ef4444;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.stat-item:hover {
-  background-color: #e6f7ff;
-}
-
-.stat-item.active {
-  background-color: #1890ff;
-  color: white;
-}
-
-.stat-item.active .stat-label {
-  color: white;
-}
-
-.stat-item.active .stat-value {
-  color: white;
+.stat-value.rejected {
+  color: #f59e0b;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* 消息列表 */
@@ -1609,50 +2785,77 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
 }
 
 .message-item {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px;
   padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e7eb;
-  border-left: 4px solid #e5e7eb;
-  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  border-left: 6px solid #e2e8f0;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #f1f5f9;
+}
+
+.message-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .message-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+  border-color: #cbd5e1;
+}
+
+.message-item:hover::before {
+  opacity: 1;
 }
 
 .message-item.unread {
-  background-color: #f0f7ff;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border-left-color: #1890ff;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
 }
 
 .message-item.system {
-  border-left-color: #52c41a;
+  border-left-color: #10b981;
+  background: linear-gradient(135deg, #f6ffed 0%, #f0ffe6 100%);
 }
 
 .message-item.reservation {
-  border-left-color: #fa8c16;
+  border-left-color: #f59e0b;
+  background: linear-gradient(135deg, #fff7e6 0%, #fffbeb 100%);
 }
 
 .message-item.contact {
-  border-left-color: #722ed1;
+  border-left-color: #8b5cf6;
+  background: linear-gradient(135deg, #f9f0ff 0%, #f5f3ff 100%);
 }
 
 .message-item.lecture {
-  border-left-color: #13c2c2;
+  border-left-color: #06b6d4;
+  background: linear-gradient(135deg, #e6fffb 0%, #f0fdfa 100%);
 }
 
 .message-item.info {
-  border-left-color: #1890ff;
+  border-left-color: #3b82f6;
+  background: linear-gradient(135deg, #f0f7ff 0%, #eff6ff 100%);
 }
 
 /* 消息选择框 */
@@ -1685,24 +2888,71 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #f5f5f5;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.message-icon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.message-item:hover .message-icon {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.message-item:hover .message-icon::before {
+  opacity: 1;
 }
 
 .message-item.unread .message-icon {
-  background-color: #e6f7ff;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.3);
+}
+
+.message-item.system .message-icon {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.message-item.reservation .message-icon {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.message-item.contact .message-icon {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.message-item.lecture .message-icon {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+}
+
+.message-item.info .message-icon {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
 }
 
 .message-icon .el-icon {
-  font-size: 18px;
-  color: #666;
+  font-size: 24px;
+  color: white;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .message-item.unread .message-icon .el-icon {
-  color: #1890ff;
+  color: white;
 }
 
 /* 消息内容 */
@@ -1710,63 +2960,109 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
   cursor: pointer;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-word;
+  transition: all 0.3s ease;
 }
 
 .message-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  gap: 16px;
 }
 
-/* 消息标题区域 */
 .message-title-wrapper {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.message-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+  transition: all 0.3s ease;
+}
+
+.message-item:hover .message-title {
+  color: #0f172a;
+}
+
+.message-item.unread .message-title {
+  color: #1890ff;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(24, 144, 255, 0.2);
+}
+
+.message-time {
+  font-size: 13px;
+  color: #64748b;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.message-item:hover .message-time {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  color: #475569;
+}
+
+.message-body {
+  font-size: 15px;
+  color: #475569;
+  line-height: 1.7;
+  word-wrap: break-word;
+  word-break: break-word;
+  margin-bottom: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+  transition: all 0.3s ease;
+}
+
+.message-item:hover .message-body {
+  color: #334155;
+  border-bottom-color: #e2e8f0;
 }
 
 /* 重要标记图标 */
 .important-icon {
-  color: #FF7800;
+  color: #f59e0b !important;
+  font-size: 18px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .important-icon:hover {
+  color: #d97706 !important;
   transform: scale(1.2);
 }
 
 .not-important-icon {
-  color: #ccc;
+  color: #cbd5e1 !important;
+  font-size: 18px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .not-important-icon:hover {
-  color: #FF7800;
+  color: #94a3b8 !important;
   transform: scale(1.2);
-}
-
-.message-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-}
-
-.message-item.unread .message-title {
-  color: #1890ff;
-}
-
-.message-time {
-  font-size: 12px;
-  color: #999;
-}
-
-.message-body {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
 }
 
 /* 消息操作 */
@@ -1813,50 +3109,170 @@ onMounted(() => {
 /* 空状态 */
 .empty-state {
   text-align: center;
-  padding: 60px 20px;
-  color: #999;
+  padding: 80px 40px;
+  color: #64748b;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 20px;
+  border: 2px dashed #cbd5e1;
+  margin: 40px 0;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.empty-state::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.empty-state:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-color: #94a3b8;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.empty-state:hover::before {
+  opacity: 1;
 }
 
 .empty-state .el-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
+  font-size: 64px;
+  margin-bottom: 20px;
+  color: #94a3b8;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+  transition: all 0.3s ease;
+}
+
+.empty-state:hover .el-icon {
+  color: #64748b;
+  transform: scale(1.1);
 }
 
 .empty-state p {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #475569;
 }
 
 /* 回复对话框样式 */
 .reply-dialog {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
+}
+
+.reply-dialog :deep(.el-dialog) {
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e2e8f0;
+}
+
+.reply-dialog :deep(.el-dialog__header) {
+  padding: 24px 24px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.reply-dialog :deep(.el-dialog__title) {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.reply-dialog :deep(.el-dialog__body) {
+  padding: 24px;
 }
 
 .original-message h4 {
-  margin: 0 0 8px 0;
-  font-size: 14px;
-  color: #666;
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.original-message h4::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  border-radius: 2px;
 }
 
 .original-message p {
   margin: 0;
-  padding: 12px;
-  background-color: #f5f5f5;
-  border-radius: 4px;
-  font-size: 14px;
-  line-height: 1.5;
+  padding: 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.original-message p:hover {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  border-color: #cbd5e1;
 }
 
 .reply-input {
-  margin-top: 8px;
+  margin-top: 16px;
+}
+
+.reply-input :deep(.el-textarea__inner) {
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  transition: all 0.3s ease;
+  background: #f8fafc;
+}
+
+.reply-input :deep(.el-textarea__inner:focus) {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.1);
+  background: white;
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 16px;
+  padding: 24px 0 0;
+  border-top: 1px solid #f1f5f9;
+}
+
+.dialog-footer .el-button {
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.dialog-footer .el-button--primary {
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+}
+
+.dialog-footer .el-button--primary:hover {
+  background: linear-gradient(135deg, #40a9ff 0%, #5cdbd3 100%);
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.4);
+  transform: translateY(-2px);
 }
 
 /* 预约卡片 */
@@ -2164,10 +3580,99 @@ onMounted(() => {
 }
 
 .user-name-display h2 {
-  font-size: 28px;
-  font-weight: 600;
-  color: #333333;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
   margin: 0;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  cursor: pointer;
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.user-name-display h2::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(64, 158, 255, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.user-name-display h2:hover {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-color: #409eff;
+  color: #1976d2;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(64, 158, 255, 0.3);
+}
+
+.user-name-display h2:hover::before {
+  left: 100%;
+}
+
+.name-edit-section {
+  cursor: pointer;
+  position: relative;
+  display: inline-block;
+}
+
+.name-edit-section::after {
+  content: '✏️ 点击编辑';
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #409eff, #1976d2);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
+.name-edit-section:hover::after {
+  opacity: 1;
+  top: -35px;
+}
+
+.name-edit-input {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.name-edit-input .el-input {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+}
+
+.name-edit-input .el-input__inner {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border: 2px solid #409eff;
+  border-radius: 12px;
+  padding: 12px 20px;
+  box-shadow: 0 4px 15px rgba(64, 158, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.name-edit-input .el-input__inner:focus {
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
+  border-color: #1976d2;
 }
 
 .auth-btn {

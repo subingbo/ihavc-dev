@@ -17,13 +17,24 @@ export function getCertification(certId) {
   })
 }
 
-// 新增认证资料（支持文件上传）
-export function addCertification(file, messageId, certName) {
+// 新增认证资料（支持多文件上传）
+export function addCertification(files, messageId, uploadUser, uploadUserId, toDept) {
   const formData = new FormData()
-  formData.append('file', file)
+  
+  // 添加多个文件
+  files.forEach((file, index) => {
+    formData.append('files', file)
+  })
+  
   formData.append('messageId', messageId)
-  if (certName) {
-    formData.append('certName', certName)
+  if (uploadUser) {
+    formData.append('uploadUser', uploadUser)
+  }
+  if (uploadUserId) {
+    formData.append('uploadUserId', uploadUserId)
+  }
+  if (toDept) {
+    formData.append('toDept', toDept)
   }
   
   return request({

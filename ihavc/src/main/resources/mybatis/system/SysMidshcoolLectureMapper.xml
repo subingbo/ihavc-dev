@@ -99,9 +99,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endTime != null">endTime,</if>
             <if test="status != null">status,</if>
             <if test="city != null and city != ''">city,</if>
-            <if test="schoolType != null and schoolType != ''">schoolType,</if>
-            <if test="nature != null and nature != ''">nature,</if>
-            <if test="level != null and level != ''">level,</if>
+            <if test="schoolType != null">schoolType,</if>
+            <if test="nature != null">nature,</if>
+            <if test="level != null">level,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="schoolName != null and schoolName != ''">#{schoolName},</if>
@@ -111,9 +111,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endTime != null">DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="status != null">#{status},</if>
             <if test="city != null and city != ''">#{city},</if>
-            <if test="schoolType != null and schoolType != ''">#{schoolType},</if>
-            <if test="nature != null and nature != ''">#{nature},</if>
-            <if test="level != null and level != ''">#{level},</if>
+            <if test="schoolType != null">#{schoolType},</if>
+            <if test="nature != null">#{nature},</if>
+            <if test="level != null">#{level},</if>
          </trim>
     </insert>
 
@@ -144,4 +144,58 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <!-- 根据咨询会ID查询咨询会信息及参加的所有高校 -->
+    <resultMap type="com.ruoyi.system.domain.vo.LectureWithUniversitiesVo" id="LectureWithUniversitiesResult">
+        <id property="id" column="id" />
+        <result property="schoolName" column="schoolName" />
+        <result property="schoolLogo" column="schoolLogo" />
+        <result property="lectureTheme" column="lectureTheme" />
+        <result property="startTime" column="startTime" />
+        <result property="endTime" column="endTime" />
+        <result property="status" column="status" />
+        <result property="city" column="city" />
+        <result property="schoolType" column="schoolType" />
+        <result property="nature" column="nature" />
+        <result property="level" column="level" />
+        <collection property="universities" ofType="com.ruoyi.system.domain.vo.UniversitySimpleVo" 
+                    column="id" 
+                    select="com.ruoyi.system.mapper.SysLectureLivesMapper.selectUniversitiesByLectureId" />
+    </resultMap>
+
+    <select id="selectLectureWithUniversitiesByLectureId" parameterType="Long" resultMap="LectureWithUniversitiesResult">
+        SELECT
+            id,
+            schoolName,
+            schoolLogo,
+            lectureTheme,
+            startTime,
+            endTime,
+            status,
+            city,
+            schoolType,
+            nature,
+            level
+        FROM sys_midshcool_lecture
+        WHERE id = #{lectureId}
+    </select>
+
+    <!-- 根据中学名查询所有宣讲会信息及参加的所有高校 -->
+    <select id="selectLecturesWithUniversitiesBySchoolName" parameterType="String" resultMap="LectureWithUniversitiesResult">
+        SELECT
+            id,
+            schoolName,
+            schoolLogo,
+            lectureTheme,
+            startTime,
+            endTime,
+            status,
+            city,
+            schoolType,
+            nature,
+            level
+        FROM sys_midshcool_lecture
+        WHERE schoolName = #{schoolName}
+        ORDER BY startTime ASC
+    </select>
 </mapper>

@@ -234,7 +234,7 @@
               <!--                <span class="value">3所</span>-->
               <!--              </div>-->
               <div class="detail-item">
-                <span class="label">报名截止:</span>
+                <span class="label">结束时间:</span>
                 <span class="value">{{ lecture.deadline }}</span>
               </div>
             </div>
@@ -348,6 +348,8 @@ const getLectureList = async () => {
       lectureTheme: item.lectureTheme,
       format: '线上宣讲', // 这个字段后端没有，使用默认值
       lectureTime: item.startTime, // 使用startTime作为lectureTime
+      startTime: item.startTime, // 保留原始的startTime
+      endTime: item.endTime, // 保留原始的endTime
       target: '高中生', // 后端没有，使用默认值
       deadline: item.endTime, // 使用endTime作为deadline
       status: item.status,
@@ -633,7 +635,7 @@ const isRegistrationClosed = (lecture) => {
   }
 
   // 只有状态为"报名中"时才能报名
-  return lecture.status !== '报名中'
+  return  lecture.status !== 'signing' && lecture.status !== '报名中'
 }
 
 // 获取报名按钮文本
@@ -667,7 +669,7 @@ const getLectureButtonText = (lecture) => {
   } else {
     // 高校用户显示操作文本
     switch (lecture.status) {
-      case '报名中':
+      case '报名中'||'signing':
         return '立即报名'
       case '进入':
         return '进入'
@@ -694,10 +696,21 @@ const handleRegistrationClick = (lecture, event) => {
     return
   }
 
-  // 跳转到高校管理页面的中学在线咨询管理模块
+  // 跳转到高校管理页面的中学在线咨询管理模块，并传递lecture信息
   router.push({
     name: 'UniversityProfile',
-    query: { activeMenu: 'lecture', action: 'register', lectureId: lecture.id }
+    query: { activeMenu: 'lecture', action: 'register', lectureId: lecture.id },
+    state: {
+      lectureData: {
+        id: lecture.id,
+        lectureTheme: lecture.lectureTheme,
+        lectureTime: lecture.lectureTime,
+        startTime: lecture.startTime,
+        endTime: lecture.endTime,
+        schoolName: lecture.schoolName,
+        schoolLogo: lecture.schoolLogo
+      }
+    }
   }).catch(err => {
     console.error('跳转失败:', err)
     ElMessage.error('跳转失败，请稍后重试')

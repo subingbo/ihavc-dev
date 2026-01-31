@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysUniversityLectureStatusMapper">
+    
+    <resultMap type="SysUniversityLectureStatus" id="SysUniversityLectureStatusResult">
+        <result property="liveId"    column="live_id"    />
+        <result property="lectureId"    column="lecture_id"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+    </resultMap>
+
+    <sql id="selectSysUniversityLectureStatusVo">
+        select live_id, lecture_id, status, create_time, update_time, create_by, update_by from sys_university_lecture_status
+    </sql>
+
+    <select id="selectSysUniversityLectureStatusList" parameterType="SysUniversityLectureStatus" resultMap="SysUniversityLectureStatusResult">
+        <include refid="selectSysUniversityLectureStatusVo"/>
+        <where>  
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysUniversityLectureStatusByLiveId" parameterType="Long" resultMap="SysUniversityLectureStatusResult">
+        <include refid="selectSysUniversityLectureStatusVo"/>
+        where live_id = #{liveId}
+    </select>
+
+    <select id="selectByLiveIdAndLectureId" resultMap="SysUniversityLectureStatusResult">
+        <include refid="selectSysUniversityLectureStatusVo"/>
+        where live_id = #{liveId} and lecture_id = #{lectureId}
+    </select>
+
+    <insert id="insertSysUniversityLectureStatus" parameterType="SysUniversityLectureStatus">
+        insert into sys_university_lecture_status
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="liveId != null">live_id,</if>
+            <if test="lectureId != null">lecture_id,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="liveId != null">#{liveId},</if>
+            <if test="lectureId != null">#{lectureId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysUniversityLectureStatus" parameterType="SysUniversityLectureStatus">
+        update sys_university_lecture_status
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="lectureId != null">lecture_id = #{lectureId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where live_id = #{liveId}
+    </update>
+
+    <delete id="deleteSysUniversityLectureStatusByLiveId" parameterType="Long">
+        delete from sys_university_lecture_status where live_id = #{liveId}
+    </delete>
+
+    <delete id="deleteSysUniversityLectureStatusByLiveIds" parameterType="String">
+        delete from sys_university_lecture_status where live_id in 
+        <foreach item="liveId" collection="array" open="(" separator="," close=")">
+            #{liveId}
+        </foreach>
+    </delete>
+</mapper>

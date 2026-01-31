@@ -110,7 +110,11 @@
 
               <!-- 申请列表 -->
               <div class="applications-list">
-                <div v-if="filteredApplications.length === 0" class="empty-state">
+                <div v-if="loading" class="loading-state">
+                  <el-icon class="loading-icon"><Loading /></el-icon>
+                  <p>正在加载申请数据...</p>
+                </div>
+                <div v-else-if="filteredApplications.length === 0" class="empty-state">
                   <el-icon><Document /></el-icon>
                   <p>{{ getEmptyStateText }}</p>
                 </div>
@@ -246,62 +250,23 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Document, School } from '@element-plus/icons-vue'
+import { Document, School, Loading } from '@element-plus/icons-vue'
+import { listCertification, updateCertification, delCertification } from '@/api/system/certification'
+import { changePermission, getUser } from '@/api/system/user'
+import { batchMessage } from '@/api/system/message'
+import useUserStore from '@/store/modules/user'
+
+// 用户存储
+const userStore = useUserStore()
 
 // 当前激活的菜单
 const activeMenu = ref('review')
 
-// 申请数据
-const applications = ref([
-  {
-    id: 1,
-    universityName: '清华大学',
-    applicantName: '张三',
-    phone: '138****8888',
-    submitTime: '2024-01-15 10:30',
-    status: 'pending',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.3MB', url: '#' },
-      { id: 2, name: '法人身份证.jpg', size: '1.5MB', url: '#' },
-      { id: 3, name: '办学许可证.pdf', size: '3.1MB', url: '#' }
-    ]
-  },
-  {
-    id: 2,
-    universityName: '北京大学',
-    applicantName: '李四',
-    phone: '139****9999',
-    submitTime: '2024-01-14 15:20',
-    status: 'pending',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.1MB', url: '#' },
-      { id: 2, name: '法人身份证.jpg', size: '1.2MB', url: '#' }
-    ]
-  },
-  {
-    id: 3,
-    universityName: '复旦大学',
-    applicantName: '王五',
-    phone: '137****7777',
-    submitTime: '2024-01-13 09:15',
-    status: 'approved',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.5MB', url: '#' }
-    ]
-  },
-  {
-    id: 4,
-    universityName: '上海交通大学',
-    applicantName: '赵六',
-    phone: '136****6666',
-    submitTime: '2024-01-12 14:40',
-    status: 'rejected',
-    materials: [
-      { id: 1, name: '学校资质证明.pdf', size: '2.0MB', url: '#' },
-      { id: 2, name: '法人身份证.jpg', size: '1.8MB', url: '#' }
-    ]
-  }
-])
+// 申请数据（从API获取）
+const applications = ref([])
+
+// 加载状态
+const loading = ref(false)
 
 // 批量操作相关状态
 const selectedApplications = ref([])
@@ -375,69 +340,225 @@ const clearSelection = () => {
 }
 
 // 批量通过
-const batchApprove = () => {
-  ElMessageBox.confirm(`确定要通过选中的 ${selectedApplications.value.length} 个申请吗？`, '提示', {
+const batchApprove = async () => {
+  ElMessageBox.confirm(`确定要通过选中的 ${selectedApplications.value.length} 个申请吗？通过后认证资料将被删除。`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    selectedApplications.value.forEach(id => {
-      const application = applications.value.find(app => app.id === id)
-      if (application && application.status === 'pending') {
-        application.status = 'approved'
+  }).then(async () => {
+    try {
+      const approvedIds = []
+      for (const id of selectedApplications.value) {
+        const application = applications.value.find(app => app.id === id)
+        if (application && application.status === 'pending') {
+          // 调用API更新认证资料状态
+          await updateCertificationStatus(id, 'approved')
+          approvedIds.push(id)
+        }
       }
-    })
-    ElMessage.success(`已通过 ${selectedApplications.value.length} 个申请`)
-    clearSelection()
+      
+      // 从列表中移除已通过的申请
+      applications.value = applications.value.filter(app => !approvedIds.includes(app.id))
+      
+      ElMessage.success(`已通过 ${approvedIds.length} 个申请，认证资料已删除`)
+      clearSelection()
+    } catch (error) {
+      console.error('批量通过失败:', error)
+      ElMessage.error('批量通过操作失败')
+    }
   })
 }
 
 // 批量拒绝
-const batchReject = () => {
-  ElMessageBox.confirm(`确定要拒绝选中的 ${selectedApplications.value.length} 个申请吗？`, '提示', {
+const batchReject = async () => {
+  ElMessageBox.confirm(`确定要拒绝选中的 ${selectedApplications.value.length} 个申请吗？拒绝后认证资料将被删除。`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    selectedApplications.value.forEach(id => {
-      const application = applications.value.find(app => app.id === id)
-      if (application && application.status === 'pending') {
-        application.status = 'rejected'
+  }).then(async () => {
+    try {
+      const rejectedIds = []
+      for (const id of selectedApplications.value) {
+        const application = applications.value.find(app => app.id === id)
+        if (application && application.status === 'pending') {
+          // 调用API更新认证资料状态
+          await updateCertificationStatus(id, 'rejected')
+          rejectedIds.push(id)
+        }
       }
-    })
-    ElMessage.success(`已拒绝 ${selectedApplications.value.length} 个申请`)
-    clearSelection()
+      
+      // 从列表中移除已拒绝的申请
+      applications.value = applications.value.filter(app => !rejectedIds.includes(app.id))
+      
+      ElMessage.success(`已拒绝 ${rejectedIds.length} 个申请，认证资料已删除`)
+      clearSelection()
+    } catch (error) {
+      console.error('批量拒绝失败:', error)
+      ElMessage.error('批量拒绝操作失败')
+    }
   })
 }
 
 // 单个通过
-const approveApplication = (id) => {
-  ElMessageBox.confirm('确定要通过此申请吗？', '提示', {
+const approveApplication = async (id) => {
+  ElMessageBox.confirm('确定要通过此申请吗？通过后认证资料将被删除。', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    const application = applications.value.find(app => app.id === id)
-    if (application) {
-      application.status = 'approved'
-      ElMessage.success('申请已通过')
+  }).then(async () => {
+    try {
+      const application = applications.value.find(app => app.id === id)
+      if (application) {
+        // 调用API更新认证资料状态
+        await updateCertificationStatus(id, 'approved')
+        // 从列表中移除已通过的申请
+        applications.value = applications.value.filter(app => app.id !== id)
+        ElMessage.success('申请已通过，认证资料已删除')
+      }
+    } catch (error) {
+      console.error('通过申请失败:', error)
+      ElMessage.error('通过申请操作失败')
     }
   })
 }
 
 // 单个拒绝
-const rejectApplication = (id) => {
-  ElMessageBox.confirm('确定要拒绝此申请吗？', '提示', {
+const rejectApplication = async (id) => {
+  ElMessageBox.confirm('确定要拒绝此申请吗？拒绝后认证资料将被删除。', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    const application = applications.value.find(app => app.id === id)
-    if (application) {
-      application.status = 'rejected'
-      ElMessage.success('申请已拒绝')
+  }).then(async () => {
+    try {
+      const application = applications.value.find(app => app.id === id)
+      if (application) {
+        // 调用API更新认证资料状态
+        await updateCertificationStatus(id, 'rejected')
+        // 从列表中移除已拒绝的申请
+        applications.value = applications.value.filter(app => app.id !== id)
+        ElMessage.success('申请已拒绝，认证资料已删除')
+      }
+    } catch (error) {
+      console.error('拒绝申请失败:', error)
+      ElMessage.error('拒绝申请操作失败')
     }
   })
+}
+
+// 发送审核结果消息
+const sendReviewMessage = async (userId, status, universityName, toDept) => {
+  try {
+    let messageTitle, messageContent
+    
+    if (status === 'approved') {
+      messageTitle = '高校认证申请已通过'
+      messageContent = `恭喜！您提交的${universityName}高校认证申请已通过审核。您现在可以享受认证用户的专属权益。`
+    } else if (status === 'rejected') {
+      messageTitle = '高校认证申请未通过'
+      messageContent = `很遗憾，您提交的${universityName}高校认证申请未通过审核。如有疑问，请联系客服。`
+    } else {
+      return // 无效状态不发送消息
+    }
+    
+    // 获取用户名
+    let toName = ''
+    try {
+      const userInfo = await getUser(userId)
+      if (userInfo && userInfo.data) {
+        // 获取用户名
+        if (userInfo.data.nickName) {
+          toName = userInfo.data.nickName
+        } else if (userInfo.data.userName) {
+          toName = userInfo.data.userName
+        }
+        console.log(`获取到用户 ${userId} 的用户名: ${toName}`)
+      }
+    } catch (userError) {
+      console.warn(`无法获取用户 ${userId} 的信息:`, userError)
+      // 如果无法获取用户信息，继续发送消息但不设置toName
+    }
+    
+    const messageData = {
+      title: messageTitle,
+      content: messageContent,
+      type: 'system',
+      important: '0',
+      recipients: [{
+        toId: userId,
+        toName: toName,
+        ...(toDept && { toDept: toDept }) // 使用认证资料中的toDept参数
+      }]
+    }
+    
+    await batchMessage(messageData)
+    console.log(`成功发送${status === 'approved' ? '通过' : '拒绝'}消息给用户 ${userId}，使用toDept: ${toDept}`)
+  } catch (error) {
+    console.error('发送审核消息失败:', error)
+    // 消息发送失败不影响主要审核流程
+  }
+}
+
+// 更新认证资料状态
+const updateCertificationStatus = async (applicationId, status) => {
+  try {
+    // 根据申请ID获取对应的申请数据
+    const application = applications.value.find(app => app.id === applicationId)
+    console.log('找到的申请数据:', application)
+    
+    if (!application) {
+      throw new Error('未找到对应的认证申请')
+    }
+    
+    // 获取用户ID
+    const userId = application.userId
+    console.log('获取到的用户ID:', userId)
+    console.log('完整的申请对象:', JSON.stringify(application, null, 2))
+    
+    if (!userId) {
+      throw new Error('无法获取用户ID，请确保认证资料数据包含uploadUserId字段')
+    }
+    
+    // 根据审核状态确定新的权限状态
+    let newPermission
+    if (status === 'approved') {
+      newPermission = 1 // 已认证状态
+    } else if (status === 'rejected') {
+      newPermission = 0 // 未认证状态
+    } else {
+      throw new Error('无效的审核状态')
+    }
+    
+    console.log(`准备调用changePermission API: userId=${userId}, permission=${newPermission}`)
+    
+    // 调用后端API更新用户权限状态
+    await changePermission(userId, newPermission)
+    
+    // 更新前端用户存储中的权限状态
+    if (userStore.user && userStore.user.userId === userId) {
+      userStore.setPermission(newPermission)
+    }
+    
+    console.log(`成功更新用户 ${userId} 的认证状态为: ${status} (权限: ${newPermission})`)
+    
+    // 发送审核结果消息给用户
+    await sendReviewMessage(userId, status, application.universityName, application.toDept)
+    
+    // 在通过或拒绝后批量删除该申请的所有认证资料
+    console.log(`准备删除申请 ${applicationId} 的所有认证资料，数量: ${application.materials.length}`)
+    
+    // 批量删除所有认证资料
+    const deletePromises = application.materials.map(material => 
+      delCertification(material.certId)
+    )
+    
+    await Promise.all(deletePromises)
+    console.log(`成功删除申请 ${applicationId} 的所有认证资料`)
+    
+  } catch (error) {
+    console.error('更新认证状态失败:', error)
+    console.error('错误详情:', error.response || error)
+    throw new Error(`更新认证状态失败: ${error.message}`)
+  }
 }
 
 // 查看申请详情（保留原有功能，但不再使用）
@@ -446,10 +567,74 @@ const rejectApplication = (id) => {
       toggleApplication(id)
     }
 
-// 模拟数据加载
+// 加载申请数据
+const loadApplications = async () => {
+  loading.value = true
+  try {
+    const response = await listCertification({})
+    
+    console.log('认证资料API返回的原始数据:', response)
+    console.log('认证资料列表:', response.rows)
+    
+    if (response.rows && response.rows.length > 0) {
+      console.log('第一条认证资料的完整结构:', response.rows[0])
+      console.log('uploadUserId字段是否存在:', 'uploadUserId' in response.rows[0])
+      console.log('uploadUserId字段值:', response.rows[0].uploadUserId)
+    }
+    
+    // 按messageId分组，处理多文件上传的情况
+    const applicationsByMessageId = {}
+    
+    response.rows.forEach(item => {
+      const messageId = item.messageId || 'unknown'
+      
+      if (!applicationsByMessageId[messageId]) {
+        applicationsByMessageId[messageId] = {
+          id: messageId, // 使用messageId作为申请ID
+          userId: item.uploadUserId,
+          universityName: item.uploadUser || '未知学校',
+          applicantName: item.uploadUser || '未知用户',
+          phone: '未提供',
+          submitTime: item.createTime ? new Date(item.createTime).toLocaleString() : '未知时间',
+          status: getApplicationStatus(item),
+          toDept: item.toDept , 
+          materials: []
+        }
+      }
+      
+      // 添加材料到对应的申请
+      applicationsByMessageId[messageId].materials.push({
+        id: item.certId,
+        name: item.certName || '认证资料',
+        size: '未知大小',
+        url: item.filePath ? `/profile/${item.filePath}` : '#',
+        certId: item.certId // 保留认证资料ID用于删除操作
+      })
+    })
+    
+    // 转换为数组
+    applications.value = Object.values(applicationsByMessageId)
+    
+    console.log('转换后的申请数据:', applications.value)
+    console.log('成功加载认证资料数据:', applications.value.length)
+  } catch (error) {
+    console.error('加载认证资料失败:', error)
+    ElMessage.error('加载申请数据失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 根据认证资料状态获取申请状态
+const getApplicationStatus = (certification) => {
+  // 这里需要根据实际的业务逻辑来确定状态
+  // 暂时返回 pending 作为默认状态
+  return 'pending'
+}
+
+// 页面加载时获取数据
 onMounted(() => {
-  // 可以在这里加载真实的申请数据
-  console.log('资料审核页面已加载')
+  loadApplications()
 })
 </script>
 
@@ -573,67 +758,116 @@ onMounted(() => {
 
 /* 审核统计 */
 .review-stats {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 0;
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  padding: 20px 16px;
+  border-radius: 16px;
   cursor: pointer;
-  padding: 12px 16px;
-  border-radius: 6px;
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .stat-item:hover {
-  background-color: #e6f7ff;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  border-color: #cbd5e1;
+}
+
+.stat-item:hover::before {
+  opacity: 1;
 }
 
 .stat-item.active {
-  background-color: #1890ff;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-color: #1890ff;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
 }
 
 .stat-item.active .stat-label {
-  color: white;
-}
-
-.stat-item.active .stat-value {
-  color: white;
+  color: #1890ff;
+  font-weight: 600;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #666;
-  transition: color 0.3s ease;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.stat-item:hover .stat-label {
+  color: #475569;
 }
 
 .stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  transition: color 0.3s ease;
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: all 0.3s ease;
 }
 
-.stat-value.pending {
-  color: #ff4d4f;
-}
-
-.stat-value.approved {
-  color: #52c41a;
-}
-
-.stat-value.rejected {
-  color: #fa8c16;
+.stat-item:hover .stat-value {
+  background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-value.total {
-  color: #1890ff;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-value.pending {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-value.approved {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-value.rejected {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* 批量操作按钮区域 */
@@ -641,11 +875,18 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px;
-  background-color: #f0f7ff;
-  border: 1px solid #1890ff;
-  border-radius: 8px;
-  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 2px solid #1890ff;
+  border-radius: 16px;
+  margin-bottom: 32px;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.batch-actions:hover {
+  box-shadow: 0 6px 24px rgba(24, 144, 255, 0.15);
+  transform: translateY(-2px);
 }
 
 .batch-info {
@@ -654,9 +895,13 @@ onMounted(() => {
 }
 
 .selected-count {
-  font-size: 14px;
+  font-size: 16px;
   color: #1890ff;
-  font-weight: 500;
+  font-weight: 600;
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .batch-buttons {
@@ -673,50 +918,61 @@ onMounted(() => {
 
 .application-item {
   display: flex;
-  flex-direction: column; /* 改为垂直布局 */
-  gap: 0; /* 移除内部间距 */
-  padding: 0; /* 移除内边距，由子元素控制 */
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e7eb;
-  border-left: 4px solid #e5e7eb;
-  transition: all 0.3s ease;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  border: 1px solid #f1f5f9;
+  border-left: 6px solid #e2e8f0;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
-  overflow: hidden; /* 防止内容溢出 */
+  overflow: hidden;
 }
+
+
 
 /* 卡片主内容区域（水平布局） */
 .application-main-content {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  padding: 20px;
+  gap: 20px;
+  padding: 24px;
 }
 
 .application-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+  border-color: #cbd5e1;
+}
+
+.application-item:hover::before {
+  opacity: 1;
 }
 
 .application-item.pending {
-  background-color: #f0f7ff;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border-left-color: #1890ff;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
 }
 
 .application-item.approved {
-  background-color: #f6ffed;
-  border-left-color: #52c41a;
+  background: linear-gradient(135deg, #f6ffed 0%, #f0ffe6 100%);
+  border-left-color: #10b981;
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
 }
 
 .application-item.rejected {
-  background-color: #fff7e6;
-  border-left-color: #fa8c16;
+  background: linear-gradient(135deg, #fff7e6 0%, #fffbeb 100%);
+  border-left-color: #f59e0b;
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.1);
 }
 
 .application-item.selected {
-  background-color: #f0f7ff;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border-color: #1890ff;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.1);
 }
 
 /* 申请选择框 */
@@ -734,16 +990,54 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #f5f5f5;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.application-icon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.application-item:hover .application-icon {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.application-item:hover .application-icon::before {
+  opacity: 1;
+}
+
+.application-item.pending .application-icon {
+  background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+}
+
+.application-item.approved .application-icon {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.application-item.rejected .application-icon {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
 }
 
 .application-icon .el-icon {
-  font-size: 18px;
-  color: #666;
+  font-size: 24px;
+  color: white;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 /* 申请内容 */
@@ -895,21 +1189,126 @@ onMounted(() => {
   gap: 8px;
 }
 
+/* 加载状态 */
+.loading-state {
+  text-align: center;
+  padding: 80px 40px;
+  color: #64748b;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 20px;
+  border: 2px dashed #cbd5e1;
+  margin: 40px 0;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-state::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.loading-state:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-color: #94a3b8;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.loading-state:hover::before {
+  opacity: 1;
+}
+
+.loading-state .loading-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+  color: #94a3b8;
+  animation: spin 1s linear infinite;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+  transition: all 0.3s ease;
+}
+
+.loading-state:hover .loading-icon {
+  color: #64748b;
+  transform: scale(1.1);
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-state p {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #475569;
+}
+
 /* 空状态 */
 .empty-state {
   text-align: center;
-  padding: 60px 20px;
-  color: #999;
+  padding: 80px 40px;
+  color: #64748b;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 20px;
+  border: 2px dashed #cbd5e1;
+  margin: 40px 0;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.empty-state::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.empty-state:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-color: #94a3b8;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.empty-state:hover::before {
+  opacity: 1;
 }
 
 .empty-state .el-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
+  font-size: 64px;
+  margin-bottom: 20px;
+  color: #94a3b8;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+  transition: all 0.3s ease;
+}
+
+.empty-state:hover .el-icon {
+  color: #64748b;
+  transform: scale(1.1);
 }
 
 .empty-state p {
+  font-size: 18px;
   margin: 0;
-  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #475569;
 }
 
 /* 响应式设计 */

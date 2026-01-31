@@ -602,6 +602,42 @@ const passcodeRules = reactive({
   ]
 })
 
+// 获取身份类型标签
+const getIdentityLabel = (identity) => {
+  const identityLabels = {
+    'university': '高校',
+    'college': '学院', 
+    'middle_school': '中学',
+    'ordinary': '个人',
+    'reviewer': '资料审核员'
+  }
+  return identityLabels[identity] || '未知身份'
+}
+
+// 将后端userType数字映射为前端identity字符串
+const mapUserTypeToIdentity = (userType) => {
+  const userTypeMap = {
+    '0': 'university', // 高校用户
+    '1': 'college',    // 学院用户
+    '2': 'middle_school', // 中学用户
+    '3': 'ordinary',   // 个人用户
+    '4': 'reviewer'    // 资料审核员
+  }
+  return userTypeMap[userType] || 'ordinary'
+}
+
+// 获取后端userType对应的中文标签
+const getUserTypeLabel = (userType) => {
+  const userTypeLabels = {
+    '0': '高校用户',
+    '1': '学院用户',
+    '2': '中学用户',
+    '3': '个人用户',
+    '4': '资料审核员'
+  }
+  return userTypeLabels[userType] || '未知用户类型'
+}
+
 // 密码登录处理
 const handlePasswordLogin = async () => {
   if (!passwordLoginFormRef.value) return
@@ -640,6 +676,59 @@ const handlePasswordLogin = async () => {
           localStorage.removeItem('universityId')
         }
       }
+      
+      // 检查是否保存了schoolId（仅中学用户）
+      if (userStore.identity === 'middle_school' && userStore.schoolId) {
+        console.log('中学用户登录成功，已保存schoolId:', userStore.schoolId)
+      } else if (userStore.identity === 'middle_school') {
+        console.log('中学用户登录成功，但后端未返回schoolId')
+        
+        // 尝试从localStorage加载schoolId（适用于刚注册的中学用户）
+        const savedSchoolId = localStorage.getItem('schoolId')
+        if (savedSchoolId) {
+          userStore.setSchoolId(savedSchoolId)
+          console.log('从localStorage加载schoolId:', savedSchoolId)
+          // 清除localStorage中的schoolId，避免重复使用
+          localStorage.removeItem('schoolId')
+        }
+      }
+      
+      // 获取用户信息后跳转
+      await userStore.getInfo()
+
+      // 验证用户选择的身份类型是否与实际用户类型匹配
+      const actualIdentity = mapUserTypeToIdentity(userStore.userType)
+      if (passwordLoginForm.identity !== actualIdentity) {
+        ElMessage.error(`登录失败：您选择的身份类型（${getIdentityLabel(passwordLoginForm.identity)}）与您的实际用户类型（${getUserTypeLabel(userStore.userType)}）不匹配`)
+        // 强制清除所有登录状态
+        userStore.token = ''
+        userStore.id = ''
+        userStore.name = ''
+        userStore.nickName = ''
+        userStore.avatar = ''
+        userStore.roles = []
+        userStore.permissions = []
+        userStore.identity = ''
+        userStore.userType = ''
+        userStore.username = ''
+        userStore.universityId = null
+        userStore.schoolId = null
+        userStore.authStatus = 'unverified'
+        
+        // 清除token
+        removeToken()
+        
+        loading.value = false
+        
+        // 清除所有本地存储的状态
+        localStorage.removeItem('rememberMe')
+        localStorage.removeItem('username')
+        localStorage.removeItem('identity')
+        
+        // 直接重定向到首页，确保导航栏状态正确
+        router.push('/')
+        return
+      }
 
       ElMessage.success('登录成功！')
 
@@ -654,9 +743,6 @@ const handlePasswordLogin = async () => {
         localStorage.removeItem('identity')
       }
 
-      // 获取用户信息后跳转
-      await userStore.getInfo()
-
       // 根据用户身份跳转到不同页面
       let redirectPath = '/'
       switch (userStore.identity) {
@@ -670,7 +756,10 @@ const handlePasswordLogin = async () => {
           redirectPath = '/school-profile'
           break
         case 'reviewer':
-          redirectPath = '/university-profile'
+          redirectPath = '/reviewer-profile'
+          break
+        case 'ordinary':
+          redirectPath = '/user-profile'
           break
         default:
           redirectPath = '/'
@@ -727,15 +816,65 @@ const handleSmsLogin = async () => {
         }
       }
 
+      // 检查是否保存了schoolId（仅中学用户）
+      if (userStore.identity === 'middle_school' && userStore.schoolId) {
+        console.log('中学用户登录成功，已保存schoolId:', userStore.schoolId)
+      } else if (userStore.identity === 'middle_school') {
+        console.log('中学用户登录成功，但后端未返回schoolId')
+        
+        // 尝试从localStorage加载schoolId（适用于刚注册的中学用户）
+        const savedSchoolId = localStorage.getItem('schoolId')
+        if (savedSchoolId) {
+          userStore.setSchoolId(savedSchoolId)
+          console.log('从localStorage加载schoolId:', savedSchoolId)
+          // 清除localStorage中的schoolId，避免重复使用
+          localStorage.removeItem('schoolId')
+        }
+      }
+
+      // 获取用户信息后跳转
+      await userStore.getInfo()
+
+      // 验证用户选择的身份类型是否与实际用户类型匹配
+      const actualIdentity = mapUserTypeToIdentity(userStore.userType)
+      if (smsLoginForm.identity !== actualIdentity) {
+        ElMessage.error(`登录失败：您选择的身份类型（${getIdentityLabel(smsLoginForm.identity)}）与您的实际用户类型（${getUserTypeLabel(userStore.userType)}）不匹配`)
+        // 强制清除所有登录状态
+        userStore.token = ''
+        userStore.id = ''
+        userStore.name = ''
+        userStore.nickName = ''
+        userStore.avatar = ''
+        userStore.roles = []
+        userStore.permissions = []
+        userStore.identity = ''
+        userStore.userType = ''
+        userStore.username = ''
+        userStore.universityId = null
+        userStore.schoolId = null
+        userStore.authStatus = 'unverified'
+        
+        // 清除token
+        removeToken()
+        
+        loading.value = false
+        
+        // 清除所有本地存储的状态
+        localStorage.removeItem('rememberMe')
+        localStorage.removeItem('phone')
+        localStorage.removeItem('identity')
+        
+        // 直接重定向到首页，确保导航栏状态正确
+        router.push('/')
+        return
+      }
+
       ElMessage.success('登录成功！')
 
       // 保存登录状态
       localStorage.setItem('rememberMe', 'true')
       localStorage.setItem('phone', smsLoginForm.phone)
       localStorage.setItem('identity', smsLoginForm.identity)
-
-      // 获取用户信息后跳转
-      await userStore.getInfo()
 
       // 根据用户身份跳转到不同页面
       let redirectPath = '/'
@@ -751,6 +890,9 @@ const handleSmsLogin = async () => {
           break
         case 'reviewer':
           redirectPath = '/university-profile'
+          break
+        case 'ordinary':
+          redirectPath = '/user-profile'
           break
         default:
           redirectPath = '/'

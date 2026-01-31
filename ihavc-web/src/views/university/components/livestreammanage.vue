@@ -12,6 +12,7 @@
         >
           创建直播
         </el-button>
+        <div class="filter-hint">默认只显示即将开始和直播中的直播</div>
       </div>
       <div class="toolbar-right">
         <el-input
@@ -27,10 +28,11 @@
         <el-select
           v-model="statusFilter"
           placeholder="状态筛选"
-          style="width: 150px; margin-left: 10px"
+          style="width: 180px; margin-left: 10px"
           clearable
         >
-          <el-option label="全部" value="" />
+          <el-option label="直播中和即将开始" value="live_and_upcoming" />
+          <el-option label="全部" value="all" />
           <el-option label="直播中" value="live" />
           <el-option label="即将开始" value="upcoming" />
           <el-option label="已结束" value="ended" />
@@ -61,7 +63,7 @@
           </template>
         </el-table-column>
         
-        <el-table-column label="直播信息" min-width="300">
+        <el-table-column label="直播主题" min-width="300">
           <template #default="{ row }">
             <div class="stream-info">
               <div class="stream-title-row">
@@ -266,53 +268,6 @@
           />
         </el-form-item>
 
-        <el-form-item label="开始时间" prop="startTime">
-          <el-date-picker
-            v-model="form.startTime"
-            type="datetime"
-            placeholder="选择开始时间"
-            format="YYYY-MM-DD HH:mm:ss"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            style="width: 100%"
-            :disabled-date="disabledDate"
-            @change="handleTimeChange"
-          />
-          <div v-if="timeWarning" class="time-warning">
-            <el-icon><WarningFilled /></el-icon>
-            <span>{{ timeWarning }}</span>
-          </div>
-        </el-form-item>
-
-        <el-form-item label="预计时长" prop="duration">
-          <el-input-number
-            v-model="form.duration"
-            :min="15"
-            :max="480"
-            :step="15"
-            placeholder="分钟"
-            style="width: 100%"
-          />
-          <span class="form-tip">预计直播时长（分钟）</span>
-        </el-form-item>
-
-        <el-form-item label="封面图片" prop="coverImage">
-          <el-upload
-            class="cover-uploader"
-            action="#"
-            :show-file-list="false"
-            :auto-upload="false"
-            :on-change="handleCoverChange"
-          >
-            <img
-              v-if="form.coverImage"
-              :src="form.coverImage"
-              class="cover-preview"
-            />
-            <el-icon v-else class="cover-uploader-icon"><Plus /></el-icon>
-          </el-upload>
-          <div class="form-tip">建议尺寸 1280x720，支持 JPG、PNG 格式</div>
-        </el-form-item>
-
         <el-form-item label="直播类型" prop="liveType">
           <el-select v-model="form.liveType" placeholder="请选择直播类型" style="width: 100%">
             <el-option label="招生政策解读" value="招生政策解读" />
@@ -335,6 +290,235 @@
               <el-icon><User /></el-icon>
             </template>
           </el-input>
+        </el-form-item>
+
+        <el-form-item label="封面图片" prop="coverImage">
+          <el-upload
+            class="cover-uploader"
+            action="#"
+            :show-file-list="false"
+            :auto-upload="false"
+            :on-change="handleCoverChange"
+          >
+            <img
+              v-if="form.coverImage"
+              :src="form.coverImage"
+              class="cover-preview"
+            />
+            <el-icon v-else class="cover-uploader-icon"><Plus /></el-icon>
+          </el-upload>
+          <div class="form-tip">建议尺寸 1280x720，支持 JPG、PNG 格式</div>
+        </el-form-item>
+
+        <el-row :gutter="20">
+          <el-col :span="14">
+            <el-form-item label="开始时间" prop="startTime">
+              <el-date-picker
+                v-model="form.startTime"
+                type="datetime"
+                placeholder="选择开始时间"
+                format="YYYY-MM-DD HH:mm:ss"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                style="width: 100%"
+                :disabled="isDatePickerDisabled"
+                :disabled-date="disabledDate"
+                @change="handleTimeChange"
+              />
+              <div v-if="timeDisabledMessage" class="time-warning">
+                <el-icon><WarningFilled /></el-icon>
+                <span>{{ timeDisabledMessage }}</span>
+              </div>
+              <div v-else-if="timeWarning" class="time-warning">
+                <el-icon><WarningFilled /></el-icon>
+                <span>{{ timeWarning }}</span>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="10">
+            <el-form-item label="预计时长" prop="duration">
+              <el-input-number
+                v-model="form.duration"
+                :min="15"
+                :max="480"
+                :step="15"
+                placeholder="分钟"
+                style="width: 100%"
+              />
+              <span class="form-tip">预计直播时长（分钟）</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-form-item label="通知用户">
+          <div class="notification-section">
+            <!-- 一键全选 -->
+            <div class="select-all-section">
+              <el-checkbox
+                v-model="selectAllUsers"
+                :indeterminate="isIndeterminate"
+                @change="handleSelectAllUsers"
+              >
+                全选所有用户
+              </el-checkbox>
+              <span class="selected-count">已选择 {{ selectedUsersCount }} 位用户</span>
+            </div>
+
+            <!-- 用户类型分组 -->
+            <div class="user-type-groups">
+              <!-- 普通用户 -->
+              <div class="user-type-group">
+                <div class="group-header" @click="toggleGroup('general')">
+                  <el-checkbox
+                    v-model="userTypeSelection.general"
+                    :indeterminate="isTypeIndeterminate.general"
+                    @change="handleTypeSelect('general')"
+                    @click.stop
+                  >
+                    <span class="group-title">普通用户</span>
+                    <span class="group-count">({{ selectedGeneralUsers.length }}/{{ generalUsers.length }})</span>
+                  </el-checkbox>
+                  <el-icon class="expand-icon" :class="{ expanded: expandedGroups.general }">
+                    <ArrowDown />
+                  </el-icon>
+                </div>
+                <div v-show="expandedGroups.general" class="group-content">
+                  <div class="search-box">
+                    <el-input
+                      v-model="userSearch.general"
+                      placeholder="搜索用户"
+                      clearable
+                      size="small"
+                    >
+                      <template #prefix>
+                        <el-icon><Search /></el-icon>
+                      </template>
+                    </el-input>
+                  </div>
+                  <div class="user-list">
+                    <el-checkbox-group v-model="selectedUserIds.general">
+                      <div
+                        v-for="user in filteredGeneralUsers"
+                        :key="user.id"
+                        class="user-item"
+                      >
+                        <el-checkbox :label="user.id">
+                          <div class="user-info">
+                            <el-avatar :size="32">{{ user.name.charAt(0) }}</el-avatar>
+                            <div class="user-details">
+                              <div class="user-name">{{ user.name }}</div>
+                              <div class="user-email">{{ user.email }}</div>
+                            </div>
+                          </div>
+                        </el-checkbox>
+                      </div>
+                    </el-checkbox-group>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 中学用户 -->
+              <div class="user-type-group">
+                <div class="group-header" @click="toggleGroup('school')">
+                  <el-checkbox
+                    v-model="userTypeSelection.school"
+                    :indeterminate="isTypeIndeterminate.school"
+                    @change="handleTypeSelect('school')"
+                    @click.stop
+                  >
+                    <span class="group-title">中学用户</span>
+                    <span class="group-count">({{ selectedSchoolUsers.length }}/{{ schoolUsers.length }})</span>
+                  </el-checkbox>
+                  <el-icon class="expand-icon" :class="{ expanded: expandedGroups.school }">
+                    <ArrowDown />
+                  </el-icon>
+                </div>
+                <div v-show="expandedGroups.school" class="group-content">
+                  <div class="search-box">
+                    <el-input
+                      v-model="userSearch.school"
+                      placeholder="搜索用户"
+                      clearable
+                      size="small"
+                    >
+                      <template #prefix>
+                        <el-icon><Search /></el-icon>
+                      </template>
+                    </el-input>
+                  </div>
+                  <div class="user-list">
+                    <el-checkbox-group v-model="selectedUserIds.school">
+                      <div
+                        v-for="user in filteredSchoolUsers"
+                        :key="user.id"
+                        class="user-item"
+                      >
+                        <el-checkbox :label="user.id">
+                          <div class="user-info">
+                            <el-avatar :size="32">{{ user.name.charAt(0) }}</el-avatar>
+                            <div class="user-details">
+                              <div class="user-name">{{ user.name }}</div>
+                              <div class="user-email">{{ user.school }}</div>
+                            </div>
+                          </div>
+                        </el-checkbox>
+                      </div>
+                    </el-checkbox-group>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 高校用户 -->
+              <div class="user-type-group">
+                <div class="group-header" @click="toggleGroup('university')">
+                  <el-checkbox
+                    v-model="userTypeSelection.university"
+                    :indeterminate="isTypeIndeterminate.university"
+                    @change="handleTypeSelect('university')"
+                    @click.stop
+                  >
+                    <span class="group-title">高校用户</span>
+                    <span class="group-count">({{ selectedUniversityUsers.length }}/{{ universityUsers.length }})</span>
+                  </el-checkbox>
+                  <el-icon class="expand-icon" :class="{ expanded: expandedGroups.university }">
+                    <ArrowDown />
+                  </el-icon>
+                </div>
+                <div v-show="expandedGroups.university" class="group-content">
+                  <div class="search-box">
+                    <el-input
+                      v-model="userSearch.university"
+                      placeholder="搜索用户"
+                      clearable
+                      size="small"
+                    >
+                      <template #prefix>
+                        <el-icon><Search /></el-icon>
+                      </template>
+                    </el-input>
+                  </div>
+                  <div class="user-list">
+                    <el-checkbox-group v-model="selectedUserIds.university">
+                      <div
+                        v-for="user in filteredUniversityUsers"
+                        :key="user.id"
+                        class="user-item"
+                      >
+                        <el-checkbox :label="user.id">
+                          <div class="user-info">
+                            <el-avatar :size="32">{{ user.name.charAt(0) }}</el-avatar>
+                            <div class="user-details">
+                              <div class="user-name">{{ user.name }}</div>
+                              <div class="user-email">{{ user.university }}</div>
+                            </div>
+                          </div>
+                        </el-checkbox>
+                      </div>
+                    </el-checkbox-group>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </el-form-item>
       </el-form>
 
@@ -436,12 +620,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, VideoPlay, Edit, Delete, Calendar, User,
-  OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star, DocumentCopy, WarningFilled
+  OfficeBuilding, Phone, Message, Check, CollectionTag, ChatDotRound, Refresh, Star, DocumentCopy, WarningFilled, ArrowDown
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { addLiveRoom } from '../../../api/system/addLiveRoom'
@@ -459,7 +643,7 @@ const router = useRouter()
 
 // 响应式数据
 const searchKeyword = ref('')
-const statusFilter = ref('')
+const statusFilter = ref('live_and_upcoming')
 const showCreateDialog = ref(false)
 const showManagerSelector = ref(false)
 const editingStream = ref(null)
@@ -471,6 +655,61 @@ const loading = ref(false)
 const generatingPass = ref(false)
 const originalAnchorInfo = ref({ realName: '', department: '' })
 const timeWarning = ref('')
+
+// 通知用户相关数据
+const selectAllUsers = ref(false)
+const userTypeSelection = reactive({
+  general: false,
+  school: false,
+  university: false
+})
+const expandedGroups = reactive({
+  general: false,
+  school: false,
+  university: false
+})
+const userSearch = reactive({
+  general: '',
+  school: '',
+  university: ''
+})
+const selectedUserIds = reactive({
+  general: [],
+  school: [],
+  university: []
+})
+
+// 模拟用户数据
+const generalUsers = ref([
+  { id: 101, name: '张三', email: 'zhangsan@example.com' },
+  { id: 102, name: '李四', email: 'lisi@example.com' },
+  { id: 103, name: '王五', email: 'wangwu@example.com' },
+  { id: 104, name: '赵六', email: 'zhaoliu@example.com' },
+  { id: 105, name: '孙七', email: 'sunqi@example.com' },
+  { id: 106, name: '周八', email: 'zhouba@example.com' },
+  { id: 107, name: '吴九', email: 'wujiu@example.com' },
+  { id: 108, name: '郑十', email: 'zhengshi@example.com' }
+])
+
+const schoolUsers = ref([
+  { id: 201, name: '陈老师', school: '北京第一中学' },
+  { id: 202, name: '林老师', school: '上海第二中学' },
+  { id: 203, name: '黄老师', school: '广州第三中学' },
+  { id: 204, name: '刘老师', school: '深圳第四中学' },
+  { id: 205, name: '何老师', school: '杭州第五中学' },
+  { id: 206, name: '罗老师', school: '成都第六中学' }
+])
+
+const universityUsers = ref([
+  { id: 301, name: '张教授', university: '北京大学' },
+  { id: 302, name: '李教授', university: '清华大学' },
+  { id: 303, name: '王教授', university: '复旦大学' },
+  { id: 304, name: '赵教授', university: '上海交通大学' },
+  { id: 305, name: '刘教授', university: '浙江大学' },
+  { id: 306, name: '陈教授', university: '南京大学' },
+  { id: 307, name: '杨教授', university: '中山大学' },
+  { id: 308, name: '周教授', university: '武汉大学' }
+])
 
 // 负责人分页相关数据
 const managerPageSize = ref(6)
@@ -521,6 +760,64 @@ const messages = ref([
 // 直播间列表数据
 const livestreams = ref([])
 
+// 通知用户相关计算属性
+const selectedGeneralUsers = computed(() => {
+  return generalUsers.value.filter(user => selectedUserIds.general.includes(user.id))
+})
+
+const selectedSchoolUsers = computed(() => {
+  return schoolUsers.value.filter(user => selectedUserIds.school.includes(user.id))
+})
+
+const selectedUniversityUsers = computed(() => {
+  return universityUsers.value.filter(user => selectedUserIds.university.includes(user.id))
+})
+
+const selectedUsersCount = computed(() => {
+  return selectedUserIds.general.length +
+         selectedUserIds.school.length +
+         selectedUserIds.university.length
+})
+
+const isIndeterminate = computed(() => {
+  const totalUsers = generalUsers.value.length + schoolUsers.value.length + universityUsers.value.length
+  const selected = selectedUsersCount.value
+  return selected > 0 && selected < totalUsers
+})
+
+const isTypeIndeterminate = computed(() => ({
+  general: selectedUserIds.general.length > 0 && selectedUserIds.general.length < generalUsers.value.length,
+  school: selectedUserIds.school.length > 0 && selectedUserIds.school.length < schoolUsers.value.length,
+  university: selectedUserIds.university.length > 0 && selectedUserIds.university.length < universityUsers.value.length
+}))
+
+const filteredGeneralUsers = computed(() => {
+  if (!userSearch.general) return generalUsers.value
+  const keyword = userSearch.general.toLowerCase()
+  return generalUsers.value.filter(user =>
+    user.name.toLowerCase().includes(keyword) ||
+    user.email.toLowerCase().includes(keyword)
+  )
+})
+
+const filteredSchoolUsers = computed(() => {
+  if (!userSearch.school) return schoolUsers.value
+  const keyword = userSearch.school.toLowerCase()
+  return schoolUsers.value.filter(user =>
+    user.name.toLowerCase().includes(keyword) ||
+    user.school.toLowerCase().includes(keyword)
+  )
+})
+
+const filteredUniversityUsers = computed(() => {
+  if (!userSearch.university) return universityUsers.value
+  const keyword = userSearch.university.toLowerCase()
+  return universityUsers.value.filter(user =>
+    user.name.toLowerCase().includes(keyword) ||
+    user.university.toLowerCase().includes(keyword)
+  )
+})
+
 // 可选负责人列表（模拟数据）
 const availableManagers = ref([
   { id: 1, name: '张教授', position: '招生办主任', college: '招生办公室', phone: '010-82529666', email: 'zhang@peking.edu.cn' },
@@ -540,6 +837,7 @@ const form = reactive({
   startTime: '',
   duration: 60,
   coverImage: '',
+  coverFile: null, // 保存原始文件对象
   liveType: '',
   leader: '',
   userName: '',
@@ -550,30 +848,32 @@ const form = reactive({
 })
 
 // 表单验证规则
-const rules = {
-  title: [
-    { required: true, message: '请输入直播标题', trigger: 'blur' },
-    { min: 5, max: 50, message: '标题长度在 5 到 50 个字符', trigger: 'blur' }
-  ],
-  description: [
-    { max: 200, message: '描述长度不能超过 200 个字符', trigger: 'blur' }
-  ],
-  startTime: [
-    { required: true, message: '请选择开始时间', trigger: 'change' }
-  ],
-  duration: [
-    { required: true, message: '请输入预计时长', trigger: 'blur' }
-  ],
-  liveType: [
-    { required: true, message: '请选择直播类型', trigger: 'change' }
-  ],
-  managerId: [
-    { required: true, message: '请选择直播负责人', trigger: 'change' }
-  ],
-  userName: [
-    { required: true, message: '请输入主播姓名', trigger: 'blur' }
-  ]
-}
+const rules = computed(() => {
+  return {
+    title: [
+      { required: true, message: '请输入直播标题', trigger: 'blur' },
+      { min: 5, max: 50, message: '标题长度在 5 到 50 个字符', trigger: 'blur' }
+    ],
+    description: [
+      { max: 200, message: '描述长度不能超过 200 个字符', trigger: 'blur' }
+    ],
+    startTime: isDatePickerDisabled.value
+      ? []
+      : [{ required: true, message: '请选择开始时间', trigger: 'change' }],
+    duration: [
+      { required: true, message: '请输入预计时长', trigger: 'blur' }
+    ],
+    liveType: [
+      { required: true, message: '请选择直播类型', trigger: 'change' }
+    ],
+    managerId: [
+      { required: true, message: '请选择直播负责人', trigger: 'change' }
+    ],
+    userName: [
+      { required: true, message: '请输入主播姓名', trigger: 'blur' }
+    ]
+  }
+})
 
 // 计算属性
 const filteredStreams = computed(() => {
@@ -588,9 +888,14 @@ const filteredStreams = computed(() => {
   }
 
   // 状态筛选
-  if (statusFilter.value) {
+  if (statusFilter.value === 'live_and_upcoming') {
+    // 默认只显示直播中和即将开始的
+    filtered = filtered.filter(stream => stream.status === 'live' || stream.status === 'upcoming')
+  } else if (statusFilter.value && statusFilter.value !== 'all') {
+    // 其他单个状态筛选
     filtered = filtered.filter(stream => stream.status === statusFilter.value)
   }
+  // 如果是 'all' 或空值，则显示所有
 
   return filtered
 })
@@ -649,8 +954,41 @@ const passButtonText = computed(() => {
   return '生成通行证'
 })
 
+// 判断是否应该禁用日期选择器
+const isDatePickerDisabled = computed(() => {
+  // 如果不是编辑模式，不禁用
+  if (!editingStream.value) {
+    return false
+  }
+
+  // 如果是编辑模式，检查直播是否已经开始
+  const startTime = new Date(editingStream.value.startTime).getTime()
+  const currentTime = Date.now()
+
+  // 如果当前时间已超过开始时间，禁用日期选择
+  return currentTime >= startTime
+})
+
+// 时间提示信息
+const timeDisabledMessage = computed(() => {
+  if (editingStream.value) {
+    const startTime = new Date(editingStream.value.startTime).getTime()
+    const currentTime = Date.now()
+
+    if (currentTime >= startTime) {
+      return '直播已经开始，无法修改开始时间'
+    }
+  }
+  return ''
+})
+
 // 时间验证相关方法
 const disabledDate = (time) => {
+  // 如果编辑已开始的直播，禁用所有日期
+  if (isDatePickerDisabled.value) {
+    return true
+  }
+
   // 禁止选择当前时间之前的时间
   return time.getTime() < Date.now() - 8.64e7 // 减去一天，避免时区问题
 }
@@ -672,6 +1010,74 @@ const handleTimeChange = (value) => {
 }
 
 // 方法
+
+// 通知用户相关方法
+const handleSelectAllUsers = (checked) => {
+  if (checked) {
+    // 全选所有用户
+    selectedUserIds.general = generalUsers.value.map(u => u.id)
+    selectedUserIds.school = schoolUsers.value.map(u => u.id)
+    selectedUserIds.university = universityUsers.value.map(u => u.id)
+    userTypeSelection.general = true
+    userTypeSelection.school = true
+    userTypeSelection.university = true
+  } else {
+    // 取消全选
+    selectedUserIds.general = []
+    selectedUserIds.school = []
+    selectedUserIds.university = []
+    userTypeSelection.general = false
+    userTypeSelection.school = false
+    userTypeSelection.university = false
+  }
+}
+
+const handleTypeSelect = (type) => {
+  const checked = userTypeSelection[type]
+
+  let users, userIdKey
+  if (type === 'general') {
+    users = generalUsers.value
+    userIdKey = 'general'
+  } else if (type === 'school') {
+    users = schoolUsers.value
+    userIdKey = 'school'
+  } else if (type === 'university') {
+    users = universityUsers.value
+    userIdKey = 'university'
+  }
+
+  if (checked) {
+    selectedUserIds[userIdKey] = users.map(u => u.id)
+  } else {
+    selectedUserIds[userIdKey] = []
+  }
+
+  // 更新全选状态
+  updateSelectAllStatus()
+}
+
+const updateSelectAllStatus = () => {
+  const totalUsers = generalUsers.value.length + schoolUsers.value.length + universityUsers.value.length
+  const selected = selectedUsersCount.value
+
+  if (selected === 0) {
+    selectAllUsers.value = false
+  } else if (selected === totalUsers) {
+    selectAllUsers.value = true
+  } else {
+    selectAllUsers.value = false
+  }
+
+  // 更新各类型选择状态
+  userTypeSelection.general = selectedUserIds.general.length === generalUsers.value.length
+  userTypeSelection.school = selectedUserIds.school.length === schoolUsers.value.length
+  userTypeSelection.university = selectedUserIds.university.length === universityUsers.value.length
+}
+
+const toggleGroup = (type) => {
+  expandedGroups[type] = !expandedGroups[type]
+}
 
 // !!!DANGER 下面的代码用于登录接口未完成时的临时调试获取token，登录完成后必须删除
 // import { login } from "@/api/login"
@@ -963,6 +1369,9 @@ const deleteStream = (stream) => {
 }
 
 const handleCoverChange = (file) => {
+  // 保存原始文件对象用于上传
+  form.coverFile = file.raw
+
   const reader = new FileReader()
   reader.onload = (e) => {
     form.coverImage = e.target.result
@@ -980,18 +1389,20 @@ const submitForm = async () => {
       return
     }
 
-    // 验证时间选择
-    if (!form.startTime) {
-      ElMessage.error('请选择开始时间')
-      return
-    }
+    // 验证时间选择（仅在新建或编辑未开始的直播时验证）
+    if (!isDatePickerDisabled.value) {
+      if (!form.startTime) {
+        ElMessage.error('请选择开始时间')
+        return
+      }
 
-    const selectedTime = new Date(form.startTime).getTime()
-    const currentTime = Date.now()
+      const selectedTime = new Date(form.startTime).getTime()
+      const currentTime = Date.now()
 
-    if (selectedTime < currentTime) {
-      ElMessage.error('无法选择更早的时间，请重新选择开始时间')
-      return
+      if (selectedTime < currentTime) {
+        ElMessage.error('无法选择更早的时间，请重新选择开始时间')
+        return
+      }
     }
 
     // 在编辑模式下，如果有leader字段，可以跳过managerId验证
@@ -1079,10 +1490,18 @@ const submitForm = async () => {
         manager: manager,
         anchor: anchor
       }
-      // 映射到后端数据
+
+      // 准备FormData格式的数据
+      const formData = new FormData()
+
+      // 添加文件字段
+      if (form.coverFile) {
+        formData.append('file', form.coverFile)
+      }
+
+      // 准备JSON数据
       const liveRoomData = {
         title: form.title,
-        coverUrl: form.coverImage || '',
         userId: userStore.userId || 1001,
         createBy: userStore.username || 'admin',
         streamKey: `stream_${Date.now()}`,
@@ -1101,7 +1520,11 @@ const submitForm = async () => {
         description: form.description,
         userName: form.userName
       }
-      await createLiveRoom(liveRoomData)
+
+      // 将JSON数据作为data字段添加
+      formData.append('data', JSON.stringify(liveRoomData))
+
+      await createLiveRoom(formData)
       // 重新获取直播间列表
       await fetchLiveRooms()
       ElMessage.success('直播创建成功')
@@ -1123,6 +1546,7 @@ const resetForm = () => {
     startTime: '',
     duration: 60,
     coverImage: '',
+    coverFile: null,
     liveType: '',
     leader: '',
     userName: '',
@@ -1136,6 +1560,22 @@ const resetForm = () => {
   originalAnchorInfo.value = { realName: '', department: '' }
   generatingPass.value = false
   timeWarning.value = ''
+
+  // 重置通知用户相关状态
+  selectAllUsers.value = false
+  userTypeSelection.general = false
+  userTypeSelection.school = false
+  userTypeSelection.university = false
+  expandedGroups.general = false
+  expandedGroups.school = false
+  expandedGroups.university = false
+  userSearch.general = ''
+  userSearch.school = ''
+  userSearch.university = ''
+  selectedUserIds.general = []
+  selectedUserIds.school = []
+  selectedUserIds.university = []
+
   if (formRef.value) {
     formRef.value.resetFields()
   }
@@ -1354,6 +1794,15 @@ onMounted(() => {
   console.log('直播管理组件已加载')
   fetchLiveRooms()
 })
+
+// 监听用户选择变化，更新全选状态
+watch([
+  () => selectedUserIds.general,
+  () => selectedUserIds.school,
+  () => selectedUserIds.university
+], () => {
+  updateSelectAllStatus()
+}, { deep: true })
 </script>
 
 <style scoped>
@@ -1380,6 +1829,16 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.filter-hint {
+  font-size: 13px;
+  color: #888;
+  font-weight: 400;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
 }
 
 .toolbar-right {
@@ -1452,17 +1911,18 @@ onMounted(() => {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 120px;
+  height: 90px;
+  flex-shrink: 0;
 }
 
 .cover-image {
-  width: 100px;
-  height: 75px;
+  width: 100%;
+  height: 100%;
   border-radius: 10px;
   object-fit: cover;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
   transition: all 0.3s ease;
-  max-width: 100%;
-  height: auto;
 }
 
 .cover-image:hover {
@@ -1512,16 +1972,16 @@ onMounted(() => {
 
 /* 响应式图片自适应 */
 @media (max-width: 768px) {
-  .cover-image {
-    width: 80px;
-    height: 60px;
+  .cover-cell {
+    width: 90px;
+    height: 68px;
   }
-  
+
   .cover-uploader {
     max-width: 100%;
     height: 150px;
   }
-  
+
   .cover-preview {
     object-fit: contain;
   }
@@ -1529,11 +1989,11 @@ onMounted(() => {
 
 /* 高分辨率屏幕优化 */
 @media (min-width: 1920px) {
-  .cover-image {
-    width: 120px;
-    height: 90px;
+  .cover-cell {
+    width: 140px;
+    height: 105px;
   }
-  
+
   .cover-uploader {
     max-width: 350px;
     height: 200px;
@@ -1946,9 +2406,9 @@ onMounted(() => {
     min-width: 100px;
   }
 
-  .cover-image {
-    width: 80px;
-    height: 60px;
+  .cover-cell {
+    width: 90px;
+    height: 68px;
   }
 
   .status-indicator,
@@ -2541,6 +3001,226 @@ onMounted(() => {
   .copy-stream-pass-btn {
     margin-left: 0;
     align-self: flex-end;
+  }
+}
+
+/* 通知用户样式 */
+.notification-section {
+  width: 100%;
+  max-width: 600px;
+  padding: 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+}
+
+.select-all-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+  margin-bottom: 16px;
+}
+
+.select-all-section .el-checkbox {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.selected-count {
+  font-size: 14px;
+  color: #FF7800;
+  font-weight: 500;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #fff5f0 0%, #ffffff 100%);
+  border-radius: 12px;
+  border: 1px solid #ffccc7;
+}
+
+.user-type-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-type-group {
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.user-type-group:hover {
+  border-color: #FF7800;
+  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.1);
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  transition: all 0.3s ease;
+}
+
+.group-header:hover {
+  background: linear-gradient(135deg, #f1f3f4 0%, #ffffff 100%);
+}
+
+.group-header .el-checkbox {
+  flex: 1;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.group-title {
+  color: #333;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.group-count {
+  color: #888;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.expand-icon {
+  transition: transform 0.3s ease;
+  color: #888;
+  font-size: 14px;
+}
+
+.expand-icon.expanded {
+  transform: rotate(180deg);
+  color: #FF7800;
+}
+
+.group-content {
+  padding: 12px;
+  border-top: 1px solid #f0f0f0;
+  background: #ffffff;
+}
+
+.search-box {
+  margin-bottom: 12px;
+}
+
+.user-list {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.user-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.user-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.user-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.user-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.user-item {
+  padding: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.2s ease;
+}
+
+.user-item:last-child {
+  border-bottom: none;
+}
+
+.user-item:hover {
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.user-item .el-checkbox {
+  width: 100%;
+  margin: 0;
+}
+
+.user-item .el-checkbox :deep(.el-checkbox__label) {
+  width: 100%;
+  padding-left: 8px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.user-info .el-avatar {
+  background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
+  font-weight: 600;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 2px;
+}
+
+.user-email {
+  font-size: 12px;
+  color: #888;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 通知用户响应式设计 */
+@media (max-width: 768px) {
+  .notification-section {
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .select-all-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .user-list {
+    max-height: 150px;
+  }
+
+  .group-header {
+    padding: 10px 12px;
+  }
+
+  .group-content {
+    padding: 8px;
   }
 }
 

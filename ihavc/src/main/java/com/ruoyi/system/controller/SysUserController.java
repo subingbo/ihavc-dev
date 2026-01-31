@@ -216,6 +216,39 @@ public class SysUserController extends BaseController
     }
 
     /**
+     * 认证状态修改
+     */
+    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/changePermission")
+    public AjaxResult changePermission(@RequestBody SysUser user)
+    {
+        userService.checkUserAllowed(user);
+        userService.checkUserDataScope(user.getUserId());
+        user.setUpdateBy(getUsername());
+        return toAjax(userService.updateUserPermission(user));
+    }
+
+    /**
+     * 认证状态修改并同步刷新缓存
+     */
+    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/changePermissionAndRefresh")
+    public AjaxResult changePermissionAndRefresh(@RequestBody SysUser user)
+    {
+        userService.checkUserAllowed(user);
+        userService.checkUserDataScope(user.getUserId());
+        user.setUpdateBy(getUsername());
+        int rows = userService.updateUserPermission(user);
+        if (rows > 0)
+        {
+            userService.refreshUserCache(user.getUserId());
+        }
+        return toAjax(rows);
+    }
+
+    /**
      * 根据用户编号获取授权角色
      */
     @PreAuthorize("@ss.hasPermi('system:user:query')")

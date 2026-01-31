@@ -146,6 +146,21 @@ public interface ISysUserService
     public int updateUserStatus(SysUser user);
 
     /**
+     * 修改用户认证状态
+     * 
+     * @param user 用户信息
+     * @return 结果
+     */
+    public int updateUserPermission(SysUser user);
+
+    /**
+     * 刷新用户缓存
+     * 
+     * @param userId 用户ID
+     */
+    public void refreshUserCache(Long userId);
+
+    /**
      * 修改用户基本信息
      * 
      * @param user 用户信息

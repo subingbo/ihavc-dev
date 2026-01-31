@@ -2,6 +2,8 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysMiddleSchool;
+import com.ruoyi.system.domain.SysMidshcoolLecture;
+import com.ruoyi.system.domain.vo.SysMiddleSchoolWithLecturesVo;
 
 /**
  * 中学信息Service接口
@@ -58,4 +60,20 @@ public interface ISysMiddleSchoolService
      * @return 结果
      */
     public int deleteSysMiddleSchoolById(Long id);
+
+    /**
+     * 查询中学信息及其宣讲会列表
+     * 
+     * @param id 中学信息主键
+     * @return 中学信息及其宣讲会列表
+     */
+    public SysMiddleSchoolWithLecturesVo selectSysMiddleSchoolWithLecturesById(Long id);
+
+    /**
+     * 根据名称查询中学信息
+     * 
+     * @param name 中学名称
+     * @return 中学信息
+     */
+    public SysMiddleSchool selectSysMiddleSchoolByName(String name);
 }

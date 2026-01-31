@@ -1,5 +1,6 @@
 package com.ruoyi.system.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
@@ -43,7 +44,7 @@ public class SysCertificationController extends BaseController
      * 查询认证资料列表
      */
     @ApiOperation("查询认证资料列表")
-    @PreAuthorize("@ss.hasPermi('system:certification:list')")
+//    @PreAuthorize("@ss.hasPermi('system:certification:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysCertification sysCertification)
     {
@@ -82,41 +83,64 @@ public class SysCertificationController extends BaseController
      */
     @Transactional(rollbackFor = Exception.class)
     @ApiOperation("新增认证资料")
-//    @PreAuthorize("@ss.hasPermi('system:certification:add')")
+    @PreAuthorize("@ss.hasPermi('system:certification:add')")
     @Log(title = "认证资料", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestParam("file") MultipartFile file,
+    public AjaxResult add(@RequestParam("files") List<MultipartFile> files,
                           @RequestParam Long messageId,
-                          @RequestParam(required = false) String certName) throws Exception
+                          @RequestParam(required = false) String toDept,
+                          @RequestParam(required = false) String uploadUser,
+                          @RequestParam(required = false) Long uploadUserId) throws Exception
     {
-        if (file.isEmpty())
+        if (files == null || files.isEmpty())
         {
             return error("上传文件不能为空");
+        }
+
+        // 检查该用户是否已上传过认证资料
+        if (uploadUserId != null)
+        {
+            SysCertification queryCert = new SysCertification();
+            queryCert.setUploadUserId(uploadUserId);
+            List<SysCertification> existingCerts = sysCertificationService.selectSysCertificationList(queryCert);
+            if (existingCerts != null && !existingCerts.isEmpty())
+            {
+                return error("您的认证资料正在审核中，请勿重复提交");
+            }
         }
 
         try {
             // 使用认证资料目录
             String certificationPath = RuoYiConfig.getCertificationPath();
-            String path = FileUploadUtils.upload(certificationPath, file);
+            List<SysCertification> certifications = new ArrayList<>();
 
-            logger.info("认证资料文件保存成功: {}", path);
+            for (MultipartFile file : files) {
+                if (file.isEmpty()) {
+                    continue;
+                }
+                String path = FileUploadUtils.upload(certificationPath, file);
+                logger.info("认证资料文件保存成功: {}", path);
 
-            // 创建认证资料对象
-            SysCertification sysCertification = new SysCertification();
-            sysCertification.setMessageId(messageId);
-            sysCertification.setCertName(certName != null ? certName : file.getOriginalFilename());
-            sysCertification.setFilePath(path);
-            sysCertification.setFileType(FileUploadUtils.getExtension(file));
-            
-            // 保存到数据库
-            int result = sysCertificationService.insertSysCertification(sysCertification);
+                // 创建认证资料对象
+                SysCertification sysCertification = new SysCertification();
+                sysCertification.setMessageId(messageId);
+                sysCertification.setCertName(file.getOriginalFilename());
+                sysCertification.setFilePath(path);
+                sysCertification.setFileType(FileUploadUtils.getExtension(file));
+                sysCertification.setToDept(toDept);
+                sysCertification.setUploadUser(uploadUser);
+                sysCertification.setUploadUserId(uploadUserId);
 
-            AjaxResult ajax = AjaxResult.success();
-            ajax.put("certId", sysCertification.getCertId());
-            ajax.put("filePath", path);
-            ajax.put("fileName", file.getOriginalFilename());
-            ajax.put("fileType", sysCertification.getFileType());
-            return ajax;
+                // 保存到数据库
+                sysCertificationService.insertSysCertification(sysCertification);
+                certifications.add(sysCertification);
+            }
+
+            if (certifications.isEmpty()) {
+                return error("没有有效的文件被上传");
+            }
+
+            return success(certifications);
 
         } catch (Exception e) {
             logger.error("认证资料上传失败", e);
@@ -128,7 +152,7 @@ public class SysCertificationController extends BaseController
      * 修改认证资料
      */
     @ApiOperation("修改认证资料")
-    @PreAuthorize("@ss.hasPermi('system:certification:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:certification:edit')")
     @Log(title = "认证资料", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody SysCertification sysCertification)

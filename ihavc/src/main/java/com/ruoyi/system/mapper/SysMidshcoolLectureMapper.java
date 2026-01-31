@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.ruoyi.system.domain.SysMidshcoolLecture;
+import com.ruoyi.system.domain.vo.LectureWithUniversitiesVo;
 
 /**
  * 中学在线咨询会信息Mapper接口
@@ -100,6 +101,20 @@ public interface SysMidshcoolLectureMapper
      */
     public List<SysMidshcoolLecture> selectSysMidshcoolLectureByEndTime(String endTime);
 
+    /**
+     * 根据咨询会ID查询咨询会信息及参加的所有高校
+     * 
+     * @param lectureId 咨询会ID
+     * @return 咨询会及高校信息
+     */
+    public LectureWithUniversitiesVo selectLectureWithUniversitiesByLectureId(Long lectureId);
 
+    /**
+     * 根据中学名查询所有宣讲会信息及参加的所有高校
+     * 
+     * @param schoolName 中学名
+     * @return 宣讲会及高校信息集合
+     */
+    public List<LectureWithUniversitiesVo> selectLecturesWithUniversitiesBySchoolName(String schoolName);
 
 }

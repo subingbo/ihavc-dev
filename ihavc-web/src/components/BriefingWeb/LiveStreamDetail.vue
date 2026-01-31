@@ -60,8 +60,8 @@
                 @click="switchToSession(session)"
               >
                 <div class="card-thumbnail">
-                  <img :src="streamData.image" :alt="session.title">
-                  <div class="status-badge live-badge">直播中</div>
+                  <img :src="session.coverImage || streamData.image" :alt="session.title">
+                  <div class="status-badge live-badge">{{ getStatusText(session.status) }}</div>
                 </div>
                 <div class="card-content">
                   <h4 class="session-title">{{ session.title }}</h4>
@@ -97,8 +97,8 @@
                 @click="switchToSession(session)"
               >
                 <div class="card-thumbnail">
-                  <img :src="streamData.image" :alt="session.title">
-                  <div class="status-badge upcoming-badge">即将开始</div>
+                  <img :src="session.coverImage || streamData.image" :alt="session.title">
+                  <div class="status-badge upcoming-badge">{{ getStatusText(session.status) }}</div>
                 </div>
                 <div class="card-content">
                   <h4 class="session-title">{{ session.title }}</h4>
@@ -134,8 +134,8 @@
                 @click="switchToSession(session)"
               >
                 <div class="card-thumbnail">
-                  <img :src="streamData.image" :alt="session.title">
-                  <div class="status-badge replay-badge">回放</div>
+                  <img :src="session.coverImage || streamData.image" :alt="session.title">
+                  <div class="status-badge replay-badge">{{ getStatusText(session.status) }}</div>
                 </div>
                 <div class="card-content">
                   <h4 class="session-title">{{ session.title }}</h4>
@@ -328,6 +328,7 @@ import { FullScreen, Aim, Clock, View, Loading } from '@element-plus/icons-vue'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
 import useUserStore from '@/store/modules/user'
 import { getLiveRoomDetail } from '@/api/public/live'
+import { getUniversityLiveRooms } from '@/api/university/liveRooms'
 import Hls from 'hls.js'
 
 const route = useRoute()
@@ -363,6 +364,26 @@ const streamData = ref(null)
 
 // 当前直播的场次信息
 const currentSession = ref(null)
+
+// 院校的所有直播间列表
+const universityLiveRooms = ref([])
+
+// 状态映射函数：将后端状态映射为前端状态
+const mapStatusFromBackend = (status) => {
+  // 后端状态：0-即将开始, 1-直播中, 2-已结束
+  if (status === 1) return 'live'
+  if (status === 0) return 'upcoming'
+  if (status === 2) return 'ended'
+  return 'upcoming'
+}
+
+// 状态映射为中文显示
+const getStatusText = (status) => {
+  if (status === 'live') return '直播中'
+  if (status === 'upcoming') return '即将开始'
+  if (status === 'ended') return '已结束'
+  return '即将开始'
+}
 
 // 视频播放相关状态
 const videoPlayer = ref(null)
@@ -406,13 +427,14 @@ const fetchLiveRoomDetail = async () => {
       id: data.id,
       institution: data.universityName || '未知院校',
       title: data.title || '暂无标题',
-      logo: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      logo: data.universityLogo || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
       image: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
       startTime: data.startTime || '未知时间',
       viewers: data.viewCount || 0,
       likes: data.likeCount || 0,
       status: data.status === 1 ? '直播中' : data.status === 0 ? '即将开始' : '已结束',
-      description: data.title || '暂无描述',
+      statusCode: mapStatusFromBackend(data.status), // 添加状态码用于分组
+      description: data.description || '暂无描述',
       hlsUrl: data.hlsUrl || '',
       flvUrl: data.flvUrl || '',
       universityId: data.universityId,
@@ -424,10 +446,13 @@ const fetchLiveRoomDetail = async () => {
       sessionId: data.id,
       title: data.title || '暂无标题',
       time: data.startTime || '未知时间',
-      status: streamData.value.status,
+      status: mapStatusFromBackend(data.status), // 使用状态码
       viewers: data.viewCount || 0,
       duration: '',
-      url: data.hlsUrl || data.flvUrl || ''
+      url: data.hlsUrl || data.flvUrl || '',
+      coverImage: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
+      universityId: data.universityId,
+      universityName: data.universityName
     }
 
     console.log('成功获取直播间详情:', streamData.value.title)
@@ -443,8 +468,52 @@ const fetchLiveRoomDetail = async () => {
   }
 }
 
-// 简化版本的场次数据（基于单个直播间）
+// 获取该院校的所有直播间列表
+const fetchUniversityLiveRooms = async () => {
+  if (!streamData.value?.universityId) {
+    console.log('无法获取院校ID，跳过获取直播间列表')
+    return
+  }
+
+  try {
+    console.log('正在获取院校直播间列表，院校ID:', streamData.value.universityId)
+    const res = await getUniversityLiveRooms(streamData.value.universityId)
+    console.log('获取院校直播间列表成功:', res)
+
+    if (res.code === 200 && res.rows) {
+      // 映射后端数据到前端格式
+      universityLiveRooms.value = res.rows.map(room => ({
+        sessionId: room.id || room.liveRoomId,
+        title: room.title,
+        time: room.startTime,
+        status: mapStatusFromBackend(room.status),
+        viewers: room.viewerCount || 0,
+        duration: '',
+        url: room.hlsUrl || room.flvUrl || '',
+        universityId: room.universityId,
+        universityName: room.universityName,
+        coverImage: room.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg'
+      }))
+
+      console.log('院校直播间列表映射完成，共', universityLiveRooms.value.length, '个直播间')
+    } else {
+      universityLiveRooms.value = []
+      console.log('未获取到院校直播间数据')
+    }
+  } catch (err) {
+    console.error('获取院校直播间列表失败:', err)
+    universityLiveRooms.value = []
+  }
+}
+
+// 简化版本的场次数据（使用院校的所有直播间列表）
 const institutionSessions = computed(() => {
+  // 如果有API返回的院校直播间列表，使用API数据
+  if (universityLiveRooms.value.length > 0) {
+    return universityLiveRooms.value
+  }
+
+  // 否则，如果没有API数据，至少显示当前直播间
   if (!currentSession.value) return []
 
   return [currentSession.value]
@@ -457,15 +526,15 @@ const groupedSessions = computed(() => {
   const groups = {
     live: [],
     upcoming: [],
-    replay: []
+    replay: [] // replay 对应已结束的直播
   }
 
   institutionSessions.value.forEach(session => {
-    if (session.status === '直播中') {
+    if (session.status === 'live') {
       groups.live.push(session)
-    } else if (session.status === '即将开始') {
+    } else if (session.status === 'upcoming') {
       groups.upcoming.push(session)
-    } else if (session.status === '回放') {
+    } else if (session.status === 'ended') {
       groups.replay.push(session)
     }
   })
@@ -622,7 +691,7 @@ const switchToSession = (session) => {
   router.push({
     name: 'LiveStreamDetail',
     params: {
-      id: `${institutionId.value}_${session.sessionId}`
+      id: session.sessionId
     }
   })
 }
@@ -782,6 +851,13 @@ watch(roomId, (newRoomId) => {
     fetchLiveRoomDetail()
   }
 }, { immediate: true })
+
+// 监听streamData变化，获取院校直播间列表
+watch(streamData, (newStreamData) => {
+  if (newStreamData && newStreamData.universityId) {
+    fetchUniversityLiveRooms()
+  }
+})
 
 // 监听全屏状态变化
 const handleFullscreenChange = () => {

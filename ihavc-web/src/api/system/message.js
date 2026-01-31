@@ -59,3 +59,20 @@ export function batchMarkAsRead(messageIds) {
         data: messageIds
     })
 }
+
+// 批量发送消息
+export function batchMessage(data) {
+    return request({
+        url: '/system/message/batch',
+        method: 'post',
+        data: data
+    })
+}
+
+// 批量删除消息
+export function batchDelMessage(messageIds) {
+    return request({
+        url: '/system/message/' + messageIds.join(','),
+        method: 'delete'
+    })
+}

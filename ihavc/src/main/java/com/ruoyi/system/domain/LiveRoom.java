@@ -32,6 +32,10 @@ public class LiveRoom extends BaseEntity
     @Excel(name = "院校名称(所属单位名称)")
     private String universityName;
 
+    /** 院校校徽 */
+    @Excel(name = "院校校徽")
+    private String universityLogo;
+
     /** 直播类型 */
     @Excel(name = "直播类型")
     private String liveType;
@@ -114,6 +118,7 @@ public class LiveRoom extends BaseEntity
             .append("id", getId())
             .append("universityId", getUniversityId())
             .append("universityName", getUniversityName())
+            .append("universityLogo", getUniversityLogo())
             .append("liveType", getLiveType())
             .append("leader", getLeader())
             .append("desc", getDescription())

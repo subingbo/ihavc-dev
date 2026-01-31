@@ -58,4 +58,12 @@ public interface SysMiddleSchoolMapper
      * @return 结果
      */
     public int deleteSysMiddleSchoolByIds(Long[] ids);
+
+    /**
+     * 根据名称查询中学信息（简单查询，不关联其他表）
+     * 
+     * @param name 中学名称
+     * @return 中学信息
+     */
+    public SysMiddleSchool selectSysMiddleSchoolByName(String name);
 }

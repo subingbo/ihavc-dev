@@ -36,11 +36,15 @@ public class SysCertification extends BaseEntity
 
     /** 上传用户名称 */
     @Excel(name = "上传用户名称")
-    private Long uploadUser;
+    private String uploadUser;
 
     /** 上传用户id */
     @Excel(name = "上传用户id")
     private Long uploadUserId;
+
+    /** 接收用户的类型 */
+    @Excel(name = "接收用户的类型（0高校 1学院 2中学 3个人 4审核员）")
+    private String toDept;
 
     public void setCertId(Long certId) 
     {
@@ -92,12 +96,12 @@ public class SysCertification extends BaseEntity
         return fileType;
     }
 
-    public void setUploadUser(Long uploadUser) 
+    public void setUploadUser(String uploadUser) 
     {
         this.uploadUser = uploadUser;
     }
 
-    public Long getUploadUser() 
+    public String getUploadUser() 
     {
         return uploadUser;
     }
@@ -112,6 +116,16 @@ public class SysCertification extends BaseEntity
         return uploadUserId;
     }
 
+    public void setToDept(String toDept) 
+    {
+        this.toDept = toDept;
+    }
+
+    public String getToDept() 
+    {
+        return toDept;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -122,6 +136,7 @@ public class SysCertification extends BaseEntity
             .append("fileType", getFileType())
             .append("uploadUser", getUploadUser())
             .append("uploadUserId", getUploadUserId())
+            .append("toDept", getToDept())
             .append("createTime", getCreateTime())
             .append("createBy", getCreateBy())
             .append("updateTime", getUpdateTime())

@@ -100,6 +100,19 @@ export function updateUserPwd(oldPassword, newPassword) {
   })
 }
 
+// 用户认证状态修改
+export function changePermission(userId, permission) {
+  const data = {
+    userId,
+    permission
+  }
+  return request({
+    url: '/system/user/changePermission',
+    method: 'put',
+    data: data
+  })
+}
+
 // 用户头像上传
 export function uploadAvatar(data) {
   return request({
