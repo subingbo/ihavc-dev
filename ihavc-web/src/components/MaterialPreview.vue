@@ -2,11 +2,12 @@
   <el-dialog
     v-model="previewDialogVisible"
     :title="previewMaterialName"
-    width="70%"
+    width="80%"
     center
     append-to-body
     @opened="handleDialogOpened"
     @close="handleDialogClose"
+    class="preview-dialog"
   >
     <div class="preview-container">
       <!-- 图片预览 -->
@@ -15,6 +16,8 @@
         :src="previewImageUrl"
         fit="contain"
         class="preview-image"
+        :preview-src-list="[previewImageUrl]"
+        :initial-index="0"
       />
       <!-- PDF预览 -->
       <div v-if="previewPdfUrl" class="pdf-preview-wrapper">
@@ -95,9 +98,13 @@ const isPdf = (fileName) => {
 // 打开预览对话框
 const openPreview = (material) => {
   if (isImage(material.name)) {
-    // 如果是图片，使用 el-image 的预览功能
-    // 这里不处理，让调用者使用 el-image 的 :preview-src-list
-    return false
+    // 如果是图片，也使用对话框预览
+    previewMaterialName.value = material.name
+    previewImageUrl.value = material.url
+    previewPdfUrl.value = ''
+    currentPdfUrl = ''
+    previewDialogVisible.value = true
+    return true
   } else if (isPdf(material.name)) {
     // 如果是PDF文件，保存URL并打开对话框
     currentPdfUrl = material.url
@@ -239,7 +246,7 @@ const nextPage = async () => {
   await renderPdfPage(currentPage.value)
 }
 
-// 对话框关闭时清理PDF资源
+// 对话框关闭时清理资源
 const handleDialogClose = () => {
   // 清理PDF文档对象
   if (pdfDoc) {
@@ -249,6 +256,7 @@ const handleDialogClose = () => {
   currentPage.value = 1
   totalPages.value = 0
   previewPdfUrl.value = ''
+  previewImageUrl.value = ''
   currentPdfUrl = ''
 }
 
@@ -266,15 +274,26 @@ defineExpose({
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 400px;
-  background: #f5f5f5;
+  min-height: 500px;
+  max-height: 75vh;
+  background: #fff;
   border-radius: 8px;
   padding: 20px;
+  overflow: auto;
 }
 
 .preview-image {
+  width: 100%;
   max-width: 100%;
-  max-height: 70vh;
+  height: auto;
+  display: block;
+}
+
+/* 对话框样式调整 */
+.preview-dialog :deep(.el-dialog__body) {
+  padding: 10px 20px;
+  max-height: 80vh;
+  overflow: auto;
 }
 
 .preview-placeholder {

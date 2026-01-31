@@ -818,6 +818,9 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 文件预览组件 -->
+    <MaterialPreview ref="materialPreviewRef" />
   </div>
 </template>
 
@@ -861,6 +864,7 @@ import {
   WarningFilled,
   More
 } from '@element-plus/icons-vue'
+import MaterialPreview from '@/components/MaterialPreview.vue'
 import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 import { addCertification } from '../../api/system/certification'
@@ -1605,17 +1609,27 @@ const phoneRules = {
   ]
 }
 
+// 文件预览组件引用
+const materialPreviewRef = ref(null)
+
 // 预览文件
 const previewFile = (file) => {
+  const fileURL = URL.createObjectURL(file.file)
+  const material = {
+    name: file.name,
+    url: fileURL
+  }
+
   if (file.type === 'pdf') {
-    // PDF预览逻辑
-    window.open(URL.createObjectURL(file.file), '_blank')
+    // PDF预览 - 使用 MaterialPreview 组件
+    if (materialPreviewRef.value) {
+      materialPreviewRef.value.openPreview(material)
+    }
   } else {
-    // 图片预览逻辑
-    ElMessageBox.alert(`<img src="${URL.createObjectURL(file.file)}" style="max-width: 100%;" />`, '图片预览', {
-      dangerouslyUseHTMLString: true,
-      customClass: 'image-preview-dialog'
-    })
+    // 图片预览 - 使用 MaterialPreview 组件
+    if (materialPreviewRef.value) {
+      materialPreviewRef.value.openPreview(material)
+    }
   }
 }
 

@@ -910,6 +910,9 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 文件预览组件 -->
+    <MaterialPreview ref="materialPreviewRef" />
   </div>
 </template>
 
@@ -950,6 +953,7 @@ import {
   Coin,
   Monitor
 } from '@element-plus/icons-vue'
+import MaterialPreview from '@/components/MaterialPreview.vue'
 import LivestreamManage from '../university/components/livestreammanage.vue'
 import OpenDayManage from '../university/components/opendaymanage.vue'
 import LectureManage from '../university/components/lecturemanage.vue'
@@ -1211,17 +1215,27 @@ const handleFileUpload = (options) => {
   ElMessage.success('文件上传成功!')
 }
 
+// 文件预览组件引用
+const materialPreviewRef = ref(null)
+
 // 预览文件
 const previewFile = (file) => {
+  const fileURL = URL.createObjectURL(file.file)
+  const material = {
+    name: file.name,
+    url: fileURL
+  }
+
   if (file.type === 'pdf') {
-    // PDF文件预览 - 在新窗口打开
-    const fileURL = URL.createObjectURL(file.file)
-    window.open(fileURL, '_blank')
+    // PDF预览 - 使用 MaterialPreview 组件
+    if (materialPreviewRef.value) {
+      materialPreviewRef.value.openPreview(material)
+    }
   } else {
-    // 图片文件预览 - 使用Element Plus的图片预览组件
-    const fileURL = URL.createObjectURL(file.file)
-    // 这里可以添加图片预览逻辑
-    ElMessage.info('图片预览功能待实现')
+    // 图片预览 - 使用 MaterialPreview 组件
+    if (materialPreviewRef.value) {
+      materialPreviewRef.value.openPreview(material)
+    }
   }
 }
 
