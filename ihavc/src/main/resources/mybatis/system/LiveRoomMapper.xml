@@ -67,7 +67,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null "> and lr.create_time = #{createTime}</if>
             <if test="createBy != null  and createBy != ''"> and lr.create_by = #{createBy}</if>
         </where>
-        ORDER BY lr.start_time ASC
+        ORDER BY lr.start_time DESC
     </select>
     
     <select id="selectLiveRoomById" parameterType="Long" resultMap="LiveRoomResult">
