@@ -136,7 +136,6 @@
                     <el-checkbox-group v-model="selectedApplications">
                       <div class="application-checkbox">
                         <el-checkbox
-                            :label="application.id"
                             :disabled="application.status !== 'pending'"
                             @change="toggleApplicationSelect"
                         />
@@ -720,22 +719,62 @@ const loadApplications = async () => {
 
 // 获取高校名称的辅助函数
 const getUniversityName = (certification) => {
-  // 优先使用uploadUser字段，如果包含高校信息
-  if (certification.uploadUser && certification.uploadUser.includes('大学')) {
-    return certification.uploadUser
+  // 优先从uploadUser字段提取学校名称
+  if (certification.uploadUser) {
+    // 尝试从uploadUser中提取学校名称
+    const userInfo = certification.uploadUser
+    
+    // 检查是否包含常见的学校标识词
+    const schoolKeywords = ['大学', '学院', '中学', '高中', '初中', '学校', '实验', '外国语', '附属']
+    
+    for (const keyword of schoolKeywords) {
+      if (userInfo.includes(keyword)) {
+        // 提取学校名称（假设学校名称在关键词前后）
+        const parts = userInfo.split(keyword)
+        if (parts.length > 1) {
+          // 返回包含关键词的学校名称
+          return parts[0] + keyword
+        }
+        return userInfo
+      }
+    }
+    
+    // 如果uploadUser不包含学校标识词，但看起来像是学校名称，直接返回
+    if (userInfo.length > 2 && !userInfo.includes('用户') && !userInfo.includes('申请')) {
+      return userInfo
+    }
   }
   
-  // 根据toDept字段推断高校名称
+  // 其次尝试从certName字段提取学校名称
+  if (certification.certName) {
+    const certName = certification.certName
+    
+    // 检查认证资料名称是否包含学校信息
+    const schoolKeywords = ['大学', '学院', '中学', '高中', '初中', '学校']
+    
+    for (const keyword of schoolKeywords) {
+      if (certName.includes(keyword)) {
+        // 提取学校名称
+        const parts = certName.split(keyword)
+        if (parts.length > 1) {
+          return parts[0] + keyword
+        }
+        return certName
+      }
+    }
+  }
+  
+  // 最后根据toDept字段返回对应的学校类型
   if (certification.toDept === '0') {
-    return '高校认证申请'
+    return '高校'
   } else if (certification.toDept === '1') {
-    return '学院认证申请'
+    return '学院'
   } else if (certification.toDept === '2') {
-    return '中学认证申请'
+    return '中学'
   } else if (certification.toDept === '3') {
-    return '个人认证申请'
+    return '个人'
   } else if (certification.toDept === '4') {
-    return '审核员认证申请'
+    return '审核员'
   }
   
   return '未知学校'

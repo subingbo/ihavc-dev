@@ -93,14 +93,14 @@
                       <div class="school-name-display">
                         <h2>{{ schoolInfo.name || userStore.username || '中学用户' }}</h2>
                         <el-button
-                            :type="authStatus === 'verified' ? 'success' : authStatus === 'pending' ? 'warning' : 'danger'"
+                            :type="userStore.permission === '1' ? 'success' : userStore.permission === '0' ? 'danger' : 'warning'"
                             @click="handleAuthStatus"
                             class="auth-btn"
                         >
-                          <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
-                          <el-icon v-else-if="authStatus === 'pending'"><Clock /></el-icon>
-                          <el-icon v-else><WarningFilled /></el-icon>
-                          {{ authStatus === 'verified' ? '已认证' : authStatus === 'pending' ? '待审核' : '未认证' }}
+                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
+                          <el-icon v-else-if="userStore.permission === '0'"><WarningFilled /></el-icon>
+                          <el-icon v-else><Clock /></el-icon>
+                          {{ userStore.permission === '1' ? '已认证' : userStore.permission === '0' ? '未认证' : '待审核' }}
                         </el-button>
                       </div>
                       <div class="school-meta">
@@ -871,7 +871,7 @@ import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
 import { addCertification, listCertification } from '../../api/system/certification'
 import { getSchool, getSchoolWithLectures, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
 import { listMessage, markAsRead, delMessage, updateMessage, batchDelMessage } from '@/api/system/message.js'
-import { updateUserPwd } from '@/api/system/user.js'
+import { updateUserPwd, updateUserProfile } from '@/api/system/user.js'
 import { getUniversityLecturesBySchool, reviewSignUp } from '@/api/system/lecture.js'
 import { getToken } from '@/utils/auth'
 
@@ -900,50 +900,14 @@ const originalFieldValues = ref({})
 // 跟踪哪些字段有未保存的变更
 const changedFields = ref(new Set())
 
-// 认证状态管理
-const authStatus = ref('unverified') // unverified:未认证, pending:待审核, verified:已认证
 
-// 获取认证状态
-const fetchAuthStatus = async () => {
-  try {
-    // 如果用户已认证，直接返回已认证状态
-    if (userStore.permission === '1') {
-      authStatus.value = 'verified'
-      return
-    }
-    
-    // 检查数据库中是否有用户上传的认证文件
-    const queryParams = {
-      uploadUserId: userStore.id,
-      uploadUser: userStore.username || userStore.name
-    }
-    
-    const response = await listCertification(queryParams)
-    console.log('认证文件查询结果:', response)
-    
-    if (response && response.code === 200 && response.rows && response.rows.length > 0) {
-      // 数据库中有认证文件，状态为待审核
-      authStatus.value = 'pending'
-    } else {
-      // 数据库中没有认证文件，状态为未认证
-      authStatus.value = 'unverified'
-    }
-  } catch (error) {
-    console.error('获取认证状态失败:', error)
-    // 默认状态为未认证
-    authStatus.value = 'unverified'
-  }
-}
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (authStatus.value === 'verified') {
+  if (userStore.permission === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
-  } else if (authStatus.value === 'pending') {
-    // 待审核状态，显示审核中信息
-    ElMessage.info('您的认证申请正在审核中，请耐心等待')
-  } else {
+  } else if (userStore.permission === '0') {
     // 未认证状态，点击前往认证
     ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
       confirmButtonText: '上传认证资料',
@@ -959,6 +923,9 @@ const handleAuthStatus = () => {
     }).catch(() => {
       ElMessage.info('您可以选择稍后认证')
     })
+  } else {
+    // 待审核状态，显示审核中信息
+    ElMessage.info('您的认证申请正在审核中，请耐心等待')
   }
 }
 
@@ -1740,12 +1707,21 @@ const submitFiles = async () => {
       // 提交成功后清空文件列表
       uploadedFiles.value = []
       
-      // 重新获取认证状态，更新为"待审核"
-      await fetchAuthStatus()
-      
-      // 显示状态更新提示
-      if (authStatus.value === 'pending') {
-        ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
+      // 更新用户权限状态为待审核（2）
+      try {
+        const updateResult = await updateUserProfile({ permission: '2' })
+        if (updateResult && (updateResult.code === 200 || updateResult.success)) {
+          console.log('用户权限状态更新成功:', updateResult)
+          // 更新用户存储中的权限状态
+          userStore.setPermission('2')
+          ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
+        } else {
+          console.log('用户权限状态更新失败:', updateResult)
+          ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
+        }
+      } catch (updateError) {
+        console.error('更新用户权限状态时出错:', updateError)
+        ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
       }
     } else {
       console.log('认证资料上传失败:', response)
@@ -2664,15 +2640,13 @@ onMounted(() => {
     Object.assign(schoolInfo, JSON.parse(savedInfo))
   }
   
-  // 获取中学信息，完成后获取消息数据和认证状态
+  // 获取中学信息，完成后获取消息数据
   fetchSchoolInfo().then(() => {
     fetchMessages()
-    fetchAuthStatus()
   }).catch(error => {
     console.error('获取中学信息失败:', error)
-    // 即使获取中学信息失败，也尝试获取消息数据和认证状态
+    // 即使获取中学信息失败，也尝试获取消息数据
     fetchMessages()
-    fetchAuthStatus()
   })
 })
 </script>
