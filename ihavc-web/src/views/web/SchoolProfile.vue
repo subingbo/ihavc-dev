@@ -93,20 +93,21 @@
                       <div class="school-name-display">
                         <h2>{{ schoolInfo.name || userStore.username || '中学用户' }}</h2>
                         <el-button
-                            :type="userStore.permission === '1' ? 'success' : 'warning'"
-                            @click="toggleVerification"
+                            :type="authStatus === 'verified' ? 'success' : authStatus === 'pending' ? 'warning' : 'danger'"
+                            @click="handleAuthStatus"
                             class="auth-btn"
                         >
-                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
+                          <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
+                          <el-icon v-else-if="authStatus === 'pending'"><Clock /></el-icon>
                           <el-icon v-else><WarningFilled /></el-icon>
-                          {{ userStore.permission === '1' ? '已认证' : '未认证' }}
+                          {{ authStatus === 'verified' ? '已认证' : authStatus === 'pending' ? '待审核' : '未认证' }}
                         </el-button>
                       </div>
                       <div class="school-meta">
-                        <div class="meta-item" @click="startEditing('code')">
+                        <div class="meta-item" :class="{ changed: changedFields.has('code') }" @click="startEditing('code')">
                           <span class="meta-label">学校代码：</span>
                           <span class="meta-value" v-if="editingField !== 'code'">{{ schoolInfo.code || '暂无' }}</span>
-                          <div class="meta-edit" v-else>
+                          <div class="meta-edit" :class="{ changed: changedFields.has('code') }" v-else>
                             <el-input
                                 v-model="schoolInfo.code"
                                 placeholder="请输入学校代码"
@@ -116,10 +117,10 @@
                             />
                           </div>
                         </div>
-                        <div class="meta-item" @click="startEditing('region')">
+                        <div class="meta-item" :class="{ changed: changedFields.has('region') }" @click="startEditing('region')">
                           <span class="meta-label">所在地区：</span>
                           <span class="meta-value" v-if="editingField !== 'region'">{{ schoolInfo.region || '暂无' }}</span>
-                          <div class="meta-edit" v-else>
+                          <div class="meta-edit" :class="{ changed: changedFields.has('region') }" v-else>
                             <el-input
                                 v-model="schoolInfo.region"
                                 placeholder="请输入所在地区"
@@ -141,10 +142,10 @@
                       </h4>
                       <div class="detail-content">
                         <div class="detail-grid">
-                          <div class="detail-item" @click="startEditing('contactPerson')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('contactPerson') }" @click="startEditing('contactPerson')">
                             <label class="detail-label">联系人</label>
                             <div class="detail-value" v-if="editingField !== 'contactPerson'">{{ schoolInfo.contactPerson || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('contactPerson') }" v-else>
                               <el-input
                                   v-model="schoolInfo.contactPerson"
                                   placeholder="请输入联系人姓名"
@@ -154,10 +155,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('phone')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('phone') }" @click="startEditing('phone')">
                             <label class="detail-label">联系电话</label>
                             <div class="detail-value" v-if="editingField !== 'phone'">{{ schoolInfo.phone || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('phone') }" v-else>
                               <el-input
                                   v-model="schoolInfo.phone"
                                   placeholder="请输入联系电话"
@@ -167,10 +168,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('email')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('email') }" @click="startEditing('email')">
                             <label class="detail-label">邮箱</label>
                             <div class="detail-value" v-if="editingField !== 'email'">{{ schoolInfo.email || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('email') }" v-else>
                               <el-input
                                   v-model="schoolInfo.email"
                                   placeholder="请输入邮箱"
@@ -190,10 +191,10 @@
                         学校简介
                       </h4>
                       <div class="detail-content">
-                        <div class="detail-item full-width" @click="startEditing('description')">
+                        <div class="detail-item full-width" :class="{ changed: changedFields.has('description') }" @click="startEditing('description')">
                           <label class="detail-label">学校简介</label>
                           <div class="detail-value" v-if="editingField !== 'description'">{{ schoolInfo.description || '暂无学校简介...' }}</div>
-                          <div class="detail-edit" v-else>
+                          <div class="detail-edit" :class="{ changed: changedFields.has('description') }" v-else>
                             <el-input
                                 v-model="schoolInfo.description"
                                 type="textarea"
@@ -214,10 +215,10 @@
                         毕业生情况
                       </h4>
                       <div class="detail-content">
-                        <div class="detail-item full-width" @click="startEditing('graduates')">
+                        <div class="detail-item full-width" :class="{ changed: changedFields.has('graduates') }" @click="startEditing('graduates')">
                           <label class="detail-label">毕业生情况</label>
                           <div class="detail-value" v-if="editingField !== 'graduates'">{{ schoolInfo.graduates || '暂无毕业生情况信息...' }}</div>
-                          <div class="detail-edit" v-else>
+                          <div class="detail-edit" :class="{ changed: changedFields.has('graduates') }" v-else>
                             <el-input
                                 v-model="schoolInfo.graduates"
                                 type="textarea"
@@ -867,7 +868,7 @@ import {
 import MaterialPreview from '@/components/MaterialPreview.vue'
 import useUserStore from '@/store/modules/user'
 import SchoolStreamManage from '@/views/web/SchoolStreamManage.vue'
-import { addCertification } from '../../api/system/certification'
+import { addCertification, listCertification } from '../../api/system/certification'
 import { getSchool, getSchoolWithLectures, updateSchool, uploadBadge, updateBadge, deleteBadge, uploadBadgeWithToken, updateBadgeWithToken, deleteBadgeWithToken } from '@/api/system/school'
 import { listMessage, markAsRead, delMessage, updateMessage, batchDelMessage } from '@/api/system/message.js'
 import { updateUserPwd } from '@/api/system/user.js'
@@ -894,6 +895,72 @@ const schoolInfo = reactive({})
 
 // 是否有未保存的更改
 const hasUnsavedChanges = ref(false)
+// 跟踪字段的原始值，用于检测变更
+const originalFieldValues = ref({})
+// 跟踪哪些字段有未保存的变更
+const changedFields = ref(new Set())
+
+// 认证状态管理
+const authStatus = ref('unverified') // unverified:未认证, pending:待审核, verified:已认证
+
+// 获取认证状态
+const fetchAuthStatus = async () => {
+  try {
+    // 如果用户已认证，直接返回已认证状态
+    if (userStore.permission === '1') {
+      authStatus.value = 'verified'
+      return
+    }
+    
+    // 检查数据库中是否有用户上传的认证文件
+    const queryParams = {
+      uploadUserId: userStore.id,
+      uploadUser: userStore.username || userStore.name
+    }
+    
+    const response = await listCertification(queryParams)
+    console.log('认证文件查询结果:', response)
+    
+    if (response && response.code === 200 && response.rows && response.rows.length > 0) {
+      // 数据库中有认证文件，状态为待审核
+      authStatus.value = 'pending'
+    } else {
+      // 数据库中没有认证文件，状态为未认证
+      authStatus.value = 'unverified'
+    }
+  } catch (error) {
+    console.error('获取认证状态失败:', error)
+    // 默认状态为未认证
+    authStatus.value = 'unverified'
+  }
+}
+
+// 认证状态处理函数
+const handleAuthStatus = () => {
+  if (authStatus.value === 'verified') {
+    // 已认证状态，显示认证信息
+    ElMessage.info('您的学校资料已通过认证')
+  } else if (authStatus.value === 'pending') {
+    // 待审核状态，显示审核中信息
+    ElMessage.info('您的认证申请正在审核中，请耐心等待')
+  } else {
+    // 未认证状态，点击前往认证
+    ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
+      confirmButtonText: '上传认证资料',
+      cancelButtonText: '暂不认证',
+      type: 'warning'
+    }).then(() => {
+      // 跳转到认证资料上传区域
+      const uploadSection = document.querySelector('.file-upload-section')
+      if (uploadSection) {
+        uploadSection.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        ElMessage.info('请上传认证资料文件')
+      }
+    }).catch(() => {
+      ElMessage.info('您可以选择稍后认证')
+    })
+  }
+}
 
 // 获取中学信息
 const fetchSchoolInfo = async () => {
@@ -1672,6 +1739,14 @@ const submitFiles = async () => {
       
       // 提交成功后清空文件列表
       uploadedFiles.value = []
+      
+      // 重新获取认证状态，更新为"待审核"
+      await fetchAuthStatus()
+      
+      // 显示状态更新提示
+      if (authStatus.value === 'pending') {
+        ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
+      }
     } else {
       console.log('认证资料上传失败:', response)
       ElMessage.error('文件提交失败，请重试!')
@@ -2356,6 +2431,10 @@ const cancelReply = () => {
 // 开始编辑字段
 const startEditing = (fieldName) => {
   editingField.value = fieldName
+  // 记录字段的原始值
+  if (!originalFieldValues.value[fieldName]) {
+    originalFieldValues.value[fieldName] = schoolInfo[fieldName] || ''
+  }
 }
 
 // 取消编辑
@@ -2363,15 +2442,24 @@ const cancelEditing = () => {
   editingField.value = ''
 }
 
+// 检查字段是否有变更
+const isFieldChanged = (fieldName) => {
+  const currentValue = schoolInfo[fieldName] || ''
+  const originalValue = originalFieldValues.value[fieldName] || ''
+  return currentValue !== originalValue
+}
+
 // 保存字段编辑
 const saveField = async (fieldName) => {
-  // 这里可以添加字段验证逻辑
+  // 检查字段是否有变更
+  if (isFieldChanged(fieldName)) {
+    // 标记字段有未保存的变更
+    changedFields.value.add(fieldName)
+    // 标记有未保存的更改
+    hasUnsavedChanges.value = true
+  }
+  
   editingField.value = ''
-  
-  // 标记有未保存的更改
-  hasUnsavedChanges.value = true
-  
-  // 不做任何保存操作，只是有改动
 }
 
 const saveProfile = async () => {
@@ -2415,6 +2503,10 @@ const saveProfile = async () => {
       if (isSuccess) {
         ElMessage.success('中学资料已成功保存')
         hasUnsavedChanges.value = false
+        // 清除所有字段的变更状态
+        changedFields.value.clear()
+        // 重置原始值记录
+        originalFieldValues.value = {}
       } else {
         ElMessage.warning('保存到本地成功，但服务器同步可能失败')
       }
@@ -2572,18 +2664,57 @@ onMounted(() => {
     Object.assign(schoolInfo, JSON.parse(savedInfo))
   }
   
-  // 获取中学信息，完成后获取消息数据
+  // 获取中学信息，完成后获取消息数据和认证状态
   fetchSchoolInfo().then(() => {
     fetchMessages()
+    fetchAuthStatus()
   }).catch(error => {
     console.error('获取中学信息失败:', error)
-    // 即使获取中学信息失败，也尝试获取消息数据
+    // 即使获取中学信息失败，也尝试获取消息数据和认证状态
     fetchMessages()
+    fetchAuthStatus()
   })
 })
 </script>
 
 <style scoped>
+/* 字段变更提示样式 */
+.meta-item.changed {
+  border-left: 4px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  padding-left: 12px;
+  margin-left: -4px;
+}
+
+.detail-item.changed {
+  border: 2px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: all 0.3s ease;
+}
+
+.detail-item.changed .detail-label {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.detail-item.changed .detail-value {
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+/* 编辑状态下的变更提示 */
+.detail-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
+}
+
+.meta-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
+}
+
 /* 页面基础样式 - 与UniversityProfile.vue完全一致 */
 .profile-page {
   background-color: #F8F8F8;

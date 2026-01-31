@@ -576,13 +576,31 @@ const updateCertificationStatus = async (applicationId, status) => {
     // 在通过或拒绝后批量删除该申请的所有认证资料
     console.log(`准备删除申请 ${applicationId} 的所有认证资料，数量: ${application.materials.length}`)
     
-    // 批量删除所有认证资料
-    const deletePromises = application.materials.map(material => 
-      delCertification(material.certId)
-    )
+    // 验证材料列表和认证资料ID
+    if (!application.materials || application.materials.length === 0) {
+      console.log('申请没有认证资料，跳过删除操作')
+      return
+    }
     
-    await Promise.all(deletePromises)
-    console.log(`成功删除申请 ${applicationId} 的所有认证资料`)
+    // 批量删除所有认证资料，添加验证和错误处理
+    const deletePromises = application.materials.map(material => {
+      if (!material.certId) {
+        console.warn('材料缺少certId，跳过删除:', material)
+        return Promise.resolve()
+      }
+      return delCertification(material.certId)
+    })
+    
+    // 过滤掉无效的Promise
+    const validDeletePromises = deletePromises.filter(promise => promise !== undefined)
+    
+    if (validDeletePromises.length === 0) {
+      console.log('没有有效的认证资料需要删除')
+      return
+    }
+    
+    await Promise.all(validDeletePromises)
+    console.log(`成功删除申请 ${applicationId} 的 ${validDeletePromises.length} 个认证资料`)
     
   } catch (error) {
     console.error('更新认证状态失败:', error)
@@ -639,24 +657,27 @@ const loadApplications = async () => {
       console.log('uploadUserId字段值:', response.rows[0].uploadUserId)
     }
     
-    // 按messageId分组，处理多文件上传的情况
-    const applicationsByMessageId = {}
+    // 改进的分组逻辑：按用户ID和消息ID组合分组
+    const applicationsMap = new Map()
     
     response.rows.forEach(item => {
+      // 使用用户ID和消息ID的组合作为唯一标识
+      const userId = item.uploadUserId || 'unknown'
       const messageId = item.messageId || 'unknown'
+      const applicationKey = `${userId}_${messageId}`
       
-      if (!applicationsByMessageId[messageId]) {
-        applicationsByMessageId[messageId] = {
-          id: messageId, // 使用messageId作为申请ID
-          userId: item.uploadUserId,
-          universityName: item.uploadUser || '未知学校',
+      if (!applicationsMap.has(applicationKey)) {
+        applicationsMap.set(applicationKey, {
+          id: applicationKey, // 使用组合键作为申请ID
+          userId: userId,
+          universityName: getUniversityName(item) || '未知学校',
           applicantName: item.uploadUser || '未知用户',
           phone: '未提供',
           submitTime: item.createTime ? new Date(item.createTime).toLocaleString() : '未知时间',
           status: getApplicationStatus(item),
-          toDept: item.toDept , 
+          toDept: item.toDept,
           materials: []
-        }
+        })
       }
       
       // 添加材料到对应的申请
@@ -671,17 +692,21 @@ const loadApplications = async () => {
         }
       }
 
-      applicationsByMessageId[messageId].materials.push({
-        id: item.certId,
-        name: item.certName || '认证资料',
-        size: '未知大小',
-        url: fileUrl,
-        certId: item.certId // 保留认证资料ID用于删除操作
-      })
+      // 获取申请对象并添加材料
+      const application = applicationsMap.get(applicationKey)
+      if (application) {
+        application.materials.push({
+          id: item.certId,
+          name: item.certName || '认证资料',
+          size: '未知大小',
+          url: fileUrl,
+          certId: item.certId // 保留认证资料ID用于删除操作
+        })
+      }
     })
     
     // 转换为数组
-    applications.value = Object.values(applicationsByMessageId)
+    applications.value = Array.from(applicationsMap.values())
     
     console.log('转换后的申请数据:', applications.value)
     console.log('成功加载认证资料数据:', applications.value.length)
@@ -691,6 +716,29 @@ const loadApplications = async () => {
   } finally {
     loading.value = false
   }
+}
+
+// 获取高校名称的辅助函数
+const getUniversityName = (certification) => {
+  // 优先使用uploadUser字段，如果包含高校信息
+  if (certification.uploadUser && certification.uploadUser.includes('大学')) {
+    return certification.uploadUser
+  }
+  
+  // 根据toDept字段推断高校名称
+  if (certification.toDept === '0') {
+    return '高校认证申请'
+  } else if (certification.toDept === '1') {
+    return '学院认证申请'
+  } else if (certification.toDept === '2') {
+    return '中学认证申请'
+  } else if (certification.toDept === '3') {
+    return '个人认证申请'
+  } else if (certification.toDept === '4') {
+    return '审核员认证申请'
+  }
+  
+  return '未知学校'
 }
 
 // 根据认证资料状态获取申请状态
