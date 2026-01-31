@@ -99,10 +99,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sms.update_time, 
             sms.create_by, 
             sms.update_by,
-            sms.school_type,
-            sms.nature,
+            sml.schoolType as school_type,
+            sml.nature,
             NULL as label
         from sys_middle_school sms
+        left join sys_midshcool_lecture sml on sms.name = sml.schoolName
         where sms.id = #{id}
     </select>
 
