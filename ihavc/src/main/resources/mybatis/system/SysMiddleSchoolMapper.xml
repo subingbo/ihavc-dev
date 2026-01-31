@@ -80,7 +80,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     
     <select id="selectSysMiddleSchoolById" parameterType="Long" resultMap="SysMiddleSchoolResult">
-        <include refid="selectSysMiddleSchoolVo"/>
+        select 
+            sms.id, 
+            sms.name, 
+            sms.graduate_situation, 
+            sms.contacts, 
+            sms.introduce, 
+            sms.address, 
+            sms.phone, 
+            sms.email, 
+            sms.logo, 
+            sms.level, 
+            sms.build_year, 
+            sms.city, 
+            sms.start_time, 
+            sms.end_time, 
+            sms.create_time, 
+            sms.update_time, 
+            sms.create_by, 
+            sms.update_by,
+            sms.school_type,
+            sms.nature,
+            NULL as label
+        from sys_middle_school sms
         where sms.id = #{id}
     </select>
 
