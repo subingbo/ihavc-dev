@@ -696,6 +696,31 @@ const handleRegistrationClick = (lecture, event) => {
     return
   }
 
+  // 检查用户认证状态
+  if (userStore.permission === '0') {
+    ElMessageBox.confirm(
+      '您还未完成学校认证，认证后才能报名咨询会。是否立即前往管理页面进行认证？',
+      '认证提醒',
+      {
+        confirmButtonText: '前往认证',
+        cancelButtonText: '稍后再说',
+        type: 'warning'
+      }
+    ).then(() => {
+      // 跳转到高校管理页面
+      router.push({
+        name: 'UniversityProfile',
+        query: { activeMenu: 'profile', scrollToCertification: true }
+      }).catch(err => {
+        console.error('跳转失败:', err)
+        ElMessage.error('跳转失败，请稍后重试')
+      })
+    }).catch(() => {
+      // 用户取消
+    })
+    return
+  }
+
   // 跳转到高校管理页面的中学在线咨询管理模块，并传递lecture信息
   router.push({
     name: 'UniversityProfile',

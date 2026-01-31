@@ -523,7 +523,7 @@
                   :class="{ active: messageFilter === 'rejected' }"
                   @click="messageFilter = 'rejected'"
                 >
-                  <span class="stat-label">不予处理消息</span>
+                  <span class="stat-label">待处理消息</span>
                   <span class="stat-value rejected">{{ rejectedCount }}</span>
                 </div>
               </div>
@@ -1485,7 +1485,7 @@ const unprocessedCount = computed(() => {
   return messages.value.filter(msg => !msg.read && msg.status !== 'rejected').length
 })
 
-// 不予处理消息数量（拒绝状态）
+// 待处理消息数量（拒绝状态）
 const rejectedCount = computed(() => {
   return messages.value.filter(msg => msg.status === 'rejected').length
 })
@@ -1519,7 +1519,7 @@ const getEmptyStateText = computed(() => {
     case 'unprocessed':
       return '暂无未处理消息'
     case 'rejected':
-      return '暂无不予处理消息'
+      return '暂无待处理消息'
     default:
       return '暂无消息通知'
   }
