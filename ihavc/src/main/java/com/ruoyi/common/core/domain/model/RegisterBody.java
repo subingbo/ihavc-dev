@@ -27,6 +27,16 @@ public class RegisterBody extends LoginBody
      */
     private Long universityId;
 
+    /**
+     * 所属高校（学院用户注册时使用）
+     */
+    private String universityName;
+
+    /*
+    * 用户手机号码
+    * */
+    private String phoneNumber;
+
     public Long getDeptId()
     {
         return deptId;
@@ -65,5 +75,21 @@ public class RegisterBody extends LoginBody
     public void setUniversityId(Long universityId)
     {
         this.universityId = universityId;
+    }
+
+    public String getUniversityName() {
+        return universityName;
+    }
+
+    public void setUniversityName(String universityName) {
+        this.universityName = universityName;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 }

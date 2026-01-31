@@ -47,13 +47,10 @@
           clearable
         >
           <el-option label="全部" value="" />
-          <el-option label="待处理" value="pending" />
-          <el-option label="已接受" value="accepted" />
-          <el-option label="已拒绝" value="rejected" />
-          <el-option label="已完成" value="completed" />
-          <el-option label="报名中" value="signing" />
-          <el-option label="进行中" value="ongoing" />
-          <el-option label="已结束" value="ended" />
+          <el-option label="报名审核中" value="1" />
+          <el-option label="报名通过" value="2" />
+          <el-option label="已拒绝" value="3" />
+          <el-option label="已取消" value="4" />
         </el-select>
       </div>
     </div>
@@ -84,17 +81,20 @@
                   <p class="lecture-theme" v-if="lecture.lectureTheme">{{ lecture.lectureTheme }}</p>
                 </div>
               </div>
-              <div class="lecture-meta">
-<!--                <el-tag :type="getStatusType(lecture.status)">{{ getStatusText(lecture.status) }}</el-tag>-->
-                <span class="lecture-date">
-                  <el-icon><Calendar /></el-icon>
-                  {{ formatDateTime(lecture.lectureTime) }}
-                </span>
-                <span class="lecture-deadline" v-if="lecture.deadline">
-                  <el-icon><Clock /></el-icon>
-                  截止: {{ formatDateTime(lecture.deadline) }}
-                </span>
-              </div>
+            </div>
+            <div class="lecture-meta">
+              <!-- 审核状态标签 -->
+              <el-tag :type="getAuditStatusType(lecture.auditStatus)" size="small">
+                {{ getAuditStatusText(lecture.auditStatus) }}
+              </el-tag>
+              <span class="lecture-date">
+                <el-icon><Calendar /></el-icon>
+                {{ formatDateTime(lecture.lectureTime) }}
+              </span>
+              <span class="lecture-deadline" v-if="lecture.deadline">
+                <el-icon><Clock /></el-icon>
+                截止: {{ formatDateTime(lecture.deadline) }}
+              </span>
             </div>
 <!--            <div class="lecture-actions">-->
 <!--              <el-dropdown @command="(command) => handleLectureCommand(command, lecture)">-->
@@ -127,75 +127,87 @@
 <!--            </div>-->
           </div>
 
-          <!-- 负责人信息 -->
-      <div class="person-section" v-if="lecture.lecturers && lecture.lecturers.length > 0">
-        <div class="section-subtitle">咨询负责人</div>
-            <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
-              <el-avatar :size="32">{{ lecturer.name && lecturer.name.charAt(0) }}</el-avatar>
-              <div class="person-details">
-                <div class="person-name">{{ lecturer.name }}</div>
-                <div class="person-contact">{{ lecturer.position }} · {{ lecturer.department }}</div>
-                <div class="person-status" v-if="lecturer.status" :class="getLecturerStatusClass(lecturer.status)">
-                  <el-icon><Timer /></el-icon>
-                  <span>{{ lecturer.status }}</span>
+          <!-- 负责人信息 - 可折叠 -->
+          <el-collapse class="person-section-collapse">
+            <el-collapse-item name="lecturers">
+              <template #title>
+                <div class="section-subtitle">
+                  <el-icon><User /></el-icon>
+                  咨询负责人
+                  <el-tag v-if="lecture.lecturers && lecture.lecturers.length > 0" size="small" type="info" style="margin-left: 8px">
+                    {{ lecture.lecturers.length }}
+                  </el-tag>
                 </div>
-                <div class="person-pass" v-if="lecturer.pass">
-                  <span class="pass-label">通行证：</span>
-                  <span class="pass-text">{{ lecturer.pass }}</span>
-                  <el-button
-                    type="text"
-                    @click="copyPass(lecturer.pass)"
-                    class="copy-pass-btn"
-                    title="复制通行证"
-                    size="small"
-                  >
-                    <el-icon><DocumentCopy /></el-icon>
-                  </el-button>
+              </template>
+
+              <div v-if="lecture.lecturers && lecture.lecturers.length > 0">
+                <div class="person-info" v-for="lecturer in lecture.lecturers" :key="lecturer.id">
+                  <el-avatar :size="32">{{ lecturer.name && lecturer.name.charAt(0) }}</el-avatar>
+                  <div class="person-details">
+                    <div class="person-name">{{ lecturer.name }}</div>
+                    <div class="person-contact">{{ lecturer.position }} · {{ lecturer.department }}</div>
+                    <div class="person-status" v-if="lecturer.status" :class="getLecturerStatusClass(lecturer.status)">
+                      <el-icon><Timer /></el-icon>
+                      <span>{{ lecturer.status }}</span>
+                    </div>
+                    <div class="person-pass" v-if="lecturer.pass">
+                      <span class="pass-label">通行证：</span>
+                      <span class="pass-text">{{ lecturer.pass }}</span>
+                      <el-button
+                        type="text"
+                        @click="copyPass(lecturer.pass)"
+                        class="copy-pass-btn"
+                        title="复制通行证"
+                        size="small"
+                      >
+                        <el-icon><DocumentCopy /></el-icon>
+                      </el-button>
+                    </div>
+                  </div>
+                  <div class="lecturer-actions">
+                    <el-tag
+                      v-if="lecturer.status"
+                      :type="getLecturerStatusTagType(lecturer.status)"
+                      size="small"
+                      class="lecturer-status-tag"
+                    >
+                      {{ lecturer.status }}
+                    </el-tag>
+                    <el-button
+                      size="small"
+                      type="text"
+                      @click="removeLecturer(lecture, lecturer)"
+                      :icon="Delete"
+                      class="remove-lecturer-btn"
+                    >
+                      移除
+                    </el-button>
+                  </div>
                 </div>
-              </div>
-              <div class="lecturer-actions">
-                <el-tag
-                  v-if="lecturer.status"
-                  :type="getLecturerStatusTagType(lecturer.status)"
-                  size="small"
-                  class="lecturer-status-tag"
-                >
-                  {{ lecturer.status }}
-                </el-tag>
                 <el-button
                   size="small"
                   type="text"
-                  @click="removeLecturer(lecture, lecturer)"
-                  :icon="Delete"
-                  class="remove-lecturer-btn"
+                  @click="addLecturer(lecture)"
+                  :icon="Plus"
+                  class="add-lecturer-btn"
                 >
-                  移除
+                  添加负责人
                 </el-button>
               </div>
-            </div>
-            <el-button
-              size="small"
-              type="text"
-              @click="addLecturer(lecture)"
-              :icon="Plus"
-              class="add-lecturer-btn"
-            >
-              添加负责人
-            </el-button>
-          </div>
-          <div class="person-section" v-else>
-            <div class="section-subtitle">咨询负责人</div>
-            <div class="no-lecturers">暂无指派负责人</div>
-            <el-button
-              size="small"
-              type="text"
-              @click="addLecturer(lecture)"
-              :icon="Plus"
-              class="add-lecturer-btn"
-            >
-              添加负责人
-            </el-button>
-          </div>
+              <div v-else class="no-lecturers-content">
+                <div class="no-lecturers">暂无指派负责人</div>
+                <el-button
+                  size="small"
+                  type="text"
+                  @click="addLecturer(lecture)"
+                  :icon="Plus"
+                  class="add-lecturer-btn"
+                >
+                  添加负责人
+                </el-button>
+              </div>
+            </el-collapse-item>
+          </el-collapse>
         </el-card>
       </div>
     </div>
@@ -1032,9 +1044,25 @@ const filteredLectures = computed(() => {
     )
   }
 
-  // 状态筛选
+  // 状态筛选（基于 auditStatus）
   if (statusFilter.value) {
-    filtered = filtered.filter(lecture => lecture.status === statusFilter.value)
+    filtered = filtered.filter(lecture => {
+      const auditStatus = lecture.auditStatus
+      // statusFilter.value = '1' 表示审核中
+      // statusFilter.value = '2' 表示通过（包括 null 和 2）
+      // statusFilter.value = '3' 表示已拒绝
+      // statusFilter.value = '4' 表示已取消
+      if (statusFilter.value === '1') {
+        return auditStatus === '1' || auditStatus === 1
+      } else if (statusFilter.value === '2') {
+        return auditStatus === null || auditStatus === '2' || auditStatus === 2
+      } else if (statusFilter.value === '3') {
+        return auditStatus === '3' || auditStatus === 3
+      } else if (statusFilter.value === '4') {
+        return auditStatus === '4' || auditStatus === 4
+      }
+      return false
+    })
   }
 
   // 地区筛选
@@ -1091,6 +1119,7 @@ const fetchLectureLives = async () => {
         contactPerson: '', // API中没有这个字段
         contactPhone: '', // API中没有这个字段
         status: item.status || 'pending',
+        auditStatus: item.auditStatus || null, // 添加审核状态字段
         lecturer: null,
         lecturers: item.teacherList ? item.teacherList
         .filter(teacher => teacher.teacherName !== null && teacher.teacherName !== undefined) // 过滤掉无效教师
@@ -1141,6 +1170,38 @@ const getStatusText = (status) => {
     'cancelled': '已取消'
   }
   return statusMap[status] || '未知'
+}
+
+// 获取审核状态标签类型
+const getAuditStatusType = (auditStatus) => {
+  // null 或 '2' 或 2 表示通过 - 成功标签（绿色）
+  // '1' 或 1 表示审核中 - 警告标签（橙色）
+  // '3' 或 3 表示已拒绝 - 危险标签（红色）
+  // '4' 或 4 表示已取消 - 信息标签（灰色）
+  if (auditStatus === null || auditStatus === '2' || auditStatus === 2) {
+    return 'success'
+  } else if (auditStatus === '1' || auditStatus === 1) {
+    return 'warning'
+  } else if (auditStatus === '3' || auditStatus === 3) {
+    return 'danger'
+  } else if (auditStatus === '4' || auditStatus === 4) {
+    return 'info'
+  }
+  return 'info'
+}
+
+// 获取审核状态文本
+const getAuditStatusText = (auditStatus) => {
+  if (auditStatus === null || auditStatus === '2' || auditStatus === 2) {
+    return '报名通过'
+  } else if (auditStatus === '1' || auditStatus === 1) {
+    return '报名审核中'
+  } else if (auditStatus === '3' || auditStatus === 3) {
+    return '已拒绝'
+  } else if (auditStatus === '4' || auditStatus === 4) {
+    return '已取消'
+  }
+  return '未知状态'
 }
 
 const formatDateTime = (dateTime) => {
@@ -2065,8 +2126,8 @@ const checkRegistrationParams = () => {
 }
 
 .lecture-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
@@ -2118,7 +2179,9 @@ const checkRegistrationParams = () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 8px;
+  align-items: flex-end;
+  flex-shrink: 0;
+  margin-left: 16px;
 }
 
 .lecture-date,
@@ -2141,6 +2204,49 @@ const checkRegistrationParams = () => {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #ebeef5;
+}
+
+/* 折叠面板样式 */
+.person-section-collapse {
+  margin-top: 16px;
+  border-top: 1px solid #ebeef5;
+  padding-top: 12px;
+}
+
+.person-section-collapse :deep(.el-collapse-item__header) {
+  height: auto;
+  line-height: 1.5;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.person-section-collapse :deep(.el-collapse-item__wrap) {
+  border: none;
+}
+
+.person-section-collapse :deep(.el-collapse-item__content) {
+  padding-top: 12px;
+}
+
+.person-section-collapse .section-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #606266;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.person-section-collapse .section-subtitle:hover {
+  color: #FF7800;
+}
+
+.no-lecturers-content {
+  text-align: center;
+  padding: 12px 0;
 }
 
 
@@ -2339,13 +2445,14 @@ const checkRegistrationParams = () => {
     width: 100%;
   }
 
-  .lecture-list {
-    grid-template-columns: 1fr;
-  }
-
   .lecture-header {
     flex-direction: column;
     gap: 12px;
+  }
+
+  .lecture-meta {
+    align-items: flex-start;
+    margin-left: 0;
   }
 
   .lecture-actions {

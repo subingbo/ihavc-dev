@@ -27,6 +27,14 @@ export function getSchool(schoolId) {
     })
 }
 
+// 获取中学信息及其宣讲会列表
+export function getSchoolWithLectures(schoolId) {
+    return request({
+        url: '/system/school/withLectures/' + schoolId,
+        method: 'get'
+    })
+}
+
 // 新增中学信息
 export function addSchool(data) {
     return request({

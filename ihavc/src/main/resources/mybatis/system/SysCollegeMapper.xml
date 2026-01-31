@@ -47,7 +47,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where college_id = #{collegeId}
     </select>
 
-    <insert id="insertSysCollege" parameterType="SysCollege">
+    <insert id="insertSysCollege" parameterType="SysCollege" useGeneratedKeys="true" keyProperty="collegeId">
         insert into sys_college
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="universityId != null">university_id,</if>

@@ -234,7 +234,7 @@
               <!--                <span class="value">3所</span>-->
               <!--              </div>-->
               <div class="detail-item">
-                <span class="label">报名截止:</span>
+                <span class="label">结束时间:</span>
                 <span class="value">{{ lecture.deadline }}</span>
               </div>
             </div>
@@ -669,7 +669,7 @@ const getLectureButtonText = (lecture) => {
   } else {
     // 高校用户显示操作文本
     switch (lecture.status) {
-      case '报名中':
+      case '报名中'||'signing':
         return '立即报名'
       case '进入':
         return '进入'

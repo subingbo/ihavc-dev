@@ -28,6 +28,11 @@ public interface ISysUniversityService
      */
     public List<SysUniversity> selectSysUniversityList(SysUniversity sysUniversity);
 
+    /*
+    * 新增信息
+    * */
+    public int insertSysUniversity(SysUniversity sysUniversity);
+
     /**
      * 新增大学信息
      * 

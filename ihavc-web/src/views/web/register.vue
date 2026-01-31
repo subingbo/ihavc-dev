@@ -81,7 +81,7 @@
           <div class="form-item">
             <el-input
                 v-model="registerForm.username"
-                placeholder="请输入邮箱或手机号作为账号名"
+                placeholder="请输入手机号"
                 prefix-icon="User"
                 clearable
                 @keyup.enter="handleSubmit"
@@ -107,6 +107,14 @@
               <div class="form-item">
                 <el-input
                     v-model="registerForm.deptName"
+                    placeholder="请输入学校名称"
+                    prefix-icon="OfficeBuilding"
+                    clearable
+                />
+              </div>
+              <div class="form-item">
+                  <el-input
+                    v-model="registerForm.username"
                     placeholder="请输入学院名称"
                     prefix-icon="OfficeBuilding"
                     clearable
