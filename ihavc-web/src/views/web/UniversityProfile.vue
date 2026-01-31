@@ -116,20 +116,21 @@
                       <div class="university-name-display">
                         <h2>{{ universityInfo.name || userStore.username || '大学用户' }}</h2>
                         <el-button
-                            :type="userStore.permission === '1' ? 'success' : 'warning'"
+                            :type="authStatus === 'verified' ? 'success' : authStatus === 'pending' ? 'warning' : 'danger'"
                             @click="handleAuthStatus"
                             class="auth-btn"
                         >
-                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
+                          <el-icon v-if="authStatus === 'verified'"><SuccessFilled /></el-icon>
+                          <el-icon v-else-if="authStatus === 'pending'"><Clock /></el-icon>
                           <el-icon v-else><WarningFilled /></el-icon>
-                          {{ userStore.permission === '1' ? '已认证' : '未认证' }}
+                          {{ authStatus === 'verified' ? '已认证' : authStatus === 'pending' ? '待审核' : '未认证' }}
                         </el-button>
                       </div>
                       <div class="university-meta">
-                        <div class="meta-item" @click="startEditing('university_type')">
+                        <div class="meta-item" :class="{ changed: changedFields.has('university_type') }" @click="startEditing('university_type')">
                           <span class="meta-label">学校类型：</span>
                           <span class="meta-value" v-if="editingField !== 'university_type'">{{ universityInfo.university_type || '暂无' }}</span>
-                          <div class="meta-edit" v-else>
+                          <div class="meta-edit" :class="{ changed: changedFields.has('university_type') }" v-else>
                             <el-input
                                 v-model="universityInfo.university_type"
                                 placeholder="请输入学校类型"
@@ -139,10 +140,10 @@
                             />
                           </div>
                         </div>
-                        <div class="meta-item" @click="startEditing('professional_type')">
+                        <div class="meta-item" :class="{ changed: changedFields.has('professional_type') }" @click="startEditing('professional_type')">
                           <span class="meta-label">办学类型：</span>
                           <span class="meta-value" v-if="editingField !== 'professional_type'">{{ universityInfo.professional_type || '暂无' }}</span>
-                          <div class="meta-edit" v-else>
+                          <div class="meta-edit" :class="{ changed: changedFields.has('professional_type') }" v-else>
                             <el-input
                                 v-model="universityInfo.professional_type"
                                 placeholder="请输入办学类型"
@@ -152,10 +153,10 @@
                             />
                           </div>
                         </div>
-                        <div class="meta-item" @click="startEditing('eucational_level')">
+                        <div class="meta-item" :class="{ changed: changedFields.has('eucational_level') }" @click="startEditing('eucational_level')">
                           <span class="meta-label">办学层次：</span>
                           <span class="meta-value" v-if="editingField !== 'eucational_level'">{{ universityInfo.eucational_level || '暂无' }}</span>
-                          <div class="meta-edit" v-else>
+                          <div class="meta-edit" :class="{ changed: changedFields.has('eucational_level') }" v-else>
                             <el-input
                                 v-model="universityInfo.eucational_level"
                                 placeholder="请输入办学层次"
@@ -164,7 +165,7 @@
                                 @keyup.enter="saveField('eucational_level')"
                             />
                           </div>
-                           </div> 
+                        </div> 
                           </div>
                         </div>
                       </div>
@@ -178,10 +179,10 @@
                       </h4>
                       <div class="detail-content">
                         <div class="detail-grid">
-                          <div class="detail-item" @click="startEditing('code')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('code') }" @click="startEditing('code')">
                             <label class="detail-label">学校编号</label>
                             <div class="detail-value" v-if="editingField !== 'code'">{{ universityInfo.code || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('code') }" v-else>
                               <el-input
                                   v-model="universityInfo.code"
                                   placeholder="请输入学校编号"
@@ -191,10 +192,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('department')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('department') }" @click="startEditing('department')">
                             <label class="detail-label">所属部委</label>
                             <div class="detail-value" v-if="editingField !== 'department'">{{ universityInfo.department || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('department') }" v-else>
                               <el-input
                                   v-model="universityInfo.department"
                                   placeholder="请输入所属部委"
@@ -204,10 +205,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('build_year')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('build_year') }" @click="startEditing('build_year')">
                             <label class="detail-label">创建时间</label>
                             <div class="detail-value" v-if="editingField !== 'build_year'">{{ universityInfo.build_year || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('build_year') }" v-else>
                               <el-input
                                   v-model="universityInfo.build_year"
                                   placeholder="请输入创建时间"
@@ -217,10 +218,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('area')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('area') }" @click="startEditing('area')">
                             <label class="detail-label">占地面积</label>
                             <div class="detail-value" v-if="editingField !== 'area'">{{ universityInfo.area || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('area') }" v-else>
                               <el-input
                                   v-model="universityInfo.area"
                                   placeholder="请输入占地面积"
@@ -241,10 +242,10 @@
                       </h4>
                       <div class="detail-content">
                         <div class="detail-grid">
-                          <div class="detail-item" @click="startEditing('email')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('email') }" @click="startEditing('email')">
                             <label class="detail-label">学校邮箱</label>
                             <div class="detail-value" v-if="editingField !== 'email'">{{ universityInfo.email || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('email') }" v-else>
                               <el-input
                                   v-model="universityInfo.email"
                                   placeholder="请输入学校邮箱"
@@ -254,10 +255,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('phone')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('phone') }" @click="startEditing('phone')">
                             <label class="detail-label">学校电话</label>
                             <div class="detail-value" v-if="editingField !== 'phone'">{{ universityInfo.phone || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('phone') }" v-else>
                               <el-input
                                   v-model="universityInfo.phone"
                                   placeholder="请输入学校电话"
@@ -267,10 +268,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('leader')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('leader') }" @click="startEditing('leader')">
                             <label class="detail-label">主管部门</label>
                             <div class="detail-value" v-if="editingField !== 'leader'">{{ universityInfo.leader || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('leader') }" v-else>
                               <el-input
                                   v-model="universityInfo.leader"
                                   placeholder="请输入主管部门"
@@ -280,10 +281,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('web_address')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('web_address') }" @click="startEditing('web_address')">
                             <label class="detail-label">官网地址</label>
                             <div class="detail-value" v-if="editingField !== 'web_address'">{{ universityInfo.web_address || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('web_address') }" v-else>
                               <el-input
                                   v-model="universityInfo.web_address"
                                   placeholder="请输入官网地址"
@@ -303,10 +304,10 @@
                         学校地址
                       </h4>
                       <div class="detail-content">
-                        <div class="detail-item full-width" @click="startEditing('address')">
+                        <div class="detail-item full-width" :class="{ changed: changedFields.has('address') }" @click="startEditing('address')">
                           <label class="detail-label">学校地址</label>
                           <div class="detail-value" v-if="editingField !== 'address'">{{ universityInfo.address || '暂无' }}</div>
-                          <div class="detail-edit" v-else>
+                          <div class="detail-edit" :class="{ changed: changedFields.has('address') }" v-else>
                             <el-input
                                 v-model="universityInfo.address"
                                 type="textarea"
@@ -970,7 +971,7 @@ import { listMessage, markAsRead, batchMarkAsRead, delMessage, updateMessage, ba
 import useUserStore from '@/store/modules/user'
 import { useRoute } from 'vue-router'
 import { addLiveRoom } from '../../api/system/addLiveRoom'
-import { addCertification } from '../../api/system/certification'
+import { addCertification, listCertification } from '../../api/system/certification'
 import { getToken } from '@/utils/auth'
 
 
@@ -984,18 +985,60 @@ const route = useRoute()
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
-// 认证状态 - 从 store 中获取，基于 permission 字段判断
-// permission 字段：0未认证 1已认证
-const authStatus = computed(() => {
-  return userStore.permission === '1' ? 'verified' : 'unverified'
-})
+// 认证状态管理
+const authStatus = ref('unverified') // unverified:未认证, pending:待审核, verified:已认证
+
+// 获取认证状态
+const fetchAuthStatus = async () => {
+  try {
+    // 如果用户已认证，直接返回已认证状态
+    if (userStore.permission === '1') {
+      authStatus.value = 'verified'
+      return
+    }
+    
+    // 检查数据库中是否有用户上传的认证文件
+    const queryParams = {
+      uploadUserId: userStore.id,
+      uploadUser: userStore.username || userStore.name
+    }
+    
+    const response = await listCertification(queryParams)
+    console.log('认证文件查询结果:', response)
+    
+    if (response && response.code === 200 && response.rows && response.rows.length > 0) {
+      // 数据库中有认证文件，状态为待审核
+      authStatus.value = 'pending'
+    } else {
+      // 数据库中没有认证文件，状态为未认证
+      authStatus.value = 'unverified'
+    }
+  } catch (error) {
+    console.error('获取认证状态失败:', error)
+    // 默认状态为未认证
+    authStatus.value = 'unverified'
+  }
+}
 
 // 备份高校信息，用于取消编辑时恢复
 const universityInfoBackup = ref({})
 
-// 高校信息 - 初始为空，从API获取
+// 高校信息 - 初始化为完整结构，从API获取
 const universityInfo = reactive({
-  name: userStore.username || '大学用户' // 设置默认学校名称
+  name: userStore.username || '大学用户',
+  university_type: '',
+  professional_type: '',
+  eucational_level: '',
+  code: '',
+  department: '',
+  build_year: '',
+  area: '',
+  email: '',
+  phone: '',
+  leader: '',
+  web_address: '',
+  address: '',
+  logo: ''
 })
 
 // 文件上传相关
@@ -1057,7 +1100,9 @@ const fetchUniversityInfo = async () => {
     
     // 检查是否有大学ID
     if (!userStore.universityId) {
-      console.log('用户没有关联的大学ID')
+      console.log('用户没有关联的大学ID，使用默认信息')
+      // 使用用户名作为默认名称
+      universityInfo.name = userStore.username || '大学用户'
       return Promise.resolve()
     }
     
@@ -1072,13 +1117,18 @@ const fetchUniversityInfo = async () => {
       console.log('成功获取大学信息:', universityInfo.name)
       return Promise.resolve()
     } else {
-      console.log('未获取到大学信息')
+      console.log('未获取到大学信息，使用默认信息')
+      // 确保至少有一个默认名称
+      universityInfo.name = userStore.username || '大学用户'
       return Promise.resolve()
     }
   } catch (error) {
     console.error('获取大学信息失败:', error)
-    ElMessage.error('获取大学信息失败，请稍后重试')
-    return Promise.reject(error)
+    // 不显示错误提示，静默处理，使用默认信息
+    console.log('API调用失败，使用默认大学信息')
+    // 确保至少有一个默认名称
+    universityInfo.name = userStore.username || '大学用户'
+    return Promise.resolve()
   }
 }
 
@@ -1324,6 +1374,14 @@ const submitFiles = async () => {
       
       // 提交成功后清空文件列表
       uploadedFiles.value = []
+      
+      // 重新获取认证状态，更新为"待审核"
+      await fetchAuthStatus()
+      
+      // 显示状态更新提示
+      if (authStatus.value === 'pending') {
+        ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
+      }
     } else {
       console.log('认证资料上传失败:', response)
       ElMessage.error('文件提交失败，请重试!')
@@ -1424,14 +1482,22 @@ const handleMenuClick = (menuName) => {
   activeMenu.value = menuName
 }
 
-// 编辑状态管理
+// 当前编辑的字段
 const editingField = ref('')
 // 跟踪是否有未保存的更改
 const hasUnsavedChanges = ref(false)
+// 跟踪字段的原始值，用于检测变更
+const originalFieldValues = ref({})
+// 跟踪哪些字段有未保存的变更
+const changedFields = ref(new Set())
 
 // 开始编辑字段
 const startEditing = (fieldName) => {
   editingField.value = fieldName
+  // 记录字段的原始值
+  if (!originalFieldValues.value[fieldName]) {
+    originalFieldValues.value[fieldName] = universityInfo[fieldName] || ''
+  }
 }
 
 // 取消编辑
@@ -1439,15 +1505,24 @@ const cancelEditing = () => {
   editingField.value = ''
 }
 
+// 检查字段是否有变更
+const isFieldChanged = (fieldName) => {
+  const currentValue = universityInfo[fieldName] || ''
+  const originalValue = originalFieldValues.value[fieldName] || ''
+  return currentValue !== originalValue
+}
+
 // 保存字段编辑
 const saveField = async (fieldName) => {
-  // 这里可以添加字段验证逻辑
+  // 检查字段是否有变更
+  if (isFieldChanged(fieldName)) {
+    // 标记字段有未保存的变更
+    changedFields.value.add(fieldName)
+    // 标记有未保存的更改
+    hasUnsavedChanges.value = true
+  }
+  
   editingField.value = ''
-  
-  // 标记有未保存的更改
-  hasUnsavedChanges.value = true
-  
-  // 不做任何保存操作，只是有改动
 }
 
 // 直播管理方法
@@ -1751,11 +1826,25 @@ const saveProfile = async () => {
         response.status === 200
       
       if (isSuccess) {
+        // 清除变更状态
+        changedFields.value.clear()
+        hasUnsavedChanges.value = false
+        // 更新原始值记录
+        Object.keys(universityInfo).forEach(field => {
+          originalFieldValues.value[field] = universityInfo[field] || ''
+        })
+        
         ElMessage.success('高校资料已成功保存')
       }
     } catch (error) {
       console.log('服务器同步失败，使用本地模式:', error)
       ElMessage.success('高校资料已成功保存（本地模式）')
+      // 即使服务器同步失败，也清除本地变更状态
+      changedFields.value.clear()
+      hasUnsavedChanges.value = false
+      Object.keys(universityInfo).forEach(field => {
+        originalFieldValues.value[field] = universityInfo[field] || ''
+      })
     }
   } catch (error) {
     console.error('保存高校资料失败:', error)
@@ -1767,6 +1856,13 @@ const resetForm = () => {
   // 重置为备份数据
   if (Object.keys(universityInfoBackup.value).length > 0) {
     Object.assign(universityInfo, universityInfoBackup.value)
+    // 清除变更状态
+    changedFields.value.clear()
+    hasUnsavedChanges.value = false
+    // 更新原始值记录
+    Object.keys(universityInfo).forEach(field => {
+      originalFieldValues.value[field] = universityInfo[field] || ''
+    })
     ElMessage.info('已重置表单')
   }
 }
@@ -1971,21 +2067,28 @@ const handleQuickImport = () => {
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (userStore.permission !== '1') {
-    // 未认证状态，点击前往认证后立即完成认证
-    ElMessageBox.confirm('您的学校资料尚未认证，是否立即完成认证？', '认证提示', {
-      confirmButtonText: '立即认证',
+  if (authStatus.value === 'verified') {
+    // 已认证状态，显示认证信息
+    ElMessage.info('您的学校资料已通过认证')
+  } else if (authStatus.value === 'pending') {
+    // 待审核状态，显示审核中信息
+    ElMessage.info('您的认证申请正在审核中，请耐心等待')
+  } else {
+    // 未认证状态，点击前往认证
+    ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
+      confirmButtonText: '上传认证资料',
       cancelButtonText: '暂不认证',
       type: 'warning'
     }).then(() => {
-      // 这里应该调用后端API进行认证，暂时模拟认证成功
-      ElMessage.success('认证申请已提交，请等待管理员审核')
+      // 跳转到认证资料上传区域
+      const uploadSection = document.querySelector('.file-upload-section')
+      if (uploadSection) {
+        uploadSection.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        ElMessage.info('请上传认证资料文件')
+      }
     }).catch(() => {
       ElMessage.info('您可以选择稍后认证')
     })
-  } else {
-    // 已认证状态，显示认证信息
-    ElMessage.info('您的学校资料已通过认证')
   }
 }
 
@@ -2462,13 +2565,15 @@ onMounted(() => {
     activeMenu.value = route.query.activeMenu
   }
 
-  // 获取大学信息，完成后获取消息数据
+  // 获取大学信息，完成后获取消息数据和认证状态
   fetchUniversityInfo().then(() => {
     fetchMessages()
+    fetchAuthStatus()
   }).catch(error => {
     console.error('获取大学信息失败:', error)
-    // 即使获取大学信息失败，也尝试获取消息数据
+    // 即使获取大学信息失败，也尝试获取消息数据和认证状态
     fetchMessages()
+    fetchAuthStatus()
   })
 
   // 添加页面刷新/关闭事件监听器
@@ -4329,6 +4434,43 @@ onMounted(() => {
     color: #FF7800 !important;
     font-weight: 600 !important;
   }
+}
+
+/* 字段变更提示样式 */
+.meta-item.changed {
+  border-left: 4px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  padding-left: 12px;
+  margin-left: -4px;
+}
+
+.detail-item.changed {
+  border: 2px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: all 0.3s ease;
+}
+
+.detail-item.changed .detail-label {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.detail-item.changed .detail-value {
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+/* 编辑状态下的变更提示 */
+.detail-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
+}
+
+.meta-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
 }
 
 /* 响应式设计 */
