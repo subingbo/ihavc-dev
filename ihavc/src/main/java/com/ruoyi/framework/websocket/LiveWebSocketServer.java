@@ -58,6 +58,7 @@ public class LiveWebSocketServer {
     public void onOpen(Session session, @PathParam("roomId") Long roomId) throws Exception {
         boolean semaphoreFlag = SemaphoreUtils.tryAcquire(socketSemaphore);
         if (!semaphoreFlag) {
+//            LOGGER.info("当前在线人数超过限制数：" + socketMaxOnlineCount);
             sendMessage(session, "当前在线人数超过限制数：" + socketMaxOnlineCount);
             session.close();
             return;
@@ -66,6 +67,7 @@ public class LiveWebSocketServer {
         // 验证直播间的状态
         LiveRoom liveRoom = staticLiveRoomMapper.selectLiveRoomById(roomId);
         if (liveRoom == null || liveRoom.getStatus() != 1) {
+            LOGGER.info("直播间不存在或已关闭");
             sendMessage(session, "直播间不存在或已关闭");
             session.close();
             SemaphoreUtils.release(socketSemaphore);
