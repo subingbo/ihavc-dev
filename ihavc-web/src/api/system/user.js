@@ -140,6 +140,15 @@ export function getAuthRole(userId) {
   })
 }
 
+// 根据用户id获取认证状态
+export function getPermissionById(userId) {
+  return request({
+    url: '/system/user/getPermissionById/' + userId,
+    method: 'get',
+    data: userId
+  })
+}
+
 // 保存授权角色
 export function updateAuthRole(data) {
   return request({

@@ -1697,7 +1697,7 @@ const submitFiles = async () => {
   
   try {
     // 显示上传中状态
-    ElMessage.info('正在提交认证资料，请稍候...')
+    // ElMessage.info('正在提交认证资料，请稍候...')
     
     console.log('开始提交认证资料文件，数量:', uploadedFiles.value.length)
     
@@ -1723,21 +1723,21 @@ const submitFiles = async () => {
       uploadedFiles.value = []
       
       // 更新用户权限状态为待审核（2）
-      try {
-        const updateResult = await updateUserProfile({ permission: '2' })
-        if (updateResult && (updateResult.code === 200 || updateResult.success)) {
-          console.log('用户权限状态更新成功:', updateResult)
-          // 更新用户存储中的权限状态
-          userStore.setPermission('2')
-          ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
-        } else {
-          console.log('用户权限状态更新失败:', updateResult)
-          ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
-        }
-      } catch (updateError) {
-        console.error('更新用户权限状态时出错:', updateError)
-        ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
-      }
+      // try {
+      //   const updateResult = await updateUserProfile({ permission: '2' })
+      //   if (updateResult && (updateResult.code === 200 || updateResult.success)) {
+      //     console.log('用户权限状态更新成功:', updateResult)
+      //     // 更新用户存储中的权限状态
+      //     userStore.setPermission('2')
+      //     ElMessage.success('认证资料已提交，请等待管理员审核')
+      //   } else {
+      //     console.log('用户权限状态更新失败:', updateResult)
+      //     ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
+      //   }
+      // } catch (updateError) {
+      //   console.error('更新用户权限状态时出错:', updateError)
+      //   ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
+      // }
     } else {
       console.log('认证资料上传失败:', response)
       ElMessage.error('文件提交失败，请重试!')

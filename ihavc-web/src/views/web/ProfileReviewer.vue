@@ -442,7 +442,7 @@ const approveApplication = async (id) => {
         await updateCertificationStatus(id, 'approved')
         // 从列表中移除已通过的申请
         applications.value = applications.value.filter(app => app.id !== id)
-        ElMessage.success('申请已通过，认证资料已删除')
+        ElMessage.success('申请通过')
       }
     } catch (error) {
       console.error('通过申请失败:', error)
@@ -557,13 +557,13 @@ const updateCertificationStatus = async (applicationId, status) => {
       throw new Error('无效的审核状态')
     }
     
-    console.log(`准备调用changeUserPermissionAndRefresh API: userId=${userId}, permission=${newPermission}`)
+    // console.log(`准备调用changeUserPermissionAndRefresh API: userId=${userId}, permission=${newPermission}`)
     
     // 调用后端API更新用户权限状态
-    await changeUserPermissionAndRefresh({ 
-      userId: userId, 
-      permission: newPermission.toString() 
-    })
+    // await changeUserPermissionAndRefresh({
+    //   userId: userId,
+    //   permission: newPermission.toString()
+    // })
     
     // 更新前端用户存储中的权限状态
     if (userStore.user && userStore.user.userId === userId) {

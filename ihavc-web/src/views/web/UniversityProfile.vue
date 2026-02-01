@@ -25,7 +25,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'livestream', disabled: userStore.permission !== '1' }"
+                :class="{ active: activeMenu === 'livestream', disabled: userPermission !== '1' }"
                 @click="handleMenuClick('livestream')"
             >
               <el-icon><VideoCamera /></el-icon>
@@ -33,7 +33,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'lecture', disabled: userStore.permission !== '1' }"
+                :class="{ active: activeMenu === 'lecture', disabled: userPermission !== '1' }"
                 @click="handleMenuClick('lecture')"
             >
               <el-icon><Promotion /></el-icon>
@@ -41,7 +41,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'openday', disabled: userStore.permission !== '1' }"
+                :class="{ active: activeMenu === 'openday', disabled: userPermission !== '1' }"
                 @click="handleMenuClick('openday')"
             >
               <el-icon><Calendar /></el-icon>
@@ -116,14 +116,14 @@
                       <div class="university-name-display">
                         <h2>{{ universityInfo.name || userStore.username || '大学用户' }}</h2>
                         <el-button
-                            :type="userStore.permission === '1' ? 'success' : userStore.permission === '0' ? 'danger' : 'warning'"
+                            :type="userPermission === '1' ? 'success' : userPermission === '0' ? 'danger' : 'warning'"
                             @click="handleAuthStatus"
                             class="auth-btn"
                         >
-                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
-                          <el-icon v-else-if="userStore.permission === '0'"><WarningFilled /></el-icon>
+                          <el-icon v-if="userPermission === '1'"><SuccessFilled /></el-icon>
+                          <el-icon v-else-if="userPermission === '0'"><WarningFilled /></el-icon>
                           <el-icon v-else><Clock /></el-icon>
-                          {{ userStore.permission === '1' ? '已认证' : userStore.permission === '0' ? '未认证' : '待审核' }}
+                            {{ userPermission === '1' ? '已认证' : userPermission === '0' ? '未认证' : userPermission === '2' ? '待审核' : '无此状态' }}
                         </el-button>
                       </div>
                       <div class="university-meta">
@@ -1030,6 +1030,8 @@ import { useRoute } from 'vue-router'
 import { addLiveRoom } from '../../api/system/addLiveRoom'
 import { addCertification, listCertification } from '../../api/system/certification'
 import { getToken } from '@/utils/auth'
+import {getPermissionById, getUser} from "../../api/system/user.js";
+import permission from "../../store/modules/permission.js";
 
 
 
@@ -1121,7 +1123,7 @@ const messages = ref([])
 const fetchUniversityInfo = async () => {
   try {
     console.log('开始获取大学信息...')
-    
+
     // 检查是否有大学ID
     if (!userStore.universityId) {
       console.log('用户没有关联的大学ID，使用默认信息')
@@ -1236,6 +1238,8 @@ const selectedMessages = ref([])
 const selectAll = ref(false)
 const isIndeterminate = ref(false)
 
+const userPermission = ref(0)
+
 // 监听选中变化，更新全选状态
 watch(selectedMessages, (newVal) => {
   const filteredLength = filteredMessages.value.length
@@ -1312,32 +1316,32 @@ const handleFileUpload = async (options) => {
     file: file,
     uploadTime: new Date().toLocaleString()
   })
-  
+  getPermission();
   ElMessage.success('文件上传成功!')
   
   // 每次上传完认证资料后，更新用户权限状态为待审核（2）
-  try {
-    console.log('开始更新权限状态为2，当前权限:', userStore.permission)
-    const updateResult = await changeUserPermissionAndRefresh({ 
-      userId: userStore.id || 0, 
-      permission: '2' 
-    })
-    console.log('API更新权限结果:', updateResult)
-    
-    if (updateResult && (updateResult.code === 200 || updateResult.success)) {
-      console.log('用户权限状态更新成功:', updateResult)
-      // 更新用户存储中的权限状态
-      userStore.setPermission('2')
-      console.log('权限更新后，当前权限:', userStore.permission)
-      ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
-    } else {
-      console.log('用户权限状态更新失败:', updateResult)
-      ElMessage.warning('文件上传成功，但权限状态更新失败，请联系管理员')
-    }
-  } catch (updateError) {
-    console.error('更新用户权限状态时出错:', updateError)
-    ElMessage.warning('文件上传成功，但权限状态更新失败，请联系管理员')
-  }
+  // try {
+  //   console.log('开始更新权限状态为2，当前权限:', userPermission)
+  //   const updateResult = await changeUserPermissionAndRefresh({
+  //     userId: userStore.id || 0,
+  //     permission: '2'
+  //   })
+  //   console.log('API更新权限结果:', updateResult)
+  //
+  //   if (updateResult && (updateResult.code === 200 || updateResult.success)) {
+  //     console.log('用户权限状态更新成功:', updateResult)
+  //     // 更新用户存储中的权限状态
+  //     userStore.setPermission('2')
+  //     console.log('权限更新后，当前权限:', userPermission)
+  //     // ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
+  //   } else {
+  //     console.log('用户权限状态更新失败:', updateResult)
+  //     ElMessage.warning('文件上传成功，但权限状态更新失败，请联系管理员')
+  //   }
+  // } catch (updateError) {
+  //   console.error('更新用户权限状态时出错:', updateError)
+  //   ElMessage.warning('文件上传成功，但权限状态更新失败，请联系管理员')
+  // }
 }
 
 // 文件预览组件引用
@@ -1439,7 +1443,7 @@ const submitFiles = async () => {
   
   try {
     // 显示上传中状态
-    ElMessage.info('正在提交认证资料，请稍候...')
+    // ElMessage.info('正在提交认证资料，请稍候...')
     
     console.log('开始提交认证资料文件，数量:', uploadedFiles.value.length)
     
@@ -1555,7 +1559,7 @@ const handleMenuClick = (menuName) => {
   // 需要认证的菜单项
   const authRequiredMenus = ['livestream', 'lecture', 'openday']
   
-  if (authRequiredMenus.includes(menuName) && userStore.permission !== '1') {
+  if (authRequiredMenus.includes(menuName) && userPermission !== '1') {
     ElMessage.warning('请先完成学校认证才能使用此功能')
     return
   }
@@ -2158,10 +2162,10 @@ const handleQuickImport = () => {
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (userStore.permission === '1') {
+  if (userPermission === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
-  } else if (userStore.permission === '0') {
+  } else if (userPermission === '0') {
     // 未认证状态，点击前往认证
     ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
       confirmButtonText: '上传认证资料',
@@ -2931,6 +2935,15 @@ onMounted(() => {
   loadUserStatsAndActivities()
 })
 
+const getPermission = () => {
+    getPermissionById(userStore.id).then(res => {
+        userPermission.value = res.permission;
+        console.log("userPermission的值为：" + userPermission);
+    }).catch(error => {
+        console.error('获取认证状态失败:', error)
+    })
+};
+getPermission();
 </script>
 
 <style scoped>
