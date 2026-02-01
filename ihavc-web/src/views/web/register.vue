@@ -135,6 +135,18 @@
             </template>
           </template>
 
+          <!-- 个人用户：用户名输入框 -->
+          <template v-if="registerForm.identity === 'individual'">
+            <div class="form-item">
+              <el-input
+                  v-model="registerForm.userName"
+                  placeholder="请输入用户名"
+                  prefix-icon="User"
+                  clearable
+              />
+            </div>
+          </template>
+
           <!-- 密码 -->
           <div class="form-item">
             <el-input
@@ -237,6 +249,7 @@ const captchaEnabled = ref(false)
     username: '',
     identity: '',
     deptName: '',
+    userName: '', // 新增：用户名字段（用于个人用户）
     password: '',
     confirmPassword: ''
   })
@@ -282,8 +295,9 @@ const initRegister = async () => {
 
 // 身份变更处理
 const handleIdentityChange = (value) => {
-  // 清空之前的组织信息
+  // 清空之前的组织信息和用户名
   registerForm.deptName = ''
+  registerForm.userName = ''
 }
 
 // 根据身份获取用户类型
@@ -448,6 +462,19 @@ const validateDeptName = (rule, value, callback) => {
   }
 }
 
+// 用户名验证器（个人用户）
+const validateUserName = (rule, value, callback) => {
+  if (registerForm.identity === 'individual' && !value) {
+    callback(new Error('请输入用户名'))
+  } else if (registerForm.identity === 'individual' && value && value.length < 2) {
+    callback(new Error('用户名长度不能少于2位'))
+  } else if (registerForm.identity === 'individual' && value && value.length > 20) {
+    callback(new Error('用户名长度不能超过20位'))
+  } else {
+    callback()
+  }
+}
+
 // 表单验证规则
 const rules = reactive({
   username: [
@@ -458,6 +485,9 @@ const rules = reactive({
   ],
   deptName: [
     { validator: validateDeptName, trigger: 'blur' }
+  ],
+  userName: [
+    { validator: validateUserName, trigger: 'blur' }
   ],
   password: [
     { required: true, validator: validatePassword, trigger: 'blur' }
@@ -493,8 +523,13 @@ const handleSubmit = async () => {
 
     // 添加身份和组织信息（作为扩展字段）
     registerData.identity = registerForm.identity
+    
+    // 设置deptName：对于组织用户使用填写的组织名称，对于个人用户使用用户名字段
     if (registerForm.identity !== 'individual') {
       registerData.deptName = registerForm.deptName
+    } else {
+      // 个人用户：使用用户名字段作为deptName，避免后端user_name字段为空
+      registerData.deptName = registerForm.userName || registerForm.username
     }
 
     console.log('注册信息:', registerData)
