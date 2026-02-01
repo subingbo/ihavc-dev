@@ -573,9 +573,9 @@ const clearAllFilters = () => {
 // 状态样式方法
 const getStatusClass = (status) => {
   switch (status) {
-    case '报名中':
+    case '活动进行中':
       return 'status-active'
-    case '已结束':
+    case '活动已结束':
       return 'status-ended'
     default:
       return 'status-default'

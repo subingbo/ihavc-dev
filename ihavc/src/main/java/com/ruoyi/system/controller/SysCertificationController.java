@@ -5,7 +5,9 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.config.RuoYiConfig;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.file.FileUploadUtils;
+import com.ruoyi.system.service.ISysUserService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
@@ -39,6 +41,9 @@ public class SysCertificationController extends BaseController
 
     @Autowired
     private ISysCertificationService sysCertificationService;
+
+    @Autowired
+    private ISysUserService sysUserService;
 
     /**
      * 查询认证资料列表
@@ -133,6 +138,11 @@ public class SysCertificationController extends BaseController
 
                 // 保存到数据库
                 sysCertificationService.insertSysCertification(sysCertification);
+                SysUser user = new SysUser();
+                user.setUserId(uploadUserId);
+                user.setPermission("2");
+                sysUserService.updateUserProfile(user);
+
                 certifications.add(sysCertification);
             }
 
