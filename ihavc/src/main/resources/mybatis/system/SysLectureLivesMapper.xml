@@ -215,6 +215,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left join sys_university_teacher sut on slt.teacher_id = sut.teacher_id
         left join sys_middle_school sms on sll.middle_school_id = sms.id
         left join sys_midshcool_lecture sml on sms.name = sml.schoolName
+        LEFT JOIN sys_midshcool_lecture sml2 ON sll.lecture_id = sml2.id
         where sll.id = #{id}
     </select>
 
@@ -400,6 +401,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <id property="id" column="id" />
         <result property="lectureId" column="lecture_id" />
         <result property="lectureTheme" column="lecture_theme" />
+        <result property="registrationDeadline" column="registration_deadline" />
         <result property="universityId" column="university_id" />
         <result property="universityName" column="university_name" />
         <result property="liveTitle" column="live_title" />
@@ -429,6 +431,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sll.id,
             sll.lecture_id,
             sml.lectureTheme as lecture_theme,
+            sml2.registration_deadline as registration_deadline,
             sll.university_id,
             sll.university_name,
             sll.live_title,
@@ -449,6 +452,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sut.college_id
         FROM sys_lecture_lives sll
         LEFT JOIN sys_midshcool_lecture sml ON sll.lecture_id = sml.id
+        LEFT JOIN sys_midshcool_lecture sml2 ON sll.lecture_id = sml2.id
         LEFT JOIN sys_live_teacher slt ON sll.id = slt.live_id
         LEFT JOIN sys_university_teacher sut ON slt.teacher_id = sut.teacher_id
         WHERE sll.id = #{liveId}

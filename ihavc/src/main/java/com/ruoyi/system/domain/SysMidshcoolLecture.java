@@ -61,6 +61,11 @@ public class SysMidshcoolLecture extends BaseEntity
     @Excel(name = "学校等级")
     private String level;
 
+    /** 报名截止时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "报名截止时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm")
+    private Date registrationDeadline;
+
     public void setId(Long id) 
     {
         this.id = id;
@@ -171,4 +176,13 @@ public class SysMidshcoolLecture extends BaseEntity
         return level;
     }
 
+    public void setRegistrationDeadline(Date registrationDeadline)
+    {
+        this.registrationDeadline = registrationDeadline;
+    }
+
+    public Date getRegistrationDeadline()
+    {
+        return registrationDeadline;
+    }
 }

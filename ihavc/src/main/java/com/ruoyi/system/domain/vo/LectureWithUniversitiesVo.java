@@ -35,6 +35,10 @@ public class LectureWithUniversitiesVo
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
+    @ApiModelProperty("报名截止时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date registrationDeadline;
+
     @ApiModelProperty("咨询会状态")
     private String status;
 
@@ -111,6 +115,16 @@ public class LectureWithUniversitiesVo
     public void setEndTime(Date endTime)
     {
         this.endTime = endTime;
+    }
+
+    public Date getRegistrationDeadline()
+    {
+        return registrationDeadline;
+    }
+
+    public void setRegistrationDeadline(Date registrationDeadline)
+    {
+        this.registrationDeadline = registrationDeadline;
     }
 
     public String getStatus()

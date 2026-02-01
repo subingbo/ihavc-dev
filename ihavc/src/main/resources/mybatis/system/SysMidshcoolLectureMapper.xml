@@ -16,10 +16,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="schoolType"    column="schoolType"    />
         <result property="nature"    column="nature"    />
         <result property="level"    column="level"    />
+        <result property="registrationDeadline"    column="registration_deadline"    />
     </resultMap>
 
     <sql id="selectSysMidshcoolLectureVo">
-        select id, schoolName, schoolLogo, lectureTheme, startTime, endTime, status, city, schoolType, nature, level from sys_midshcool_lecture
+        select id, schoolName, schoolLogo, lectureTheme, startTime, endTime, status, city, schoolType, nature, level, registration_deadline from sys_midshcool_lecture
     </sql>
 
     <select id="selectSysMidshcoolLectureList" parameterType="SysMidshcoolLecture" resultMap="SysMidshcoolLectureResult">
@@ -39,6 +40,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="schoolType != null  and schoolType != ''"> and schoolType = #{schoolType}</if>
             <if test="nature != null  and nature != ''"> and nature = #{nature}</if>
             <if test="level != null  and level != ''"> and level = #{level}</if>
+            <if test="registrationDeadline != null "> and DATE_FORMAT(registration_deadline, '%Y-%m-%d %H:%i') = DATE_FORMAT(#{registrationDeadline}, '%Y-%m-%d %H:%i')</if>
         </where>
     </select>
 
@@ -98,6 +100,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="startTime != null">startTime,</if>
             <if test="endTime != null">endTime,</if>
             <if test="status != null and status != ''">status,</if>
+            <if test="registrationDeadline != null">registration_deadline,</if>
             city,
             schoolType,
             nature,
@@ -110,6 +113,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="startTime != null">DATE_FORMAT(#{startTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="endTime != null">DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="status != null and status != ''">#{status},</if>
+            <if test="registrationDeadline != null">DATE_FORMAT(#{registrationDeadline}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="city != null and city != ''">#{city},</if>
             <if test="city == null or city == ''">'',</if>
             <if test="schoolType != null and schoolType != ''">#{schoolType},</if>
@@ -130,6 +134,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="startTime != null">startTime = DATE_FORMAT(#{startTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="endTime != null">endTime = DATE_FORMAT(#{endTime}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="status != null">status = #{status},</if>
+            <if test="registrationDeadline != null">registration_deadline = DATE_FORMAT(#{registrationDeadline}, '%Y-%m-%d %H:%i:00'),</if>
             <if test="city != null and city != ''">city = #{city},</if>
             <if test="schoolType != null and schoolType != ''">schoolType = #{schoolType},</if>
             <if test="nature != null and nature != ''">nature = #{nature},</if>
@@ -175,6 +180,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             lectureTheme,
             startTime,
             endTime,
+            registration_deadline,
             status,
             city,
             schoolType,
@@ -193,6 +199,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             lectureTheme,
             startTime,
             endTime,
+            registration_deadline,
             status,
             city,
             schoolType,

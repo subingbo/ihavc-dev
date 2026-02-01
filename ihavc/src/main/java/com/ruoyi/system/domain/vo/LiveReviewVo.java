@@ -25,6 +25,10 @@ public class LiveReviewVo
     @ApiModelProperty("宣讲会主题")
     private String lectureTheme;
 
+    @ApiModelProperty("报名截止时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date registrationDeadline;
+
     @ApiModelProperty("高校ID")
     private Long universityId;
 
@@ -156,6 +160,16 @@ public class LiveReviewVo
 
     public void setLectureTheme(String lectureTheme) {
         this.lectureTheme = lectureTheme;
+    }
+
+    public Date getRegistrationDeadline()
+    {
+        return registrationDeadline;
+    }
+
+    public void setRegistrationDeadline(Date registrationDeadline)
+    {
+        this.registrationDeadline = registrationDeadline;
     }
 
     public Long getUniversityId() {
