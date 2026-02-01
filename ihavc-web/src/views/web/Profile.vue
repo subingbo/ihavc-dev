@@ -106,9 +106,9 @@
                     </div>
                     <div class="user-title-section">
                       <div class="user-name-display">
-                        <div class="name-edit-section" @click="startEditing('name')">
+                        <div class="name-edit-section" :class="{ changed: changedFields.has('name') }" @click="startEditing('name')">
                           <h2 v-if="editingField !== 'name'">{{ userInfo.name || getProfileTitle() }}</h2>
-                          <div class="name-edit-input" v-else>
+                          <div class="name-edit-input" :class="{ changed: changedFields.has('name') }" v-else>
                             <el-input
                                 v-model="userInfo.name"
                                 placeholder="请输入用户名"
@@ -132,10 +132,10 @@
                         </el-button>
                       </div>
                       <div class="user-meta">
-                        <div class="meta-item" @click="startEditing('identity')">
+                        <div class="meta-item" :class="{ changed: changedFields.has('identity') }" @click="startEditing('identity')">
                           <span class="meta-label">身份：</span>
                           <span class="meta-value" v-if="editingField !== 'identity'">{{ getIdentityLabel(userInfo.identity) || '暂无' }}</span>
-                          <div class="meta-edit" v-else>
+                          <div class="meta-edit" :class="{ changed: changedFields.has('identity') }" v-else>
                             <el-select
                                 v-model="userInfo.identity"
                                 placeholder="请选择身份"
@@ -162,10 +162,10 @@
                       </h4>
                       <div class="detail-content">
                         <div class="detail-grid">
-                          <div class="detail-item" @click="startEditing('name')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('name') }" @click="startEditing('name')">
                             <label class="detail-label">用户名</label>
                             <div class="detail-value" v-if="editingField !== 'name'">{{ userInfo.name || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('name') }" v-else>
                               <el-input
                                   v-model="userInfo.name"
                                   placeholder="请输入用户名"
@@ -175,10 +175,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('email')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('email') }" @click="startEditing('email')">
                             <label class="detail-label">邮箱</label>
                             <div class="detail-value" v-if="editingField !== 'email'">{{ userInfo.email || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('email') }" v-else>
                               <el-input
                                   v-model="userInfo.email"
                                   placeholder="请输入邮箱"
@@ -188,10 +188,10 @@
                               />
                             </div>
                           </div>
-                          <div class="detail-item" @click="startEditing('phone')">
+                          <div class="detail-item" :class="{ changed: changedFields.has('phone') }" @click="startEditing('phone')">
                             <label class="detail-label">手机号码</label>
                             <div class="detail-value" v-if="editingField !== 'phone'">{{ userInfo.phone || '暂无' }}</div>
-                            <div class="detail-edit" v-else>
+                            <div class="detail-edit" :class="{ changed: changedFields.has('phone') }" v-else>
                               <el-input
                                   v-model="userInfo.phone"
                                   placeholder="请输入手机号码"
@@ -211,10 +211,10 @@
                         个人简介
                       </h4>
                       <div class="detail-content">
-                        <div class="detail-item full-width" @click="startEditing('bio')">
+                        <div class="detail-item full-width" :class="{ changed: changedFields.has('bio') }" @click="startEditing('bio')">
                           <label class="detail-label">个人简介</label>
                           <div class="detail-value" v-if="editingField !== 'bio'">{{ userInfo.bio || '这个人很懒，什么都没有留下...' }}</div>
-                          <div class="detail-edit" v-else>
+                          <div class="detail-edit" :class="{ changed: changedFields.has('bio') }" v-else>
                             <el-input
                                 v-model="userInfo.bio"
                                 type="textarea"
@@ -953,6 +953,11 @@ const userInfo = reactive({
   avatar: ''
 })
 
+// 字段变更状态跟踪
+const hasUnsavedChanges = ref(false)
+const originalFieldValues = ref({})
+const changedFields = ref(new Set())
+
 // 身份选项
 const identityOptions = [
   { value: 'high_school_student', label: '高中学生' },
@@ -964,36 +969,30 @@ const identityOptions = [
 // 开始编辑字段
 const startEditing = (fieldName) => {
   editingField.value = fieldName
+  // 记录字段的原始值
+  if (!originalFieldValues.value[fieldName]) {
+    originalFieldValues.value[fieldName] = userInfo[fieldName] || ''
+  }
+}
+
+// 检查字段是否有变更
+const isFieldChanged = (fieldName) => {
+  const currentValue = userInfo[fieldName] || ''
+  const originalValue = originalFieldValues.value[fieldName] || ''
+  return currentValue !== originalValue
 }
 
 // 保存字段编辑
 const saveField = async (fieldName) => {
-  // 这里可以添加字段验证逻辑
-  editingField.value = ''
-  
-  try {
-    // 调用API更新用户信息
-    const updateData = {
-      [fieldName]: userInfo[fieldName]
-    }
-    
-    const response = await updateUserProfile(updateData)
-    
-    // 检查响应结果
-    const isSuccess = 
-      (response.data && (response.data.code === 200 || response.data.success)) ||
-      (response.code === 200 || response.success) ||
-      response.status === 200
-    
-    if (isSuccess) {
-      ElMessage.success('修改已保存')
-    } else {
-      ElMessage.warning('修改已保存，但服务器同步可能失败')
-    }
-  } catch (error) {
-    console.error('保存用户信息失败:', error)
-    ElMessage.success('修改已保存（本地模式）')
+  // 检查字段是否有变更
+  if (isFieldChanged(fieldName)) {
+    // 标记字段有未保存的变更
+    changedFields.value.add(fieldName)
+    // 标记有未保存的更改
+    hasUnsavedChanges.value = true
   }
+  
+  editingField.value = ''
 }
 
 // 获取用户信息
@@ -1033,7 +1032,12 @@ const saveAllChanges = async () => {
     console.log('开始保存用户资料...')
     
     // 保存到本地存储
-    localStorage.setItem('userInfo', JSON.stringify(userInfo))
+    const savedData = {
+      ...userInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('userInfo', JSON.stringify(savedData))
     
     // 调用API更新用户信息
     const response = await updateUserProfile(userInfo)
@@ -1045,6 +1049,14 @@ const saveAllChanges = async () => {
       response.status === 200
     
     if (isSuccess) {
+      // 清除变更状态
+      changedFields.value.clear()
+      hasUnsavedChanges.value = false
+      // 更新原始值记录
+      Object.keys(userInfo).forEach(field => {
+        originalFieldValues.value[field] = userInfo[field] || ''
+      })
+      
       ElMessage.success('用户资料已成功保存')
     } else {
       ElMessage.warning('用户资料已保存到本地，但服务器同步可能失败')
@@ -1052,6 +1064,12 @@ const saveAllChanges = async () => {
   } catch (error) {
     console.error('保存用户资料失败:', error)
     ElMessage.success('用户资料已成功保存（本地模式）')
+    // 即使服务器同步失败，也清除本地变更状态
+    changedFields.value.clear()
+    hasUnsavedChanges.value = false
+    Object.keys(userInfo).forEach(field => {
+      originalFieldValues.value[field] = userInfo[field] || ''
+    })
   }
 }
 
@@ -1949,8 +1967,54 @@ const loadUserStatsAndActivities = () => {
   ]
 }
 
+// 监听用户状态变化
+watch(() => userStore.id, (newId, oldId) => {
+  // 当用户ID发生变化时（用户切换），清理数据并重新获取
+  if (newId && oldId && newId !== oldId) {
+    console.log('检测到用户切换，清理数据并重新获取')
+    
+    // 清理本地存储的用户信息
+    localStorage.removeItem('userInfo')
+    
+    // 重置用户信息
+    Object.assign(userInfo, {
+      name: '',
+      email: '',
+      phone: '',
+      identity: '',
+      bio: '',
+      avatar: ''
+    })
+    
+    // 清空消息数据
+    messages.value = []
+    
+    // 重新获取数据
+    fetchUserProfile()
+    fetchMessages()
+  }
+})
+
 // 模拟数据加载
 onMounted(() => {
+  // 检查本地存储的数据是否属于当前用户
+  const savedUserInfo = localStorage.getItem('userInfo')
+  if (savedUserInfo) {
+    try {
+      const parsedInfo = JSON.parse(savedUserInfo)
+      // 只有当本地存储的数据与当前用户相关时才使用
+      if (parsedInfo.userId === userStore.id) {
+        Object.assign(userInfo, parsedInfo)
+      } else {
+        // 不属于当前用户，清理本地存储
+        localStorage.removeItem('userInfo')
+      }
+    } catch (error) {
+      console.error('解析本地存储数据失败:', error)
+      localStorage.removeItem('userInfo')
+    }
+  }
+
   // 初始化时检查路由参数，设置正确的activeMenu
   if (route.query.activeMenu && ['profile', 'messages', 'reservations', 'lectures', 'settings'].includes(route.query.activeMenu)) {
     activeMenu.value = route.query.activeMenu
@@ -1964,12 +2028,6 @@ onMounted(() => {
   
   // 加载用户统计和动态数据
   loadUserStatsAndActivities()
-  
-  // 同时保留从本地存储加载的备用逻辑
-  const savedUserInfo = localStorage.getItem('userInfo')
-  if (savedUserInfo) {
-    Object.assign(userInfo, JSON.parse(savedUserInfo))
-  }
 })
 </script>
 
@@ -3780,6 +3838,55 @@ onMounted(() => {
 
 .detail-item.full-width {
   grid-column: 1 / -1;
+}
+
+/* 字段变更提示样式 */
+.name-edit-section.changed {
+  border-left: 4px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  padding-left: 12px;
+  margin-left: -4px;
+}
+
+.meta-item.changed {
+  border-left: 4px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  padding-left: 12px;
+  margin-left: -4px;
+}
+
+.detail-item.changed {
+  border: 2px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: all 0.3s ease;
+}
+
+.detail-item.changed .detail-label {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.detail-item.changed .detail-value {
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+/* 编辑状态下的变更提示 */
+.name-edit-input.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
+}
+
+.detail-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
+}
+
+.meta-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
 }
 
 .detail-label {

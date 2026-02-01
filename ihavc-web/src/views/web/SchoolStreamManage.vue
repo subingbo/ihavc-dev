@@ -1083,7 +1083,7 @@ const consultationRules = {
         if (value && consultationForm.startTime) {
           const deadlineTime = new Date(value).getTime()
           const startTime = new Date(consultationForm.startTime).getTime()
-          if (deadlineTime >= startTime) {
+          if (deadlineTime <= startTime) {
             callback(new Error('报名截止时间必须早于活动开始时间'))
           } else {
             callback()
@@ -1186,6 +1186,8 @@ const submitConsultation = async () => {
             important: consultationForm.important ? '1' : '0', // 是否重要
             fromUser: schoolInfo.value.name, // 发送者：中学名称
             lectureId: newLectureId, // 咨询会ID
+            startTime: consultationForm.startTime, // 咨询会开始时间
+            endTime: consultationForm.deadline, // 咨询会报名截止时间
             recipients: [] // 接收者列表
           }
 

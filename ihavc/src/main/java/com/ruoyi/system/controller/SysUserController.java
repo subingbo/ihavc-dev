@@ -225,27 +225,30 @@ public class SysUserController extends BaseController
     {
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
-        user.setUpdateBy(getUsername());
-        return toAjax(userService.updateUserPermission(user));
+        user.setPermission("1");
+        return toAjax(userService.updateUserProfile(user));
+//        user.setUpdateBy(getUsername());
+//        return toAjax(userService.updateUserPermission(user));
     }
 
     /**
-     * 认证状态修改并同步刷新缓存
+     * 修改认证状态修改
      */
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changePermissionAndRefresh")
     public AjaxResult changePermissionAndRefresh(@RequestBody SysUser user)
     {
-        userService.checkUserAllowed(user);
-        userService.checkUserDataScope(user.getUserId());
-        user.setUpdateBy(getUsername());
-        int rows = userService.updateUserPermission(user);
-        if (rows > 0)
-        {
-            userService.refreshUserCache(user.getUserId());
-        }
-        return toAjax(rows);
+        return toAjax(userService.updateUserPermission(user));
+//        userService.checkUserAllowed(user);
+//        userService.checkUserDataScope(user.getUserId());
+//        user.setUpdateBy(getUsername());
+//        int rows = userService.updateUserPermission(user);
+//        if (rows > 0)
+//        {
+//            userService.refreshUserCache(user.getUserId());
+//        }
+//        return toAjax(rows);
     }
 
     /**
@@ -278,12 +281,16 @@ public class SysUserController extends BaseController
     }
 
     /**
-     * 获取部门树列表
+     * 根据用户id获取认证状态
      */
-    @PreAuthorize("@ss.hasPermi('system:user:list')")
-    @GetMapping("/deptTree")
-    public AjaxResult deptTree(SysDept dept)
+    @GetMapping("/getPermissionById/{userId}")
+    public AjaxResult getPermissionById(@PathVariable("userId") Long userId)
     {
-        return success(deptService.selectDeptTreeList(dept));
+        AjaxResult ajax = AjaxResult.success();
+        SysUser selectUser = userService.selectUserById(userId);
+        ajax.put("permission", selectUser.getPermission());
+        return ajax;
     }
+
+
 }

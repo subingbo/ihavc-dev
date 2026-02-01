@@ -1100,7 +1100,7 @@ const toggleGroup = (type) => {
 
 // 获取直播间列表
 const fetchLiveRooms = async () => {
-  if (!userStore.universityId) {
+    if (!userStore.universityId) {
     ElMessage.error('未找到高校ID，无法获取直播间列表')
     return
   }

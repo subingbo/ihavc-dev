@@ -254,7 +254,7 @@ public class SysRegisterService
             String userType = registerBody.getUserType();
             switch (userType) {
                 // 高校用户
-                case "0":
+                case "0" -> {
                     SysUniversity university = new SysUniversity();
                     university.setName(sysUser.getUserName());
                     List<SysUniversity> universitys = sysUniversityService.selectSysUniversityList(university);
@@ -263,9 +263,9 @@ public class SysRegisterService
                     }
                     sysUniversityService.insertSysUniversity(university);
                     sysUser.setDeptId(university.getId());
-                    break;
+                }
                 // 学院用户
-                case "1":
+                case "1" -> {
                     SysCollege college = new SysCollege();
                     college.setCollegeName(registerBody.getUniversityName());
                     List<SysCollege> sysColleges = sysCollegeService.selectSysCollegeList(college);
@@ -277,8 +277,8 @@ public class SysRegisterService
                     }
                     sysCollegeService.insertSysCollege(college);
                     sysUser.setDeptId(college.getCollegeId());
-                    break;
-                case "2":
+                }
+                case "2" -> {
                     SysMiddleSchool middleSchool = new SysMiddleSchool();
                     middleSchool.setName(sysUser.getUserName());
                     List<SysMiddleSchool> middleSchools = sysMiddleSchoolService.selectSysMiddleSchoolList(middleSchool);
@@ -287,9 +287,10 @@ public class SysRegisterService
                     }
                     sysMiddleSchoolService.insertSysMiddleSchool(middleSchool);
                     sysUser.setDeptId(middleSchool.getId());
-                    break;
-                default:
-                    // 其他用户
+                }
+                default -> {
+                }
+                // 其他用户
             }
             if (userService.registerUser(sysUser)) {
                 msg = "注册成功";

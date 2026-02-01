@@ -113,6 +113,15 @@ export function changePermission(userId, permission) {
   })
 }
 
+// 用户认证状态修改并同步刷新缓存
+export function changeUserPermissionAndRefresh(data) {
+  return request({
+    url: '/system/user/changePermissionAndRefresh',
+    method: 'put',
+    data: data
+  })
+}
+
 // 用户头像上传
 export function uploadAvatar(data) {
   return request({
@@ -128,6 +137,15 @@ export function getAuthRole(userId) {
   return request({
     url: '/system/user/authRole/' + userId,
     method: 'get'
+  })
+}
+
+// 根据用户id获取认证状态
+export function getPermissionById(userId) {
+  return request({
+    url: '/system/user/getPermissionById/' + userId,
+    method: 'get',
+    data: userId
   })
 }
 

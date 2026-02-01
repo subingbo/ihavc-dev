@@ -25,7 +25,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'stream-manage', disabled: userStore.permission !== '1' }"
+                :class="{ active: activeMenu === 'stream-manage', disabled: userPermission !== '1' }"
                 @click="handleMenuClick('stream-manage')"
             >
               <el-icon><VideoCamera /></el-icon>
@@ -93,14 +93,14 @@
                       <div class="school-name-display">
                         <h2>{{ schoolInfo.name || userStore.username || '中学用户' }}</h2>
                         <el-button
-                            :type="userStore.permission === '1' ? 'success' : userStore.permission === '0' ? 'danger' : 'warning'"
+                            :type="userPermission === '1' ? 'success' : userPermission === '0' ? 'danger' : 'warning'"
                             @click="handleAuthStatus"
                             class="auth-btn"
                         >
-                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
-                          <el-icon v-else-if="userStore.permission === '0'"><WarningFilled /></el-icon>
+                          <el-icon v-if="userPermission === '1'"><SuccessFilled /></el-icon>
+                          <el-icon v-else-if="userPermission === '0'"><WarningFilled /></el-icon>
                           <el-icon v-else><Clock /></el-icon>
-                          {{ userStore.permission === '1' ? '已认证' : userStore.permission === '0' ? '未认证' : '待审核' }}
+                          {{ userPermission === '1' ? '已认证' : userPermission === '0' ? '未认证' : '待审核' }}
                         </el-button>
                       </div>
                       <div class="school-meta">
@@ -582,6 +582,36 @@
               </template>
             </el-dialog>
 
+            <!-- 拒绝原因对话框 -->
+            <el-dialog
+                v-model="rejectDialogVisible"
+                title="拒绝申请"
+                width="500px"
+                :before-close="cancelReject"
+            >
+              <div class="reject-dialog">
+                <div class="reject-info">
+                  <p class="reject-tip">请填写拒绝原因：</p>
+                  <el-input
+                      v-model="rejectReason"
+                      type="textarea"
+                      :rows="4"
+                      placeholder="请输入拒绝原因..."
+                      maxlength="500"
+                      show-word-limit
+                  />
+                </div>
+              </div>
+              <template #footer>
+                <span class="dialog-footer">
+                  <el-button @click="cancelReject">取消</el-button>
+                  <el-button type="danger" @click="confirmRejectSignUp" :disabled="!rejectReason.trim()">
+                    确认拒绝
+                  </el-button>
+                </span>
+              </template>
+            </el-dialog>
+
             <!-- 直播管理 -->
             <div v-if="activeMenu === 'stream-manage'" class="stream-manage-section">
               <SchoolStreamManage />
@@ -826,7 +856,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
@@ -877,7 +907,10 @@ import { getToken } from '@/utils/auth'
 
 // 导入JSON数据（作为备用数据）
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
+import {getPermissionById} from "../../api/system/user.js";
 
+// 用户认证状态 0-未认证 1-已认证 2-审核中
+const userPermission = ref(0)
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
@@ -904,10 +937,10 @@ const changedFields = ref(new Set())
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (userStore.permission === '1') {
+  if (userPermission === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
-  } else if (userStore.permission === '0') {
+  } else if (userPermission === '0') {
     // 未认证状态，点击前往认证
     ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
       confirmButtonText: '上传认证资料',
@@ -1008,6 +1041,11 @@ const selectedMessages = ref([])
 const replyDialogVisible = ref(false)
 const currentReplyMessage = ref(null)
 const replyContent = ref('')
+
+// 拒绝原因弹窗相关状态
+const rejectDialogVisible = ref(false)
+const currentRejectMessage = ref(null)
+const rejectReason = ref('')
 
 // 获取消息数据
 const fetchMessages = async () => {
@@ -1172,7 +1210,12 @@ const handleSaveAll = async () => {
     }
     
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 检查是否有中学ID
     if (!userStore.schoolId) {
@@ -1223,7 +1266,7 @@ const handleSaveAll = async () => {
 
 // 认证状态切换
 const toggleVerification = () => {
-  if (userStore.permission === '1') {
+  if (userPermission === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
   } else {
@@ -1403,7 +1446,12 @@ const submitDialogUpload = async () => {
     schoolInfo.previewLogo = blobUrl
 
     // 保存到本地存储
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 清理弹窗预览URL避免内存泄漏
     if (dialogPreviewUrl.value) {
@@ -1447,7 +1495,12 @@ const submitUpload = async () => {
     schoolInfo.logo = schoolInfo.previewLogo
 
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 获取中学ID
     const schoolId = schoolInfo.id || 1
@@ -1584,8 +1637,8 @@ const handleFileUpload = (options) => {
     file: file,
     uploadTime: new Date().toLocaleString()
   })
-  
-  ElMessage.success(`文件 "${file.name}" 上传成功!`)
+  getPermission();
+  // ElMessage.success(`文件 "${file.name}" 上传成功!`)
 }
 
 // 删除文件
@@ -1682,7 +1735,7 @@ const submitFiles = async () => {
   
   try {
     // 显示上传中状态
-    ElMessage.info('正在提交认证资料，请稍候...')
+    // ElMessage.info('正在提交认证资料，请稍候...')
     
     console.log('开始提交认证资料文件，数量:', uploadedFiles.value.length)
     
@@ -1708,21 +1761,21 @@ const submitFiles = async () => {
       uploadedFiles.value = []
       
       // 更新用户权限状态为待审核（2）
-      try {
-        const updateResult = await updateUserProfile({ permission: '2' })
-        if (updateResult && (updateResult.code === 200 || updateResult.success)) {
-          console.log('用户权限状态更新成功:', updateResult)
-          // 更新用户存储中的权限状态
-          userStore.setPermission('2')
-          ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
-        } else {
-          console.log('用户权限状态更新失败:', updateResult)
-          ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
-        }
-      } catch (updateError) {
-        console.error('更新用户权限状态时出错:', updateError)
-        ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
-      }
+      // try {
+      //   const updateResult = await updateUserProfile({ permission: '2' })
+      //   if (updateResult && (updateResult.code === 200 || updateResult.success)) {
+      //     console.log('用户权限状态更新成功:', updateResult)
+      //     // 更新用户存储中的权限状态
+      //     userStore.setPermission('2')
+      //     ElMessage.success('认证资料已提交，请等待管理员审核')
+      //   } else {
+      //     console.log('用户权限状态更新失败:', updateResult)
+      //     ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
+      //   }
+      // } catch (updateError) {
+      //   console.error('更新用户权限状态时出错:', updateError)
+      //   ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
+      // }
     } else {
       console.log('认证资料上传失败:', response)
       ElMessage.error('文件提交失败，请重试!')
@@ -1738,12 +1791,11 @@ const submitFiles = async () => {
 const handleMenuClick = (menuName) => {
   // 需要认证的菜单项
   const authRequiredMenus = ['stream-manage']
-  
-  if (authRequiredMenus.includes(menuName) && userStore.permission !== '1') {
-    ElMessage.warning('请先完成学校认证才能使用此功能')
+    if (authRequiredMenus.includes(menuName) && userPermission !== '1') {
+      ElMessage.warning('请先完成学校认证才能使用此功能')
     return
   }
-  
+
   activeMenu.value = menuName
 }
 
@@ -1984,14 +2036,33 @@ const approveSignUp = async (message) => {
 }
 
 // 不同意大学报名中学宣讲会
-const rejectSignUp = async (message) => {
+const rejectSignUp = (message) => {
+  if (!message) {
+    ElMessage.error('未找到该消息')
+    return
+  }
+
+  // 保存当前消息并显示拒绝原因弹窗
+  currentRejectMessage.value = message
+  rejectReason.value = ''
+  rejectDialogVisible.value = true
+}
+
+// 确认拒绝申请
+const confirmRejectSignUp = async () => {
   try {
-    if (!message) {
+    if (!currentRejectMessage.value) {
       ElMessage.error('未找到该消息')
       return
     }
 
+    if (!rejectReason.value.trim()) {
+      ElMessage.warning('请填写拒绝原因')
+      return
+    }
+
     // 从消息ID中提取直播间ID（格式为 "lecture_21"）
+    const message = currentRejectMessage.value
     const liveId = message.id.startsWith('lecture_') ? message.id.replace('lecture_', '') : message.originalData?.id
 
     if (!liveId) {
@@ -2003,7 +2074,7 @@ const rejectSignUp = async (message) => {
     const reviewData = {
       liveId: parseInt(liveId), // 确保是数字类型
       approved: false, // 拒绝
-      reason: '' // 拒绝原因（可选）
+      reason: rejectReason.value.trim() // 拒绝原因
     }
 
     console.log('拒绝报名申请，审核数据:', reviewData)
@@ -2017,6 +2088,10 @@ const rejectSignUp = async (message) => {
         await markMessageAsRead(message.id)
       }
       ElMessage.success('已拒绝该报名申请')
+      // 关闭弹窗
+      rejectDialogVisible.value = false
+      currentRejectMessage.value = null
+      rejectReason.value = ''
       // 刷新消息列表
       await fetchMessages()
     } else {
@@ -2027,6 +2102,13 @@ const rejectSignUp = async (message) => {
     console.error('处理消息失败:', error)
     ElMessage.error('处理消息失败，请稍后重试')
   }
+}
+
+// 取消拒绝
+const cancelReject = () => {
+  rejectDialogVisible.value = false
+  currentRejectMessage.value = null
+  rejectReason.value = ''
 }
 
 const markAllAsRead = () => {
@@ -2443,7 +2525,12 @@ const saveProfile = async () => {
     console.log('开始保存中学资料...')
 
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 检查是否有中学ID
     if (!userStore.schoolId) {
@@ -2632,12 +2719,49 @@ const createNewStream = () => {
   ElMessage.info('创建新直播功能正在开发中...')
 }
 
+// 监听用户状态变化
+watch(() => userStore.id, (newId, oldId) => {
+  // 当用户ID发生变化时（用户切换），清理数据并重新获取
+  if (newId && oldId && newId !== oldId) {
+    console.log('检测到用户切换，清理数据并重新获取')
+    
+    // 清理本地存储的中学信息
+    localStorage.removeItem('schoolInfo')
+    
+    // 重置中学信息
+    Object.assign(schoolInfo, {})
+    
+    // 清空消息数据
+    messages.value = []
+    
+    // 清空上传的文件
+    uploadedFiles.value = []
+    
+    // 重新获取数据
+    fetchSchoolInfo().then(() => {
+      fetchMessages()
+    })
+  }
+})
+
 // 组件挂载
 onMounted(() => {
-  // 从本地存储加载数据（如果有）
+  // 检查本地存储的数据是否属于当前用户
   const savedInfo = localStorage.getItem('schoolInfo')
   if (savedInfo) {
-    Object.assign(schoolInfo, JSON.parse(savedInfo))
+    try {
+      const parsedInfo = JSON.parse(savedInfo)
+      // 只有当本地存储的数据与当前用户相关时才使用
+      if (parsedInfo.userId === userStore.id) {
+        Object.assign(schoolInfo, parsedInfo)
+      } else {
+        // 不属于当前用户，清理本地存储
+        localStorage.removeItem('schoolInfo')
+      }
+    } catch (error) {
+      console.error('解析本地存储数据失败:', error)
+      localStorage.removeItem('schoolInfo')
+    }
   }
   
   // 获取中学信息，完成后获取消息数据
@@ -2649,45 +2773,20 @@ onMounted(() => {
     fetchMessages()
   })
 })
+
+const getPermission = () => {
+    getPermissionById(userStore.id).then(res => {
+        userPermission.value = res.permission;
+        console.log("userPermission的值为：" + userPermission);
+    }).catch(error => {
+        console.error('获取认证状态失败:', error)
+    })
+};
+getPermission();
+
 </script>
 
 <style scoped>
-/* 字段变更提示样式 */
-.meta-item.changed {
-  border-left: 4px solid #ff4d4f !important;
-  background-color: #fff2f0 !important;
-  padding-left: 12px;
-  margin-left: -4px;
-}
-
-.detail-item.changed {
-  border: 2px solid #ff4d4f !important;
-  background-color: #fff2f0 !important;
-  border-radius: 8px;
-  padding: 8px 12px;
-  transition: all 0.3s ease;
-}
-
-.detail-item.changed .detail-label {
-  color: #ff4d4f;
-  font-weight: 600;
-}
-
-.detail-item.changed .detail-value {
-  color: #ff4d4f;
-  font-weight: 500;
-}
-
-/* 编辑状态下的变更提示 */
-.detail-edit.changed .el-input__wrapper {
-  border-color: #ff4d4f !important;
-  box-shadow: 0 0 0 1px #ff4d4f inset !important;
-}
-
-.meta-edit.changed .el-input__wrapper {
-  border-color: #ff4d4f !important;
-  box-shadow: 0 0 0 1px #ff4d4f inset !important;
-}
 
 /* 页面基础样式 - 与UniversityProfile.vue完全一致 */
 .profile-page {
@@ -3094,6 +3193,43 @@ onMounted(() => {
 .detail-item:active {
   background-color: #e9ecef;
   transform: translateY(0);
+}
+
+/* 字段变更提示样式 - 与UniversityProfile.vue完全一致 */
+.meta-item.changed {
+  border-left: 4px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  padding-left: 12px;
+  margin-left: -4px;
+}
+
+.detail-item.changed {
+  border: 2px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: all 0.3s ease;
+}
+
+.detail-item.changed .detail-label {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.detail-item.changed .detail-value {
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+/* 编辑状态下的变更提示 */
+.detail-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
+}
+
+.meta-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
 }
 
 .detail-label {

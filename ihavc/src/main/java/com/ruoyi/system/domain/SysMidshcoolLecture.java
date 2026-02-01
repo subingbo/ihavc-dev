@@ -41,7 +41,7 @@ public class SysMidshcoolLecture extends BaseEntity
     @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm")
     private Date endTime;
 
-    /** 中学在线咨询会状态 */
+    /** 中学在线咨询会状态 0-报名  1-活动进行中 2-活动已结束*/
     @Excel(name = "中学在线咨询会状态")
     private String status;
 

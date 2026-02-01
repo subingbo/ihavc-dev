@@ -1867,7 +1867,7 @@ const submitRegistration = async () => {
           recipients: [
             {
               toId: userStore.id,
-              toName: registrationData.value.schoolName || userStore.name,
+              toName: userStore.name || userStore.username,
               toDept: '0'  // 0=高校
             }
           ]
@@ -2090,6 +2090,40 @@ const checkRegistrationParams = () => {
     })
   }
 }
+
+// 打开报名弹窗的方法（供父组件调用）
+const openSignUpDialog = (lectureInfo) => {
+  if (!lectureInfo) {
+    ElMessage.error('宣讲会信息为空')
+    return
+  }
+
+  // 设置报名数据
+  registrationData.value = {
+    lectureTheme: lectureInfo.lectureTheme || lectureInfo.title || '',
+    lectureTime: lectureInfo.lectureTime || lectureInfo.time || '',
+    startTime: lectureInfo.startTime || '',
+    endTime: lectureInfo.endTime || '',
+    schoolName: lectureInfo.schoolName || '',
+    schoolLogo: lectureInfo.schoolLogo || '',
+    lectureId: lectureInfo.id || lectureInfo.lectureId
+  }
+
+  // 重置报名表单
+  registrationForm.value = {
+    liveTitle: '',
+    description: '',
+    teachers: []
+  }
+
+  // 打开弹窗
+  showRegistrationDialog.value = true
+}
+
+// 暴露方法给父组件
+defineExpose({
+  openSignUpDialog
+})
 </script>
 
 <style scoped>
