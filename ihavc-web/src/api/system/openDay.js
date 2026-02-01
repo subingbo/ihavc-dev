@@ -1,0 +1,54 @@
+import request from '@/utils/request'
+
+// 查询院校开放日列表
+export function listOpenDay(query) {
+    return request({
+        url: '/system/day/list',
+        method: 'get',
+        params: query
+    })
+}
+
+// 导出院校开放日列表
+export function exportOpenDay(query) {
+    return request({
+        url: '/system/day/export',
+        method: 'post',
+        data: query,
+        responseType: 'blob'
+    })
+}
+
+// 获取院校开放日详细信息
+export function getOpenDay(id) {
+    return request({
+        url: '/system/day/' + id,
+        method: 'get'
+    })
+}
+
+// 新增院校开放日
+export function addOpenDay(data) {
+    return request({
+        url: '/system/day',
+        method: 'post',
+        data: data
+    })
+}
+
+// 修改院校开放日
+export function updateOpenDay(data) {
+    return request({
+        url: '/system/day',
+        method: 'put',
+        data: data
+    })
+}
+
+// 删除院校开放日
+export function delOpenDay(ids) {
+    return request({
+        url: '/system/day/' + ids,
+        method: 'delete'
+    })
+}
