@@ -47,18 +47,6 @@
         v-loading="loading"
         :default-sort="{ prop: 'createTime', order: 'descending' }"
       >
-        <el-table-column label="开放日封面" width="120">
-          <template #default="{ row }">
-            <div class="cover-cell">
-              <img
-                :src="row.coverImage || '/default-openday-cover.jpg'"
-                :alt="row.title"
-                class="cover-image"
-              />
-            </div>
-          </template>
-        </el-table-column>
-        
         <el-table-column label="开放日主题" min-width="300">
           <template #default="{ row }">
             <div class="openday-info">
@@ -291,24 +279,6 @@
           />
         </el-form-item>
 
-        <el-form-item label="封面图片" prop="coverImage">
-          <el-upload
-            class="cover-uploader"
-            action="#"
-            :show-file-list="false"
-            :auto-upload="false"
-            :on-change="handleCoverChange"
-          >
-            <img
-              v-if="form.coverImage"
-              :src="form.coverImage"
-              class="cover-preview"
-            />
-            <el-icon v-else class="cover-uploader-icon"><Plus /></el-icon>
-          </el-upload>
-          <div class="form-tip">建议尺寸 1280x720，支持 JPG、PNG 格式</div>
-        </el-form-item>
-
         <el-form-item label="开放日时间" prop="dateRange">
           <el-date-picker
             v-model="form.dateRange"
@@ -503,13 +473,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
   View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
+import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
 
 // 组件名称
 defineOptions({
@@ -541,131 +512,30 @@ const formRef = ref()
 // 消息管理相关数据
 const selectedMessages = ref([])
 const isBatchMode = ref(false)
-const messages = ref([
-    {
-    id: 1,
-    title: '开放日审核通知',
-    content: '您的开放日"2025年校园开放日"已通过审核，请按时准备活动。',
-    time: '2025-06-20 14:30',
-    read: false,
-    important: true,
-    type: 'openday'
-  },
-  {
-    id: 2,
-    title: '系统维护通知',
-    content: '系统将于2025年6月25日 02:00-04:00进行维护，期间可能影响部分功能使用。',
-    time: '2025-06-19 09:15',
-    read: false,
-    important: true,
-    type: 'system'
-  },
-  {
-    id: 3,
-    title: '新用户注册通知',
-    content: '有5名新用户注册了您的学校，请及时查看并处理相关申请。',
-    time: '2025-06-18 16:45',
-    read: true,
-    important: false,
-    type: 'user'
-  },
-  {
-    id: 4,
-    title: '活动提醒',
-    content: '您的开放日活动将于明天上午9点开始，请提前做好准备...',
-    time: '2025-06-17 10:20',
-    read: true,
-    important: false,
-    type: 'reminder'
-  }
-])
 
-// 开放日列表数据（模拟数据）
-const openDays = ref([
-  {
-    id: 1,
-    title: '2025年北京大学校园开放日',
-    description: '欢迎高中学生和家长参观北大校园，了解学校专业设置和招生政策',
-    startDate: '2025-04-15',
-    endDate: '2025-04-17',
-    status: 'active',
-    location: '全校范围',
-    expectedVisitors: 5000,
-    highlights: [
-      '校园参观',
-      '专业介绍',
-      '招生政策解读',
-      '在校生经验分享',
-      '实验室开放'
-    ],
-    colleges: [
-      { id: 1, name: '信息科学技术学院', personInCharge: '张教授', phone: '010-82529666' },
-      { id: 2, name: '光华管理学院', personInCharge: '李老师', phone: '010-82753266' },
-      { id: 3, name: '元培学院', personInCharge: '王院长', phone: '010-62751201' },
-      { id: 4, name: '中国语言文学系', personInCharge: null, phone: null }
-    ]
-  },
-  {
-    id: 2,
-    title: '2025年北大研究生招生开放日',
-    description: '针对有意向报考研究生的学生，展示北大科研实力和导师资源',
-    startDate: '2025-05-20',
-    endDate: '2025-05-21',
-    status: 'upcoming',
-    location: '英杰交流中心',
-    expectedVisitors: 2000,
-    highlights: [
-      '导师见面会',
-      '科研项目展示',
-      '研究生培养方案',
-      '奖学金政策'
-    ],
-    colleges: [
-      { id: 1, name: '信息科学技术学院', personInCharge: '陈教授', phone: '010-82529688' },
-      { id: 5, name: '数学科学学院', personInCharge: '刘教授', phone: '010-62751800' }
-    ]
-  },
-  {
-    id: 3,
-    title: '2025年春季校园开放日',
-    description: '欢迎高中学生和家长参观校园，了解学校专业设置和招生政策',
-    startDate: '2025-04-15',
-    endDate: '2025-04-17',
-    status: 'active',
-    location: '全校范围',
-    expectedVisitors: 2000,
-    highlights: [
-      '校园导览',
-      '专业咨询',
-      '学生社团展示',
-      '宿舍参观'
-    ],
-    colleges: [
-      { id: 1, name: '计算机科学与技术学院', personInCharge: '张教授', phone: '13800138001' },
-      { id: 2, name: '外国语学院', personInCharge: '李老师', phone: '13800138002' },
-      { id: 3, name: '经济管理学院', personInCharge: null, phone: null }
-    ]
-  },
-  {
-    id: 4,
-    title: '2025年研究生招生开放日',
-    description: '针对有意向报考研究生的学生，展示学校科研实力和导师资源',
-    startDate: '2025-05-20',
-    endDate: '2025-05-21',
-    status: 'upcoming',
-    location: '科研楼',
-    expectedVisitors: 500,
-    highlights: [
-      '实验室参观',
-      '导师交流',
-      '科研设备展示',
-      '研究生生活分享'
-    ],
-    colleges: [
-      { id: 1, name: '计算机科学与技术学院', personInCharge: '王教授', phone: '13800138003' }
-    ]
+
+// 开放日列表数据
+const openDays = ref([])
+
+// 加载开放日列表
+const loadOpenDays = async () => {
+  loading.value = true
+  try {
+    const response = await listOpenDay({})
+    openDays.value = response.rows || response.data || []
+  } catch (error) {
+    console.error('加载开放日列表失败:', error)
+    ElMessage.error('加载开放日列表失败')
+    openDays.value = []
+  } finally {
+    loading.value = false
   }
-])
+}
+
+// 组件挂载时加载数据
+onMounted(() => {
+  loadOpenDays()
+})
 
 // 可选学院列表（模拟数据）
 const availableColleges = ref([
@@ -733,8 +603,6 @@ const data = [
 const form = reactive({
   title: '',
   description: '',
-  coverImage: '',
-  coverFile: null, // 保存原始文件对象
   dateRange: [],
   location: '',
   expectedVisitors: 100,
@@ -761,9 +629,6 @@ const rules = {
   ],
   description: [
     { required: true, message: '请输入开放日描述', trigger: 'blur' }
-  ],
-  coverImage: [
-    { required: true, message: '请上传开放日封面图片', trigger: 'change' }
   ],
   dateRange: [
     { required: true, message: '请选择活动日期范围', trigger: 'change' }
@@ -877,12 +742,15 @@ const deleteOpenDay = (openDay) => {
       cancelButtonText: '取消',
       type: 'warning',
     }
-  ).then(() => {
-    // 模拟删除逻辑
-    const index = openDays.value.findIndex(item => item.id === openDay.id)
-    if (index !== -1) {
-      openDays.value.splice(index, 1)
+  ).then(async () => {
+    try {
+      await delOpenDay(openDay.id)
       ElMessage.success('开放日删除成功')
+      // 重新加载列表
+      loadOpenDays()
+    } catch (error) {
+      console.error('删除开放日失败:', error)
+      ElMessage.error('删除开放日失败')
     }
   }).catch(() => {
     // 用户取消删除
@@ -894,16 +762,7 @@ const assignColleges = (openDay) => {
   showAddCollegeDialog.value = true
 }
 
-const handleCoverChange = (file) => {
-  // 保存原始文件对象用于上传
-  form.coverFile = file.raw
 
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    form.coverImage = e.target.result
-  }
-  reader.readAsDataURL(file.raw)
-}
 
 const handleCommand = (command) => {
   const { action, data } = command
@@ -1073,20 +932,32 @@ const toggleOpenDayStatus = (openDay) => {
   })
 }
 
-const editOpenDay = (openDay) => {
-  editingOpenDay.value = openDay
-  Object.assign(form, {
-    title: openDay.title,
-    description: openDay.description,
-    dateRange: [openDay.startDate, openDay.endDate],
-    location: openDay.location,
-    expectedVisitors: openDay.expectedVisitors,
-    capacity: openDay.capacity || 200,
-    registeredCount: openDay.registeredCount || 0,
-    status: openDay.status,
-    highlights: openDay.highlights ? [...openDay.highlights] : []
-  })
-  showCreateDialog.value = true
+const editOpenDay = async (openDay) => {
+  try {
+    loading.value = true
+    // 获取开放日详细信息
+    const response = await getOpenDay(openDay.id)
+    const openDayDetail = response.data || response
+    
+    editingOpenDay.value = openDayDetail
+    Object.assign(form, {
+      title: openDayDetail.title,
+      description: openDayDetail.description,
+      dateRange: [openDayDetail.startDate, openDayDetail.endDate],
+      location: openDayDetail.location,
+      expectedVisitors: openDayDetail.expectedVisitors,
+      capacity: openDayDetail.capacity || 200,
+      registeredCount: openDayDetail.registeredCount || 0,
+      status: openDayDetail.status,
+      highlights: openDayDetail.highlights ? [...openDayDetail.highlights] : []
+    })
+    showCreateDialog.value = true
+  } catch (error) {
+    console.error('获取开放日详情失败:', error)
+    ElMessage.error('获取开放日详情失败')
+  } finally {
+    loading.value = false
+  }
 }
 
 const manageColleges = (openDay) => {
@@ -1221,52 +1092,38 @@ const submitForm = async () => {
     await formRef.value.validate()
     submitting.value = true
 
-    // 模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    // 准备表单数据
+    const openDayData = {
+      title: form.title,
+      description: form.description,
+      startDate: form.dateRange[0],
+      endDate: form.dateRange[1],
+      location: form.location,
+      expectedVisitors: form.expectedVisitors,
+      capacity: form.capacity,
+      registeredCount: form.registeredCount,
+      status: form.status,
+      highlights: form.highlights
+    }
 
     if (editingOpenDay.value) {
-      // 更新开放日
-      const index = openDays.value.findIndex(item => item.id === editingOpenDay.value.id)
-      if (index > -1) {
-        openDays.value[index] = {
-          ...openDays.value[index],
-          title: form.title,
-          description: form.description,
-          startDate: form.dateRange[0],
-          endDate: form.dateRange[1],
-          location: form.location,
-          expectedVisitors: form.expectedVisitors,
-          capacity: form.capacity,
-          registeredCount: form.registeredCount,
-          status: form.status,
-          highlights: [...form.highlights]
-        }
-      }
-      ElMessage.success('开放日活动更新成功')
+      // 更新现有开放日
+      openDayData.id = editingOpenDay.value.id
+      await updateOpenDay(openDayData)
+      ElMessage.success('开放日更新成功')
     } else {
-      // 创建新开放日
-      const newOpenDay = {
-        id: Date.now(),
-        title: form.title,
-        description: form.description,
-        startDate: form.dateRange[0],
-        endDate: form.dateRange[1],
-        location: form.location,
-        expectedVisitors: form.expectedVisitors,
-        capacity: form.capacity,
-        registeredCount: form.registeredCount,
-        status: form.status,
-        highlights: [...form.highlights],
-        universityId: userStore.universityId,
-        colleges: []
-      }
-      openDays.value.unshift(newOpenDay)
-      ElMessage.success('开放日活动创建成功')
+      // 新增开放日
+      await addOpenDay(openDayData)
+      ElMessage.success('开放日创建成功')
     }
 
     showCreateDialog.value = false
+    resetForm()
+    // 重新加载列表
+    loadOpenDays()
   } catch (error) {
-    console.error('表单验证失败:', error)
+    console.error('操作失败:', error)
+    ElMessage.error(editingOpenDay.value ? '更新开放日失败' : '创建开放日失败')
   } finally {
     submitting.value = false
   }
@@ -1494,29 +1351,7 @@ const toggleBatchMode = () => {
   background-color: #f8f9fa;
 }
 
-/* 封面图片样式优化 */
-.cover-cell {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 120px;
-  height: 90px;
-  flex-shrink: 0;
-}
 
-.cover-image {
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
-  object-fit: cover;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-  transition: all 0.3s ease;
-}
-
-.cover-image:hover {
-  transform: scale(1.08);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-}
 
 /* 开放日信息样式 */
 .openday-info {
@@ -1694,113 +1529,7 @@ const toggleBatchMode = () => {
   font-weight: 500;
 }
 
-/* 封面图片上传器样式 */
-.cover-uploader {
-  width: 100%;
-  max-width: 300px;
-  height: 180px;
-  border: 2px dashed #dcdfe6;
-  border-radius: 8px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-.cover-uploader:hover {
-  border-color: #FF7800;
-  background-color: #f5f7fa;
-}
-
-.cover-preview {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-}
-
-.cover-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  transition: all 0.3s ease;
-}
-
-.cover-uploader:hover .cover-uploader-icon {
-  color: #FF7800;
-  transform: scale(1.1);
-}
-
-/* 响应式图片自适应 */
-@media (max-width: 768px) {
-  .cover-uploader {
-    max-width: 100%;
-    height: 150px;
-  }
-
-  .cover-preview {
-    object-fit: contain;
-  }
-}
-
-/* 高分辨率屏幕优化 */
-@media (min-width: 1920px) {
-  .cover-uploader {
-    max-width: 350px;
-    height: 200px;
-  }
-}
-
-/* 图片加载失败时的备用样式 */
-.cover-image[src*="default"] {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #8c939d;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.cover-image[src*="default"]::before {
-  content: "暂无封面";
-}
-
-/* 图片懒加载优化 */
-.cover-image {
-  opacity: 0;
-  animation: fadeIn 0.5s ease forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* 图片加载错误处理 */
-.cover-image:error {
-  background: #f5f7fa;
-  border: 1px solid #e4e7ed;
-}
-
-.cover-image:error::after {
-  content: "图片加载失败";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #c0c4cc;
-  font-size: 12px;
-}
 
 /* 操作按钮样式优化 */
 .openday-actions {
