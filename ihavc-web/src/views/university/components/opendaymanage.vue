@@ -10,12 +10,13 @@
         >
           创建开放日
         </el-button>
+        <div class="filter-hint">默认只显示进行中和即将开始的开放日</div>
       </div>
       <div class="toolbar-right">
         <el-input
           v-model="searchKeyword"
-          placeholder="搜索开放日活动"
-          style="width: 250px"
+          placeholder="搜索开放日"
+          style="width: 300px"
           clearable
         >
           <template #prefix>
@@ -25,71 +26,130 @@
         <el-select
           v-model="statusFilter"
           placeholder="状态筛选"
-          style="width: 150px; margin-left: 10px"
+          style="width: 180px; margin-left: 10px"
           clearable
         >
-          <el-option label="全部" value="" />
+          <el-option label="进行中和即将开始" value="active_and_upcoming" />
+          <el-option label="全部" value="all" />
           <el-option label="进行中" value="active" />
           <el-option label="即将开始" value="upcoming" />
           <el-option label="已结束" value="ended" />
         </el-select>
       </div>
     </div>
- </div>
 
     <!-- 开放日列表 -->
-    <div class="openday-list">
-      <el-card
-        v-for="openDay in paginatedOpenDays"
-        :key="openDay.id"
-        class="openday-card"
-        shadow="hover"
+    <el-card class="list-container">
+      <el-table
+        :data="filteredOpenDays"
+        style="width: 100%"
+        empty-text="暂无开放日数据"
+        v-loading="loading"
+        :default-sort="{ prop: 'createTime', order: 'descending' }"
       >
-        <div class="openday-header">
-          <div class="openday-info">
-            <h3 class="openday-title">{{ openDay.title }}</h3>
-            <div class="openday-meta">
-              <span :class="['status-tag', getStatusType(openDay.status)]">
-                {{ getStatusText(openDay.status) }}
-              </span>
-              <span class="date-range">
-                {{ formatDate(openDay.startDate) }} - {{ formatDate(openDay.endDate) }}
-              </span>
+        <el-table-column label="开放日封面" width="120">
+          <template #default="{ row }">
+            <div class="cover-cell">
+              <img
+                :src="row.coverImage || '/default-openday-cover.jpg'"
+                :alt="row.title"
+                class="cover-image"
+              />
             </div>
-          </div>
-          <div class="openday-actions">
-              <el-button type="primary" @click="">指派学院</el-button>
-              <el-button type="primary" @click="editOpenDay">编辑开放日</el-button>
-              <el-button type="primary" @click="deleteOpenDay">删除开放日</el-button>
-<!--            <el-dropdown @command="handleCommand">-->
-<!--              <el-button type="primary" :icon="More">-->
-<!--                操作 <el-icon class="el-icon&#45;&#45;right"><arrow-down /></el-icon>-->
-<!--              </el-button>-->
-<!--              <template #dropdown>-->
-<!--                <el-dropdown-menu>-->
-<!--                  <el-dropdown-item :command="{ action: 'edit', data: openDay }">-->
-<!--                    <el-icon><Edit /></el-icon>编辑活动-->
-<!--                  </el-dropdown-item>-->
-<!--                  <el-dropdown-item :command="{ action: 'colleges', data: openDay }">-->
-<!--                    <el-icon><OfficeBuilding /></el-icon>管理学院-->
-<!--                  </el-dropdown-item>-->
-<!--                  <el-dropdown-item :command="{ action: 'view', data: openDay }">-->
-<!--                    <el-icon><View /></el-icon>查看详情-->
-<!--                  </el-dropdown-item>-->
-<!--                  <el-dropdown-item :command="{ action: 'pass', data: openDay }" divided>-->
-<!--                    <el-icon><Ticket /></el-icon>通行证发放-->
-<!--                  </el-dropdown-item>-->
-<!--                  <el-dropdown-item :command="{ action: 'status', data: openDay }">-->
-<!--                    <el-icon><Switch /></el-icon>状态切换-->
-<!--                  </el-dropdown-item>-->
-<!--                  <el-dropdown-item :command="{ action: 'delete', data: openDay }">-->
-<!--                    <el-icon><Delete /></el-icon>删除活动-->
-<!--                  </el-dropdown-item>-->
-<!--                </el-dropdown-menu>-->
-<!--              </template>-->
-<!--            </el-dropdown>-->
-          </div>
-        </div>
+          </template>
+        </el-table-column>
+        
+        <el-table-column label="开放日主题" min-width="300">
+          <template #default="{ row }">
+            <div class="openday-info">
+              <div class="openday-title-row">
+                <h4 class="openday-title">{{ row.title }}</h4>
+                <el-tag 
+                  :type="getStatusTagType(row.status)" 
+                  size="small"
+                  class="status-tag"
+                >
+                  {{ getStatusText(row.status) }}
+                </el-tag>
+              </div>
+              <p class="openday-description">{{ row.description }}</p>
+              <div class="openday-meta">
+                <div class="meta-item">
+                  <el-icon><Calendar /></el-icon>
+                  <span>{{ formatDate(row.startDate) }} - {{ formatDate(row.endDate) }}</span>
+                </div>
+                <div class="meta-item" v-if="row.location">
+                  <el-icon><Location /></el-icon>
+                  <span>{{ row.location }}</span>
+                </div>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="开始时间" width="160" align="center">
+          <template #default="{ row }">
+            <div class="time-cell">
+              <el-icon><Calendar /></el-icon>
+              <span>{{ formatDateTime(row.startDate) }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="状态" width="100" align="center">
+          <template #default="{ row }">
+            <div class="status-indicator" :class="row.status">
+              <div class="status-dot"></div>
+              <span>{{ getStatusText(row.status) }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        
+        <el-table-column label="参与学院" width="120" align="center">
+          <template #default="{ row }">
+            <div class="college-count">
+              <span class="count-number">{{ row.colleges?.length || 0 }}</span>
+              <span class="count-label">个</span>
+            </div>
+          </template>
+        </el-table-column>
+        
+        <el-table-column label="操作" width="200" align="center" fixed="right">
+          <template #default="{ row }">
+            <div class="openday-actions">
+              <div class="button-wrapper">
+                <el-button
+                  type="success"
+                  :icon="Edit"
+                  @click="editOpenDay(row)"
+                  size="small"
+                >
+                  编辑
+                </el-button>
+              </div>
+              <div class="button-wrapper">
+                <el-button
+                  type="primary"
+                  :icon="OfficeBuilding"
+                  @click="assignColleges(row)"
+                  size="small"
+                >
+                  指派学院
+                </el-button>
+              </div>
+              <div class="button-wrapper">
+                <el-button
+                  type="danger"
+                  :icon="Delete"
+                  @click="deleteOpenDay(row)"
+                  size="small"
+                >
+                  删除
+                </el-button>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
 
 <!--        <div class="colleges-section" v-if="openDay.status !== 'upcoming'">-->
 <!--          <div class="section-title">-->
@@ -182,25 +242,13 @@
 <!--        <div class="openday-description" v-if="openDay.description">-->
 <!--          {{ openDay.description }}-->
 <!--        </div>-->
-      </el-card>
-    </div>
-
-    <!-- 分页组件 -->
-    <div class="pagination-container" v-if="filteredOpenDays.length > 0">
-      <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[5, 10, 20, 50]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        background
-      />
-    </div>
+      </el-table>
+    </el-card>
 
     <!-- 空状态 -->
     <el-empty
-      v-if="filteredOpenDays.length === 0"
-      description="暂无开放日活动"
+      v-if="filteredOpenDays.length === 0 && !loading"
+      description="暂无开放日数据"
       :image-size="200"
     >
       <el-button type="primary" @click="showCreateDialog = true">
@@ -241,6 +289,24 @@
             maxlength="300"
             show-word-limit
           />
+        </el-form-item>
+
+        <el-form-item label="封面图片" prop="coverImage">
+          <el-upload
+            class="cover-uploader"
+            action="#"
+            :show-file-list="false"
+            :auto-upload="false"
+            :on-change="handleCoverChange"
+          >
+            <img
+              v-if="form.coverImage"
+              :src="form.coverImage"
+              class="cover-preview"
+            />
+            <el-icon v-else class="cover-uploader-icon"><Plus /></el-icon>
+          </el-upload>
+          <div class="form-tip">建议尺寸 1280x720，支持 JPG、PNG 格式</div>
         </el-form-item>
 
         <el-form-item label="开放日时间" prop="dateRange">
@@ -433,7 +499,7 @@
         </div>
       </template>
     </el-dialog>
-
+  </div>
 </template>
 
 <script setup>
@@ -441,7 +507,7 @@ import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
-  View, Switch, ChatDotRound, Refresh, Star, Ticket
+  View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 
@@ -455,10 +521,8 @@ const userStore = useUserStore()
 
 // 响应式数据
 const searchKeyword = ref('')
-const statusFilter = ref('')
-const currentPage = ref(1)
-const pageSize = ref(10)
-const total = ref(0)
+const statusFilter = ref('active_and_upcoming')
+const loading = ref(false)
 const showCreateDialog = ref(false)
 const showAddCollegeDialog = ref(false)
 const showAssignPersonDialog = ref(false)
@@ -669,6 +733,8 @@ const data = [
 const form = reactive({
   title: '',
   description: '',
+  coverImage: '',
+  coverFile: null, // 保存原始文件对象
   dateRange: [],
   location: '',
   expectedVisitors: 100,
@@ -695,6 +761,9 @@ const rules = {
   ],
   description: [
     { required: true, message: '请输入开放日描述', trigger: 'blur' }
+  ],
+  coverImage: [
+    { required: true, message: '请上传开放日封面图片', trigger: 'change' }
   ],
   dateRange: [
     { required: true, message: '请选择活动日期范围', trigger: 'change' }
@@ -746,21 +815,15 @@ const filteredOpenDays = computed(() => {
   }
 
   // 状态筛选
-  if (statusFilter.value) {
+  if (statusFilter.value === 'active_and_upcoming') {
+    filtered = filtered.filter(openDay => openDay.status === 'active' || openDay.status === 'upcoming')
+  } else if (statusFilter.value === 'all') {
+    // 显示全部，不需要过滤
+  } else if (statusFilter.value) {
     filtered = filtered.filter(openDay => openDay.status === statusFilter.value)
   }
-
-  // 更新总数
-  total.value = filtered.length
   
   return filtered
-})
-
-// 分页后的开放日列表
-const paginatedOpenDays = computed(() => {
-  const startIndex = (currentPage.value - 1) * pageSize.value
-  const endIndex = startIndex + pageSize.value
-  return filteredOpenDays.value.slice(startIndex, endIndex)
 })
 
 // 过滤后的负责人列表
@@ -777,13 +840,13 @@ const filteredPersons = computed(() => {
 })
 
 // 方法
-const getStatusType = (status) => {
+const getStatusTagType = (status) => {
   const typeMap = {
-    'active': 'status-active',
-    'upcoming': 'status-upcoming',
-    'ended': 'status-ended'
+    'active': 'danger',
+    'upcoming': 'warning',
+    'ended': 'info'
   }
-  return typeMap[status] || 'status-default'
+  return typeMap[status] || 'info'
 }
 
 const getStatusText = (status) => {
@@ -798,6 +861,48 @@ const getStatusText = (status) => {
 const formatDate = (date) => {
   if (!date) return ''
   return new Date(date).toLocaleDateString('zh-CN')
+}
+
+const formatDateTime = (date) => {
+  if (!date) return ''
+  return new Date(date).toLocaleString('zh-CN')
+}
+
+const deleteOpenDay = (openDay) => {
+  ElMessageBox.confirm(
+    `确定要删除开放日"${openDay.title}"吗？此操作不可撤销。`,
+    '确认删除',
+    {
+      confirmButtonText: '确定删除',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    // 模拟删除逻辑
+    const index = openDays.value.findIndex(item => item.id === openDay.id)
+    if (index !== -1) {
+      openDays.value.splice(index, 1)
+      ElMessage.success('开放日删除成功')
+    }
+  }).catch(() => {
+    // 用户取消删除
+  })
+}
+
+const assignColleges = (openDay) => {
+  currentOpenDay.value = openDay
+  showAddCollegeDialog.value = true
+}
+
+const handleCoverChange = (file) => {
+  // 保存原始文件对象用于上传
+  form.coverFile = file.raw
+
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    form.coverImage = e.target.result
+  }
+  reader.readAsDataURL(file.raw)
 }
 
 const handleCommand = (command) => {
@@ -987,26 +1092,6 @@ const editOpenDay = (openDay) => {
 const manageColleges = (openDay) => {
   currentOpenDay.value = openDay
   showAddCollegeDialog.value = true
-}
-
-const deleteOpenDay = (openDay) => {
-  ElMessageBox.confirm(
-    `确定要删除开放日活动吗？此操作不可恢复`,
-    '确认删除',
-    {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  ).then(() => {
-    const index = openDays.value.findIndex(item => item.id === openDay.id)
-    if (index > -1) {
-      openDays.value.splice(index, 1)
-      ElMessage.success('开放日活动已删除')
-    }
-  }).catch(() => {
-    // 用户取消删除
-  })
 }
 
 const assignPerson = (college) => {
@@ -1310,100 +1395,471 @@ const toggleBatchMode = () => {
 
 <style scoped>
 .openday-manage {
-  min-height: 100px;
+  min-height: 600px;
+  padding: 24px;
+  background: #f5f7fa;
 }
 
+/* 操作工具栏样式 */
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  padding: 15px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.toolbar-right {
-  display: flex;
-  align-items: center;
-}
-
-.openday-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.openday-card {
-  margin-bottom: 20px;
-  border-radius: 12px;
+  padding: 24px 32px;
+  background: linear-gradient(135deg, #fff8f5 0%, #ffffff 100%);
+  border-radius: 16px;
+  margin-bottom: 32px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   border: 1px solid #f0f0f0;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
 }
 
-.openday-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  transform: translateY(-2px);
-  border-color: #ff7800;
-}
-
-.openday-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 20px 20px 16px;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.openday-info {
-  flex: 1;
-}
-
-.openday-title {
-  margin: 0 0 12px 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: #333333;
-  line-height: 1.4;
-}
-
-.openday-meta {
+.toolbar-left {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.date-range {
-  font-size: 14px;
-  color: #666666;
-  font-weight: 500;
+.filter-hint {
+  font-size: 13px;
+  color: #888;
+  font-weight: 400;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
 }
 
-.openday-actions {
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toolbar .el-button--primary {
+  background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-weight: 500;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.toolbar .el-button--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 120, 0, 0.4);
+}
+
+/* 列表容器样式 */
+.list-container {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.list-container:hover {
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.15);
+}
+
+/* 表格样式优化 */
+.el-table {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.el-table::before {
+  display: none;
+}
+
+.el-table th {
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  color: #333;
+  font-weight: 600;
+  border-bottom: 2px solid #f0f0f0;
+  padding: 20px 16px;
+  font-size: 14px;
+}
+
+.el-table td {
+  padding: 20px 16px;
+  border-bottom: 1px solid #f8f8f8;
+  transition: background-color 0.2s ease;
+}
+
+.el-table tr:hover td {
+  background-color: #f8f9fa;
+}
+
+/* 封面图片样式优化 */
+.cover-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 120px;
+  height: 90px;
   flex-shrink: 0;
 }
 
-.openday-actions .el-button {
-  background: linear-gradient(135deg, #FF7800, #FF9D4D);
-  border: none;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-weight: 600;
+.cover-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(255, 120, 0, 0.3);
 }
 
-.openday-actions .el-button:hover {
-  background: linear-gradient(135deg, #E65C00, #FF7800);
+.cover-image:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* 开放日信息样式 */
+.openday-info {
+  padding: 12px 0;
+}
+
+.openday-title-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.openday-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.4;
+}
+
+.status-tag {
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 14px;
+  padding: 4px 12px;
+}
+
+.openday-description {
+  margin: 0 0 16px 0;
+  font-size: 15px;
+  color: #666;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.openday-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #888;
+}
+
+.meta-item .el-icon {
+  font-size: 16px;
+  color: #FF7800;
+}
+
+/* 状态指示器样式优化 */
+.status-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+.status-indicator:hover {
+  background: #e9ecef;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(255, 120, 0, 0.4);
 }
 
-.openday-actions .el-button:active {
-  transform: translateY(0);
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+}
+
+.status-indicator.active .status-dot {
+  background: linear-gradient(135deg, #f56c6c 0%, #ff7b7b 100%);
+}
+
+.status-indicator.upcoming .status-dot {
+  background: linear-gradient(135deg, #e6a23c 0%, #ffb347 100%);
+}
+
+.status-indicator.ended .status-dot {
+  background: linear-gradient(135deg, #909399 0%, #b8b8b8 100%);
+}
+
+.status-indicator span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 开始时间样式 */
+.time-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  justify-content: center;
+}
+
+.time-cell:hover {
+  background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+  transform: translateY(-1px);
+}
+
+.time-cell .el-icon {
+  color: #FF7800;
+  font-size: 16px;
+}
+
+.time-cell span {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 学院数量样式优化 */
+.college-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.college-count:hover {
+  background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+  transform: translateY(-1px);
+}
+
+.count-number {
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #333 0%, #666 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.count-label {
+  font-size: 13px;
+  color: #888;
+  font-weight: 500;
+}
+
+/* 封面图片上传器样式 */
+.cover-uploader {
+  width: 100%;
+  max-width: 300px;
+  height: 180px;
+  border: 2px dashed #dcdfe6;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-uploader:hover {
+  border-color: #FF7800;
+  background-color: #f5f7fa;
+}
+
+.cover-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.cover-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+  transition: all 0.3s ease;
+}
+
+.cover-uploader:hover .cover-uploader-icon {
+  color: #FF7800;
+  transform: scale(1.1);
+}
+
+/* 响应式图片自适应 */
+@media (max-width: 768px) {
+  .cover-uploader {
+    max-width: 100%;
+    height: 150px;
+  }
+
+  .cover-preview {
+    object-fit: contain;
+  }
+}
+
+/* 高分辨率屏幕优化 */
+@media (min-width: 1920px) {
+  .cover-uploader {
+    max-width: 350px;
+    height: 200px;
+  }
+}
+
+/* 图片加载失败时的备用样式 */
+.cover-image[src*="default"] {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c939d;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cover-image[src*="default"]::before {
+  content: "暂无封面";
+}
+
+/* 图片懒加载优化 */
+.cover-image {
+  opacity: 0;
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 图片加载错误处理 */
+.cover-image:error {
+  background: #f5f7fa;
+  border: 1px solid #e4e7ed;
+}
+
+.cover-image:error::after {
+  content: "图片加载失败";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #c0c4cc;
+  font-size: 12px;
+}
+
+/* 操作按钮样式优化 */
+.openday-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.button-wrapper {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.openday-actions .el-button {
+  width: 100px;
+  min-width: 100px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  font-size: 13px;
+  padding: 10px 16px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.openday-actions .el-button--primary {
+  background: linear-gradient(135deg, #FF7800 0%, #FF9C33 100%);
+  box-shadow: 0 3px 8px rgba(255, 120, 0, 0.3);
+}
+
+.openday-actions .el-button--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 120, 0, 0.4);
+}
+
+.openday-actions .el-button--success {
+  background: linear-gradient(135deg, #67C23A 0%, #85ce61 100%);
+  box-shadow: 0 3px 8px rgba(103, 194, 58, 0.3);
+}
+
+.openday-actions .el-button--success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(103, 194, 58, 0.4);
+}
+
+.openday-actions .el-button--danger {
+  background: linear-gradient(135deg, #F56C6C 0%, #f78989 100%);
+  box-shadow: 0 3px 8px rgba(245, 108, 108, 0.3);
+  align-self: center;
+}
+
+.openday-actions .el-button--danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(245, 108, 108, 0.4);
 }
 
 .colleges-section {
