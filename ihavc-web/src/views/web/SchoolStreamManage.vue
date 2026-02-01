@@ -1083,7 +1083,7 @@ const consultationRules = {
         if (value && consultationForm.startTime) {
           const deadlineTime = new Date(value).getTime()
           const startTime = new Date(consultationForm.startTime).getTime()
-          if (deadlineTime >= startTime) {
+          if (deadlineTime <= startTime) {
             callback(new Error('报名截止时间必须早于活动开始时间'))
           } else {
             callback()

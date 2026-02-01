@@ -25,7 +25,7 @@
             </div>
             <div
                 class="menu-item"
-                :class="{ active: activeMenu === 'stream-manage', disabled: userStore.permission !== '1' }"
+                :class="{ active: activeMenu === 'stream-manage', disabled: userPermission !== '1' }"
                 @click="handleMenuClick('stream-manage')"
             >
               <el-icon><VideoCamera /></el-icon>
@@ -93,14 +93,14 @@
                       <div class="school-name-display">
                         <h2>{{ schoolInfo.name || userStore.username || '中学用户' }}</h2>
                         <el-button
-                            :type="userStore.permission === '1' ? 'success' : userStore.permission === '0' ? 'danger' : 'warning'"
+                            :type="userPermission === '1' ? 'success' : userPermission === '0' ? 'danger' : 'warning'"
                             @click="handleAuthStatus"
                             class="auth-btn"
                         >
-                          <el-icon v-if="userStore.permission === '1'"><SuccessFilled /></el-icon>
-                          <el-icon v-else-if="userStore.permission === '0'"><WarningFilled /></el-icon>
+                          <el-icon v-if="userPermission === '1'"><SuccessFilled /></el-icon>
+                          <el-icon v-else-if="userPermission === '0'"><WarningFilled /></el-icon>
                           <el-icon v-else><Clock /></el-icon>
-                          {{ userStore.permission === '1' ? '已认证' : userStore.permission === '0' ? '未认证' : '待审核' }}
+                          {{ userPermission === '1' ? '已认证' : userPermission === '0' ? '未认证' : '待审核' }}
                         </el-button>
                       </div>
                       <div class="school-meta">
@@ -907,7 +907,10 @@ import { getToken } from '@/utils/auth'
 
 // 导入JSON数据（作为备用数据）
 import schoolProfileData from '@/data/middleschool-data/schoolProfileData.json'
+import {getPermissionById} from "../../api/system/user.js";
 
+// 用户认证状态 0-未认证 1-已认证 2-审核中
+const userPermission = ref(0)
 // 当前激活的菜单
 const activeMenu = ref('profile')
 
@@ -934,10 +937,10 @@ const changedFields = ref(new Set())
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (userStore.permission === '1') {
+  if (userPermission === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
-  } else if (userStore.permission === '0') {
+  } else if (userPermission === '0') {
     // 未认证状态，点击前往认证
     ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
       confirmButtonText: '上传认证资料',
@@ -1263,7 +1266,7 @@ const handleSaveAll = async () => {
 
 // 认证状态切换
 const toggleVerification = () => {
-  if (userStore.permission === '1') {
+  if (userPermission === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
   } else {
@@ -1634,8 +1637,8 @@ const handleFileUpload = (options) => {
     file: file,
     uploadTime: new Date().toLocaleString()
   })
-  
-  ElMessage.success(`文件 "${file.name}" 上传成功!`)
+  getPermission();
+  // ElMessage.success(`文件 "${file.name}" 上传成功!`)
 }
 
 // 删除文件
@@ -1788,12 +1791,11 @@ const submitFiles = async () => {
 const handleMenuClick = (menuName) => {
   // 需要认证的菜单项
   const authRequiredMenus = ['stream-manage']
-  
-  if (authRequiredMenus.includes(menuName) && userStore.permission !== '1') {
-    ElMessage.warning('请先完成学校认证才能使用此功能')
+    if (authRequiredMenus.includes(menuName) && userPermission !== '1') {
+      ElMessage.warning('请先完成学校认证才能使用此功能')
     return
   }
-  
+
   activeMenu.value = menuName
 }
 
@@ -2771,6 +2773,17 @@ onMounted(() => {
     fetchMessages()
   })
 })
+
+const getPermission = () => {
+    getPermissionById(userStore.id).then(res => {
+        userPermission.value = res.permission;
+        console.log("userPermission的值为：" + userPermission);
+    }).catch(error => {
+        console.error('获取认证状态失败:', error)
+    })
+};
+getPermission();
+
 </script>
 
 <style scoped>

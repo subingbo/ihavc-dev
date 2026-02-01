@@ -1167,7 +1167,9 @@ const fetchMessages = async () => {
     // 获取当前用户信息
     const currentUser = userStore.username || userStore.name
     const currentUniversity = universityInfo.name || userStore.username || '大学用户'
-    
+
+    getPermission();
+
     console.log('当前用户信息:', {
       username: currentUser,
       universityName: currentUniversity,
@@ -1236,7 +1238,7 @@ const selectedMessages = ref([])
 const selectAll = ref(false)
 const isIndeterminate = ref(false)
 
-const userPermission = ref(0)
+let userPermission = ref(0)
 
 // 监听选中变化，更新全选状态
 watch(selectedMessages, (newVal) => {
@@ -1318,11 +1320,11 @@ const handleFileUpload = async (options) => {
     uploadTime: new Date().toLocaleString()
   })
   getPermission();
-  ElMessage.success('文件上传成功!')
+  // ElMessage.success('文件上传成功!')
   
-  // 每次上传完认证资料后，更新用户权限状态为待审核（2）
+  // 每次上传完认证资料后，更新用户权限状态为待审核（2）（已在后端更改）
   // try {
-  //   console.log('开始更新权限状态为2，当前权限:', userPermission)
+  //   console.log('开始更新权限状态为2，当前权限:', userPermission.value)
   //   const updateResult = await changeUserPermissionAndRefresh({
   //     userId: userStore.id || 0,
   //     permission: '2'
@@ -1333,7 +1335,7 @@ const handleFileUpload = async (options) => {
   //     console.log('用户权限状态更新成功:', updateResult)
   //     // 更新用户存储中的权限状态
   //     userStore.setPermission('2')
-  //     console.log('权限更新后，当前权限:', userPermission)
+  //     console.log('权限更新后，当前权限:', userPermission.value)
   //     // ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
   //   } else {
   //     console.log('用户权限状态更新失败:', updateResult)
@@ -1560,10 +1562,10 @@ const handleMenuClick = (menuName) => {
   // 需要认证的菜单项
   const authRequiredMenus = ['livestream', 'lecture', 'openday']
   
-  if (authRequiredMenus.includes(menuName) && userPermission !== '1') {
-    ElMessage.warning('请先完成学校认证才能使用此功能')
-    return
-  }
+  // if (authRequiredMenus.includes(menuName) && userPermission.value !== '1') {
+  //   ElMessage.warning('请先完成学校认证才能使用此功能')
+  //   return
+  // }
   
   activeMenu.value = menuName
 }
@@ -2208,10 +2210,10 @@ const handleQuickImport = () => {
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (userPermission === '1') {
+  if (userPermission.value === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
-  } else if (userPermission === '0') {
+  } else if (userPermission.value === '0') {
     // 未认证状态，点击前往认证
     ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
       confirmButtonText: '上传认证资料',
@@ -2984,12 +2986,11 @@ onMounted(() => {
 const getPermission = () => {
     getPermissionById(userStore.id).then(res => {
         userPermission.value = res.permission;
-        console.log("userPermission的值为：" + userPermission);
     }).catch(error => {
         console.error('获取认证状态失败:', error)
     })
 };
-getPermission();
+
 </script>
 
 <style scoped>

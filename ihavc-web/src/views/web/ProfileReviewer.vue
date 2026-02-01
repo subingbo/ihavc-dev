@@ -560,10 +560,10 @@ const updateCertificationStatus = async (applicationId, status) => {
     // console.log(`准备调用changeUserPermissionAndRefresh API: userId=${userId}, permission=${newPermission}`)
     
     // 调用后端API更新用户权限状态
-    // await changeUserPermissionAndRefresh({
-    //   userId: userId,
-    //   permission: newPermission.toString()
-    // })
+    await changeUserPermissionAndRefresh({
+      userId: userId,
+      permission: newPermission.toString()
+    })
     
     // 更新前端用户存储中的权限状态
     if (userStore.user && userStore.user.userId === userId) {
