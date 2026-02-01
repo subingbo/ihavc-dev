@@ -826,7 +826,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User,
@@ -1172,7 +1172,12 @@ const handleSaveAll = async () => {
     }
     
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 检查是否有中学ID
     if (!userStore.schoolId) {
@@ -1403,7 +1408,12 @@ const submitDialogUpload = async () => {
     schoolInfo.previewLogo = blobUrl
 
     // 保存到本地存储
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 清理弹窗预览URL避免内存泄漏
     if (dialogPreviewUrl.value) {
@@ -1447,7 +1457,12 @@ const submitUpload = async () => {
     schoolInfo.logo = schoolInfo.previewLogo
 
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 获取中学ID
     const schoolId = schoolInfo.id || 1
@@ -2443,7 +2458,12 @@ const saveProfile = async () => {
     console.log('开始保存中学资料...')
 
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('schoolInfo', JSON.stringify(schoolInfo))
+    const savedData = {
+      ...schoolInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('schoolInfo', JSON.stringify(savedData))
 
     // 检查是否有中学ID
     if (!userStore.schoolId) {
@@ -2632,12 +2652,49 @@ const createNewStream = () => {
   ElMessage.info('创建新直播功能正在开发中...')
 }
 
+// 监听用户状态变化
+watch(() => userStore.id, (newId, oldId) => {
+  // 当用户ID发生变化时（用户切换），清理数据并重新获取
+  if (newId && oldId && newId !== oldId) {
+    console.log('检测到用户切换，清理数据并重新获取')
+    
+    // 清理本地存储的中学信息
+    localStorage.removeItem('schoolInfo')
+    
+    // 重置中学信息
+    Object.assign(schoolInfo, {})
+    
+    // 清空消息数据
+    messages.value = []
+    
+    // 清空上传的文件
+    uploadedFiles.value = []
+    
+    // 重新获取数据
+    fetchSchoolInfo().then(() => {
+      fetchMessages()
+    })
+  }
+})
+
 // 组件挂载
 onMounted(() => {
-  // 从本地存储加载数据（如果有）
+  // 检查本地存储的数据是否属于当前用户
   const savedInfo = localStorage.getItem('schoolInfo')
   if (savedInfo) {
-    Object.assign(schoolInfo, JSON.parse(savedInfo))
+    try {
+      const parsedInfo = JSON.parse(savedInfo)
+      // 只有当本地存储的数据与当前用户相关时才使用
+      if (parsedInfo.userId === userStore.id) {
+        Object.assign(schoolInfo, parsedInfo)
+      } else {
+        // 不属于当前用户，清理本地存储
+        localStorage.removeItem('schoolInfo')
+      }
+    } catch (error) {
+      console.error('解析本地存储数据失败:', error)
+      localStorage.removeItem('schoolInfo')
+    }
   }
   
   // 获取中学信息，完成后获取消息数据
@@ -2652,42 +2709,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 字段变更提示样式 */
-.meta-item.changed {
-  border-left: 4px solid #ff4d4f !important;
-  background-color: #fff2f0 !important;
-  padding-left: 12px;
-  margin-left: -4px;
-}
-
-.detail-item.changed {
-  border: 2px solid #ff4d4f !important;
-  background-color: #fff2f0 !important;
-  border-radius: 8px;
-  padding: 8px 12px;
-  transition: all 0.3s ease;
-}
-
-.detail-item.changed .detail-label {
-  color: #ff4d4f;
-  font-weight: 600;
-}
-
-.detail-item.changed .detail-value {
-  color: #ff4d4f;
-  font-weight: 500;
-}
-
-/* 编辑状态下的变更提示 */
-.detail-edit.changed .el-input__wrapper {
-  border-color: #ff4d4f !important;
-  box-shadow: 0 0 0 1px #ff4d4f inset !important;
-}
-
-.meta-edit.changed .el-input__wrapper {
-  border-color: #ff4d4f !important;
-  box-shadow: 0 0 0 1px #ff4d4f inset !important;
-}
 
 /* 页面基础样式 - 与UniversityProfile.vue完全一致 */
 .profile-page {
@@ -3094,6 +3115,43 @@ onMounted(() => {
 .detail-item:active {
   background-color: #e9ecef;
   transform: translateY(0);
+}
+
+/* 字段变更提示样式 - 与UniversityProfile.vue完全一致 */
+.meta-item.changed {
+  border-left: 4px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  padding-left: 12px;
+  margin-left: -4px;
+}
+
+.detail-item.changed {
+  border: 2px solid #ff4d4f !important;
+  background-color: #fff2f0 !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: all 0.3s ease;
+}
+
+.detail-item.changed .detail-label {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.detail-item.changed .detail-value {
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+/* 编辑状态下的变更提示 */
+.detail-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
+}
+
+.meta-edit.changed .el-input__wrapper {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 1px #ff4d4f inset !important;
 }
 
 .detail-label {

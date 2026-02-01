@@ -1011,7 +1011,7 @@ import MaterialPreview from '@/components/MaterialPreview.vue'
 import LivestreamManage from '../university/components/livestreammanage.vue'
 import OpenDayManage from '../university/components/opendaymanage.vue'
 import LectureManage from '../university/components/lecturemanage.vue'
-import { updateUserPwd, updateUserProfile } from '@/api/system/user.js'
+import { updateUserPwd, updateUserProfile, changeUserPermissionAndRefresh } from '@/api/system/user.js'
 
 import { 
   addUniversity, 
@@ -1293,7 +1293,7 @@ const beforeFileUpload = (file) => {
 }
 
 // 处理文件上传
-const handleFileUpload = (options) => {
+const handleFileUpload = async (options) => {
   const { file } = options
   
   // 检查文件是否已存在
@@ -1314,6 +1314,30 @@ const handleFileUpload = (options) => {
   })
   
   ElMessage.success('文件上传成功!')
+  
+  // 每次上传完认证资料后，更新用户权限状态为待审核（2）
+  try {
+    console.log('开始更新权限状态为2，当前权限:', userStore.permission)
+    const updateResult = await changeUserPermissionAndRefresh({ 
+      userId: userStore.id || 0, 
+      permission: '2' 
+    })
+    console.log('API更新权限结果:', updateResult)
+    
+    if (updateResult && (updateResult.code === 200 || updateResult.success)) {
+      console.log('用户权限状态更新成功:', updateResult)
+      // 更新用户存储中的权限状态
+      userStore.setPermission('2')
+      console.log('权限更新后，当前权限:', userStore.permission)
+      ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
+    } else {
+      console.log('用户权限状态更新失败:', updateResult)
+      ElMessage.warning('文件上传成功，但权限状态更新失败，请联系管理员')
+    }
+  } catch (updateError) {
+    console.error('更新用户权限状态时出错:', updateError)
+    ElMessage.warning('文件上传成功，但权限状态更新失败，请联系管理员')
+  }
 }
 
 // 文件预览组件引用
@@ -1439,23 +1463,6 @@ const submitFiles = async () => {
       
       // 提交成功后清空文件列表
       uploadedFiles.value = []
-      
-      // 更新用户权限状态为待审核（2）
-      try {
-        const updateResult = await updateUserProfile({ permission: '2' })
-        if (updateResult && (updateResult.code === 200 || updateResult.success)) {
-          console.log('用户权限状态更新成功:', updateResult)
-          // 更新用户存储中的权限状态
-          userStore.setPermission('2')
-          ElMessage.success('认证状态已更新为"待审核"，请等待管理员审核')
-        } else {
-          console.log('用户权限状态更新失败:', updateResult)
-          ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
-        }
-      } catch (updateError) {
-        console.error('更新用户权限状态时出错:', updateError)
-        ElMessage.warning('认证资料提交成功，但权限状态更新失败，请联系管理员')
-      }
     } else {
       console.log('认证资料上传失败:', response)
       ElMessage.error('文件提交失败，请重试!')
@@ -1866,7 +1873,12 @@ const saveProfile = async () => {
     console.log('开始保存高校资料...')
 
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+    const savedData = {
+      ...universityInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('universityInfo', JSON.stringify(savedData))
 
     
     const universityId = userStore.universityId
@@ -2047,7 +2059,12 @@ const submitUpload = async () => {
     universityInfo.logo = universityInfo.previewLogo
 
     // 保存到本地存储 - 这是关键，确保用户能看到变更
-    localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+    const savedData = {
+      ...universityInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('universityInfo', JSON.stringify(savedData))
 
     // 获取大学ID - 使用登录后获得的universityId
     const universityId = userStore.universityId || (() => {
@@ -2246,7 +2263,12 @@ const handleDeleteBadge = async () => {
           universityInfo.logo = ''
 
           // 更新独立的localStorage
-          localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+          const savedData = {
+            ...universityInfo,
+            userId: userStore.id, // 添加用户ID标识
+            saveTime: new Date().toISOString() // 添加保存时间
+          }
+          localStorage.setItem('universityInfo', JSON.stringify(savedData))
 
           ElMessage.success('校徽删除成功')
         } else {
@@ -2325,7 +2347,12 @@ const submitDialogUpload = async () => {
     universityInfo.logo = blobUrl
 
     // 保存到本地存储
-    localStorage.setItem('universityInfo', JSON.stringify(universityInfo))
+    const savedData = {
+      ...universityInfo,
+      userId: userStore.id, // 添加用户ID标识
+      saveTime: new Date().toISOString() // 添加保存时间
+    }
+    localStorage.setItem('universityInfo', JSON.stringify(savedData))
 
     // 获取大学ID - 使用登录后获得的universityId
     const universityId = userStore.universityId || (() => {
@@ -2625,14 +2652,65 @@ const handleBeforeUnload = (event) => {
   }
 }
 
+// 监听用户状态变化
+watch(() => userStore.id, (newId, oldId) => {
+  // 当用户ID发生变化时（用户切换），清理数据并重新获取
+  if (newId && oldId && newId !== oldId) {
+    console.log('检测到用户切换，清理数据并重新获取')
+    
+    // 清理本地存储的大学信息
+    localStorage.removeItem('universityInfo')
+    
+    // 重置大学信息
+    Object.assign(universityInfo, {
+      name: userStore.username || '大学用户',
+      university_type: '',
+      professional_type: '',
+      eucational_level: '',
+      code: '',
+      department: '',
+      build_year: '',
+      area: '',
+      email: '',
+      phone: '',
+      leader: '',
+      web_address: '',
+      address: '',
+      logo: ''
+    })
+    
+    // 清空消息数据
+    messages.value = []
+    
+    // 清空上传的文件
+    uploadedFiles.value = []
+    
+    // 重新获取数据
+    fetchUniversityInfo().then(() => {
+      fetchMessages()
+    })
+  }
+})
+
 // 组件挂载
 onMounted(() => {
+  // 检查本地存储的数据是否属于当前用户
   const savedInfo = localStorage.getItem('universityInfo')
   if (savedInfo) {
-    Object.assign(universityInfo, JSON.parse(savedInfo))
+    try {
+      const parsedInfo = JSON.parse(savedInfo)
+      // 只有当本地存储的数据与当前用户相关时才使用
+      if (parsedInfo.userId === userStore.id) {
+        Object.assign(universityInfo, parsedInfo)
+      } else {
+        // 不属于当前用户，清理本地存储
+        localStorage.removeItem('universityInfo')
+      }
+    } catch (error) {
+      console.error('解析本地存储数据失败:', error)
+      localStorage.removeItem('universityInfo')
+    }
   }
-
-  // 数据现在都从API获取，不使用本地JSON文件
 
   // 初始化时检查路由参数，设置正确的activeMenu
   if (route.query.activeMenu && ['profile', 'messages', 'livestream', 'openday', 'lecture'].includes(route.query.activeMenu)) {

@@ -127,6 +127,43 @@ export function updateAuthRole(data) {
   })
 }
 
+// 认证状态修改
+export function changeUserPermission(data) {
+  return request({
+    url: '/system/user/changePermission',
+    method: 'put',
+    data: data
+  })
+}
+
+// 认证状态修改并同步刷新缓存
+export function changeUserPermissionAndRefresh(data) {
+  return request({
+    url: '/system/user/changePermissionAndRefresh',
+    method: 'put',
+    data: data
+  })
+}
+
+// 用户导入
+export function importUser(data) {
+  return request({
+    url: '/system/user/importData',
+    method: 'post',
+    headers: { 'Content-Type': 'multipart/form-data' },
+    data: data
+  })
+}
+
+// 下载用户导入模板
+export function importTemplate() {
+  return request({
+    url: '/system/user/importTemplate',
+    method: 'post',
+    responseType: 'blob'
+  })
+}
+
 // 查询部门下拉树结构
 export function deptTreeSelect() {
   return request({

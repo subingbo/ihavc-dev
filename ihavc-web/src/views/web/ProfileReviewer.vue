@@ -277,7 +277,7 @@ import { ref, reactive, onMounted, computed, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Document, School, Loading, Picture, ZoomIn, ArrowUp } from '@element-plus/icons-vue'
 import { listCertification, updateCertification, delCertification } from '@/api/system/certification'
-import { changePermission, getUser } from '@/api/system/user'
+import { changeUserPermissionAndRefresh, getUser } from '@/api/system/user'
 import { batchMessage } from '@/api/system/message'
 import useUserStore from '@/store/modules/user'
 import MaterialPreview from '@/components/MaterialPreview.vue'
@@ -557,14 +557,17 @@ const updateCertificationStatus = async (applicationId, status) => {
       throw new Error('无效的审核状态')
     }
     
-    console.log(`准备调用changePermission API: userId=${userId}, permission=${newPermission}`)
+    console.log(`准备调用changeUserPermissionAndRefresh API: userId=${userId}, permission=${newPermission}`)
     
     // 调用后端API更新用户权限状态
-    await changePermission(userId, newPermission)
+    await changeUserPermissionAndRefresh({ 
+      userId: userId, 
+      permission: newPermission.toString() 
+    })
     
     // 更新前端用户存储中的权限状态
     if (userStore.user && userStore.user.userId === userId) {
-      userStore.setPermission(newPermission)
+      userStore.setPermission(newPermission.toString())
     }
     
     console.log(`成功更新用户 ${userId} 的认证状态为: ${status} (权限: ${newPermission})`)
