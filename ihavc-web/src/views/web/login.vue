@@ -655,23 +655,18 @@ const handlePasswordLogin = async () => {
       identity: passwordLoginForm.identity
     }
 
-    console.log('密码登录信息：', loginData)
-
     // 调用真正的登录接口
     try {
       await userStore.login(loginData)
 
       // 检查是否保存了universityId（仅高校用户）
       if (userStore.identity === 'university' && userStore.universityId) {
-        console.log('高校用户登录成功，已保存universityId:', userStore.universityId)
+        // 已保存universityId
       } else if (userStore.identity === 'university') {
-        console.log('高校用户登录成功，但后端未返回universityId')
-        
         // 尝试从localStorage加载universityId（适用于刚注册的高校用户）
         const savedUniversityId = localStorage.getItem('universityId')
         if (savedUniversityId) {
           userStore.setUniversityId(savedUniversityId)
-          console.log('从localStorage加载universityId:', savedUniversityId)
           // 清除localStorage中的universityId，避免重复使用
           localStorage.removeItem('universityId')
         }
@@ -679,15 +674,12 @@ const handlePasswordLogin = async () => {
       
       // 检查是否保存了schoolId（仅中学用户）
       if (userStore.identity === 'middle_school' && userStore.schoolId) {
-        console.log('中学用户登录成功，已保存schoolId:', userStore.schoolId)
+        // 已保存schoolId
       } else if (userStore.identity === 'middle_school') {
-        console.log('中学用户登录成功，但后端未返回schoolId')
-        
         // 尝试从localStorage加载schoolId（适用于刚注册的中学用户）
         const savedSchoolId = localStorage.getItem('schoolId')
         if (savedSchoolId) {
           userStore.setSchoolId(savedSchoolId)
-          console.log('从localStorage加载schoolId:', savedSchoolId)
           // 清除localStorage中的schoolId，避免重复使用
           localStorage.removeItem('schoolId')
         }
@@ -769,11 +761,10 @@ const handlePasswordLogin = async () => {
 
     } catch (loginError) {
       ElMessage.error(loginError.message || '登录失败')
-      console.error('登录错误:', loginError)
     }
 
   } catch (error) {
-    console.log('表单验证失败:', error)
+    // 表单验证失败
   } finally {
     loading.value = false
   }
@@ -794,23 +785,18 @@ const handleSmsLogin = async () => {
       identity: smsLoginForm.identity
     }
 
-    console.log('短信登录信息：', loginData)
-
     // 调用真正的登录接口
     try {
       await userStore.login(loginData)
 
       // 检查是否保存了universityId（仅高校用户）
       if (userStore.identity === 'university' && userStore.universityId) {
-        console.log('高校用户登录成功，已保存universityId:', userStore.universityId)
+        // 已保存universityId
       } else if (userStore.identity === 'university') {
-        console.log('高校用户登录成功，但后端未返回universityId')
-        
         // 尝试从localStorage加载universityId（适用于刚注册的高校用户）
         const savedUniversityId = localStorage.getItem('universityId')
         if (savedUniversityId) {
           userStore.setUniversityId(savedUniversityId)
-          console.log('从localStorage加载universityId:', savedUniversityId)
           // 清除localStorage中的universityId，避免重复使用
           localStorage.removeItem('universityId')
         }
@@ -818,15 +804,12 @@ const handleSmsLogin = async () => {
 
       // 检查是否保存了schoolId（仅中学用户）
       if (userStore.identity === 'middle_school' && userStore.schoolId) {
-        console.log('中学用户登录成功，已保存schoolId:', userStore.schoolId)
+        // 已保存schoolId
       } else if (userStore.identity === 'middle_school') {
-        console.log('中学用户登录成功，但后端未返回schoolId')
-        
         // 尝试从localStorage加载schoolId（适用于刚注册的中学用户）
         const savedSchoolId = localStorage.getItem('schoolId')
         if (savedSchoolId) {
           userStore.setSchoolId(savedSchoolId)
-          console.log('从localStorage加载schoolId:', savedSchoolId)
           // 清除localStorage中的schoolId，避免重复使用
           localStorage.removeItem('schoolId')
         }
@@ -902,11 +885,9 @@ const handleSmsLogin = async () => {
 
     } catch (loginError) {
       ElMessage.error(loginError.message || '登录失败')
-      console.error('登录错误:', loginError)
     }
 
   } catch (error) {
-    console.log('表单验证失败:', error)
     loading.value = false
   }
 }
@@ -936,7 +917,6 @@ const handleSendCode = async () => {
 
   // 模拟发送验证码
   ElMessage.success('验证码已发送')
-  console.log('发送验证码到:', smsLoginForm.phone)
 }
 
 // 忘记密码处理
@@ -962,9 +942,6 @@ const handlePasscodeLogin = async () => {
     await passcodeLoginFormRef.value.validate()
     loading.value = true
 
-    // 模拟通行证验证
-    console.log('通行证验证:', passcodeLoginForm.passcode)
-
     // 验证通行证有效性
     const isValidPasscode = await validatePasscode(passcodeLoginForm.passcode)
     
@@ -976,7 +953,7 @@ const handlePasscodeLogin = async () => {
     }
 
   } catch (error) {
-    console.log('表单验证失败:', error)
+    // 表单验证失败
   } finally {
     loading.value = false
   }
@@ -1036,7 +1013,6 @@ const handlePasscodeSendCode = async () => {
 
   // 模拟发送验证码
   ElMessage.success('验证码已发送到您的手机')
-  console.log('发送验证码到:', passcodeInfoForm.phone)
 }
 
 // 取消通行证信息填写
@@ -1092,7 +1068,6 @@ const handleSubmitPasscodeInfo = async () => {
     }
 
   } catch (error) {
-    console.log('表单验证失败:', error)
   } finally {
     passcodeLoading.value = false
   }

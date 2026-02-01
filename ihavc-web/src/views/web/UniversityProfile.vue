@@ -1123,36 +1123,28 @@ const messages = ref([])
 // 获取大学信息
 const fetchUniversityInfo = async () => {
   try {
-    console.log('开始获取大学信息...')
-
     // 检查是否有大学ID
     if (!userStore.universityId) {
-      console.log('用户没有关联的大学ID，使用默认信息')
       // 使用用户名作为默认名称
       universityInfo.name = userStore.username || '大学用户'
       return Promise.resolve()
     }
-    
+
     // 调用大学信息API接口
     const response = await getUniversity(userStore.universityId)
-    console.log('大学信息API响应:', response)
-    
+
     // 处理响应数据
     if (response && response.data) {
       // 将API返回的数据合并到universityInfo中
       Object.assign(universityInfo, response.data)
-      console.log('成功获取大学信息:', universityInfo.name)
       return Promise.resolve()
     } else {
-      console.log('未获取到大学信息，使用默认信息')
       // 确保至少有一个默认名称
       universityInfo.name = userStore.username || '大学用户'
       return Promise.resolve()
     }
   } catch (error) {
-    console.error('获取大学信息失败:', error)
     // 不显示错误提示，静默处理，使用默认信息
-    console.log('API调用失败，使用默认大学信息')
     // 确保至少有一个默认名称
     universityInfo.name = userStore.username || '大学用户'
     return Promise.resolve()
@@ -1162,7 +1154,6 @@ const fetchUniversityInfo = async () => {
 // 获取消息数据
 const fetchMessages = async () => {
   try {
-    console.log('开始获取消息数据...')
     
     // 获取当前用户信息
     const currentUser = userStore.username || userStore.name
@@ -1170,14 +1161,6 @@ const fetchMessages = async () => {
 
     getPermission();
 
-    console.log('当前用户信息:', {
-      username: currentUser,
-      universityName: currentUniversity,
-      userId: userStore.id,
-      universityInfoName: universityInfo.name,
-      userStoreUsername: userStore.username
-    })
-    
     // 构建查询参数 - 添加用户名和大学名过滤
     const queryParams = {
       userId: userStore.id,
@@ -1188,13 +1171,9 @@ const fetchMessages = async () => {
       toName: currentUser,
       toUniversity: currentUniversity
     }
-    
-    console.log('消息API请求参数:', queryParams)
-    
+
     // 调用消息API接口
     const response = await listMessage(queryParams)
-    console.log('消息API完整响应:', response)
-    console.log('response.rows 是否存在:', !!response.rows)
     // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
     if (response && response.code === 200 && response.rows) {
       // 直接使用后端返回的消息列表，不再进行前端过滤
@@ -1215,10 +1194,8 @@ const fetchMessages = async () => {
       }))
     } else {
       messages.value = []
-      console.log('未获取到消息数据, response:', response)
     }
   } catch (error) {
-    console.error('获取消息失败:', error)
     ElMessage.error('获取消息失败，请稍后重试')
     messages.value = []
   }
@@ -1448,7 +1425,6 @@ const submitFiles = async () => {
     // 显示上传中状态
     // ElMessage.info('正在提交认证资料，请稍候...')
     
-    console.log('开始提交认证资料文件，数量:', uploadedFiles.value.length)
     
     // 准备文件数组
     const files = uploadedFiles.value.map(file => file.file)
@@ -1463,20 +1439,16 @@ const submitFiles = async () => {
     )
     
     // 检查API响应结果
-    console.log('认证资料上传API响应:', response)
     if (response && (response.code === 200 || response.success)) {
-      console.log('认证资料上传成功:', response)
       ElMessage.success(`成功提交 ${uploadedFiles.value.length} 个认证资料文件!`)
       
       // 提交成功后清空文件列表
       uploadedFiles.value = []
     } else {
-      console.log('认证资料上传失败:', response)
       ElMessage.error('文件提交失败，请重试!')
     }
     
   } catch (error) {
-    console.error('提交认证资料失败:', error)
     ElMessage.error('提交失败，请重试!')
   }
 }
@@ -1737,7 +1709,6 @@ const approveMessage = async (messageId) => {
     message.read = true
 
   } catch (error) {
-    console.error('处理消息失败:', error)
     ElMessage.error('处理消息失败，请稍后重试')
   }
 }
@@ -1767,7 +1738,6 @@ const rejectMessage = async (messageId) => {
     message.read = true
     
   } catch (error) {
-    console.error('处理消息失败:', error)
     ElMessage.error('处理消息失败，请稍后重试')
   }
 }
@@ -1791,7 +1761,6 @@ const markMessageAsRead = async (messageId) => {
     ElMessage.success('消息已标记为已读')
     
   } catch (error) {
-    console.error('标记消息为已读失败:', error)
     ElMessage.error('标记消息失败，请稍后重试')
   }
 }
@@ -1812,7 +1781,6 @@ const markAsUnread = async (messageId) => {
       ElMessage.success('消息已标记为未读')
     }
   } catch (error) {
-    console.error('标记消息为未读失败:', error)
     ElMessage.error('操作失败，请稍后重试')
   }
 }
@@ -1851,7 +1819,6 @@ const deleteMessage = async (messageId) => {
     }
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('删除消息API调用失败:', error)
       ElMessage.error('网络异常，删除失败')
     }
   }
@@ -1907,7 +1874,6 @@ const submitReply = () => {
 
     ElMessage.success('回复已发送')
   } catch (error) {
-    console.error('回复失败:', error)
     ElMessage.error('回复发送失败，请稍后重试')
   }
 }
@@ -1922,7 +1888,6 @@ const cancelReply = () => {
 
 const saveProfile = async () => {
   try {
-    console.log('开始保存高校资料...')
 
     // 保存到本地存储 - 这是关键，确保用户能看到变更
     const savedData = {
@@ -1955,7 +1920,6 @@ const saveProfile = async () => {
     
     try {
       const response = await saveUniversityProfile(apiData)
-      console.log('保存高校资料结果:', response)
 
       // 响应处理
       const isSuccess = 
@@ -1975,7 +1939,6 @@ const saveProfile = async () => {
         ElMessage.success('高校资料已成功保存')
       }
     } catch (error) {
-      console.log('服务器同步失败，使用本地模式:', error)
       ElMessage.success('高校资料已成功保存（本地模式）')
       // 即使服务器同步失败，也清除本地变更状态
       changedFields.value.clear()
@@ -1985,7 +1948,6 @@ const saveProfile = async () => {
       })
     }
   } catch (error) {
-    console.error('保存高校资料失败:', error)
     ElMessage.error('保存失败，请稍后重试')
   }
 }
@@ -2043,9 +2005,7 @@ const triggerUpload = () => {
     }
 
     fileInput.value.click()
-    console.log('已触发文件选择对话框')
   } catch (error) {
-    console.error('触发文件上传失败:', error)
     ElMessage.error('文件选择功能暂不可用，请稍后重试')
   }
 }
@@ -2055,7 +2015,6 @@ const handleFileSelect = (event) => {
   if (!file) return
 
   try {
-    console.log('开始处理选择的文件:', file)
 
     // 文件格式验证
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
@@ -2081,9 +2040,7 @@ const handleFileSelect = (event) => {
 
     // 提供明确的用户反馈
     ElMessage.success('图片已选择并显示预览')
-    console.log('预览URL生成:', blobUrl)
   } catch (error) {
-    console.error('图片预览生成失败:', error)
     ElMessage.error('图片预览失败，请重试')
   }
 }
@@ -2105,7 +2062,6 @@ const submitUpload = async () => {
     // 显示上传中状态
     ElMessage.info('正在保存校徽，请稍候...')
 
-    console.log('开始保存校徽文件:', tempFile.value.name)
 
     // 直接使用预览URL作为logo URL（模拟环境下）
     universityInfo.logo = universityInfo.previewLogo
@@ -2129,25 +2085,19 @@ const submitUpload = async () => {
       let apiResult
       if (universityInfo.logo) {
         // 更新校徽 - 使用包含 token 认证的请求
-        console.log('尝试更新校徽到服务器...')
         apiResult = await updateBadgeWithToken(universityId, tempFile.value, token)
       } else {
         // 新增校徽 - 使用包含 token 认证的请求
-        console.log('尝试上传新校徽到服务器...')
         apiResult = await uploadBadgeWithToken(tempFile.value, universityId, token)
       }
       
       // 检查API响应结果
-      console.log('API响应:', apiResult)
       if (apiResult && (apiResult.code === 200 || apiResult.success)) {
-        console.log('数据库更新成功')
         ElMessage.success('校徽已成功保存到数据库')
       } else {
-        console.log('API调用成功但数据库可能未更新:', apiResult)
         ElMessage.warning('校徽已保存到本地，但数据库同步可能失败')
       }
     } catch (apiError) {
-      console.log('服务器同步失败，使用本地模式:', apiError)
       ElMessage.warning('校徽已保存到本地，但服务器同步失败')
     }
 
@@ -2158,19 +2108,15 @@ const submitUpload = async () => {
     if (universityInfo.previewLogo) {
       URL.revokeObjectURL(universityInfo.previewLogo)
       universityInfo.previewLogo = null
-      console.log('预览URL已清理')
     }
 
     // 确保上传按钮状态正确更新
     tempFile.value = null
-    console.log('校徽保存完成，临时文件已清除')
   } catch (error) {
-    console.error('校徽处理失败:', error)
     ElMessage.error('校徽保存失败，请稍后重试')
   } finally {
     // 确保临时文件总是被重置
     tempFile.value = null
-    console.log('保存操作结束，临时文件已重置')
   }
 }
 
@@ -2251,7 +2197,6 @@ const handleMoreAction = (command) => {
       handleDeleteBadge()
       break
     default:
-      console.log('未知操作:', command)
   }
 }
 
@@ -2269,7 +2214,6 @@ const handleDeleteBadge = async () => {
       cancelButtonText: '取消',
       type: 'warning'
     }).then(async () => {
-      console.log('开始删除校徽...')
       // 显示加载提示
       ElMessage.info('正在删除校徽，请稍候...')
 
@@ -2286,14 +2230,12 @@ const handleDeleteBadge = async () => {
         // 使用包含 token 认证的删除请求
         const result = await deleteBadgeWithToken(universityId, token)
 
-        console.log('删除校徽结果:', result)
         if (result.code === 200 || result.success) {
           ElMessage.success('校徽删除成功')
         } else {
           ElMessage.warning('本地校徽已删除（模拟环境）')
         }
       } catch (error) {
-        console.error('删除校徽失败:', error)
         ElMessage.error('校徽删除失败，请稍后重试')
       }
 
@@ -2327,12 +2269,10 @@ const handleDeleteBadge = async () => {
           ElMessage.error('校徽删除失败: ' + result.msg)
         }
       } catch (apiError) {
-        console.error('API删除失败:', apiError)
         ElMessage.error('校徽删除失败，请稍后重试')
       }
     })
   } catch (error) {
-    console.error('校徽删除失败:', error)
     ElMessage.error('校徽删除失败，请稍后重试')
   }
 }
@@ -2366,9 +2306,7 @@ const handleDialogFileSelect = (event) => {
 
     // 提供明确的用户反馈
     ElMessage.success('图片已选择并显示预览')
-    console.log('弹窗图片已选择:', file.name)
   } catch (error) {
-    console.error('弹窗图片选择失败:', error)
     ElMessage.error('图片选择失败，请重试')
   }
 }
@@ -2390,7 +2328,6 @@ const submitDialogUpload = async () => {
     // 显示上传中状态
     ElMessage.info('正在保存校徽，请稍候...')
 
-    console.log('开始保存校徽文件:', dialogTempFile.value.name)
 
     // 创建预览URL
     const blobUrl = URL.createObjectURL(dialogTempFile.value)
@@ -2417,25 +2354,19 @@ const submitDialogUpload = async () => {
       let apiResult
       if (universityInfo.logo) {
         // 更新校徽 - 使用包含 token 认证的请求
-        console.log('尝试更新校徽到服务器...')
         apiResult = await updateBadgeWithToken(universityId, dialogTempFile.value, token)
       } else {
         // 新增校徽 - 使用包含 token 认证的请求
-        console.log('尝试上传新校徽到服务器...')
         apiResult = await uploadBadgeWithToken(dialogTempFile.value, universityId, token)
       }
       
       // 检查API响应结果
-      console.log('API响应:', apiResult)
       if (apiResult && (apiResult.code === 200 || apiResult.success)) {
-        console.log('数据库更新成功')
         ElMessage.success('校徽已成功保存到数据库')
       } else {
-        console.log('API调用成功但数据库可能未更新:', apiResult)
         ElMessage.warning('校徽已保存到本地，但数据库同步可能失败')
       }
     } catch (apiError) {
-      console.log('服务器同步失败，使用本地模式:', apiError)
       ElMessage.warning('校徽已保存到本地，但服务器同步失败')
     }
 
@@ -2455,9 +2386,7 @@ const submitDialogUpload = async () => {
       dialogFileInput.value.value = ''
     }
 
-    console.log('校徽保存完成，弹窗已关闭')
   } catch (error) {
-    console.error('校徽处理失败:', error)
     ElMessage.error('校徽保存失败，请稍后重试')
   }
 }
@@ -2548,7 +2477,6 @@ const batchMarkMessagesAsRead = async () => {
     ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
     selectedMessages.value = []
   } catch (error) {
-    console.error('批量标记消息为已读失败:', error)
     ElMessage.error('操作失败，请稍后重试')
   }
 }
@@ -2574,7 +2502,6 @@ const batchMarkAsUnread = async () => {
     ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
     selectedMessages.value = []
   } catch (error) {
-    console.error('批量标记消息为未读失败:', error)
     ElMessage.error('操作失败，请稍后重试')
   }
 }
@@ -2604,7 +2531,6 @@ const batchToggleImportant = async () => {
     ElMessage.success(`已${hasImportant ? '取消' : '设置'} ${selectedMessages.value.length} 条消息的重要标记`)
     selectedMessages.value = []
   } catch (error) {
-    console.error('批量更新消息重要状态失败:', error)
     ElMessage.error('操作失败，请稍后重试')
   }
 }
@@ -2637,7 +2563,6 @@ const batchDeleteMessages = async () => {
     selectedMessages.value = []
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('批量删除消息失败:', error)
       ElMessage.error('批量删除失败，请稍后重试')
     }
   }
@@ -2659,7 +2584,6 @@ const toggleImportant = async (messageId) => {
       ElMessage.success(`消息已${message.important ? '标记为重要' : '取消重要标记'}`)
     }
   } catch (error) {
-    console.error('更新消息重要状态失败:', error)
     ElMessage.error('操作失败，请稍后重试')
   }
 }
@@ -2708,7 +2632,6 @@ const handleBeforeUnload = (event) => {
 watch(() => userStore.id, (newId, oldId) => {
   // 当用户ID发生变化时（用户切换），清理数据并重新获取
   if (newId && oldId && newId !== oldId) {
-    console.log('检测到用户切换，清理数据并重新获取')
     
     // 清理本地存储的大学信息
     localStorage.removeItem('universityInfo')
@@ -2759,7 +2682,6 @@ onMounted(() => {
         localStorage.removeItem('universityInfo')
       }
     } catch (error) {
-      console.error('解析本地存储数据失败:', error)
       localStorage.removeItem('universityInfo')
     }
   }
@@ -2773,7 +2695,6 @@ onMounted(() => {
   fetchUniversityInfo().then(() => {
     fetchMessages()
   }).catch(error => {
-    console.error('获取大学信息失败:', error)
     // 即使获取大学信息失败，也尝试获取消息数据
     fetchMessages()
   })
@@ -2815,7 +2736,6 @@ const formatMessageTime = (timeString) => {
       })
     }
   } catch (error) {
-    console.error('时间格式化错误:', error)
     return timeString
   }
 }
@@ -2848,7 +2768,6 @@ const submitPasswordChange = async () => {
       ElMessage.error('密码修改失败，请检查当前密码是否正确')
     }
   } catch (error) {
-    console.error('密码修改失败:', error)
     ElMessage.error('密码修改失败，请检查当前密码是否正确')
   }
 }
@@ -2891,7 +2810,6 @@ const submitPhoneChange = async () => {
     phoneForm.code = ''
     codeCountdown.value = 0
   } catch (error) {
-    console.error('手机号操作失败:', error)
     ElMessage.error('操作失败，请检查输入')
   }
 }
@@ -2987,7 +2905,6 @@ const getPermission = () => {
     getPermissionById(userStore.id).then(res => {
         userPermission.value = res.permission;
     }).catch(error => {
-        console.error('获取认证状态失败:', error)
     })
 };
 

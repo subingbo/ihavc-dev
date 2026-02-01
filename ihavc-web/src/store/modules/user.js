@@ -64,11 +64,6 @@ const useUserStore = defineStore(
               setToken(res.token)
               this.token = res.token
 
-              // 调试：打印完整的响应数据
-              console.log('登录API完整响应:', JSON.stringify(res, null, 2))
-              console.log('用户信息:', res.user)
-              console.log('用户身份:', userInfo.identity)
-
               // 直接从登录响应中设置用户信息（如果有的话）
               if (res.user) {
                 const user = res.user
@@ -85,7 +80,6 @@ const useUserStore = defineStore(
                 // 保存后端返回的用户类型
                 if (user.userType) {
                   this.userType = user.userType
-                  console.log('从登录响应获取到用户类型:', this.userType)
                 }
 
                 // 保存其他用户信息字段
@@ -117,23 +111,15 @@ const useUserStore = defineStore(
                 this.identity = userInfo.identity
                               }
 
-              // 调试：检查高校用户ID
-              console.log('检查高校用户ID - dept_id:', res.dept_id)
               // 保存高校用户ID（如果返回了dept_id且用户是高校用户）
               if (userInfo.identity === 'university' && res.dept_id) {
                 this.universityId = res.dept_id
-                console.log('已保存高校用户ID:', this.universityId)
               }
-              
-              // 调试：检查中学用户信息
-              console.log('检查中学用户信息 - dept_id:', res.dept_id)
+
               // 保存中学用户ID（对于中学用户，使用dept_id作为schoolId）
               if (userInfo.identity === 'middle_school' && res.dept_id) {
                 this.schoolId = res.dept_id
-                console.log('已保存中学用户ID（来自dept_id）:', this.schoolId)
-              } else if (userInfo.identity === 'middle_school') {
-                console.log('中学用户登录，但未找到dept_id')
-                              }
+              }
 
               // 强制触发响应式更新
               
@@ -224,7 +210,6 @@ const useUserStore = defineStore(
             // 保存后端返回的用户类型
             if (user.userType) {
               this.userType = user.userType
-              console.log('从getInfo接口获取到用户类型:', this.userType)
             }
 
             // 保存其他用户信息字段
@@ -239,9 +224,7 @@ const useUserStore = defineStore(
             // 注释：getInfo接口后端还未实现dept_id字段返回
             // if (this.identity === 'university' && res.dept_id) {
             //   this.universityId = res.dept_id
-            //   console.log('从getInfo接口获取到dept_id，已保存为universityId:', this.universityId)
             // } else if (this.identity === 'university') {
-            //   console.log('用户是高校身份，但getInfo接口未返回dept_id')
             // }
             /* 初始密码提示 */
             if(res.isDefaultModifyPwd) {

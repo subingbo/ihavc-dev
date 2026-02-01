@@ -262,17 +262,14 @@ const fetchUniversityInfo = async () => {
   try {
     // 检查是否是高校用户且有大学ID
     if (userStore.identity === 'university' && userStore.universityId) {
-      console.log('开始获取大学信息...')
       const response = await getUniversity(userStore.universityId)
-      console.log('大学信息API响应:', response)
-      
+
       if (response && response.data) {
         universityInfo.value = response.data
-        console.log('成功获取大学信息:', universityInfo.value.name)
       }
     }
   } catch (error) {
-    console.error('获取大学信息失败:', error)
+    // 获取大学信息失败
   }
 }
 
@@ -280,18 +277,13 @@ const fetchUniversityInfo = async () => {
 const fetchCertificationApplications = async () => {
   try {
     if (!isLoggedIn.value || userStore.identity !== 'reviewer') {
-      console.log('用户未登录或不是审核员，跳过审核资料获取')
       certificationApplications.value = []
       return
     }
-    
-    console.log('开始获取审核资料...')
+
     const response = await listCertification({})
-    console.log('审核资料API返回的原始数据:', response)
-    
+
     if (response.rows && response.rows.length > 0) {
-      console.log('审核资料列表:', response.rows)
-      
       // 改进的分组逻辑：按用户ID和消息ID组合分组
       const applicationsMap = new Map()
       
@@ -326,15 +318,10 @@ const fetchCertificationApplications = async () => {
       
       // 转换为数组
       certificationApplications.value = Array.from(applicationsMap.values())
-      
-      console.log('转换后的审核申请数据:', certificationApplications.value)
-      console.log('待审核申请数量:', pendingCertificationCount.value)
     } else {
       certificationApplications.value = []
-      console.log('未获取到审核资料数据')
     }
   } catch (error) {
-    console.error('获取审核资料失败:', error)
     certificationApplications.value = []
   }
 }
@@ -365,17 +352,7 @@ const getUniversityName = (certification) => {
 // 获取消息数据
 const fetchMessages = async () => {
   try {
-    console.log('开始获取消息...')
-    console.log('登录状态:', isLoggedIn.value)
-    console.log('用户信息:', {
-      id: userStore.id,
-      name: userStore.name,
-      username: userStore.username,
-      identity: userStore.identity
-    })
-    
     if (!isLoggedIn.value) {
-      console.log('用户未登录，跳过消息获取')
       return
     }
     
@@ -396,14 +373,10 @@ const fetchMessages = async () => {
       toName: currentUniversity,
       toUniversity: userStore.identity === 'university' ? currentUniversity : undefined
     }
-    
-    console.log('消息API请求参数:', queryParams)
-    
+
     const response = await listMessage(queryParams)
-    console.log('消息API完整响应:', response)
 
     if (response && response.code === 200 && response.rows) {
-      console.log('获取到消息数据:', response.rows)
       messages.value = response.rows.map(message => ({
         id: message.messageId,
         title: message.title,
@@ -413,14 +386,10 @@ const fetchMessages = async () => {
         read: message.status === '1' // 将字符串状态转换为布尔值
       }))
       
-      console.log('成功获取消息数量:', messages.value.length)
-      console.log('未读消息数量:', unreadMessageCount.value)
     } else {
       messages.value = []
-      console.log('未获取到消息数据, response:', response)
     }
   } catch (error) {
-    console.error('获取消息失败:', error)
     messages.value = []
   }
 }
@@ -538,7 +507,6 @@ const handleLogout = () => {
       ElMessage.success('退出登录成功')
       router.push('/login')
     } catch (error) {
-      console.error('退出登录失败:', error)
       ElMessage.error('退出登录失败')
     }
   }).catch(() => {
@@ -548,7 +516,6 @@ const handleLogout = () => {
 
 // 消息相关方法
 const handleMessageCommand = (command) => {
-  console.log('消息命令:', command)
 }
 
 // 处理消息点击
@@ -570,7 +537,6 @@ const handleMessageClick = async (message) => {
         goToMessagesPage()
     }
   } catch (error) {
-    console.error('处理消息点击失败:', error)
     ElMessage.error('处理消息失败')
   }
 }
@@ -675,7 +641,6 @@ const setCurrentNav = (nav) => {
 }
 
 const handleSearch = () => {
-  console.log('搜索关键词:', searchKeyword.value)
   // 执行搜索逻辑
 }
 
@@ -688,7 +653,6 @@ onMounted(() => {
       // 大学信息获取完成后获取消息
       fetchMessages()
     }).catch(error => {
-      console.error('获取大学信息失败:', error)
       // 即使获取大学信息失败，也尝试获取消息
       fetchMessages()
     })
