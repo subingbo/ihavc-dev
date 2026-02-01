@@ -97,7 +97,8 @@ public class SysMidshcoolLectureController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestBody SysMidshcoolLecture sysMidshcoolLecture)
     {
-        return toAjax(sysMidshcoolLectureService.insertSysMidshcoolLecture(sysMidshcoolLecture));
+        int rows = sysMidshcoolLectureService.insertSysMidshcoolLecture(sysMidshcoolLecture);
+        return rows > 0 ? success(sysMidshcoolLecture.getId()) : error("新增失败");
     }
 
     /**

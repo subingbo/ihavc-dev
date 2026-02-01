@@ -582,6 +582,36 @@
               </template>
             </el-dialog>
 
+            <!-- 拒绝原因对话框 -->
+            <el-dialog
+                v-model="rejectDialogVisible"
+                title="拒绝申请"
+                width="500px"
+                :before-close="cancelReject"
+            >
+              <div class="reject-dialog">
+                <div class="reject-info">
+                  <p class="reject-tip">请填写拒绝原因：</p>
+                  <el-input
+                      v-model="rejectReason"
+                      type="textarea"
+                      :rows="4"
+                      placeholder="请输入拒绝原因..."
+                      maxlength="500"
+                      show-word-limit
+                  />
+                </div>
+              </div>
+              <template #footer>
+                <span class="dialog-footer">
+                  <el-button @click="cancelReject">取消</el-button>
+                  <el-button type="danger" @click="confirmRejectSignUp" :disabled="!rejectReason.trim()">
+                    确认拒绝
+                  </el-button>
+                </span>
+              </template>
+            </el-dialog>
+
             <!-- 直播管理 -->
             <div v-if="activeMenu === 'stream-manage'" class="stream-manage-section">
               <SchoolStreamManage />
@@ -1008,6 +1038,11 @@ const selectedMessages = ref([])
 const replyDialogVisible = ref(false)
 const currentReplyMessage = ref(null)
 const replyContent = ref('')
+
+// 拒绝原因弹窗相关状态
+const rejectDialogVisible = ref(false)
+const currentRejectMessage = ref(null)
+const rejectReason = ref('')
 
 // 获取消息数据
 const fetchMessages = async () => {
@@ -1999,14 +2034,33 @@ const approveSignUp = async (message) => {
 }
 
 // 不同意大学报名中学宣讲会
-const rejectSignUp = async (message) => {
+const rejectSignUp = (message) => {
+  if (!message) {
+    ElMessage.error('未找到该消息')
+    return
+  }
+
+  // 保存当前消息并显示拒绝原因弹窗
+  currentRejectMessage.value = message
+  rejectReason.value = ''
+  rejectDialogVisible.value = true
+}
+
+// 确认拒绝申请
+const confirmRejectSignUp = async () => {
   try {
-    if (!message) {
+    if (!currentRejectMessage.value) {
       ElMessage.error('未找到该消息')
       return
     }
 
+    if (!rejectReason.value.trim()) {
+      ElMessage.warning('请填写拒绝原因')
+      return
+    }
+
     // 从消息ID中提取直播间ID（格式为 "lecture_21"）
+    const message = currentRejectMessage.value
     const liveId = message.id.startsWith('lecture_') ? message.id.replace('lecture_', '') : message.originalData?.id
 
     if (!liveId) {
@@ -2018,7 +2072,7 @@ const rejectSignUp = async (message) => {
     const reviewData = {
       liveId: parseInt(liveId), // 确保是数字类型
       approved: false, // 拒绝
-      reason: '' // 拒绝原因（可选）
+      reason: rejectReason.value.trim() // 拒绝原因
     }
 
     console.log('拒绝报名申请，审核数据:', reviewData)
@@ -2032,6 +2086,10 @@ const rejectSignUp = async (message) => {
         await markMessageAsRead(message.id)
       }
       ElMessage.success('已拒绝该报名申请')
+      // 关闭弹窗
+      rejectDialogVisible.value = false
+      currentRejectMessage.value = null
+      rejectReason.value = ''
       // 刷新消息列表
       await fetchMessages()
     } else {
@@ -2042,6 +2100,13 @@ const rejectSignUp = async (message) => {
     console.error('处理消息失败:', error)
     ElMessage.error('处理消息失败，请稍后重试')
   }
+}
+
+// 取消拒绝
+const cancelReject = () => {
+  rejectDialogVisible.value = false
+  currentRejectMessage.value = null
+  rejectReason.value = ''
 }
 
 const markAllAsRead = () => {

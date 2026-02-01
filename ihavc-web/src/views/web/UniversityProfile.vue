@@ -673,7 +673,7 @@
                         标记未读
                       </el-button>
 
-                      <div v-if="!message.read && message.type === '邀请'" class="review-buttons">
+                      <div v-if="!message.read && (message.type === '邀请' || message.type === '1' || message.type === 1)" class="review-buttons">
                         <el-button
                             type="success"
                             size="small"
@@ -744,6 +744,7 @@
             <!-- 中学宣讲管理 -->
             <div v-if="activeMenu === 'lecture'" class="management-section">
               <LectureManage
+                ref="lectureManageRef"
                 :lecture-messages="messages"
                 :lecture-activities="lectures"
                 @accept-lecture="handleAcceptLecture"
@@ -971,7 +972,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed, watch, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, computed, watch, onUnmounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox, ElTooltip } from 'element-plus'
 import {
   User,
@@ -1188,8 +1189,8 @@ const fetchMessages = async () => {
     
     // 调用消息API接口
     const response = await listMessage(queryParams)
-    console.log('消息API响应:', response)
-
+    console.log('消息API完整响应:', response)
+    console.log('response.rows 是否存在:', !!response.rows)
     // 处理响应数据：响应拦截器已返回 res.data，直接访问 response.rows
     if (response && response.code === 200 && response.rows) {
       // 直接使用后端返回的消息列表，不再进行前端过滤
@@ -1208,9 +1209,6 @@ const fetchMessages = async () => {
         startTime: message.startTime,
         endTime: message.endTime
       }))
-      
-      console.log('成功获取消息数量:', messages.value.length)
-      console.log('消息列表:', messages.value)
     } else {
       messages.value = []
       console.log('未获取到消息数据, response:', response)
@@ -1270,6 +1268,9 @@ const replyingMessage = ref(null)
 
 // 消息过滤状态
 const messageFilter = ref('all') // 'all', 'processed', 'unprocessed', 'rejected'
+
+// LectureManage 组件引用
+const lectureManageRef = ref(null)
 
 // 高校资料上传相关
 const uploadedFiles = ref([])
@@ -1652,10 +1653,55 @@ const approveMessage = async (messageId) => {
       ElMessage.error('未找到该消息')
       return
     }
-    
+
+    // 检查是否是邀请类型的消息（'邀请' 或 '1'）
+    const isInviteMessage = message.type === '邀请' || message.type === '1' || message.type === 1
+
+    if (isInviteMessage) {
+      // 邀请类型的消息：切换到宣讲管理标签页并打开报名弹窗
+      await markMessageAsRead(messageId)
+      message.read = true
+
+      // 切换到 lecture 标签页
+      activeMenu.value = 'lecture'
+
+      // 等待组件渲染
+      await nextTick()
+
+      // 从 title 中提取宣讲会主题（格式：邀请参加高校咨询会：主题名称）
+      let lectureTheme = ''
+      if (message.title) {
+        const parts = message.title.split('：')
+        if (parts.length > 1) {
+          lectureTheme = parts[1].trim()
+        }
+      }
+
+      // 准备宣讲会信息
+      const lectureInfo = {
+        id: message.lectureId || message.originalData?.id,
+        lectureTheme: lectureTheme || message.lectureTheme,
+        lectureTime: message.lectureTime || message.startTime || '',
+        startTime: message.startTime || '',
+        endTime: message.endTime || '',
+        schoolName: message.fromUser || '',  // fromUser 就是中学名
+        schoolLogo: message.schoolLogo || '',
+        title: lectureTheme || message.lectureTheme,
+        time: message.lectureTime || message.startTime || ''
+      }
+
+      // 打开报名弹窗
+      if (lectureManageRef.value && typeof lectureManageRef.value.openSignUpDialog === 'function') {
+        lectureManageRef.value.openSignUpDialog(lectureInfo)
+      } else {
+        ElMessage.error('报名弹窗组件加载失败，请稍后重试')
+      }
+      return
+    }
+
     // 调用API标记消息为已读
     await markMessageAsRead(messageId)
-    
+
     if (message.type === 'lecture') {
       // 处理宣讲邀请消息
       if (message.lectureData) {
@@ -1680,10 +1726,10 @@ const approveMessage = async (messageId) => {
     } else {
       ElMessage.success('申请已通过')
     }
-    
+
     // 更新本地状态
     message.read = true
-    
+
   } catch (error) {
     console.error('处理消息失败:', error)
     ElMessage.error('处理消息失败，请稍后重试')
