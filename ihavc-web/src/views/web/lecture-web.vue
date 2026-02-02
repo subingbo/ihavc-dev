@@ -214,7 +214,7 @@
                 <h4 class="lecture-title">{{ lecture.lectureTheme }}</h4>
               </div>
               <div class="lecture-status">
-                <span class="status-tag" :class="getStatusClass(lecture.status)">
+                <span class="status-tag" :class="getStatusClass(getLectureStatus(lecture))">
                   {{ getLectureButtonText(lecture) }}
                 </span>
               </div>
@@ -276,6 +276,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close, Search } from '@element-plus/icons-vue'
 import { listLecture } from '@/api/public/lecture'
+import { getPermissionById } from '@/api/system/user'
 import useUserStore from '@/store/modules/user'
 
 const router = useRouter()
@@ -333,6 +334,26 @@ const targets = ref(['高中生', '大学生', '研究生', '社会人士'])
 const lectureList = ref([])
 const loading = ref(false)
 
+// 用户认证状态 0-未认证 1-已认证 2-审核中
+const userPermission = ref('0')
+
+// 获取用户认证状态
+const getPermission = () => {
+  if (userStore.id) {
+    getPermissionById(userStore.id).then(res => {
+      console.log('获取用户认证状态:', res.permission)
+      userPermission.value = res.permission
+    }).catch(error => {
+      console.error('获取认证状态失败:', error)
+      // 使用 userStore 中的值作为备用
+      userPermission.value = userStore.permission || '0'
+    })
+  } else {
+    // 如果没有用户ID，使用 userStore 中的值
+    userPermission.value = userStore.permission || '0'
+  }
+}
+
 const getLectureList = async () => {
   try {
     const response = await listLecture({
@@ -350,6 +371,7 @@ const getLectureList = async () => {
       lectureTime: item.startTime, // 使用startTime作为lectureTime
       startTime: item.startTime, // 保留原始的startTime
       endTime: item.endTime, // 保留原始的endTime
+      registrationDeadline: item.registrationDeadline || item.startTime, // 报名截止时间，默认为开始时间
       target: '高中生', // 后端没有，使用默认值
       deadline: item.endTime, // 使用endTime作为deadline
       status: item.status,
@@ -570,6 +592,38 @@ const clearAllFilters = () => {
   endTime.value = ''
 }
 
+// 获取咨询会状态（基于时间计算）
+const getLectureStatus = (lecture) => {
+  const now = new Date()
+
+  // 解析时间
+  const parseTime = (timeStr) => {
+    if (!timeStr) return null
+    // 处理中文日期格式 "2024年3月14日 18:00"
+    let dateStr = timeStr
+      .replace(/年/g, '-')
+      .replace(/月/g, '-')
+      .replace(/日/, '')
+      .trim()
+    return new Date(dateStr)
+  }
+
+  const registrationDeadline = parseTime(lecture.registrationDeadline)
+  const startTime = parseTime(lecture.startTime)
+  const endTime = parseTime(lecture.endTime)
+
+  // 判断状态
+  if (endTime && now >= endTime) {
+    return '活动已结束'
+  } else if (startTime && now >= startTime) {
+    return '活动进行中'
+  } else if (registrationDeadline && now >= registrationDeadline) {
+    return '报名已结束'
+  } else {
+    return '报名咨询会'
+  }
+}
+
 // 状态样式方法
 const getStatusClass = (status) => {
   switch (status) {
@@ -577,6 +631,8 @@ const getStatusClass = (status) => {
       return 'status-active'
     case '活动已结束':
       return 'status-ended'
+    case '报名已结束':
+      return 'status-warning'
     default:
       return 'status-default'
   }
@@ -624,29 +680,24 @@ const isLectureEnded = (lecture) => {
 
 // 检查报名是否已截止
 const isRegistrationClosed = (lecture) => {
-  // 如果活动已结束，不能报名
-  if (lecture.status === '已结束') {
-    return true
-  }
-
-  // 如果活动已经开始，不能报名
-  if (lecture.status === '进入') {
-    return true
-  }
-
-  // 只有状态为"报名中"时才能报名
-  return  lecture.status !== 'signing' && lecture.status !== '报名中'
+  const status = getLectureStatus(lecture)
+  // 只有状态为"报名咨询会"时才能报名
+  return status !== '报名咨询会'
 }
 
 // 获取报名按钮文本
 const getRegistrationButtonText = (lecture) => {
-  switch (lecture.status) {
-    case '报名中':
+  const status = getLectureStatus(lecture)
+
+  switch (status) {
+    case '报名咨询会':
       return '报名咨询会'
-    case '进入':
+    case '报名已结束':
+      return '报名已结束'
+    case '活动进行中':
       return '活动进行中'
-    case '已结束':
-      return '报名已截止'
+    case '活动已结束':
+      return '活动已结束'
     default:
       return '报名咨询会'
   }
@@ -654,29 +705,36 @@ const getRegistrationButtonText = (lecture) => {
 
 // 获取宣讲会按钮文本
 const getLectureButtonText = (lecture) => {
+  // 使用计算后的状态
+  const status = getLectureStatus(lecture)
+
   if (!isUniversityUser()) {
     // 非高校用户显示状态文本
-    switch (lecture.status) {
-      case '报名中':
-        return '即将开始'
-      case '进入':
-        return '正在进行'
-      case '已结束':
-        return '已结束'
+    switch (status) {
+      case '报名咨询会':
+        return '报名中'
+      case '报名已结束':
+        return '报名已结束'
+      case '活动进行中':
+        return '活动进行中'
+      case '活动已结束':
+        return '活动已结束'
       default:
-        return lecture.status
+        return status
     }
   } else {
     // 高校用户显示操作文本
-    switch (lecture.status) {
-      case '报名中'||'signing':
+    switch (status) {
+      case '报名咨询会':
         return '立即报名'
-      case '进入':
-        return '进入'
-      case '已结束':
-        return '已结束'
+      case '报名已结束':
+        return '报名已结束'
+      case '活动进行中':
+        return '进入活动'
+      case '活动已结束':
+        return '活动已结束'
       default:
-        return lecture.status
+        return status
     }
   }
 }
@@ -696,8 +754,23 @@ const handleRegistrationClick = (lecture, event) => {
     return
   }
 
+  // 调试：输出用户认证状态信息
+  console.log('用户认证状态检查:', {
+    userPermission: userPermission.value,
+    userPermissionType: typeof userPermission.value,
+    userStorePermission: userStore.permission,
+    userStorePermissionType: typeof userStore.permission,
+    isAuthenticated: userPermission.value === '1',
+    name: userStore.name,
+    identity: userStore.identity
+  })
+
   // 检查用户认证状态
-  if (userStore.permission === '0') {
+  // '0'-未认证 '1'-已认证 '2'-审核中
+  const isNotAuthenticated = userPermission.value !== '1'
+
+  if (isNotAuthenticated) {
+    console.log('用户未认证或审核中，显示认证提醒')
     ElMessageBox.confirm(
       '您还未完成学校认证，认证后才能报名咨询会。是否立即前往管理页面进行认证？',
       '认证提醒',
@@ -721,6 +794,7 @@ const handleRegistrationClick = (lecture, event) => {
     return
   }
 
+  console.log('用户已认证，跳转到报名页面')
   // 跳转到高校管理页面的中学在线咨询管理模块，并传递lecture信息
   router.push({
     name: 'UniversityProfile',
@@ -781,6 +855,7 @@ const handleCurrentChange = (val) => {
 
 // 生命周期
 onMounted(() => {
+  getPermission() // 获取用户认证状态
   getLectureList()
   totalCount.value = lectureList.value.length
 })
@@ -1055,6 +1130,12 @@ onMounted(() => {
   background-color: #FFF1F0;
   color: #FF4D4F;
   border: 1px solid #FFCCC7;
+}
+
+.status-warning {
+  background-color: #FFFBE6;
+  color: #FAAD14;
+  border: 1px solid #FFE58F;
 }
 
 /* 宣讲会详细信息 */
