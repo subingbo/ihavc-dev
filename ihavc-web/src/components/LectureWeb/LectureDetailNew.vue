@@ -707,8 +707,11 @@ const fetchLectureSessions = async (schoolId) => {
     const response = await getUniversityLecturesBySchool(schoolId)
 
     if (response.code === 200 && response.rows) {
+      // 筛选auditStatus为"2"的数据（已通过的申请）
+      const approvedLectures = response.rows.filter(item => item.auditStatus === '2')
+
       // 存储高校咨询会数据
-      lectureSessions.value = response.rows
+      lectureSessions.value = approvedLectures
     } else {
       apiError.value = response.msg || '获取数据失败'
       ElMessage.error(apiError.value)
