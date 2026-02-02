@@ -51,6 +51,14 @@ public class SysOpenDay extends BaseEntity
     @Excel(name = "开放日标题")
     private String title;
 
+    /** 开放日描述 */
+    @Excel(name = "开放日描述")
+    private String describe;
+
+    /** 负责人 */
+    @Excel(name = "负责人")
+    private String leader;
+
     public void setId(Long id) 
     {
         this.id = id;
@@ -131,6 +139,26 @@ public class SysOpenDay extends BaseEntity
         return title;
     }
 
+    public void setDescribe(String describe) 
+    {
+        this.describe = describe;
+    }
+
+    public String getDescribe() 
+    {
+        return describe;
+    }
+
+    public void setLeader(String leader) 
+    {
+        this.leader = leader;
+    }
+
+    public String getLeader() 
+    {
+        return leader;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -142,6 +170,8 @@ public class SysOpenDay extends BaseEntity
             .append("registrationDeadline", getRegistrationDeadline())
             .append("status", getStatus())
             .append("title", getTitle())
+            .append("describe", getDescribe())
+            .append("leader", getLeader())
             .append("createTime", getCreateTime())
             .append("createBy", getCreateBy())
             .append("updateTime", getUpdateTime())
