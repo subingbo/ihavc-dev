@@ -573,7 +573,7 @@ const handleSubmit = async () => {
 
   } catch (error) {
     console.error('注册失败:', error)
-    ElMessage.error('注册失败，请稍后重试')
+    // ElMessage.error('注册失败，请稍后重试')
   } finally {
     loading.value = false
   }

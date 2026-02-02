@@ -937,10 +937,10 @@ const changedFields = ref(new Set())
 
 // 认证状态处理函数
 const handleAuthStatus = () => {
-  if (userPermission === '1') {
+  if (userPermission.value === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
-  } else if (userPermission === '0') {
+  } else if (userPermission.value === '0') {
     // 未认证状态，点击前往认证
     ElMessageBox.confirm('您的学校资料尚未认证，是否立即上传认证资料？', '认证提示', {
       confirmButtonText: '上传认证资料',
@@ -1266,7 +1266,7 @@ const handleSaveAll = async () => {
 
 // 认证状态切换
 const toggleVerification = () => {
-  if (userPermission === '1') {
+  if (userPermission.value === '1') {
     // 已认证状态，显示认证信息
     ElMessage.info('您的学校资料已通过认证')
   } else {
@@ -1791,7 +1791,7 @@ const submitFiles = async () => {
 const handleMenuClick = (menuName) => {
   // 需要认证的菜单项
   const authRequiredMenus = ['stream-manage']
-    if (authRequiredMenus.includes(menuName) && userPermission !== '1') {
+    if (authRequiredMenus.includes(menuName) && userPermission.value !== '1') {
       ElMessage.warning('请先完成学校认证才能使用此功能')
     return
   }
@@ -2777,7 +2777,6 @@ onMounted(() => {
 const getPermission = () => {
     getPermissionById(userStore.id).then(res => {
         userPermission.value = res.permission;
-        console.log("userPermission的值为：" + userPermission);
     }).catch(error => {
         console.error('获取认证状态失败:', error)
     })

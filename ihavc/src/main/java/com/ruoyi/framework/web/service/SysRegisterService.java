@@ -239,7 +239,7 @@ public class SysRegisterService
         }
         else if (!userService.checkUserNameUnique(sysUser))
         {
-            msg = "保存用户'" + username + "'失败，注册账号已存在";
+            msg = "操作失败，注册账号已存在";
         }
         else if (StringUtils.isEmpty(registerBody.getUserType()))
         {
@@ -294,10 +294,11 @@ public class SysRegisterService
             }
             if (userService.registerUser(sysUser)) {
                 msg = "注册成功";
+                return AjaxResult.success(msg);
             }
             AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
         }
-        return AjaxResult.success(msg);
+        return AjaxResult.error(msg);
     }
 
     /**
