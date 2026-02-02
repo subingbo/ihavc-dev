@@ -456,8 +456,9 @@
                   <div class="message-actions">
                     <!-- 左侧：标记已读/未读按钮 -->
                     <div class="action-left">
+                      <!-- 需要处理的消息不显示标记已读按钮 -->
                       <el-button
-                          v-if="!message.read"
+                          v-if="!message.read && !isProcessableMessage(message)"
                           type="success"
                           size="small"
                           @click="markMessageAsRead(message.id)"
@@ -466,7 +467,7 @@
                         标记已读
                       </el-button>
                       <el-button
-                          v-else
+                          v-else-if="message.read && !isMessageProcessed(message)"
                           type="info"
                           size="small"
                           @click="markAsUnread(message.id)"
@@ -1800,6 +1801,19 @@ const handleMenuClick = (menuName) => {
   activeMenu.value = menuName
 }
 
+// 判断消息是否为需要处理的消息类型
+const isProcessableMessage = (message) => {
+  // 需要处理的消息类型：邀请、大学报名中学宣讲会等需要用户操作的消息
+  const processableTypes = ['邀请', '大学报名中学宣讲会']
+  return processableTypes.includes(message.type)
+}
+
+// 判断消息是否已经被处理（同意/拒绝）
+const isMessageProcessed = (message) => {
+  // 如果消息有processed属性且为true，或者有handleStatus且不为空，说明已经被处理
+  return message.processed === true || (message.handleStatus && message.handleStatus !== '')
+}
+
 // 计算属性
 const unreadCount = computed(() => messages.value.filter(msg => !msg.read).length)
 
@@ -1899,6 +1913,12 @@ const markAsUnread = async (messageId) => {
   try {
     const message = messages.value.find(msg => msg.id === messageId)
     if (message) {
+      // 检查消息是否已经被处理
+      if (isMessageProcessed(message)) {
+        ElMessage.warning('该消息已经过处理（同意/拒绝），不能标记为未读')
+        return
+      }
+      
       // 更新本地状态
       message.read = false
       
@@ -1952,8 +1972,10 @@ const approveMessage = async (messageId) => {
       ElMessage.success('申请已通过')
     }
     
-    // 更新本地状态
+    // 更新本地状态 - 标记为已读且已处理
     message.read = true
+    message.processed = true
+    message.handleStatus = 'approved'
     
   } catch (error) {
     console.error('处理消息失败:', error)
@@ -1982,8 +2004,10 @@ const rejectMessage = async (messageId) => {
       ElMessage.success('申请已拒绝')
     }
 
-    // 更新本地状态
+    // 更新本地状态 - 标记为已读且已处理
     message.read = true
+    message.processed = true
+    message.handleStatus = 'rejected'
 
   } catch (error) {
     console.error('处理消息失败:', error)
@@ -2017,8 +2041,14 @@ const approveSignUp = async (message) => {
     console.log('审核API响应:', response)
 
     if (response && response.code === 200) {
-      // 标记消息为已读
+      // 标记消息为已读且已处理
       await markMessageAsRead(message.id)
+      // 更新本地状态
+      const msg = messages.value.find(m => m.id === message.id)
+      if (msg) {
+        msg.processed = true
+        msg.handleStatus = 'approved'
+      }
       ElMessage.success('已同意该报名申请')
       // 刷新消息列表
       await fetchMessages()
@@ -2079,8 +2109,14 @@ const confirmRejectSignUp = async () => {
     console.log('审核API响应:', response)
 
     if (response && response.code === 200) {
-      // 标记消息为已读
+      // 标记消息为已读且已处理
       await markMessageAsRead(message.id)
+      // 更新本地状态
+      const msg = messages.value.find(m => m.id === message.id)
+      if (msg) {
+        msg.processed = true
+        msg.handleStatus = 'rejected'
+      }
       ElMessage.success('已拒绝该报名申请')
       // 关闭弹窗
       rejectDialogVisible.value = false
@@ -2106,13 +2142,49 @@ const cancelReject = () => {
 }
 
 const markAllAsRead = () => {
-  userStore.markAllMessagesAsRead()
-  ElMessage.success('所有消息已标记为已读')
+  // 过滤掉需要处理的消息
+  const processableMessages = messages.value.filter(msg => isProcessableMessage(msg))
+  const nonProcessableMessages = messages.value.filter(msg => !isProcessableMessage(msg))
+  
+  if (nonProcessableMessages.length === 0) {
+    ElMessage.warning('没有可标记为已读的消息，所有消息都是需要处理的消息（如邀请、报名申请等）')
+    return
+  }
+  
+  // 只标记非需要处理的消息为已读
+  nonProcessableMessages.forEach(msg => {
+    userStore.markMessageAsRead(msg.id)
+  })
+  
+  // 如果有需要处理的消息被跳过，显示提示
+  if (processableMessages.length > 0) {
+    ElMessage.success(`已标记 ${nonProcessableMessages.length} 条消息为已读，跳过了 ${processableMessages.length} 条需要处理的消息`)
+  } else {
+    ElMessage.success('所有消息已标记为已读')
+  }
 }
 
 const markAllAsUnread = () => {
-  userStore.markAllMessagesAsUnread()
-  ElMessage.success('所有消息已标记为未读')
+  // 过滤掉已处理的消息
+  const processedMessages = messages.value.filter(msg => isMessageProcessed(msg))
+  const nonProcessedMessages = messages.value.filter(msg => !isMessageProcessed(msg))
+  
+  if (nonProcessedMessages.length === 0) {
+    ElMessage.warning('没有可标记为未读的消息，所有消息都是已处理的消息（同意/拒绝过的）')
+    return
+  }
+  
+  // 只标记非已处理的消息为未读
+  nonProcessedMessages.forEach(msg => {
+    userStore.markMessageAsUnread(msg.id)
+  })
+  
+  // 如果有已处理的消息被跳过，显示提示
+  if (processedMessages.length > 0) {
+    ElMessage.success(`已标记 ${nonProcessedMessages.length} 条消息为未读，跳过了 ${processedMessages.length} 条已处理的消息`)
+  } else {
+    ElMessage.success('所有消息已标记为未读')
+  }
 }
 
 const deleteMessage = async (messageId) => {
@@ -2167,18 +2239,78 @@ const clearSelection = () => {
 }
 
 const batchMarkAsRead = () => {
-  selectedMessages.value.forEach(messageId => {
+  // 过滤掉需要处理的消息
+  const processableMessages = selectedMessages.value.filter(messageId => {
+    const message = messages.value.find(msg => msg.id === messageId)
+    return message && isProcessableMessage(message)
+  })
+  
+  // 如果选中的消息都是需要处理的消息，提示用户
+  if (processableMessages.length === selectedMessages.value.length) {
+    ElMessage.warning('需要处理的消息（如邀请、报名申请等）不能批量标记为已读，请通过同意/拒绝操作来处理')
+    return
+  }
+  
+  // 只处理非需要处理的消息
+  const nonProcessableMessages = selectedMessages.value.filter(messageId => {
+    const message = messages.value.find(msg => msg.id === messageId)
+    return message && !isProcessableMessage(message)
+  })
+  
+  if (nonProcessableMessages.length === 0) {
+    ElMessage.warning('没有可批量标记为已读的消息')
+    return
+  }
+  
+  nonProcessableMessages.forEach(messageId => {
     userStore.markMessageAsRead(messageId)
   })
-  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为已读`)
+  
+  // 如果有部分消息被跳过，显示提示
+  if (processableMessages.length > 0) {
+    ElMessage.success(`已标记 ${nonProcessableMessages.length} 条消息为已读，跳过了 ${processableMessages.length} 条需要处理的消息`)
+  } else {
+    ElMessage.success(`已标记 ${nonProcessableMessages.length} 条消息为已读`)
+  }
+  
   clearSelection()
 }
 
 const batchMarkAsUnread = () => {
-  selectedMessages.value.forEach(messageId => {
+  // 过滤掉已处理的消息
+  const processedMessages = selectedMessages.value.filter(messageId => {
+    const message = messages.value.find(msg => msg.id === messageId)
+    return message && isMessageProcessed(message)
+  })
+  
+  // 如果选中的消息都是已处理的消息，提示用户
+  if (processedMessages.length === selectedMessages.value.length) {
+    ElMessage.warning('已处理的消息（同意/拒绝过的）不能标记为未读')
+    return
+  }
+  
+  // 只处理非已处理的消息
+  const nonProcessedMessages = selectedMessages.value.filter(messageId => {
+    const message = messages.value.find(msg => msg.id === messageId)
+    return message && !isMessageProcessed(message)
+  })
+  
+  if (nonProcessedMessages.length === 0) {
+    ElMessage.warning('没有可批量标记为未读的消息')
+    return
+  }
+  
+  nonProcessedMessages.forEach(messageId => {
     userStore.markMessageAsUnread(messageId)
   })
-  ElMessage.success(`已标记 ${selectedMessages.value.length} 条消息为未读`)
+  
+  // 如果有部分消息被跳过，显示提示
+  if (processedMessages.length > 0) {
+    ElMessage.success(`已标记 ${nonProcessedMessages.length} 条消息为未读，跳过了 ${processedMessages.length} 条已处理的消息`)
+  } else {
+    ElMessage.success(`已标记 ${nonProcessedMessages.length} 条消息为未读`)
+  }
+  
   clearSelection()
 }
 
