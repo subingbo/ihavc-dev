@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.sse.QueueCountSseEmitterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,9 @@ public class SysTeacherQueueServiceImpl implements ISysTeacherQueueService
 {
     @Autowired
     private SysTeacherQueueMapper sysTeacherQueueMapper;
+
+    @Autowired
+    private QueueCountSseEmitterService queueCountSseEmitterService;
 
     @Value("${nginx.rtmp.url:rtmp://192.168.43.102:8002/live}")
     private String nginxRtmpUrl;
@@ -143,7 +147,13 @@ public class SysTeacherQueueServiceImpl implements ISysTeacherQueueService
         queue.setCreateTime(DateUtils.getNowDate());
         queue.setCreateBy(SecurityUtils.getUsername());
         
-        return sysTeacherQueueMapper.insertSysTeacherQueue(queue);
+        int result = sysTeacherQueueMapper.insertSysTeacherQueue(queue);
+        
+        // 推送最新的排队人数给订阅者
+        int updatedCount = getQueueCount(liveId, teacherId);
+        queueCountSseEmitterService.sendQueueCount(liveId, teacherId, updatedCount);
+        
+        return result;
     }
 
     /**
@@ -172,7 +182,13 @@ public class SysTeacherQueueServiceImpl implements ISysTeacherQueueService
         queue.setUpdateTime(DateUtils.getNowDate());
         queue.setUpdateBy(SecurityUtils.getUsername());
         
-        return sysTeacherQueueMapper.updateSysTeacherQueue(queue);
+        int result = sysTeacherQueueMapper.updateSysTeacherQueue(queue);
+        
+        // 推送最新的排队人数给订阅者
+        int updatedCount = getQueueCount(liveId, teacherId);
+        queueCountSseEmitterService.sendQueueCount(liveId, teacherId, updatedCount);
+        
+        return result;
     }
 
     /**
@@ -241,6 +257,11 @@ public class SysTeacherQueueServiceImpl implements ISysTeacherQueueService
         queue.setUpdateBy(SecurityUtils.getUsername());
 
         sysTeacherQueueMapper.updateSysTeacherQueue(queue);
+        
+        // 推送最新的排队人数给订阅者
+        int updatedCount = getQueueCount(queue.getLiveId(), queue.getTeacherId());
+        queueCountSseEmitterService.sendQueueCount(queue.getLiveId(), queue.getTeacherId(), updatedCount);
+        
         return queue;
     }
 
@@ -262,7 +283,16 @@ public class SysTeacherQueueServiceImpl implements ISysTeacherQueueService
         queue.setUpdateTime(DateUtils.getNowDate());
         queue.setUpdateBy(SecurityUtils.getUsername());
 
-        return sysTeacherQueueMapper.updateSysTeacherQueue(queue);
+        int result = sysTeacherQueueMapper.updateSysTeacherQueue(queue);
+        
+        // 推送最新的排队人数给订阅者
+        SysTeacherQueue updatedQueue = sysTeacherQueueMapper.selectSysTeacherQueueById(queueId);
+        if (updatedQueue != null) {
+            int updatedCount = getQueueCount(updatedQueue.getLiveId(), updatedQueue.getTeacherId());
+            queueCountSseEmitterService.sendQueueCount(updatedQueue.getLiveId(), updatedQueue.getTeacherId(), updatedCount);
+        }
+        
+        return result;
     }
 
     /**
