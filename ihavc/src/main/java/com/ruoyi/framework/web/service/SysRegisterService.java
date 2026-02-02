@@ -261,32 +261,42 @@ public class SysRegisterService
                     if (universitys.size() > 1) {
                         return AjaxResult.error("该高校已注册");
                     }
-                    sysUniversityService.insertSysUniversity(university);
+//                    sysUniversityService.insertSysUniversity(university);
+
+                    sysUser.setDeptId(universitys.get(0).getId());
+
                     sysUser.setDeptId(university.getId());
                 }
                 // 学院用户
                 case "1" -> {
                     SysCollege college = new SysCollege();
-                    college.setCollegeName(registerBody.getUniversityName());
-                    List<SysCollege> sysColleges = sysCollegeService.selectSysCollegeList(college);
-                    college.setUniversityId(sysColleges.get(0).getUniversityId());
+
                     college.setCollegeName(sysUser.getUserName());
+                    college.setUniversityId(registerBody.getUniversityId());
+
                     List<SysCollege> colleges = sysCollegeService.selectSysCollegeList(college);
+
                     if (colleges.size() > 1) {
                         return AjaxResult.error("该学院已注册");
                     }
-                    sysCollegeService.insertSysCollege(college);
+//                    sysCollegeService.insertSysCollege(college);
+
+                    sysUser.setDeptId(colleges.get(0).getCollegeId());
+
                     sysUser.setDeptId(college.getCollegeId());
                 }
                 case "2" -> {
                     SysMiddleSchool middleSchool = new SysMiddleSchool();
                     middleSchool.setName(sysUser.getUserName());
+
                     List<SysMiddleSchool> middleSchools = sysMiddleSchoolService.selectSysMiddleSchoolList(middleSchool);
+
                     if (middleSchools.size() > 1) {
                         return AjaxResult.error("该中学已注册");
                     }
-                    sysMiddleSchoolService.insertSysMiddleSchool(middleSchool);
-                    sysUser.setDeptId(middleSchool.getId());
+
+                    sysUser.setDeptId(middleSchools.get(0).getId());
+
                 }
                 default -> {
                 }
