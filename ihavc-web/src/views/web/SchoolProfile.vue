@@ -100,7 +100,7 @@
                           <el-icon v-if="userPermission === '1'"><SuccessFilled /></el-icon>
                           <el-icon v-else-if="userPermission === '0'"><WarningFilled /></el-icon>
                           <el-icon v-else><Clock /></el-icon>
-                          {{ userPermission === '1' ? '已认证' : userPermission === '0' ? '未认证' : '待审核' }}
+                            {{ userPermission === '1' ? '已认证' : userPermission === '0' ? '未认证' : userPermission === '2' ? '待审核' : '无此状态' }}
                         </el-button>
                       </div>
                       <div class="school-meta">
