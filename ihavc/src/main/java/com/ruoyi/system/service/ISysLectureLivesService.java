@@ -70,6 +70,13 @@ public interface ISysLectureLivesService
     public List<SysLectureLives> selectSysLectureLivesByMidshcoolId(Long MidshcoolId);
 
     /**
+     * 根据咨询会ID查询中学宣讲会下的所有院校直播间
+     * @param lectureId 咨询会ID
+     * @return
+     */
+    public List<SysLectureLives> selectSysLectureLivesByLectureId(Long lectureId);
+
+    /**
      * 查询直播间列表（包含中学信息）
      * @param sysLectureLives 查询条件
      * @return 直播间集合（包含中学详细信息）

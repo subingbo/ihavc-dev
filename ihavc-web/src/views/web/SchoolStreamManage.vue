@@ -191,11 +191,11 @@
           />
         </el-form-item>
 
-        <el-form-item label="报名截止时间" prop="deadline">
+        <el-form-item label="结束时间" prop="deadline">
           <el-date-picker
             v-model="consultationForm.deadline"
             type="datetime"
-            placeholder="请选择报名截止时间"
+            placeholder="请选择结束时间"
             format="YYYY-MM-DD HH:mm"
             value-format="YYYY-MM-DD HH:mm:ss"
             :disabled-date="disabledDate"
@@ -203,7 +203,23 @@
             style="width: 100%"
           />
           <div style="margin-top: 8px; font-size: 12px; color: #909399;">
-            报名截止时间必须早于活动开始时间
+            结束时间必须晚于活动开始时间
+          </div>
+        </el-form-item>
+
+        <el-form-item label="报名截止时间" prop="registrationDeadline">
+          <el-date-picker
+            v-model="consultationForm.registrationDeadline"
+            type="datetime"
+            placeholder="请选择报名截止时间"
+            format="YYYY-MM-DD HH:mm"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            :disabled-date="disabledDateForRegistration"
+            :editable="false"
+            style="width: 100%"
+          />
+          <div style="margin-top: 8px; font-size: 12px; color: #909399;">
+            报名截止时间不能晚于活动开始时间，默认为开始时间
           </div>
         </el-form-item>
 
@@ -458,6 +474,13 @@ const currentLecture = ref(null)
 const universityList = ref([])
 const filteredUniversityList = ref([]) // 用于搜索过滤的列表
 const loadingUniversities = ref(false)
+
+// 分页参数
+const universityPagination = ref({
+  pageNum: 1,
+  pageSize: 100, // 每页100条
+  total: 0
+})
 
 // 中学信息
 const schoolInfo = ref(null)
@@ -1018,7 +1041,8 @@ const consultationForm = reactive({
   contactPerson: '',
   contactPhone: '',
   startTime: '', // 活动开始时间
-  deadline: '', // 报名截止时间
+  deadline: '', // 结束时间
+  registrationDeadline: '', // 报名截止时间
   important: false,
   invitedUniversities: [] // 邀请的高校列表
 })
@@ -1077,14 +1101,33 @@ const consultationRules = {
     { required: true, message: '请选择活动开始时间', trigger: 'change' }
   ],
   deadline: [
+    { required: true, message: '请选择结束时间', trigger: 'change' },
+    {
+      validator: (rule, value, callback) => {
+        if (value && consultationForm.startTime) {
+          const endTime = new Date(value).getTime()
+          const startTime = new Date(consultationForm.startTime).getTime()
+          if (endTime <= startTime) {
+            callback(new Error('结束时间必须晚于活动开始时间'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'change'
+    }
+  ],
+  registrationDeadline: [
     { required: true, message: '请选择报名截止时间', trigger: 'change' },
     {
       validator: (rule, value, callback) => {
         if (value && consultationForm.startTime) {
-          const deadlineTime = new Date(value).getTime()
+          const registrationDeadlineTime = new Date(value).getTime()
           const startTime = new Date(consultationForm.startTime).getTime()
-          if (deadlineTime <= startTime) {
-            callback(new Error('报名截止时间必须早于活动开始时间'))
+          if (registrationDeadlineTime > startTime) {
+            callback(new Error('报名截止时间不能晚于活动开始时间'))
           } else {
             callback()
           }
@@ -1102,6 +1145,20 @@ const disabledDate = (time) => {
   return time.getTime() < Date.now() - 8.64e7 // 禁用今天之前的日期
 }
 
+// 禁用报名截止时间（不能晚于开始时间）
+const disabledDateForRegistration = (time) => {
+  // 禁用今天之前的日期
+  if (time.getTime() < Date.now() - 8.64e7) {
+    return true
+  }
+  // 如果已选择开始时间，禁用开始时间之后的日期
+  if (consultationForm.startTime) {
+    const startTime = new Date(consultationForm.startTime).getTime()
+    return time.getTime() > startTime
+  }
+  return false
+}
+
 // 创建咨询会
 const createConsultation = () => {
   // 重置表单
@@ -1112,6 +1169,7 @@ const createConsultation = () => {
     contactPhone: '',
     startTime: '',
     deadline: '',
+    registrationDeadline: '',
     important: false,
     invitedUniversities: []
   })
@@ -1153,7 +1211,8 @@ const submitConsultation = async () => {
     const lectureData = {
       lectureTheme: consultationForm.title.trim(),
       startTime: consultationForm.startTime,
-      endTime: consultationForm.deadline, // 使用截止时间作为结束时间
+      endTime: consultationForm.deadline, // 结束时间
+      registrationDeadline: consultationForm.registrationDeadline, // 报名截止时间
       schoolName: schoolInfo.value.name, // 从 getSchool 返回的 name 字段获取学校名称
       schoolLogo: schoolInfo.value.logo || '', // 从 logo 字段获取学校 logo
       city: schoolInfo.value.city || '',
@@ -1181,13 +1240,14 @@ const submitConsultation = async () => {
           // 准备批量消息的公共部分
           const messageData = {
             title: `邀请参加高校咨询会：${consultationForm.title.trim()}`,
-            content: `${schoolInfo.value.name} 邀请您参加高校咨询会\n\n主题：${consultationForm.title.trim()}\n时间：${consultationForm.startTime}\n报名截止：${consultationForm.deadline}\n描述：${consultationForm.description.trim() || '暂无描述'}`,
+            content: `${schoolInfo.value.name} 邀请您参加高校咨询会\n\n主题：${consultationForm.title.trim()}\n时间：${consultationForm.startTime}\n报名截止：${consultationForm.registrationDeadline}\n结束时间：${consultationForm.deadline}\n描述：${consultationForm.description.trim() || '暂无描述'}`,
             type: '1', // 消息类型：咨询会邀请
             important: consultationForm.important ? '1' : '0', // 是否重要
             fromUser: schoolInfo.value.name, // 发送者：中学名称
             lectureId: newLectureId, // 咨询会ID
             startTime: consultationForm.startTime, // 咨询会开始时间
-            endTime: consultationForm.deadline, // 咨询会报名截止时间
+            endTime: consultationForm.deadline, // 咨询会结束时间
+            registrationDeadline: consultationForm.registrationDeadline, // 报名截止时间
             recipients: [] // 接收者列表
           }
 
@@ -1380,14 +1440,49 @@ watch(showCreateDialog, (newVal) => {
   }
 })
 
+// 监听开始时间变化，自动设置报名截止时间为开始时间
+watch(() => consultationForm.startTime, (newStartTime) => {
+  if (newStartTime && !consultationForm.registrationDeadline) {
+    // 如果报名截止时间为空，自动设置为开始时间
+    consultationForm.registrationDeadline = newStartTime
+  }
+})
+
 // 加载高校列表
 const loadUniversityList = async () => {
   try {
     loadingUniversities.value = true
-    const res = await getAllUniversityInfo()
-    universityList.value = res.data || []
-    filteredUniversityList.value = res.data || []
-    console.log('高校列表加载成功，共', universityList.value.length, '所高校')
+
+    // 构建分页参数
+    const params = {
+      pageNum: universityPagination.value.pageNum,
+      pageSize: universityPagination.value.pageSize
+    }
+
+    const res = await getAllUniversityInfo(params)
+
+    if (res.code === 200) {
+      // 后端返回的是分页数据
+      if (res.rows) {
+        universityList.value = res.rows
+        universityPagination.value.total = res.total
+      } else if (res.data) {
+        // 如果后端直接返回data
+        universityList.value = Array.isArray(res.data) ? res.data : []
+        universityPagination.value.total = Array.isArray(res.data) ? res.data.length : 0
+      } else {
+        universityList.value = []
+        universityPagination.value.total = 0
+      }
+
+      filteredUniversityList.value = universityList.value
+      console.log('高校列表加载成功，共', universityList.value.length, '所高校')
+    } else {
+      console.error('加载高校列表失败:', res.msg)
+      ElMessage.error(res.msg || '加载高校列表失败')
+      universityList.value = []
+      filteredUniversityList.value = []
+    }
   } catch (error) {
     console.error('加载高校列表失败:', error)
     ElMessage.error('加载高校列表失败，请稍后重试')

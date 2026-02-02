@@ -197,7 +197,7 @@ public class SysMidshcoolLectureController extends BaseController
     @GetMapping("/school/{id}")
     public TableDataInfo listSchool(@PathVariable Long id){
         startPage();
-        List<SysLectureLives> sysLectureLives = sysLectureLivesService.selectSysLectureLivesByMidshcoolId(id);
+        List<SysLectureLives> sysLectureLives = sysLectureLivesService.selectSysLectureLivesByLectureId(id);
         return getDataTable((List<SysLectureLives>) sysLectureLives);
     }
 

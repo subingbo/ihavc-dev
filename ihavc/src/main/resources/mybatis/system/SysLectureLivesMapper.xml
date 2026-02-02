@@ -226,6 +226,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where middle_school_id = #{MidshcoolId}
     </select>
 
+    <select id="selectSysLectureLivesByLectureId" resultMap="SysLectureLivesResult">
+        select id, middle_school_id, lecture_id, audit_status, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time
+        from sys_lecture_lives
+        where lecture_id = #{lectureId}
+    </select>
+
     <select id="selectSysLectureLivesListWithMiddleSchool" parameterType="SysLectureLives" resultMap="SysLectureLiveVoWithMiddleSchoolResult">
         select 
             sll.id, 
