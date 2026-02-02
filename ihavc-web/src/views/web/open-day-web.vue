@@ -28,14 +28,25 @@
       </div>
 
       <!-- 开放日列表 -->
-      <div class="open-day-content">
-        <div class="open-day-list">
-          <div
-            v-for="openDay in filteredOpenDayList"
-            :key="openDay.id"
-            class="open-day-card"
-            @click="goToOpenDayDetail(openDay)"
-          >
+        <div class="open-day-content">
+          <!-- 加载状态 -->
+          <div v-if="loading" class="loading-container">
+            <el-skeleton :rows="6" animated />
+          </div>
+          
+          <!-- 空状态 -->
+          <div v-else-if="filteredOpenDayList.length === 0" class="empty-container">
+            <el-empty description="暂无开放日活动" :image-size="200" />
+          </div>
+          
+          <!-- 开放日列表 -->
+          <div v-else class="open-day-list">
+            <div
+              v-for="openDay in filteredOpenDayList"
+              :key="openDay.id"
+              class="open-day-card"
+              @click="goToOpenDayDetail(openDay)"
+            >
   
             <div class="open-day-header">
               <img class="university-logo" :src="openDay.universityLogo" :alt="openDay.universityName" />
@@ -124,11 +135,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import UniversityFilterSection from '@/components/Common/UniversityFilterSection.vue'
-import lectureDataJson from '@/data/lectureData.json'
+import { listOpenDay } from '@/api/system/openDay'
 import useUserStore from '@/store/modules/user'
-
-// 从JSON获取高校数据
-const universities = computed(() => lectureDataJson.universities || [])
 
 const router = useRouter()
 
@@ -140,6 +148,7 @@ const searchKeyword = ref('')
 const currentPage = ref(1)
 const pageSize = ref(12)
 const totalCount = ref(0)
+const loading = ref(false)
 
 // 高校筛选数据
 const provinces = ref([
@@ -194,62 +203,81 @@ const filters = ref({
 const openDayList = ref([])
 
 // 获取开放日数据
-const getOpenDayList = () => {
-  const list = []
-  lectureDataJson.universities.forEach(university => {
-    if (university.openDays && university.openDays.length > 0) {
-      university.openDays.forEach(openDay => {
-        list.push({
-          ...openDay,
-          universityName: university.name,
-          universityLogo: university.logo,
-          universityLocation: university.location,
-          location: getLocationId(university.location),
-          nature: getNatureId(university.nature || '公办'),
-          category: getCategoryId(university.category || '综合类')
-        })
-      })
-    }
+const loadOpenDayList = async () => {
+  loading.value = true
+  try {
+    const response = await listOpenDay({})
+    const data = response.rows || response.data || []
+    
+    // 转换后端数据格式为前端需要的格式
+    openDayList.value = data.map(openDay => ({
+      id: openDay.id,
+      title: openDay.title,
+      description: openDay.description,
+      universityName: openDay.universityName,
+      // 使用默认logo，实际项目中可以从高校信息中获取
+      universityLogo: '/images/default-university-logo.png',
+      universityLocation: openDay.universityLocation || '未知',
+      date: formatDate(openDay.startTime),
+      time: formatTime(openDay.startTime, openDay.endTime),
+      deadline: formatDate(openDay.registrationDeadline),
+      status: getStatusText(openDay.status),
+      location: openDay.location || '校内',
+      // 后端数据字段映射
+      startTime: openDay.startTime,
+      endTime: openDay.endTime,
+      registrationDeadline: openDay.registrationDeadline,
+      statusCode: openDay.status
+    }))
+    
+    totalCount.value = openDayList.value.length
+  } catch (error) {
+    console.error('加载开放日列表失败:', error)
+    ElMessage.error('加载开放日列表失败')
+    openDayList.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+// 格式化日期
+const formatDate = (dateString) => {
+  if (!dateString) return ''
+  const date = new Date(dateString)
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
   })
-  return list
 }
 
-// 辅助方法：将地区名称转换为ID
-const getLocationId = (locationName) => {
-  const locationMap = {
-    '北京': 'beijing',
-    '上海': 'shanghai',
-    '浙江': 'zhejiang',
-    '江苏': 'jiangsu',
-    '广东': 'guangdong'
-  }
-  return locationMap[locationName] || locationName
+// 格式化时间
+const formatTime = (startTime, endTime) => {
+  if (!startTime || !endTime) return ''
+  const start = new Date(startTime)
+  const end = new Date(endTime)
+  
+  const startStr = start.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+  
+  const endStr = end.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+  
+  return `${startStr} - ${endStr}`
 }
 
-// 辅助方法：将办学性质转换为ID
-const getNatureId = (natureName) => {
-  const natureMap = {
-    '公办': 'public',
-    '民办': 'private',
-    '中外合作': 'cooperation'
+// 获取状态文本
+const getStatusText = (status) => {
+  const statusMap = {
+    'active': '正在进行',
+    'upcoming': '即将开始',
+    'ended': '已结束'
   }
-  return natureMap[natureName] || natureName
-}
-
-// 辅助方法：将学校类别转换为ID
-const getCategoryId = (categoryName) => {
-  const categoryMap = {
-    '综合类': 'comprehensive',
-    '理工类': 'science',
-    '师范类': 'normal',
-    '农林类': 'agriculture',
-    '医药类': 'medicine',
-    '财经类': 'finance',
-    '政法类': 'politics',
-    '艺术类': 'art',
-    '体育类': 'sports'
-  }
-  return categoryMap[categoryName] || categoryName
+  return statusMap[status] || '未知状态'
 }
 
 
@@ -274,40 +302,46 @@ const filteredOpenDayList = computed(() => {
 
   // 根据院校类型筛选
   if (filters.value.type !== '全部') {
-    result = result.filter(item => item.category === filters.value.type)
+    // 由于后端数据可能没有category字段，暂时跳过此筛选
+    // result = result.filter(item => item.category === filters.value.type)
   }
 
   // 根据办学类型筛选
   if (filters.value.schoolType !== '全部') {
-    result = result.filter(item => item.nature === filters.value.schoolType)
+    // 由于后端数据可能没有nature字段，暂时跳过此筛选
+    // result = result.filter(item => item.nature === filters.value.schoolType)
   }
 
   // 根据办学层次筛选
   if (filters.value.level !== '全部') {
-    result = result.filter(item => item.level === filters.value.level)
+    // 由于后端数据可能没有level字段，暂时跳过此筛选
+    // result = result.filter(item => item.level === filters.value.level)
   }
 
   // 根据院校特色筛选
   if (filters.value.feature !== '全部') {
-    result = result.filter(item => item.tags && item.tags.includes(filters.value.feature))
+    // 由于后端数据可能没有tags字段，暂时跳过此筛选
+    // result = result.filter(item => item.tags && item.tags.includes(filters.value.feature))
   }
 
   // 根据所属部委筛选
   if (filters.value.department !== '全部') {
-    result = result.filter(item => item.department === filters.value.department)
+    // 由于后端数据可能没有department字段，暂时跳过此筛选
+    // result = result.filter(item => item.department === filters.value.department)
   }
 
   // 根据其他标签筛选
   if (filters.value.tag !== '全部') {
-    result = result.filter(item => item.tags && item.tags.includes(filters.value.tag))
+    // 由于后端数据可能没有tags字段，暂时跳过此筛选
+    // result = result.filter(item => item.tags && item.tags.includes(filters.value.tag))
   }
 
   // 时间范围筛选
   if (filters.value.startTime || filters.value.endTime) {
     result = result.filter(item => {
-      const openDayDateTime = new Date(item.date.replace(/年|月|日/g, (match) => {
-        return match === '年' ? '-' : match === '月' ? '-' : ' '
-      }).trim())
+      if (!item.startTime) return false
+      
+      const openDayDateTime = new Date(item.startTime)
 
       if (filters.value.startTime && filters.value.endTime) {
         const start = new Date(filters.value.startTime)
@@ -385,19 +419,17 @@ const goToOpenDayManage = () => {
 
 // 方法
 const goToOpenDayDetail = (openDay) => {
-  console.log('跳转到开放日详情页:', openDay.universityName)
-  // 查找对应的高校ID
-  const university = universities.value.find(u => u.name === openDay.universityName)
-  const universityId = university ? university.id : openDay.id
-
+  console.log('跳转到开放日详情页:', openDay.title)
+  
   router.push({
     name: 'OpenDayDetail',
     params: {
-      id: universityId
+      id: openDay.id
     },
     query: {
       university: openDay.universityName,
-      location: openDay.universityLocation
+      location: openDay.universityLocation,
+      title: openDay.title
     }
   })
 }
@@ -418,8 +450,7 @@ const handleCurrentChange = (val) => {
 
 // 生命周期
 onMounted(() => {
-  openDayList.value = getOpenDayList()
-  totalCount.value = openDayList.value.length
+  loadOpenDayList()
 })
 </script>
 
@@ -801,6 +832,22 @@ onMounted(() => {
 .open-day-detail-link:hover {
     color: #e55a00;
     transform: translateX(2px);
+}
+
+/* 加载状态 */
+.loading-container {
+  padding: 40px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* 空状态 */
+.empty-container {
+  padding: 60px 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 /* 分页区域 */

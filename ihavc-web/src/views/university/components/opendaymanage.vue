@@ -6,7 +6,7 @@
         <el-button
           type="primary"
           :icon="Plus"
-          @click="showCreateDialog = true"
+          @click="openCreateDialog"
         >
           创建开放日
         </el-button>
@@ -928,6 +928,11 @@ const toggleOpenDayStatus = (openDay) => {
   }).catch(() => {
     // 用户取消状态切换
   })
+}
+
+const openCreateDialog = () => {
+  resetForm()
+  showCreateDialog.value = true
 }
 
 const editOpenDay = async (openDay) => {
