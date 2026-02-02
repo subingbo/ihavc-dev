@@ -30,6 +30,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSysCollegeVo"/>
         <where>  
             <if test="universityId != null "> and university_id = #{universityId}</if>
+            <if test="collegeId != null "> and college_id = #{collegeId}</if>
             <if test="collegeName != null  and collegeName != ''"> and college_name like concat('%', #{collegeName}, '%')</if>
             <if test="collegeEmail != null  and collegeEmail != ''"> and college_email = #{collegeEmail}</if>
             <if test="collegePhone != null  and collegePhone != ''"> and college_phone = #{collegePhone}</if>

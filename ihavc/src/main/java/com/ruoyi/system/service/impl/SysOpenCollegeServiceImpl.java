@@ -119,7 +119,8 @@ public class SysOpenCollegeServiceImpl implements ISysOpenCollegeService
             List<SysCollege> list = new ArrayList<SysCollege>();
             for (SysCollege sysCollege : sysCollegeList)
             {
-                sysCollege.setCollegeId(openDayId);
+                // 此处不应该将openDayId设置为collegeId
+                // sysCollege.setCollegeId(openDayId); // 注释掉错误的代码
                 list.add(sysCollege);
             }
             if (list.size() > 0)
