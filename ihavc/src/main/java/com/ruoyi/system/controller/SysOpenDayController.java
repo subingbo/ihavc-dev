@@ -80,7 +80,7 @@ public class SysOpenDayController extends BaseController
      * 新增院校开放日
      */
     @ApiOperation("新增院校开放日")
-    @PreAuthorize("@ss.hasPermi('system:day:add')")
+    //@PreAuthorize("@ss.hasPermi('system:day:add')")
     @Log(title = "院校开放日", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody SysOpenDay sysOpenDay)
@@ -92,7 +92,7 @@ public class SysOpenDayController extends BaseController
      * 修改院校开放日
      */
     @ApiOperation("修改院校开放日")
-    @PreAuthorize("@ss.hasPermi('system:day:edit')")
+    //@PreAuthorize("@ss.hasPermi('system:day:edit')")
     @Log(title = "院校开放日", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody SysOpenDay sysOpenDay)
@@ -104,7 +104,7 @@ public class SysOpenDayController extends BaseController
      * 删除院校开放日
      */
     @ApiOperation("删除院校开放日")
-    @PreAuthorize("@ss.hasPermi('system:day:remove')")
+    //@PreAuthorize("@ss.hasPermi('system:day:remove')")
     @Log(title = "院校开放日", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

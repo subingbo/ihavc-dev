@@ -64,7 +64,7 @@
               <div class="openday-meta">
                 <div class="meta-item">
                   <el-icon><Calendar /></el-icon>
-                  <span>{{ formatDate(row.startDate) }} - {{ formatDate(row.endDate) }}</span>
+                  <span>{{ formatDate(row.startTime) }} - {{ formatDate(row.endTime) }}</span>
                 </div>
                 <div class="meta-item" v-if="row.location">
                   <el-icon><Location /></el-icon>
@@ -79,7 +79,7 @@
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon><Calendar /></el-icon>
-              <span>{{ formatDateTime(row.startDate) }}</span>
+              <span>{{ formatDateTime(row.startTime) }}</span>
             </div>
           </template>
         </el-table-column>
@@ -257,7 +257,7 @@
         ref="formRef"
         :model="form"
         :rules="rules"
-        label-width="100px"
+        label-width="120px"
       >
         <el-form-item label="开放日主题" prop="title">
           <el-input
@@ -279,18 +279,50 @@
           />
         </el-form-item>
 
-        <el-form-item label="开放日时间" prop="dateRange">
+        <el-form-item label="活动开始时间" prop="startTime">
           <el-date-picker
-            v-model="form.dateRange"
-            type="datetimerange"
-            range-separator="至"
-            start-placeholder="开始日期时间"
-            end-placeholder="结束日期时间"
+            v-model="form.startTime"
+            type="datetime"
+            placeholder="请选择活动开始时间"
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
             style="width: 100%"
           />
         </el-form-item>
+
+        <el-form-item label="活动结束时间" prop="endTime">
+          <el-date-picker
+            v-model="form.endTime"
+            type="datetime"
+            placeholder="请选择活动结束时间"
+            format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            style="width: 100%"
+          />
+        </el-form-item>
+
+        <el-form-item label="报名截止时间" prop="registrationDeadline">
+          <el-date-picker
+            v-model="form.registrationDeadline"
+            type="datetime"
+            placeholder="请选择报名截止时间"
+            format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            style="width: 100%"
+          />
+        </el-form-item>
+
+        <el-form-item label="负责人" prop="leader">
+          <el-select v-model="form.leader" placeholder="请选择负责人" style="width: 100%">
+            <el-option label="张老师" value="张老师" />
+            <el-option label="李老师" value="李老师" />
+            <el-option label="王老师" value="王老师" />
+            <el-option label="赵老师" value="赵老师" />
+            <el-option label="刘老师" value="刘老师" />
+          </el-select>
+        </el-form-item>
+
+
 
         <el-form-item label="中学邀请" prop="">
             <el-tree-select
@@ -302,49 +334,14 @@
                     style="width: 100%"
             />
         </el-form-item>
-
-<!--        <el-form-item label="活动状态" prop="status">-->
-<!--          <el-select v-model="form.status" placeholder="请选择活动状态" style="width: 100%">-->
-<!--            <el-option label="即将开始" value="upcoming" />-->
-<!--            <el-option label="进行中" value="active" />-->
-<!--            <el-option label="已结束" value="ended" />-->
-<!--          </el-select>-->
-<!--        </el-form-item>-->
-
-<!--        <el-form-item label="活动亮点" prop="highlights">-->
-<!--          <el-input-->
-<!--            v-model="highlightInput"-->
-<!--            placeholder="请输入活动亮点，按回车键添加"-->
-<!--            @keyup.enter="addHighlight"-->
-<!--            style="width: 100%; margin-bottom: 10px"-->
-<!--          >-->
-<!--            <template #append>-->
-<!--              <el-button @click="addHighlight">添加</el-button>-->
-<!--            </template>-->
-<!--          </el-input>-->
-<!--          <div class="highlights-preview">-->
-<!--            <el-tag-->
-<!--              v-for="(highlight, index) in form.highlights"-->
-<!--              :key="index"-->
-<!--              closable-->
-<!--              @close="removeHighlight(index)"-->
-<!--              style="margin-right: 8px; margin-bottom: 8px"-->
-<!--            >-->
-<!--              {{ highlight }}-->
-<!--            </el-tag>-->
-<!--            <span v-if="form.highlights.length === 0" class="highlight-placeholder">-->
-<!--              暂无活动亮点-->
-<!--            </span>-->
-<!--          </div>-->
-<!--        </el-form-item>-->
       </el-form>
 
       <template #footer>
         <div class="dialog-footer">
+          <el-button @click="showCreateDialog = false">取消</el-button>
           <el-button type="primary" @click="submitForm" :loading="submitting">
             {{ editingOpenDay ? '更新' : '创建' }}
           </el-button>
-          <el-button @click="showCreateDialog = false">取消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -603,13 +600,12 @@ const data = [
 const form = reactive({
   title: '',
   description: '',
-  dateRange: [],
-  location: '',
-  expectedVisitors: 100,
-  capacity: 200,
-  registeredCount: 0,
+  startTime: '',
+  endTime: '',
+  registrationDeadline: '',
   status: 'upcoming',
-  highlights: []
+  leader: '',
+  description: ''
 })
 
 const collegeForm = reactive({
@@ -630,41 +626,43 @@ const rules = {
   description: [
     { required: true, message: '请输入开放日描述', trigger: 'blur' }
   ],
-  dateRange: [
-    { required: true, message: '请选择活动日期范围', trigger: 'change' }
+  startTime: [
+    { required: true, message: '请选择活动开始时间', trigger: 'change' }
   ],
-  // location: [
-  //   { required: true, message: '请输入活动地点', trigger: 'blur' }
-  // ],
-  // expectedVisitors: [
-  //   { required: true, message: '请输入预计参观人数', trigger: 'blur' }
-  // ],
-  // capacity: [
-  //   { required: true, message: '请输入活动容量', trigger: 'blur' },
-  //   {
-  //     validator: (rule, value, callback) => {
-  //       if (value < form.expectedVisitors) {
-  //         callback(new Error('活动容量不能小于预计参观人数'))
-  //       } else {
-  //         callback()
-  //       }
-  //     },
-  //     trigger: 'blur'
-  //   }
-  // ],
-  // registeredCount: [
-  //   { required: true, message: '请输入已报名人数', trigger: 'blur' },
-  //   {
-  //     validator: (rule, value, callback) => {
-  //       if (value > form.capacity) {
-  //         callback(new Error('已报名人数不能超过活动容量'))
-  //       } else {
-  //         callback()
-  //       }
-  //     },
-  //     trigger: 'blur'
-  //   }
-  // ]
+  endTime: [
+    { required: true, message: '请选择活动结束时间', trigger: 'change' },
+    {
+      validator: (rule, value, callback) => {
+        if (form.startTime && value && value <= form.startTime) {
+          callback(new Error('结束时间必须晚于开始时间'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'change'
+    }
+  ],
+  registrationDeadline: [
+    { required: true, message: '请选择报名截止时间', trigger: 'change' },
+    {
+      validator: (rule, value, callback) => {
+        if (form.startTime && value && value > form.startTime) {
+          callback(new Error('报名截止时间必须早于活动开始时间'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'change'
+    }
+  ],
+  leader: [
+    { required: true, message: '请输入负责人姓名', trigger: 'blur' },
+    { min: 2, max: 50, message: '负责人姓名长度在 2 到 50 个字符', trigger: 'blur' }
+  ],
+  description: [
+    { required: true, message: '请输入开放日描述', trigger: 'blur' },
+    { min: 10, max: 500, message: '开放日描述长度在 10 到 500 个字符', trigger: 'blur' }
+  ]
 }
 
 // 计算属性
@@ -824,7 +822,7 @@ const viewOpenDay = (openDay) => {
           </span>
         </el-descriptions-item>
         <el-descriptions-item label="活动时间">
-          ${formatDate(openDay.startDate)} - ${formatDate(openDay.endDate)}
+          ${formatDate(openDay.startTime)} - ${formatDate(openDay.endTime)}
         </el-descriptions-item>
         <el-descriptions-item label="活动地点">${openDay.location || '未设置'}</el-descriptions-item>
         <el-descriptions-item label="预计参观人数">${openDay.expectedVisitors || 0}人</el-descriptions-item>
@@ -886,7 +884,7 @@ const exportOpenDay = (openDay) => {
   const exportData = {
     活动标题: openDay.title,
     活动状态: getStatusText(openDay.status),
-    活动时间: `${formatDate(openDay.startDate)} - ${formatDate(openDay.endDate)}`,
+    活动时间: `${formatDate(openDay.startTime)} - ${formatDate(openDay.endTime)}`,
     活动地点: openDay.location,
     预计参观人数: openDay.expectedVisitors,
     活动容量: openDay.capacity,
@@ -943,13 +941,12 @@ const editOpenDay = async (openDay) => {
     Object.assign(form, {
       title: openDayDetail.title,
       description: openDayDetail.description,
-      dateRange: [openDayDetail.startDate, openDayDetail.endDate],
-      location: openDayDetail.location,
-      expectedVisitors: openDayDetail.expectedVisitors,
-      capacity: openDayDetail.capacity || 200,
-      registeredCount: openDayDetail.registeredCount || 0,
+      startTime: openDayDetail.startTime,
+      endTime: openDayDetail.endTime,
+      registrationDeadline: openDayDetail.registrationDeadline,
       status: openDayDetail.status,
-      highlights: openDayDetail.highlights ? [...openDayDetail.highlights] : []
+      leader: openDayDetail.leader,
+      description: openDayDetail.description
     })
     showCreateDialog.value = true
   } catch (error) {
@@ -1096,14 +1093,14 @@ const submitForm = async () => {
     const openDayData = {
       title: form.title,
       description: form.description,
-      startDate: form.dateRange[0],
-      endDate: form.dateRange[1],
-      location: form.location,
-      expectedVisitors: form.expectedVisitors,
-      capacity: form.capacity,
-      registeredCount: form.registeredCount,
+      startTime: form.startTime,
+      endTime: form.endTime,
+      registrationDeadline: form.registrationDeadline,
       status: form.status,
-      highlights: form.highlights
+      universityId: userStore.deptId || userStore.universityId,
+      universityName: userStore.name || userStore.username,
+      leader: form.leader,
+      description: form.description
     }
 
     if (editingOpenDay.value) {
@@ -1134,13 +1131,12 @@ const resetForm = () => {
   Object.assign(form, {
     title: '',
     description: '',
-    dateRange: [],
-    location: '',
-    expectedVisitors: 100,
-    capacity: 200,
-    registeredCount: 0,
+    startTime: '',
+    endTime: '',
+    registrationDeadline: '',
     status: 'upcoming',
-    highlights: []
+    leader: '',
+    description: ''
   })
   highlightInput.value = ''
   if (formRef.value) {
