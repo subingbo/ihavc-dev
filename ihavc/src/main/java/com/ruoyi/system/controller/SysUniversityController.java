@@ -128,11 +128,11 @@ public class SysUniversityController extends BaseController
     @ApiOperation("获取所有院校信息")
     @PreAuthorize("@ss.hasPermi('system:university:query')")
     @GetMapping("/getAllInfo")
-    public AjaxResult getAllInfo()
+    public TableDataInfo getAllInfo()
     {
         startPage();
         List<SysUniversity> universities = sysUniversityService.selectSysUniversityList(new SysUniversity());
-        return success(universities);
+        return getDataTable(universities);
     }
 
     /**

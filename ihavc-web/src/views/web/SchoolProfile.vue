@@ -1068,7 +1068,7 @@ const fetchMessages = async () => {
       userType: 'school',
       userName: currentUser,
       schoolName: currentSchool,
-      toDept: '1', // 接收用户类型：1中学
+      toDept: '2', // 接收用户类型：2中学
       toName: currentUser,
       toSchool: currentSchool
     }
@@ -1094,6 +1094,7 @@ const fetchMessages = async () => {
         fromUser: message.fromUser,
         toName: message.toName,
         lectureId: message.lectureId,
+        liveId: message.liveId,
         startTime: message.startTime,
         endTime: message.endTime
       }))
@@ -1886,7 +1887,7 @@ const markMessageAsRead = async (messageId) => {
     
     // 更新本地状态
     message.read = true
-    ElMessage.success('消息已标记为已读')
+    // ElMessage.success('消息已标记为已读') 
     
   } catch (error) {
     console.error('标记消息为已读失败:', error)
@@ -1998,17 +1999,15 @@ const approveSignUp = async (message) => {
       return
     }
 
-    // 从消息ID中提取直播间ID（格式为 "lecture_21"）
-    const liveId = message.id.startsWith('lecture_') ? message.id.replace('lecture_', '') : message.originalData?.id
-
-    if (!liveId) {
+    // 直接使用消息中的 liveId
+    if (!message.liveId) {
       ElMessage.error('无法获取直播间ID')
       return
     }
 
     // 调用审核接口
     const reviewData = {
-      liveId: parseInt(liveId), // 确保是数字类型
+      liveId: message.liveId,
       approved: true // 同意
     }
 
@@ -2018,10 +2017,8 @@ const approveSignUp = async (message) => {
     console.log('审核API响应:', response)
 
     if (response && response.code === 200) {
-      // 只有消息ID不是以"lecture_"开头的才标记为已读（高校报名的消息不在message表中）
-      if (!message.id.startsWith('lecture_')) {
-        await markMessageAsRead(message.id)
-      }
+      // 标记消息为已读
+      await markMessageAsRead(message.id)
       ElMessage.success('已同意该报名申请')
       // 刷新消息列表
       await fetchMessages()
@@ -2061,18 +2058,17 @@ const confirmRejectSignUp = async () => {
       return
     }
 
-    // 从消息ID中提取直播间ID（格式为 "lecture_21"）
     const message = currentRejectMessage.value
-    const liveId = message.id.startsWith('lecture_') ? message.id.replace('lecture_', '') : message.originalData?.id
 
-    if (!liveId) {
+    // 直接使用消息中的 liveId
+    if (!message.liveId) {
       ElMessage.error('无法获取直播间ID')
       return
     }
 
     // 调用审核接口
     const reviewData = {
-      liveId: parseInt(liveId), // 确保是数字类型
+      liveId: message.liveId,
       approved: false, // 拒绝
       reason: rejectReason.value.trim() // 拒绝原因
     }
@@ -2083,10 +2079,8 @@ const confirmRejectSignUp = async () => {
     console.log('审核API响应:', response)
 
     if (response && response.code === 200) {
-      // 只有消息ID不是以"lecture_"开头的才标记为已读（高校报名的消息不在message表中）
-      if (!message.id.startsWith('lecture_')) {
-        await markMessageAsRead(message.id)
-      }
+      // 标记消息为已读
+      await markMessageAsRead(message.id)
       ElMessage.success('已拒绝该报名申请')
       // 关闭弹窗
       rejectDialogVisible.value = false

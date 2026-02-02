@@ -475,6 +475,13 @@ const universityList = ref([])
 const filteredUniversityList = ref([]) // 用于搜索过滤的列表
 const loadingUniversities = ref(false)
 
+// 分页参数
+const universityPagination = ref({
+  pageNum: 1,
+  pageSize: 100, // 每页100条
+  total: 0
+})
+
 // 中学信息
 const schoolInfo = ref(null)
 
@@ -1445,10 +1452,37 @@ watch(() => consultationForm.startTime, (newStartTime) => {
 const loadUniversityList = async () => {
   try {
     loadingUniversities.value = true
-    const res = await getAllUniversityInfo()
-    universityList.value = res.data || []
-    filteredUniversityList.value = res.data || []
-    console.log('高校列表加载成功，共', universityList.value.length, '所高校')
+
+    // 构建分页参数
+    const params = {
+      pageNum: universityPagination.value.pageNum,
+      pageSize: universityPagination.value.pageSize
+    }
+
+    const res = await getAllUniversityInfo(params)
+
+    if (res.code === 200) {
+      // 后端返回的是分页数据
+      if (res.rows) {
+        universityList.value = res.rows
+        universityPagination.value.total = res.total
+      } else if (res.data) {
+        // 如果后端直接返回data
+        universityList.value = Array.isArray(res.data) ? res.data : []
+        universityPagination.value.total = Array.isArray(res.data) ? res.data.length : 0
+      } else {
+        universityList.value = []
+        universityPagination.value.total = 0
+      }
+
+      filteredUniversityList.value = universityList.value
+      console.log('高校列表加载成功，共', universityList.value.length, '所高校')
+    } else {
+      console.error('加载高校列表失败:', res.msg)
+      ElMessage.error(res.msg || '加载高校列表失败')
+      universityList.value = []
+      filteredUniversityList.value = []
+    }
   } catch (error) {
     console.error('加载高校列表失败:', error)
     ElMessage.error('加载高校列表失败，请稍后重试')

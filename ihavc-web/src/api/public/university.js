@@ -17,11 +17,12 @@ export function getUniversityPublic(universityId) {
     })
 }
 
-// 获取所有院校信息 - 开放接口
-export function getAllUniversityInfo() {
+// 获取所有院校信息 - 开放接口（支持分页）
+export function getAllUniversityInfo(params) {
     return request({
         url: '/system/university/getAllInfo',
-        method: 'get'
+        method: 'get',
+        params: params
     })
 }
 
