@@ -13,6 +13,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="registrationDeadline"    column="registration_deadline"    />
         <result property="status"    column="status"    />
         <result property="title"    column="title"    />
+        <result property="describe"    column="describe"    />
+        <result property="leader"    column="leader"    />
         <result property="createTime"    column="create_time"    />
         <result property="createBy"    column="create_by"    />
         <result property="updateTime"    column="update_time"    />
@@ -20,7 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSysOpenDayVo">
-        select id, university_id, university_name, start_time, end_time, registration_deadline, status, title, create_time, create_by, update_time, update_by from sys_open_day
+        select id, university_id, university_name, start_time, end_time, registration_deadline, describe, leader, status, title, create_time, create_by, update_time, update_by from sys_open_day
     </sql>
 
     <select id="selectSysOpenDayList" parameterType="SysOpenDay" resultMap="SysOpenDayResult">
@@ -51,6 +53,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="registrationDeadline != null">registration_deadline,</if>
             <if test="status != null">status,</if>
             <if test="title != null">title,</if>
+            <if test="describe != null">describe,</if>
+            <if test="leader != null">leader,</if>
             <if test="createTime != null">create_time,</if>
             <if test="createBy != null">create_by,</if>
             <if test="updateTime != null">update_time,</if>
@@ -64,6 +68,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="registrationDeadline != null">#{registrationDeadline},</if>
             <if test="status != null">#{status},</if>
             <if test="title != null">#{title},</if>
+            <if test="describe != null">#{describe},</if>
+            <if test="leader != null">#{leader},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
@@ -81,6 +87,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="registrationDeadline != null">registration_deadline = #{registrationDeadline},</if>
             <if test="status != null">status = #{status},</if>
             <if test="title != null">title = #{title},</if>
+            <if test="describe != null">describe = #{describe},</if>
+            <if test="leader != null">leader = #{leader},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
