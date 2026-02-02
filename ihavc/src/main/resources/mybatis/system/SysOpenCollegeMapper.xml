@@ -38,6 +38,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectSysOpenCollegeList" parameterType="SysOpenCollege" resultMap="SysOpenCollegeResult">
         <include refid="selectSysOpenCollegeVo"/>
         <where>  
+            <if test="openDayId != null">
+                AND open_day_id = #{openDayId}
+            </if>
+            <if test="collegeId != null">
+                AND college_id = #{collegeId}
+            </if>
         </where>
     </select>
     

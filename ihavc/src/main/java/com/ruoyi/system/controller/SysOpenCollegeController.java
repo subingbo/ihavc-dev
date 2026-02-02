@@ -42,7 +42,7 @@ public class SysOpenCollegeController extends BaseController
      * 查询院校开放日和学院关联表列表
      */
     @ApiOperation("查询院校开放日和学院关联表列表")
-    @PreAuthorize("@ss.hasPermi('system:college:list')")
+//    @PreAuthorize("@ss.hasPermi('system:college:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysOpenCollege sysOpenCollege)
     {
