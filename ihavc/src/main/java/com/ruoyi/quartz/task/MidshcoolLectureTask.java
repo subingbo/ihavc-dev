@@ -57,35 +57,43 @@ public class MidshcoolLectureTask {
     private String calculateStatus(SysMidshcoolLecture lecture, LocalDateTime now) {
         Date startTime = lecture.getStartTime();
         Date endTime = lecture.getEndTime();
-
-        // 如果没有设置开始时间，保持当前状态
-        if (startTime == null) {
-            return lecture.getStatus() != null ? lecture.getStatus() : "报名咨询会";
-        }
+        Date registrationDeadline = lecture.getRegistrationDeadline();
 
         // 将Date转换为LocalDateTime
-        LocalDateTime localStartTime = startTime.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime();
+        LocalDateTime localStartTime = null;
         LocalDateTime localEndTime = null;
+        LocalDateTime localRegistrationDeadline = null;
+        
+        if (startTime != null) {
+            localStartTime = startTime.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime();
+        }
         if (endTime != null) {
             localEndTime = endTime.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime();
         }
-
-        // 活动已结束：当前时间 >= 结束时间
+        if (registrationDeadline != null) {
+            localRegistrationDeadline = registrationDeadline.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime();
+        }
+        
+        // 活动已结束：活动结束时间存在且当前时间 >= 结束时间
         if (localEndTime != null && !now.isBefore(localEndTime)) {
-            return "活动已结束";
+            return "3";
         }
-
-        // 活动进行中：当前时间 >= 开始时间 且 当前时间 < 结束时间
-        if (localEndTime != null && !now.isBefore(localStartTime) && now.isBefore(localEndTime)) {
-            return "活动进行中";
+        
+        // 活动进行中：开始时间存在且当前时间 >= 开始时间，
+        // 并且（结束时间不存在 或 当前时间 < 结束时间）
+        if (localStartTime != null && !now.isBefore(localStartTime) && 
+            (localEndTime == null || now.isBefore(localEndTime))) {
+            return "2";
         }
-
-        // 特殊情况：只有开始时间，没有结束时间，如果当前时间超过开始时间，则为活动进行中
-        if (localEndTime == null && !now.isBefore(localStartTime)) {
-            return "活动进行中";
+        
+        // 报名已结束：设置了报名截止时间，开始时间存在，
+        // 当前时间 > 报名截止时间 且 当前时间 < 开始时间
+        if (localRegistrationDeadline != null && localStartTime != null && 
+            now.isAfter(localRegistrationDeadline) && now.isBefore(localStartTime)) {
+            return "1";
         }
-
-        // 报名咨询会：当前时间 < 开始时间
-        return "报名咨询会";
+        
+        // 报名咨询会：其他情况下，默认为报名咨询会
+        return "0";
     }
 }
