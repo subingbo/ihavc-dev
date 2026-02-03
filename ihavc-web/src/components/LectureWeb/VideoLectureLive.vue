@@ -753,7 +753,8 @@ import {
   Star, Share, Delete, Setting, Promotion, Close, Warning,
   ChatDotRound, Microphone, Clock, View, VideoCameraFilled, Mute, Notification
 } from '@element-plus/icons-vue'
-import { getLectureLive } from '@/api/system/lectureLive'
+import { getLectureLive, joinQueue as joinQueueApi, leaveQueue as leaveQueueApi } from '@/api/system/lectureLive'
+import useUserStore from '@/store/modules/user'
 
 // 接收父组件传递的咨询会ID
 const props = defineProps({
@@ -1427,7 +1428,19 @@ const getTeacherActionText = (teacher) => {
   }
 }
 
-const joinTeacherQueue = (teacher) => {
+const joinTeacherQueue = async (teacher) => {
+  // 检查用户是否登录
+  const userStore = useUserStore()
+  if (!userStore.token) {
+    ElMessage.warning('请先登录后再申请排队')
+    // 可以跳转到登录页
+    router.push({
+      path: '/login',
+      query: { redirect: route.fullPath }
+    })
+    return
+  }
+
   // 检查用户是否已经在其他老师的队列中
   if (userQueues.value.size > 0 && !userQueues.value.has(teacher.id)) {
     // 用户已经在其他老师的队列中，不允许排队
@@ -1435,74 +1448,100 @@ const joinTeacherQueue = (teacher) => {
     return
   }
 
-  // 初始化排队队列（如果还没有）
-  if (!teacherQueues.value[teacher.id]) {
-    teacherQueues.value[teacher.id] = []
-  }
+  try {
+    // 调用后端API加入排队
+    const response = await joinQueueApi(props.lectureId, teacher.id)
 
-  // 加入排队
-  userQueues.value.add(teacher.id)
-  teacherQueues.value[teacher.id].push('current_user') // 添加当前用户到队列末尾
-  const userPosition = teacherQueues.value[teacher.id].length
-  userQueuePositions.value[teacher.id] = userPosition
+    if (response.code === 200) {
+      // 初始化排队队列（如果还没有）
+      if (!teacherQueues.value[teacher.id]) {
+        teacherQueues.value[teacher.id] = []
+      }
 
-  const queueCount = teacherQueues.value[teacher.id].length
-  ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${queueCount}人`)
+      // 加入排队
+      userQueues.value.add(teacher.id)
+      teacherQueues.value[teacher.id].push('current_user') // 添加当前用户到队列末尾
+      const userPosition = teacherQueues.value[teacher.id].length
+      userQueuePositions.value[teacher.id] = userPosition
 
-  // 添加系统消息到对应老师的聊天室
-  const queueMessage = {
-    id: Date.now(),
-    type: 'system',
-    content: `您已加入${teacher.name}老师的排队，当前排队第${userPosition}位`,
-    time: Date.now()
-  }
+      const queueCount = teacherQueues.value[teacher.id].length
+      ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${queueCount}人`)
 
-  // 如果当前正在该老师的聊天室，则添加消息
-  if (selectedTeacher.value?.id === teacher.id) {
-    chatMessages.value.push(queueMessage)
-  } else {
-    // 如果不在该老师的聊天室，保存到对应的聊天室
-    if (!teacherChatRooms.value[teacher.id]) {
-      teacherChatRooms.value[teacher.id] = []
+      // 添加系统消息到对应老师的聊天室
+      const queueMessage = {
+        id: Date.now(),
+        type: 'system',
+        content: `您已加入${teacher.name}老师的排队，当前排队第${userPosition}位`,
+        time: Date.now()
+      }
+
+      // 如果当前正在该老师的聊天室，则添加消息
+      if (selectedTeacher.value?.id === teacher.id) {
+        chatMessages.value.push(queueMessage)
+      } else {
+        // 如果不在该老师的聊天室，保存到对应的聊天室
+        if (!teacherChatRooms.value[teacher.id]) {
+          teacherChatRooms.value[teacher.id] = []
+        }
+        teacherChatRooms.value[teacher.id].push(queueMessage)
+      }
+    } else {
+      ElMessage.error(response.msg || '加入排队失败，请稍后重试')
     }
-    teacherChatRooms.value[teacher.id].push(queueMessage)
+  } catch (error) {
+    console.error('加入排队失败:', error)
+    ElMessage.error('加入排队失败，请稍后重试')
   }
 }
 
-const leaveTeacherQueue = (teacher) => {
-  if (userQueues.value.has(teacher.id)) {
-    userQueues.value.delete(teacher.id)
+const leaveTeacherQueue = async (teacher) => {
+  if (!userQueues.value.has(teacher.id)) {
+    return
+  }
 
-    // 从队列中移除当前用户
-    const queue = teacherQueues.value[teacher.id] || []
-    const userIndex = queue.indexOf('current_user')
-    if (userIndex > -1) {
-      queue.splice(userIndex, 1)
-    }
+  try {
+    // 调用后端API退出排队
+    const response = await leaveQueueApi(props.lectureId, teacher.id)
 
-    // 清除用户位置记录
-    delete userQueuePositions.value[teacher.id]
+    if (response.code === 200) {
+      userQueues.value.delete(teacher.id)
 
-    ElMessage.success(`已退出${teacher.name}老师的排队`)
-
-    // 添加系统消息
-    const queueMessage = {
-      id: Date.now(),
-      type: 'system',
-      content: `您已退出${teacher.name}老师的排队`,
-      time: Date.now()
-    }
-
-    // 如果当前正在该老师的聊天室，则添加消息
-    if (selectedTeacher.value?.id === teacher.id) {
-      chatMessages.value.push(queueMessage)
-    } else {
-      // 如果不在该老师的聊天室，保存到对应的聊天室
-      if (!teacherChatRooms.value[teacher.id]) {
-        teacherChatRooms.value[teacher.id] = []
+      // 从队列中移除当前用户
+      const queue = teacherQueues.value[teacher.id] || []
+      const userIndex = queue.indexOf('current_user')
+      if (userIndex > -1) {
+        queue.splice(userIndex, 1)
       }
-      teacherChatRooms.value[teacher.id].push(queueMessage)
+
+      // 清除用户位置记录
+      delete userQueuePositions.value[teacher.id]
+
+      ElMessage.success(`已退出${teacher.name}老师的排队`)
+
+      // 添加系统消息
+      const queueMessage = {
+        id: Date.now(),
+        type: 'system',
+        content: `您已退出${teacher.name}老师的排队`,
+        time: Date.now()
+      }
+
+      // 如果当前正在该老师的聊天室，则添加消息
+      if (selectedTeacher.value?.id === teacher.id) {
+        chatMessages.value.push(queueMessage)
+      } else {
+        // 如果不在该老师的聊天室，保存到对应的聊天室
+        if (!teacherChatRooms.value[teacher.id]) {
+          teacherChatRooms.value[teacher.id] = []
+        }
+        teacherChatRooms.value[teacher.id].push(queueMessage)
+      }
+    } else {
+      ElMessage.error(response.msg || '退出排队失败，请稍后重试')
     }
+  } catch (error) {
+    console.error('退出排队失败:', error)
+    ElMessage.error('退出排队失败，请稍后重试')
   }
 }
 

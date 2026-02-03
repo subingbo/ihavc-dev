@@ -51,3 +51,27 @@ export function universitySignUp(data) {
     data: data
   })
 }
+
+// 学生加入排队
+export function joinQueue(liveId, teacherId) {
+  return request({
+    url: `/system/queue/join/${liveId}/${teacherId}`,
+    method: 'post'
+  })
+}
+
+// 学生退出排队
+export function leaveQueue(liveId, teacherId) {
+  return request({
+    url: `/system/queue/leave/${liveId}/${teacherId}`,
+    method: 'post'
+  })
+}
+
+// 获取老师当前排队人数
+export function getQueueCount(liveId, teacherId) {
+  return request({
+    url: `/system/queue/count/${liveId}/${teacherId}`,
+    method: 'get'
+  })
+}
