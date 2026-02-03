@@ -270,9 +270,15 @@ public class SysRegisterService
                 // 学院用户
                 case "1" -> {
                     SysCollege college = new SysCollege();
+                    SysUniversity sysUniversity = new SysUniversity();
+
+                    sysUniversity.setName(registerBody.getUniversityName());
 
                     college.setCollegeName(sysUser.getUserName());
-                    college.setUniversityId(registerBody.getUniversityId());
+
+                    List<SysUniversity> sysUniversities = sysUniversityService.selectSysUniversityList(sysUniversity);
+
+                    college.setUniversityId(sysUniversities.get(0).getId());
 
                     List<SysCollege> colleges = sysCollegeService.selectSysCollegeList(college);
 
@@ -282,8 +288,6 @@ public class SysRegisterService
 //                    sysCollegeService.insertSysCollege(college);
 
                     sysUser.setDeptId(colleges.get(0).getCollegeId());
-
-                    sysUser.setDeptId(college.getCollegeId());
                 }
                 case "2" -> {
                     SysMiddleSchool middleSchool = new SysMiddleSchool();
