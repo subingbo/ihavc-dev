@@ -755,6 +755,7 @@ import {
 } from '@element-plus/icons-vue'
 import { getLectureLive, joinQueue as joinQueueApi, leaveQueue as leaveQueueApi } from '@/api/system/lectureLive'
 import useUserStore from '@/store/modules/user'
+import { useQueueSSE } from '@/composables/useQueueSSE'
 
 // 接收父组件传递的咨询会ID
 const props = defineProps({
@@ -864,6 +865,9 @@ const fetchLectureDetail = async () => {
         if (onlineTeachers.value.length > 0) {
           selectedTeacher.value = onlineTeachers.value[0]
         }
+
+        // 订阅所有老师的SSE实时排队人数
+        subscribeMultipleTeachers(props.lectureId, onlineTeachers.value)
       }
     } else {
       throw new Error(response.msg || '获取咨询会详情失败')
@@ -897,9 +901,12 @@ const onlineTeachers = ref([])
 const selectedTeacher = ref(null)
 
 // 排队相关数据
-const teacherQueues = ref({}) // 存储每个老师的排队队列（用户ID数组）
+// const teacherQueues = ref({}) // 已被SSE实时推送替换，不再使用
 const userQueues = ref(new Set()) // 存储用户参与的排队老师ID
 const userQueuePositions = ref({}) // 存储用户在每个老师队列中的位置
+
+// SSE实时排队人数管理
+const { queueCounts, subscribeQueueCount, unsubscribeQueueCount, getQueueCount: getSseQueueCount, subscribeMultipleTeachers } = useQueueSSE()
 
 // 语音宣讲参与者
 const voiceParticipants = ref([])
@@ -973,9 +980,9 @@ const isQueued = computed(() => {
   return selectedTeacher.value ? userQueues.value.has(selectedTeacher.value.id) : false
 })
 
-// 当前主讲老师的排队人数
+// 当前主讲老师的排队人数（使用SSE实时数据）
 const queueCount = computed(() => {
-  return selectedTeacher.value ? (teacherQueues.value[selectedTeacher.value.id] || 0) : 0
+  return selectedTeacher.value ? getSseQueueCount(selectedTeacher.value.id) : 0
 })
 
 // 方法
@@ -1453,19 +1460,15 @@ const joinTeacherQueue = async (teacher) => {
     const response = await joinQueueApi(props.lectureId, teacher.id)
 
     if (response.code === 200) {
-      // 初始化排队队列（如果还没有）
-      if (!teacherQueues.value[teacher.id]) {
-        teacherQueues.value[teacher.id] = []
-      }
-
       // 加入排队
       userQueues.value.add(teacher.id)
-      teacherQueues.value[teacher.id].push('current_user') // 添加当前用户到队列末尾
-      const userPosition = teacherQueues.value[teacher.id].length
+
+      // 获取当前排队人数（SSE会实时更新，这里先获取初始值）
+      const currentQueueCount = getSseQueueCount(teacher.id)
+      const userPosition = currentQueueCount + 1
       userQueuePositions.value[teacher.id] = userPosition
 
-      const queueCount = teacherQueues.value[teacher.id].length
-      ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${queueCount}人`)
+      ElMessage.success(`已加入${teacher.name}老师的排队，当前排队人数：${userPosition}人`)
 
       // 添加系统消息到对应老师的聊天室
       const queueMessage = {
@@ -1505,13 +1508,6 @@ const leaveTeacherQueue = async (teacher) => {
 
     if (response.code === 200) {
       userQueues.value.delete(teacher.id)
-
-      // 从队列中移除当前用户
-      const queue = teacherQueues.value[teacher.id] || []
-      const userIndex = queue.indexOf('current_user')
-      if (userIndex > -1) {
-        queue.splice(userIndex, 1)
-      }
 
       // 清除用户位置记录
       delete userQueuePositions.value[teacher.id]
@@ -1568,8 +1564,8 @@ const getStatusText = (status) => {
 
 // 获取排队显示文本
 const getQueueDisplayText = (teacher) => {
-  const queue = teacherQueues.value[teacher.id] || []
-  const queueCount = queue.length
+  // 使用SSE实时获取的排队人数
+  const queueCount = getSseQueueCount(teacher.id)
   const isInQueue = userQueues.value.has(teacher.id)
 
   if (isInQueue) {
@@ -1688,46 +1684,46 @@ const startViewerCountSimulation = () => {
   onUnmounted(() => clearInterval(interval))
 }
 
-// 模拟排队人数变化
-const startQueueSimulation = () => {
-  const interval = setInterval(() => {
-    if (!isLive.value) {
-      // 为每个老师随机模拟排队人数变化
-      Object.keys(teacherQueues.value).forEach(teacherId => {
-        const queue = teacherQueues.value[teacherId] || []
-        const change = Math.floor(Math.random() * 5) - 2 // -2, -1, 0, 1, 2
-
-        if (change > 0) {
-          // 添加模拟用户到队列
-          for (let i = 0; i < change; i++) {
-            queue.push(`sim_user_${Date.now()}_${i}`)
-          }
-        } else if (change < 0) {
-          // 从队列中移除模拟用户（保留当前用户）
-          const simUsers = queue.filter(user => user.startsWith('sim_user_'))
-          const removeCount = Math.min(Math.abs(change), simUsers.length)
-
-          for (let i = 0; i < removeCount; i++) {
-            const index = queue.indexOf(simUsers[i])
-            if (index > -1) {
-              queue.splice(index, 1)
-            }
-          }
-        }
-
-        // 更新用户位置信息
-        if (userQueues.value.has(teacherId)) {
-          const userIndex = queue.indexOf('current_user')
-          if (userIndex > -1) {
-            userQueuePositions.value[teacherId] = userIndex + 1
-          }
-        }
-      })
-    }
-  }, 8000) // 每8秒更新一次
-
-  onUnmounted(() => clearInterval(interval))
-}
+// 模拟排队人数变化（已被SSE实时推送替换，不再使用）
+// const startQueueSimulation = () => {
+//   const interval = setInterval(() => {
+//     if (!isLive.value) {
+//       // 为每个老师随机模拟排队人数变化
+//       Object.keys(teacherQueues.value).forEach(teacherId => {
+//         const queue = teacherQueues.value[teacherId] || []
+//         const change = Math.floor(Math.random() * 5) - 2 // -2, -1, 0, 1, 2
+//
+//         if (change > 0) {
+//           // 添加模拟用户到队列
+//           for (let i = 0; i < change; i++) {
+//             queue.push(`sim_user_${Date.now()}_${i}`)
+//           }
+//         } else if (change < 0) {
+//           // 从队列中移除模拟用户（保留当前用户）
+//           const simUsers = queue.filter(user => user.startsWith('sim_user_'))
+//           const removeCount = Math.min(Math.abs(change), simUsers.length)
+//
+//           for (let i = 0; i < removeCount; i++) {
+//             const index = queue.indexOf(simUsers[i])
+//             if (index > -1) {
+//               queue.splice(index, 1)
+//             }
+//           }
+//         }
+//
+//         // 更新用户位置信息
+//         if (userQueues.value.has(teacherId)) {
+//           const userIndex = queue.indexOf('current_user')
+//           if (userIndex > -1) {
+//             userQueuePositions.value[teacherId] = userIndex + 1
+//           }
+//         }
+//       })
+//     }
+//   }, 8000) // 每8秒更新一次
+//
+//   onUnmounted(() => clearInterval(interval))
+// }
 
 
 // 生命周期
@@ -1738,8 +1734,8 @@ onMounted(() => {
   // 初始化数据
   initializeData()
 
-  // 启动排队人数模拟
-  startQueueSimulation()
+  // 启动排队人数模拟（已替换为SSE实时推送，不再需要模拟）
+  // startQueueSimulation()
 
   // 初始化页面
   console.log('直播间已加载:', lectureData.value.title)
