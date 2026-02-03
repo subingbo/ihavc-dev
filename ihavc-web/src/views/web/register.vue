@@ -114,7 +114,7 @@
               </div>
               <div class="form-item">
                   <el-input
-                    v-model="registerForm.username"
+                    v-model="registerForm.collegeName"
                     placeholder="请输入学院名称"
                     prefix-icon="OfficeBuilding"
                     clearable
@@ -208,7 +208,7 @@ import { ref, reactive, onMounted, computed } from 'vue'
  import { useRouter, useRoute } from 'vue-router'
  // 导入API函数
  import { register, checkRegisterEnabled } from '@/api/system/register'
- import { addUniversity } from '@/api/system/university'
+ import { addUniversity, listUniversity } from '@/api/system/university'
 
 // 生成UUID函数
 const generateUUID = () => {
@@ -249,6 +249,7 @@ const captchaEnabled = ref(false)
     username: '',
     identity: '',
     deptName: '',
+    collegeName: '', // 新增：学院名称字段（用于学院用户）
     userName: '', // 新增：用户名字段（用于个人用户）
     password: '',
     confirmPassword: ''
@@ -297,6 +298,7 @@ const initRegister = async () => {
 const handleIdentityChange = (value) => {
   // 清空之前的组织信息和用户名
   registerForm.deptName = ''
+  registerForm.collegeName = ''
   registerForm.userName = ''
 }
 
@@ -486,6 +488,9 @@ const rules = reactive({
   deptName: [
     { validator: validateDeptName, trigger: 'blur' }
   ],
+  collegeName: [
+    { validator: validateCollegeName, trigger: 'blur' }
+  ],
   userName: [
     { validator: validateUserName, trigger: 'blur' }
   ],
@@ -496,6 +501,17 @@ const rules = reactive({
     { required: true, validator: validateConfirmPassword, trigger: 'blur' }
   ]
 })
+
+// 验证高校是否存在
+const checkUniversityExists = async (universityName) => {
+  try {
+    const result = await listUniversity({ deptName: universityName })
+    return result.data && result.data.rows && result.data.rows.length > 0
+  } catch (error) {
+    console.error('查询高校信息失败:', error)
+    return false
+  }
+}
 
 // 提交表单
 const handleSubmit = async () => {
@@ -510,6 +526,9 @@ const handleSubmit = async () => {
     // 验证表单
     const valid = await registerFormRef.value.validate()
     if (!valid) return
+
+    // 如果是学院用户，先验证高校是否存在
+    // 注释：已移除高校存在性检查，允许直接注册
 
     loading.value = true
 
@@ -527,6 +546,11 @@ const handleSubmit = async () => {
     // 设置deptName：对于组织用户使用填写的组织名称，对于个人用户使用用户名字段
     if (registerForm.identity !== 'individual') {
       registerData.deptName = registerForm.deptName
+      
+      // 对于学院用户，添加学院名称到注册数据
+      if (registerForm.identity === 'college') {
+        registerData.collegeName = registerForm.collegeName
+      }
     } else {
       // 个人用户：使用用户名字段作为deptName，避免后端user_name字段为空
       registerData.deptName = registerForm.userName || registerForm.username
@@ -559,6 +583,11 @@ const handleSubmit = async () => {
       // 如果是组织用户，保存组织名称
       if (registerForm.identity !== 'individual') {
         userInfo.deptName = registerForm.deptName
+        
+        // 对于学院用户，保存学院名称
+        if (registerForm.identity === 'college') {
+          userInfo.collegeName = registerForm.collegeName
+        }
       }
       
       localStorage.setItem('userInfo', JSON.stringify(userInfo))
@@ -573,7 +602,7 @@ const handleSubmit = async () => {
 
   } catch (error) {
     console.error('注册失败:', error)
-    // ElMessage.error('注册失败，请稍后重试')
+   
   } finally {
     loading.value = false
   }
