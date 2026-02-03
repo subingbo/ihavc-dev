@@ -33,7 +33,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  */
 @Api(tags = "开放日老师关联表管理")
 @RestController
-@RequestMapping("/system/teacher")
+@RequestMapping("/system/openTeacher")
 public class SysOpenTeacherController extends BaseController
 {
     @Autowired
@@ -113,23 +113,4 @@ public class SysOpenTeacherController extends BaseController
         return toAjax(sysOpenTeacherService.deleteSysOpenTeacherByOpenIds(openIds));
     }
 
-    /**
-     * 批量指派教师到开放日
-     */
-    @ApiOperation("批量指派教师到开放日")
-    @PreAuthorize("@ss.hasPermi('system:teacher:add')")
-    @Log(title = "开放日老师关联表", businessType = BusinessType.INSERT)
-    @PostMapping("/batchAssign")
-    public AjaxResult batchAssign(@RequestBody Map<String, Object> params)
-    {
-        Long openId = (Long) params.get("openId");
-        Long[] teacherIds = (Long[]) params.get("teacherIds");
-        
-        if (openId == null || teacherIds == null || teacherIds.length == 0) {
-            return error("参数不能为空");
-        }
-        
-        int rows = sysOpenTeacherService.batchInsertSysOpenTeacher(openId, teacherIds);
-        return toAjax(rows);
-    }
 }
