@@ -2,6 +2,8 @@ package com.ruoyi.system.controller;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.config.RuoYiConfig;
@@ -21,7 +23,10 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.system.domain.SysCollege;
+import com.ruoyi.system.domain.dto.OpenDayTeacherAssignDto;
+import com.ruoyi.system.domain.dto.TeacherBasicInfo;
 import com.ruoyi.system.service.ISysCollegeService;
+import com.ruoyi.system.service.ISysOpenTeacherService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -38,6 +43,9 @@ public class SysCollegeController extends BaseController
 {
     @Autowired
     private ISysCollegeService sysCollegeService;
+
+    @Autowired
+    private ISysOpenTeacherService sysOpenTeacherService;
 
     /**
      * 查询学院信息列表
@@ -242,5 +250,32 @@ public class SysCollegeController extends BaseController
             logger.error("删除院徽失败", e);
             return error("删除院徽失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 批量指派教师到开放日
+     */
+    @ApiOperation("批量指派教师到开放日")
+    @PreAuthorize("@ss.hasPermi('system:teacher:add')")
+    @Log(title = "开放日老师关联表", businessType = BusinessType.INSERT)
+    @PostMapping("/batchAssign")
+    public AjaxResult batchAssign(@RequestBody OpenDayTeacherAssignDto assignDto)
+    {
+        if (assignDto.getOpenId() == null || assignDto.getTeachers() == null || assignDto.getTeachers().isEmpty()) {
+            return error("参数不能为空");
+        }
+        
+        // 提取教师ID列表
+        Long[] teacherIds = assignDto.getTeachers().stream()
+            .filter(teacher -> teacher.getTeacherId() != null)
+            .map(TeacherBasicInfo::getTeacherId)
+            .toArray(Long[]::new);
+        
+        if (teacherIds.length == 0) {
+            return error("教师ID不能为空");
+        }
+        
+        int rows = sysOpenTeacherService.batchInsertSysOpenTeacher(assignDto.getOpenId(), teacherIds);
+        return toAjax(rows);
     }
 }

@@ -148,4 +148,16 @@ public class SysUniversityTeacherController extends BaseController
     {
         return toAjax(sysUniversityTeacherService.deleteSysUniversityTeacherByTeacherIds(teacherIds));
     }
+
+    /**
+     * 根据学院ID查询教师列表
+     */
+    @ApiOperation("根据学院ID查询教师列表")
+    @PreAuthorize("@ss.hasPermi('system:teacher:list')")
+    @GetMapping("/byCollege/{collegeId}")
+    public AjaxResult listByCollegeId(@PathVariable("collegeId") Long collegeId)
+    {
+        List<SysUniversityTeacher> list = sysUniversityTeacherService.selectSysUniversityTeacherListByCollegeId(collegeId);
+        return success(list);
+    }
 }
