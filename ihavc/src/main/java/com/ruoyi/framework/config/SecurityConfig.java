@@ -125,6 +125,8 @@ public class SecurityConfig
                         .antMatchers("/system/lives/list").permitAll()
                         .antMatchers("/system/school/list").permitAll()
                         .antMatchers(HttpMethod.GET,"/system/school/{id:[0-9]+}").permitAll()
+                        // SSE排队人数订阅，允许匿名访问
+                        .antMatchers("/system/queue/sse/**").permitAll()
                         // 除上面外的所有请求全部需要鉴权认证
                     .anyRequest().authenticated();
             })
