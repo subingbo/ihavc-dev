@@ -3,6 +3,7 @@ package com.ruoyi.system.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.system.domain.vo.SysOpenDayWithCollegesVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -110,5 +111,25 @@ public class SysOpenDayController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(sysOpenDayService.deleteSysOpenDayByIds(ids));
+    }
+    
+    /**
+     * 根据开放日ID查询开放日及关联学院信息
+     */
+    @ApiOperation("根据开放日ID查询开放日及关联学院信息")
+    @PreAuthorize("@ss.hasPermi('system:day:query')")
+    @GetMapping("/detailWithColleges/{id}")
+    public AjaxResult getOpenDayWithColleges(@PathVariable("id") Long id)
+    {
+        if (id == null) {
+            return error("开放日ID不能为空");
+        }
+        
+        SysOpenDayWithCollegesVo result = sysOpenDayService.selectOpenDayWithCollegesById(id);
+        if (result == null) {
+            return error("未找到指定的开放日信息");
+        }
+        
+        return success(result);
     }
 }

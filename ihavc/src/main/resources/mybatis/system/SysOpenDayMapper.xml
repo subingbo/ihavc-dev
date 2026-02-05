@@ -107,4 +107,55 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+    
+    <!-- 根据开放日ID查询开放日及关联学院信息 -->
+    <select id="selectOpenDayWithCollegesById" parameterType="Long" resultMap="SysOpenDayWithCollegesResult">
+        SELECT 
+            sod.id,
+            sod.university_id,
+            sod.university_name,
+            sod.start_time,
+            sod.end_time,
+            sod.registration_deadline,
+            sod.status,
+            sod.title,
+            sod.description,
+            sod.leader,
+            sod.create_time,
+            sod.create_by,
+            sod.update_time,
+            sod.update_by,
+            sc.college_id,
+            sc.college_name,
+            sc.college_email,
+            sc.college_phone,
+            sc.college_address,
+            sc.college_website,
+            sc.college_leader,
+            sc.student_number,
+            sc.advanced_subject,
+            sc.college_introduction,
+            sc.logo
+        FROM sys_open_day sod
+        LEFT JOIN sys_open_college soc ON sod.id = soc.open_day_id
+        LEFT JOIN sys_college sc ON soc.college_id = sc.college_id
+        WHERE sod.id = #{id}
+    </select>
+    
+    <resultMap type="com.ruoyi.system.domain.vo.SysOpenDayWithCollegesVo" id="SysOpenDayWithCollegesResult" extends="SysOpenDayResult">
+        <collection property="colleges" ofType="com.ruoyi.system.domain.SysCollege">
+            <result property="collegeId" column="college_id" />
+            <result property="universityId" column="university_id" />
+            <result property="collegeName" column="college_name" />
+            <result property="collegeEmail" column="college_email" />
+            <result property="collegePhone" column="college_phone" />
+            <result property="collegeAddress" column="college_address" />
+            <result property="collegeWebsite" column="college_website" />
+            <result property="collegeLeader" column="college_leader" />
+            <result property="studentNumber" column="student_number" />
+            <result property="advancedSubject" column="advanced_subject" />
+            <result property="collegeIntroduction" column="college_introduction" />
+            <result property="logo" column="logo" />
+        </collection>
+    </resultMap>
 </mapper>

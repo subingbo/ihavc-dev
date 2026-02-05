@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysOpenDay;
+import com.ruoyi.system.domain.vo.SysOpenDayWithCollegesVo;
 
 /**
  * 院校开放日Service接口
@@ -58,4 +59,12 @@ public interface ISysOpenDayService
      * @return 结果
      */
     public int deleteSysOpenDayById(Long id);
+    
+    /**
+     * 根据开放日ID查询开放日及关联学院信息
+     * 
+     * @param id 开放日ID
+     * @return 开放日及学院信息
+     */
+    public SysOpenDayWithCollegesVo selectOpenDayWithCollegesById(Long id);
 }

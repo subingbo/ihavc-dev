@@ -2,6 +2,7 @@ package com.ruoyi.system.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.domain.vo.SysOpenDayWithCollegesVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysOpenDayMapper;
@@ -92,5 +93,17 @@ public class SysOpenDayServiceImpl implements ISysOpenDayService
     public int deleteSysOpenDayById(Long id)
     {
         return sysOpenDayMapper.deleteSysOpenDayById(id);
+    }
+    
+    /**
+     * 根据开放日ID查询开放日及关联学院信息
+     * 
+     * @param id 开放日ID
+     * @return 开放日及学院信息
+     */
+    @Override
+    public SysOpenDayWithCollegesVo selectOpenDayWithCollegesById(Long id)
+    {
+        return sysOpenDayMapper.selectOpenDayWithCollegesById(id);
     }
 }
