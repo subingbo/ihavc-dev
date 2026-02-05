@@ -753,7 +753,7 @@ import {
   Star, Share, Delete, Setting, Promotion, Close, Warning,
   ChatDotRound, Microphone, Clock, View, VideoCameraFilled, Mute, Notification
 } from '@element-plus/icons-vue'
-import { getLectureLive, joinQueue as joinQueueApi, leaveQueue as leaveQueueApi } from '@/api/system/lectureLive'
+import { getLectureLive, joinQueue as joinQueueApi, leaveQueue as leaveQueueApi, getCurrentUserQueueList } from '@/api/system/lectureLive'
 import useUserStore from '@/store/modules/user'
 import { useQueueSSE } from '@/composables/useQueueSSE'
 
@@ -869,6 +869,9 @@ const fetchLectureDetail = async () => {
         // 订阅所有老师的SSE实时排队人数
         subscribeMultipleTeachers(props.lectureId, onlineTeachers.value)
       }
+
+      // 获取用户的排队状态
+      await fetchUserQueueStatus()
     } else {
       throw new Error(response.msg || '获取咨询会详情失败')
     }
@@ -878,6 +881,34 @@ const fetchLectureDetail = async () => {
     ElMessage.error(error.value)
   } finally {
     loading.value = false
+  }
+}
+
+// 获取用户的排队状态
+const fetchUserQueueStatus = async () => {
+  try {
+    const response = await getCurrentUserQueueList(props.lectureId)
+    if (response.code === 200 && response.data) {
+      // 清空之前的排队状态
+      userQueues.value.clear()
+
+      // 添加用户当前在排队的老师ID
+      response.data.forEach(queue => {
+        if (queue.status === 'waiting' || queue.status === 'consulting') {
+          userQueues.value.add(queue.teacherId)
+
+          // 存储用户在队列中的位置
+          if (queue.queuePosition) {
+            userQueuePositions.value[queue.teacherId] = queue.queuePosition
+          }
+        }
+      })
+
+      console.log('用户排队状态已恢复:', Array.from(userQueues.value))
+    }
+  } catch (err) {
+    console.error('获取用户排队状态失败:', err)
+    // 失败时不影响页面正常使用，只是按钮状态可能不准确
   }
 }
 

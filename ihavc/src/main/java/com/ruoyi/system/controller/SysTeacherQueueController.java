@@ -87,6 +87,21 @@ public class SysTeacherQueueController extends BaseController
     }
 
     /**
+     * 获取当前用户在指定直播间的排队列表
+     */
+    @ApiOperation("获取当前用户的排队列表")
+    // @PreAuthorize("@ss.hasPermi('system:queue:query')")  // 暂时注释，用于测试
+    @GetMapping("/user/{liveId}")
+    public AjaxResult getCurrentUserQueueList(@PathVariable Long liveId)
+    {
+        SysTeacherQueue query = new SysTeacherQueue();
+        query.setLiveId(liveId);
+        query.setStudentUserId(getUserId()); // 获取当前登录用户ID
+        List<SysTeacherQueue> list = sysTeacherQueueService.selectSysTeacherQueueList(query);
+        return success(list);
+    }
+
+    /**
      * 老师开始咨询
      */
     @ApiOperation("老师开始咨询")

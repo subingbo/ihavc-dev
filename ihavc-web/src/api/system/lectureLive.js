@@ -75,3 +75,11 @@ export function getQueueCount(liveId, teacherId) {
     method: 'get'
   })
 }
+
+// 获取当前用户在指定直播间的排队列表
+export function getCurrentUserQueueList(liveId) {
+  return request({
+    url: `/system/queue/user/${liveId}`,
+    method: 'get'
+  })
+}
