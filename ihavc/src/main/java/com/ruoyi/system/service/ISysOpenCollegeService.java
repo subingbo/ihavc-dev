@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysOpenCollege;
+import com.ruoyi.system.domain.SysOpenDay;
 
 /**
  * 院校开放日和学院关联表Service接口
@@ -58,4 +59,20 @@ public interface ISysOpenCollegeService
      * @return 结果
      */
     public int deleteSysOpenCollegeByOpenDayId(Long openDayId);
+    
+    /**
+     * 统计学院参加的开放日数量
+     * 
+     * @param collegeId 学院ID
+     * @return 开放日数量
+     */
+    public int countOpenDaysByCollegeId(Long collegeId);
+    
+    /**
+     * 查询学院参加的开放日详细信息
+     * 
+     * @param collegeId 学院ID
+     * @return 开放日列表
+     */
+    public List<SysOpenDay> selectOpenDaysByCollegeId(Long collegeId);
 }

@@ -1,6 +1,8 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.system.domain.SysOpenDay;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -128,5 +130,29 @@ public class SysOpenCollegeServiceImpl implements ISysOpenCollegeService
                 sysOpenCollegeMapper.batchSysCollege(list);
             }
         }
+    }
+    
+    /**
+     * 统计学院参加的开放日数量
+     * 
+     * @param collegeId 学院ID
+     * @return 开放日数量
+     */
+    @Override
+    public int countOpenDaysByCollegeId(Long collegeId)
+    {
+        return sysOpenCollegeMapper.countOpenDaysByCollegeId(collegeId);
+    }
+    
+    /**
+     * 查询学院参加的开放日详细信息
+     * 
+     * @param collegeId 学院ID
+     * @return 开放日列表
+     */
+    @Override
+    public List<SysOpenDay> selectOpenDaysByCollegeId(Long collegeId)
+    {
+        return sysOpenCollegeMapper.selectOpenDaysByCollegeId(collegeId);
     }
 }

@@ -23,10 +23,12 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.system.domain.SysCollege;
+import com.ruoyi.system.domain.SysOpenDay;
 import com.ruoyi.system.domain.dto.OpenDayTeacherAssignDto;
 import com.ruoyi.system.domain.dto.TeacherBasicInfo;
 import com.ruoyi.system.service.ISysCollegeService;
 import com.ruoyi.system.service.ISysOpenTeacherService;
+import com.ruoyi.system.service.ISysOpenCollegeService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -46,6 +48,9 @@ public class SysCollegeController extends BaseController
 
     @Autowired
     private ISysOpenTeacherService sysOpenTeacherService;
+    
+    @Autowired
+    private ISysOpenCollegeService sysOpenCollegeService;
 
     /**
      * 查询学院信息列表
@@ -278,4 +283,26 @@ public class SysCollegeController extends BaseController
         int rows = sysOpenTeacherService.batchInsertSysOpenTeacher(assignDto.getOpenId(), teacherIds);
         return toAjax(rows);
     }
+    
+    /**
+     * 查询学院参加的开放日详细信息
+     */
+    @ApiOperation("查询学院参加的开放日详细信息")
+    @PreAuthorize("@ss.hasPermi('system:college:query')")
+    @GetMapping("/openDays/{collegeId}")
+    public AjaxResult getOpenDaysByCollege(@PathVariable("collegeId") Long collegeId)
+    {
+        if (collegeId == null) {
+            return error("学院ID不能为空");
+        }
+        
+        List<SysOpenDay> openDays = sysOpenCollegeService.selectOpenDaysByCollegeId(collegeId);
+        AjaxResult result = success();
+        result.put("collegeId", collegeId);
+        result.put("openDays", openDays);
+        result.put("totalCount", openDays != null ? openDays.size() : 0);
+        return result;
+    }
+
+
 }

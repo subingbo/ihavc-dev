@@ -107,4 +107,36 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             ( #{item.universityId}, #{item.collegeId}, #{item.collegeName}, #{item.collegeEmail}, #{item.collegePhone}, #{item.collegeAddress}, #{item.collegeWebsite}, #{item.collegeLeader}, #{item.studentNumber}, #{item.advancedSubject}, #{item.collegeIntroduction}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
+    
+    <!-- 统计学院参加的开放日数量 -->
+    <select id="countOpenDaysByCollegeId" parameterType="Long" resultType="int">
+        SELECT COUNT(*) 
+        FROM sys_open_college 
+        WHERE college_id = #{collegeId}
+    </select>
+    
+    <!-- 查询学院参加的开放日详细信息 -->
+    <select id="selectOpenDaysByCollegeId" parameterType="Long" resultMap="SysOpenDayResult">
+        SELECT sod.*
+        FROM sys_open_day sod
+        INNER JOIN sys_open_college soc ON sod.id = soc.open_day_id
+        WHERE soc.college_id = #{collegeId}
+    </select>
+    
+    <resultMap type="SysOpenDay" id="SysOpenDayResult">
+        <result property="id" column="id" />
+        <result property="universityId" column="university_id" />
+        <result property="universityName" column="university_name" />
+        <result property="startTime" column="start_time" />
+        <result property="endTime" column="end_time" />
+        <result property="registrationDeadline" column="registration_deadline" />
+        <result property="status" column="status" />
+        <result property="title" column="title" />
+        <result property="description" column="description" />
+        <result property="leader" column="leader" />
+        <result property="createTime" column="create_time" />
+        <result property="createBy" column="create_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="updateBy" column="update_by" />
+    </resultMap>
 </mapper>
