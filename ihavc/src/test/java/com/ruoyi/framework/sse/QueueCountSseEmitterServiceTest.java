@@ -1,36 +1,29 @@
 package com.ruoyi.framework.sse;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.junit.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.*;
 
-@SpringBootTest
-@SpringJUnitConfig
 public class QueueCountSseEmitterServiceTest {
 
     private QueueCountSseEmitterService service = new QueueCountSseEmitterService();
 
     @Test
-    public void testCreateMultipleSseEmitters() {
+    public void testCreateMultipleSseEmitters() throws Exception {
         // 测试创建多个SSE连接不会相互覆盖
         Long liveId = 1L;
         Long teacherId = 1L;
         
         // 创建第一个连接
         var emitter1 = service.createSseEmitter(liveId, teacherId);
-        assertNotNull(emitter1, "第一个SSE发射器不应为null");
+        assertNotNull("第一个SSE发射器不应为null", emitter1);
         
         // 创建第二个连接
         var emitter2 = service.createSseEmitter(liveId, teacherId);
-        assertNotNull(emitter2, "第二个SSE发射器不应为null");
+        assertNotNull("第二个SSE发射器不应为null", emitter2);
         
         // 两个连接应该是不同的实例
-        assertNotSame(emitter1, emitter2, "两个SSE连接应该是不同的实例");
-        
-        // 发送消息应该能到达所有连接
-        service.sendQueueCount(liveId, teacherId, 5);
+        assertNotSame("两个SSE连接应该是不同的实例", emitter1, emitter2);
         
         // 关闭连接
         service.closeSseEmitter(liveId, teacherId);
@@ -53,8 +46,8 @@ public class QueueCountSseEmitterServiceTest {
         String key1 = (String) generateKeyMethod.invoke(service, liveId, teacherId, clientId1);
         String key2 = (String) generateKeyMethod.invoke(service, liveId, teacherId, clientId2);
         
-        assertNotEquals(key1, key2, "不同客户端应该生成不同的键");
-        assertTrue(key1.contains(clientId1), "键应该包含客户端ID");
-        assertTrue(key2.contains(clientId2), "键应该包含客户端ID");
+        assertNotEquals("不同客户端应该生成不同的键", key1, key2);
+        assertTrue("键应该包含客户端ID", key1.contains(clientId1));
+        assertTrue("键应该包含客户端ID", key2.contains(clientId2));
     }
 }

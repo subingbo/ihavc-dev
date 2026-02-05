@@ -61,156 +61,11 @@ public class SysRegisterService
     /**
      * 注册
      */
-//    public String register(RegisterBody registerBody)
-//    {
-//        String msg = "", username = registerBody.getUsername(), password = registerBody.getPassword();
-//        SysUser sysUser = new SysUser();
-//        sysUser.setUserName(username);
-//
-//        // 验证码开关
-//        boolean captchaEnabled = configService.selectCaptchaEnabled();
-//        if (captchaEnabled)
-//        {
-//            validateCaptcha(username, registerBody.getCode(), registerBody.getUuid());
-//        }
-//
-//        if (StringUtils.isEmpty(username))
-//        {
-//            msg = "用户名不能为空";
-//        }
-//        else if (StringUtils.isEmpty(password))
-//        {
-//            msg = "用户密码不能为空";
-//        }
-//        else if (username.length() < UserConstants.USERNAME_MIN_LENGTH
-//                || username.length() > UserConstants.USERNAME_MAX_LENGTH)
-//        {
-//            msg = "账户长度必须在2到20个字符之间";
-//        }
-//        else if (password.length() < UserConstants.PASSWORD_MIN_LENGTH
-//                || password.length() > UserConstants.PASSWORD_MAX_LENGTH)
-//        {
-//            msg = "密码长度必须在5到20个字符之间";
-//        }
-//        else if (!userService.checkUserNameUnique(sysUser))
-//        {
-//            msg = "保存用户'" + username + "'失败，注册账号已存在";
-//        }
-//        else if (StringUtils.isEmpty(registerBody.getUserType()))
-//        {
-//            msg = "用户类型不能为空";
-//        }
-//        else if (!isValidUserType(registerBody.getUserType()))
-//        {
-//            msg = "用户类型不合法，必须为0-4之间";
-//        }
-//        else if (registerBody.getDeptId() != null)
-//        {
-//            // 判断部门ID是否在sys_dept表中存在
-//            SysDept dept = deptService.selectDeptById(registerBody.getDeptId());
-//            if (dept == null)
-//            {
-//                msg = "注册失败，所选部门不存在";
-//            }
-//            else
-//            {
-//                sysUser.setNickName(username);
-//                sysUser.setPwdUpdateDate(DateUtils.getNowDate());
-//                sysUser.setPassword(SecurityUtils.encryptPassword(password));
-//                sysUser.setDeptId(registerBody.getDeptId());
-//                sysUser.setUserType(registerBody.getUserType());
-//
-//                boolean regFlag = userService.registerUser(sysUser);
-//
-//                if (!regFlag)
-//                {
-//                    msg = "注册失败,请联系系统管理人员";
-//                }
-//                else
-//                {
-//                    AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
-//                }
-//            }
-//        }
-//        else
-//        {
-//            // 未提供部门ID的情况，根据userType查询相应机构表获取ID
-//            sysUser.setNickName(username);
-//            sysUser.setPwdUpdateDate(DateUtils.getNowDate());
-//            sysUser.setPassword(SecurityUtils.encryptPassword(password));
-//            sysUser.setUserType(registerBody.getUserType());
-//
-//            String userType = registerBody.getUserType();
-//            if ("0".equals(userType))
-//            {
-//                // 高校用户
-//                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
-//                {
-//                    SysUniversity queryUniversity = new SysUniversity();
-//                    queryUniversity.setName(registerBody.getDeptName());
-//                    List<SysUniversity> universities = sysUniversityService.selectSysUniversityList(queryUniversity);
-//                    if (universities != null && !universities.isEmpty())
-//                    {
-//                        sysUser.setDeptId(universities.get(0).getId());
-//                    }
-//                }
-//            }
-//            else if ("1".equals(userType))
-//            {
-//                // 学院用户
-//                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
-//                {
-//                    SysCollege queryCollege = new SysCollege();
-//                    queryCollege.setCollegeName(registerBody.getDeptName());
-//                    queryCollege.setUniversityId(registerBody.getUniversityId());
-//                    List<SysCollege> colleges = sysCollegeService.selectSysCollegeList(queryCollege);
-//                    if (colleges != null && !colleges.isEmpty())
-//                    {
-//                        sysUser.setDeptId(colleges.get(0).getCollegeId());
-//                    }
-//                }
-//            }
-//            else if ("2".equals(userType))
-//            {
-//                // 中学用户
-//                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
-//                {
-//                    SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
-//                    queryMiddleSchool.setName(registerBody.getDeptName());
-//                    List<SysMiddleSchool> middleSchools = sysMiddleSchoolService.selectSysMiddleSchoolList(queryMiddleSchool);
-//                    if (middleSchools != null && !middleSchools.isEmpty())
-//                    {
-//                        sysUser.setDeptId(middleSchools.get(0).getId());
-//                    }
-//                }
-//            }
-//
-//            boolean regFlag = userService.registerUser(sysUser);
-//
-//            if (!regFlag)
-//            {
-//                msg = "注册失败,请联系系统管理人员";
-//            }
-//            else
-//            {
-//                AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
-//            }
-//        }
-//        return msg;
-//    }
-
     public AjaxResult register(RegisterBody registerBody)
     {
-        String msg = "";
-        String username = registerBody.getUsername();
-
-        String password = registerBody.getPassword();
+        String msg = "", username = registerBody.getUsername(), password = registerBody.getPassword();
         SysUser sysUser = new SysUser();
-        sysUser.setUserName(registerBody.getDeptName());
-        sysUser.setNickName(registerBody.getDeptName());
-        sysUser.setUserType(registerBody.getUserType());
-        sysUser.setPhonenumber(registerBody.getPhoneNumber());
-        sysUser.setPassword(SecurityUtils.encryptPassword(registerBody.getPassword()));
+        sysUser.setUserName(username);
 
         // 验证码开关
         boolean captchaEnabled = configService.selectCaptchaEnabled();
@@ -239,7 +94,7 @@ public class SysRegisterService
         }
         else if (!userService.checkUserNameUnique(sysUser))
         {
-            msg = "操作失败，注册账号已存在";
+            msg = "保存用户'" + username + "'失败，注册账号已存在";
         }
         else if (StringUtils.isEmpty(registerBody.getUserType()))
         {
@@ -249,71 +104,216 @@ public class SysRegisterService
         {
             msg = "用户类型不合法，必须为0-4之间";
         }
+        else if (registerBody.getDeptId() != null)
+        {
+            // 判断部门ID是否在sys_dept表中存在
+            SysDept dept = deptService.selectDeptById(registerBody.getDeptId());
+            if (dept == null)
+            {
+                msg = "注册失败，所选部门不存在";
+            }
+            else
+            {
+                sysUser.setNickName(username);
+                sysUser.setPwdUpdateDate(DateUtils.getNowDate());
+                sysUser.setPassword(SecurityUtils.encryptPassword(password));
+                sysUser.setDeptId(registerBody.getDeptId());
+                sysUser.setUserType(registerBody.getUserType());
+
+                boolean regFlag = userService.registerUser(sysUser);
+
+                if (!regFlag)
+                {
+                    msg = "注册失败,请联系系统管理人员";
+                }
+                else
+                {
+                    AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+                }
+            }
+        }
         else
         {
+            // 未提供部门ID的情况，根据userType查询相应机构表获取ID
+            sysUser.setNickName(username);
+            sysUser.setPwdUpdateDate(DateUtils.getNowDate());
+            sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            sysUser.setUserType(registerBody.getUserType());
+
             String userType = registerBody.getUserType();
-            switch (userType) {
+            if ("0".equals(userType))
+            {
                 // 高校用户
-                case "0" -> {
-                    SysUniversity university = new SysUniversity();
-                    university.setName(sysUser.getUserName());
-                    List<SysUniversity> universitys = sysUniversityService.selectSysUniversityList(university);
-                    if (universitys.size() > 1) {
-                        return AjaxResult.error("该高校已注册");
+                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
+                {
+                    SysUniversity queryUniversity = new SysUniversity();
+                    queryUniversity.setName(registerBody.getDeptName());
+                    List<SysUniversity> universities = sysUniversityService.selectSysUniversityList(queryUniversity);
+                    if (universities != null && !universities.isEmpty())
+                    {
+                        sysUser.setDeptId(universities.get(0).getId());
                     }
-//                    sysUniversityService.insertSysUniversity(university);
-
-                    sysUser.setDeptId(universitys.get(0).getId());
-
-                    sysUser.setDeptId(university.getId());
                 }
+            }
+            else if ("1".equals(userType))
+            {
                 // 学院用户
-                case "1" -> {
-                    SysCollege college = new SysCollege();
-                    SysUniversity sysUniversity = new SysUniversity();
-
-                    sysUniversity.setName(registerBody.getUniversityName());
-
-                    college.setCollegeName(sysUser.getUserName());
-
-                    List<SysUniversity> sysUniversities = sysUniversityService.selectSysUniversityList(sysUniversity);
-
-                    college.setUniversityId(sysUniversities.get(0).getId());
-
-                    List<SysCollege> colleges = sysCollegeService.selectSysCollegeList(college);
-
-                    if (colleges.size() > 1) {
-                        return AjaxResult.error("该学院已注册");
+                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
+                {
+                    SysCollege queryCollege = new SysCollege();
+                    queryCollege.setCollegeName(registerBody.getDeptName());
+                    queryCollege.setUniversityId(registerBody.getUniversityId());
+                    List<SysCollege> colleges = sysCollegeService.selectSysCollegeList(queryCollege);
+                    if (colleges != null && !colleges.isEmpty())
+                    {
+                        sysUser.setDeptId(colleges.get(0).getCollegeId());
                     }
-//                    sysCollegeService.insertSysCollege(college);
-
-                    sysUser.setDeptId(colleges.get(0).getCollegeId());
                 }
-                case "2" -> {
-                    SysMiddleSchool middleSchool = new SysMiddleSchool();
-                    middleSchool.setName(sysUser.getUserName());
-
-                    List<SysMiddleSchool> middleSchools = sysMiddleSchoolService.selectSysMiddleSchoolList(middleSchool);
-
-                    if (middleSchools.size() > 1) {
-                        return AjaxResult.error("该中学已注册");
+            }
+            else if ("2".equals(userType))
+            {
+                // 中学用户
+                if (StringUtils.isNotEmpty(registerBody.getDeptName()))
+                {
+                    SysMiddleSchool queryMiddleSchool = new SysMiddleSchool();
+                    queryMiddleSchool.setName(registerBody.getDeptName());
+                    List<SysMiddleSchool> middleSchools = sysMiddleSchoolService.selectSysMiddleSchoolList(queryMiddleSchool);
+                    if (middleSchools != null && !middleSchools.isEmpty())
+                    {
+                        sysUser.setDeptId(middleSchools.get(0).getId());
                     }
-
-                    sysUser.setDeptId(middleSchools.get(0).getId());
-
                 }
-                default -> {
-                }
-                // 其他用户
             }
-            if (userService.registerUser(sysUser)) {
-                msg = "注册成功";
-                return AjaxResult.success(msg);
+
+            boolean regFlag = userService.registerUser(sysUser);
+
+            if (!regFlag)
+            {
+                msg = "注册失败,请联系系统管理人员";
+                return AjaxResult.error(msg);
             }
-            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+            else
+            {
+                AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+            }
         }
-        return AjaxResult.error(msg);
+        msg = "注册成功";
+        return AjaxResult.success(msg);
     }
+
+//    public AjaxResult register(RegisterBody registerBody)
+//    {
+//        String msg = "";
+//        String username = registerBody.getUsername();
+//
+//        String password = registerBody.getPassword();
+//        SysUser sysUser = new SysUser();
+//        sysUser.setUserName(registerBody.getDeptName());
+//        sysUser.setNickName(registerBody.getDeptName());
+//        sysUser.setUserType(registerBody.getUserType());
+//        sysUser.setPhonenumber(registerBody.getPhoneNumber());
+//        sysUser.setPassword(SecurityUtils.encryptPassword(registerBody.getPassword()));
+//
+//        // 验证码开关
+//        boolean captchaEnabled = configService.selectCaptchaEnabled();
+//        if (captchaEnabled)
+//        {
+//            validateCaptcha(username, registerBody.getCode(), registerBody.getUuid());
+//        }
+//
+//        if (StringUtils.isEmpty(username))
+//        {
+//            msg = "用户名不能为空";
+//        }
+//        else if (StringUtils.isEmpty(password))
+//        {
+//            msg = "用户密码不能为空";
+//        }
+//        else if (username.length() < UserConstants.USERNAME_MIN_LENGTH
+//                || username.length() > UserConstants.USERNAME_MAX_LENGTH)
+//        {
+//            msg = "账户长度必须在2到20个字符之间";
+//        }
+//        else if (password.length() < UserConstants.PASSWORD_MIN_LENGTH
+//                || password.length() > UserConstants.PASSWORD_MAX_LENGTH)
+//        {
+//            msg = "密码长度必须在5到20个字符之间";
+//        }
+//        else if (!userService.checkUserNameUnique(sysUser))
+//        {
+//            msg = "操作失败，注册账号已存在";
+//        }
+//        else if (StringUtils.isEmpty(registerBody.getUserType()))
+//        {
+//            msg = "用户类型不能为空";
+//        }
+//        else if (!isValidUserType(registerBody.getUserType()))
+//        {
+//            msg = "用户类型不合法，必须为0-4之间";
+//        }
+//        else
+//        {
+//            String userType = registerBody.getUserType();
+//            switch (userType) {
+//                // 高校用户
+//                case "0" -> {
+//                    SysUniversity university = new SysUniversity();
+//                    university.setName(sysUser.getUserName());
+//                    List<SysUniversity> universitys = sysUniversityService.selectSysUniversityList(university);
+//                    if (universitys.size() > 1) {
+//                        return AjaxResult.error("该高校已注册");
+//                    }
+////                    sysUniversityService.insertSysUniversity(university);
+//
+//                    sysUser.setDeptId(universitys.get(0).getId());
+//                }
+//                // 学院用户
+//                case "1" -> {
+//                    SysCollege college = new SysCollege();
+//                    SysUniversity sysUniversity = new SysUniversity();
+//
+//                    sysUniversity.setName(registerBody.getUniversityName());
+//
+//                    college.setCollegeName(sysUser.getUserName());
+//
+//                    List<SysUniversity> sysUniversities = sysUniversityService.selectSysUniversityList(sysUniversity);
+//
+//                    college.setUniversityId(sysUniversities.get(0).getId());
+//
+//                    List<SysCollege> colleges = sysCollegeService.selectSysCollegeList(college);
+//
+//                    if (colleges.size() > 1) {
+//                        return AjaxResult.error("该学院已注册");
+//                    }
+////                    sysCollegeService.insertSysCollege(college);
+//
+//                    sysUser.setDeptId(colleges.get(0).getCollegeId());
+//                }
+//                case "2" -> {
+//                    SysMiddleSchool middleSchool = new SysMiddleSchool();
+//                    middleSchool.setName(sysUser.getUserName());
+//
+//                    List<SysMiddleSchool> middleSchools = sysMiddleSchoolService.selectSysMiddleSchoolList(middleSchool);
+//
+//                    if (middleSchools.size() > 1) {
+//                        return AjaxResult.error("该中学已注册");
+//                    }
+//
+//                    sysUser.setDeptId(middleSchools.get(0).getId());
+//
+//                }
+//                default -> {
+//                }
+//                // 其他用户
+//            }
+//            if (userService.registerUser(sysUser)) {
+//                msg = "注册成功";
+//                return AjaxResult.success(msg);
+//            }
+//            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+//        }
+//        return AjaxResult.error(msg);
+//    }
 
     /**
      * 校验用户类型是否合法
