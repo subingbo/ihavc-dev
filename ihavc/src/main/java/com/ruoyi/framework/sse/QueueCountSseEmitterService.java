@@ -6,6 +6,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -31,10 +32,12 @@ public class QueueCountSseEmitterService {
      * @return SseEmitter SSE发射器
      */
     public SseEmitter createSseEmitter(Long liveId, Long teacherId) {
+        // 生成唯一的客户端ID
+        String clientId = UUID.randomUUID().toString();
         // 设置超时时间为24小时（Long polling）
         SseEmitter emitter = new SseEmitter(24 * 60 * 60 * 1000L);
         
-        String key = generateKey(liveId, teacherId);
+        String key = generateKey(liveId, teacherId, clientId);
         sseEmitters.put(key, emitter);
         
         // 移除连接断开的发射器
@@ -53,29 +56,31 @@ public class QueueCountSseEmitterService {
      * @param queueCount 排队人数
      */
     public void sendQueueCount(Long liveId, Long teacherId, Integer queueCount) {
-        String key = generateKey(liveId, teacherId);
-        SseEmitter emitter = sseEmitters.get(key);
+        String prefix = generatePrefix(liveId, teacherId);
         
-        if (emitter != null) {
-            try {
-                // 构建消息数据
-                QueueCountData data = new QueueCountData();
-                data.setLiveId(liveId);
-                data.setTeacherId(teacherId);
-                data.setQueueCount(queueCount);
-                data.setTimestamp(System.currentTimeMillis());
-                
-                ObjectMapper objectMapper = new ObjectMapper();
-                String jsonData = objectMapper.writeValueAsString(data);
-                
-                emitter.send(SseEmitter.event()
-                    .name("queueCountUpdate")
-                    .data(jsonData));
-            } catch (IOException e) {
-                // 发送失败，移除发射器
-                sseEmitters.remove(key);
-            }
-        }
+        // 向所有订阅了该直播间和老师的客户端推送消息
+        sseEmitters.entrySet().stream()
+            .filter(entry -> entry.getKey().startsWith(prefix))
+            .forEach(entry -> {
+                try {
+                    // 构建消息数据
+                    QueueCountData data = new QueueCountData();
+                    data.setLiveId(liveId);
+                    data.setTeacherId(teacherId);
+                    data.setQueueCount(queueCount);
+                    data.setTimestamp(System.currentTimeMillis());
+                    
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String jsonData = objectMapper.writeValueAsString(data);
+                    
+                    entry.getValue().send(SseEmitter.event()
+                        .name("queueCountUpdate")
+                        .data(jsonData));
+                } catch (IOException e) {
+                    // 发送失败，移除发射器
+                    sseEmitters.remove(entry.getKey());
+                }
+            });
     }
 
     /**
@@ -85,16 +90,20 @@ public class QueueCountSseEmitterService {
      * @param teacherId 老师ID
      */
     public void closeSseEmitter(Long liveId, Long teacherId) {
-        String key = generateKey(liveId, teacherId);
-        SseEmitter emitter = sseEmitters.remove(key);
+        String prefix = generatePrefix(liveId, teacherId);
         
-        if (emitter != null) {
-            try {
-                emitter.complete();
-            } catch (Exception e) {
-                // 忽略关闭异常
+        // 关闭所有匹配的连接
+        sseEmitters.entrySet().removeIf(entry -> {
+            if (entry.getKey().startsWith(prefix)) {
+                try {
+                    entry.getValue().complete();
+                } catch (Exception e) {
+                    // 忽略关闭异常
+                }
+                return true;
             }
-        }
+            return false;
+        });
     }
 
     /**
@@ -102,10 +111,22 @@ public class QueueCountSseEmitterService {
      * 
      * @param liveId 直播间ID
      * @param teacherId 老师ID
+     * @param clientId 客户端ID
      * @return 唯一标识符
      */
-    private String generateKey(Long liveId, Long teacherId) {
-        return liveId + "_" + teacherId;
+    private String generateKey(Long liveId, Long teacherId, String clientId) {
+        return liveId + "_" + teacherId + "_" + clientId;
+    }
+    
+    /**
+     * 生成前缀用于批量操作
+     * 
+     * @param liveId 直播间ID
+     * @param teacherId 老师ID
+     * @return 前缀
+     */
+    private String generatePrefix(Long liveId, Long teacherId) {
+        return liveId + "_" + teacherId + "_";
     }
 
     /**
