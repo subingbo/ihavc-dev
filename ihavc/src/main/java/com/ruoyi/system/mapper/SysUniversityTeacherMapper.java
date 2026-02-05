@@ -58,4 +58,12 @@ public interface SysUniversityTeacherMapper
      * @return 结果
      */
     public int deleteSysUniversityTeacherByTeacherIds(Long[] teacherIds);
+
+    /**
+     * 根据学院ID查询教师列表
+     * 
+     * @param collegeId 学院ID
+     * @return 教师列表
+     */
+    public List<SysUniversityTeacher> selectSysUniversityTeacherListByCollegeId(Long collegeId);
 }

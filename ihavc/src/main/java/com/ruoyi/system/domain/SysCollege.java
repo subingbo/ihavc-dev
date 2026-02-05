@@ -58,6 +58,11 @@ public class SysCollege extends BaseEntity
     @Excel(name = "学院简介")
     private String collegeIntroduction;
 
+    /** 院徽图片 */
+    @Excel(name = "院徽图片")
+    private String logo;
+
+
     public void setUniversityId(Long universityId) 
     {
         this.universityId = universityId;
@@ -168,6 +173,17 @@ public class SysCollege extends BaseEntity
         return collegeIntroduction;
     }
 
+    public void setLogo(String logo)
+    {
+        this.logo = logo;
+    }
+
+    public String getLogo()
+    {
+        return logo;
+    }
+
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -182,6 +198,7 @@ public class SysCollege extends BaseEntity
             .append("studentNumber", getStudentNumber())
             .append("advancedSubject", getAdvancedSubject())
             .append("collegeIntroduction", getCollegeIntroduction())
+            .append("logo", getLogo())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysOpenTeacherMapper">
+    
+    <resultMap type="SysOpenTeacher" id="SysOpenTeacherResult">
+        <result property="openId"    column="open_id"    />
+        <result property="teacherId"    column="teacher_id"    />
+    </resultMap>
+
+    <sql id="selectSysOpenTeacherVo">
+        select open_id, teacher_id from sys_open_teacher
+    </sql>
+
+    <select id="selectSysOpenTeacherList" parameterType="SysOpenTeacher" resultMap="SysOpenTeacherResult">
+        <include refid="selectSysOpenTeacherVo"/>
+        <where>  
+            <if test="openId != null "> and open_id = #{openId}</if>
+            <if test="teacherId != null "> and teacher_id = #{teacherId}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysOpenTeacherByOpenId" parameterType="Long" resultMap="SysOpenTeacherResult">
+        <include refid="selectSysOpenTeacherVo"/>
+        where open_id = #{openId}
+    </select>
+
+    <insert id="insertSysOpenTeacher" parameterType="SysOpenTeacher">
+        insert into sys_open_teacher
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="openId != null">open_id,</if>
+            <if test="teacherId != null">teacher_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="openId != null">#{openId},</if>
+            <if test="teacherId != null">#{teacherId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysOpenTeacher" parameterType="SysOpenTeacher">
+        update sys_open_teacher
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="teacherId != null">teacher_id = #{teacherId},</if>
+        </trim>
+        where open_id = #{openId}
+    </update>
+
+    <delete id="deleteSysOpenTeacherByOpenId" parameterType="Long">
+        delete from sys_open_teacher where open_id = #{openId}
+    </delete>
+
+    <delete id="deleteSysOpenTeacherByOpenIds" parameterType="String">
+        delete from sys_open_teacher where open_id in 
+        <foreach item="openId" collection="array" open="(" separator="," close=")">
+            #{openId}
+        </foreach>
+    </delete>
+    
+    <select id="selectSysOpenTeacherByOpenIdAndTeacherId" parameterType="map" resultMap="SysOpenTeacherResult">
+        <include refid="selectSysOpenTeacherVo"/>
+        where open_id = #{openId} and teacher_id = #{teacherId}
+    </select>
+</mapper>

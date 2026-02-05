@@ -448,6 +448,7 @@ const handleUserCommand = (command) => {
   } else if (command === 'profile') {
     // 根据用户身份跳转到对应的资料页面
     const identity = userInfo.value.identity || userStore.identity
+    console.log('当前用户身份:', identity, 'userStore.identity:', userStore.identity, 'userInfo.value.identity:', userInfo.value.identity)
     switch (identity) {
       case 'university':
         router.push('/university-profile')

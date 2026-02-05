@@ -94,4 +94,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{teacherId}
         </foreach>
     </delete>
+    
+    <select id="selectSysUniversityTeacherListByCollegeId" parameterType="Long" resultMap="SysUniversityTeacherResult">
+        <include refid="selectSysUniversityTeacherVo"/>
+        where college_id = #{collegeId}
+    </select>
 </mapper>

@@ -102,6 +102,18 @@ public class SysUniversityTeacherServiceImpl implements ISysUniversityTeacherSer
     }
 
     /**
+     * 根据学院ID查询教师列表
+     * 
+     * @param collegeId 学院ID
+     * @return 教师列表
+     */
+    @Override
+    public List<SysUniversityTeacher> selectSysUniversityTeacherListByCollegeId(Long collegeId)
+    {
+        return sysUniversityTeacherMapper.selectSysUniversityTeacherListByCollegeId(collegeId);
+    }
+
+    /**
      * 新增院校老师并关联直播间
      */
     @Override
