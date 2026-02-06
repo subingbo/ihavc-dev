@@ -1964,7 +1964,6 @@ const saveProfile = async () => {
     console.log('🆔 学院ID (来自deptId):', collegeId)
     
     const apiData = {
-      universityId: userStore.universityId || 0,
       collegeId: collegeId,
       collegeName: collegeInfo.name || '',
       collegeEmail: collegeInfo.email || '',
