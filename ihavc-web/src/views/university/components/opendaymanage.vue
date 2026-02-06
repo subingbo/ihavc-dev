@@ -364,9 +364,30 @@
             <el-option
               v-for="college in availableColleges"
               :key="college.id"
-              :label="college.name"
               :value="college.id"
-            />
+              :label="college.name"
+              :disabled="isCollegeAssigned(college.id)"
+            >
+              <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <span :class="{ 'assigned-college': isCollegeAssigned(college.id) }">
+                  {{ college.name }}
+                  <el-tag v-if="isCollegeAssigned(college.id)" size="small" type="success" style="margin-left: 8px">
+                    已指派
+                  </el-tag>
+                </span>
+                <el-button 
+                  v-if="isCollegeAssigned(college.id)" 
+                  type="danger" 
+                  size="small" 
+                  link
+                  @click.stop="unassignCollege(college.id)"
+                  class="unassign-btn"
+                >
+                  <el-icon><Close /></el-icon>
+                  <span style="margin-left: 4px">取消指派</span>
+                </el-button>
+              </div>
+            </el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -474,10 +495,12 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
-  View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location
+  View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location, Close
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
+import { listOpenDayCollege, addOpenDayCollege, delOpenDayCollege } from '@/api/system/openDayCollege'
+import { listCollege } from '@/api/system/college'
 
 // 组件名称
 defineOptions({
@@ -519,7 +542,37 @@ const loadOpenDays = async () => {
   loading.value = true
   try {
     const response = await listOpenDay({})
-    openDays.value = response.rows || response.data || []
+    const allOpenDays = response.rows || response.data || []
+    
+    // 为每个开放日加载关联的学院信息
+    const openDaysWithColleges = await Promise.all(
+      allOpenDays.map(async (openDay) => {
+        try {
+          // 获取该开放日关联的学院
+          const collegeResponse = await listOpenDayCollege({ openDayId: openDay.id })
+          const collegeRelations = collegeResponse.rows || collegeResponse.data || []
+          
+          // 将学院信息添加到开放日对象中
+          openDay.colleges = collegeRelations.map(relation => {
+            const college = availableColleges.value.find(c => c.id === relation.collegeId)
+            return college ? {
+              id: college.id,
+              name: college.name,
+              personInCharge: null,
+              phone: null
+            } : null
+          }).filter(Boolean)
+          
+          return openDay
+        } catch (error) {
+          console.error(`加载开放日 ${openDay.id} 的学院信息失败:`, error)
+          openDay.colleges = []
+          return openDay
+        }
+      })
+    )
+    
+    openDays.value = openDaysWithColleges
   } catch (error) {
     console.error('加载开放日列表失败:', error)
     ElMessage.error('加载开放日列表失败')
@@ -530,22 +583,34 @@ const loadOpenDays = async () => {
 }
 
 // 组件挂载时加载数据
-onMounted(() => {
-  loadOpenDays()
+onMounted(async () => {
+  // 先加载学院数据，再加载开放日数据
+  await loadColleges()
+  await loadOpenDays()
 })
 
-// 可选学院列表（模拟数据）
-const availableColleges = ref([
-  { id: 6, name: '物理学院' },
-  { id: 7, name: '化学与分子工程学院' },
-  { id: 8, name: '生命科学学院' },
-  { id: 9, name: '城市与环境学院' },
-  { id: 10, name: '法学院' },
-  { id: 11, name: '马克思主义学院' },
-  { id: 12, name: '政府管理学院' },
-  { id: 13, name: '外国语学院' },
-  { id: 14, name: '艺术学院' }
-])
+// 可选学院列表（从数据库加载）
+const availableColleges = ref([])
+
+// 加载学院列表
+const loadColleges = async () => {
+  try {
+    // 获取当前用户的universityId并传递给API
+    const universityId = userStore.universityId
+    const response = await listCollege({ universityId })
+    const collegesData = response.rows || response.data || []
+    
+    // 映射API返回的数据结构到组件期望的格式
+    availableColleges.value = collegesData.map(college => ({
+      id: college.collegeId,
+      name: college.collegeName
+    }))
+  } catch (error) {
+    console.error('加载学院列表失败:', error)
+    ElMessage.error('加载学院列表失败')
+    availableColleges.value = []
+  }
+}
 
 // 负责人列表（模拟数据）
 const allPersons = ref([
@@ -701,6 +766,11 @@ const filteredPersons = computed(() => {
     person.phone.includes(personSearchKeyword.value)
   )
 })
+
+// 判断学院是否已被指派
+const isCollegeAssigned = (collegeId) => {
+  return currentOpenDay.value?.colleges?.some(college => college.id === collegeId) || false
+}
 
 // 方法
 const getStatusTagType = (status) => {
@@ -986,24 +1056,54 @@ const editPerson = (college) => {
   showAssignPersonDialog.value = true
 }
 
-const removeCollege = (openDay, college) => {
-  ElMessageBox.confirm(
-    `确定要将学院"${college.name}"从开放日活动中移除吗？此操作不可恢复。`,
-    '确认删除',
-    {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning',
+const removeCollege = async (openDay, college) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定要将学院"${college.name}"从开放日活动中移除吗？此操作不可恢复。`,
+      '确认删除',
+      {
+        confirmButtonText: '确定删除',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+
+    // 由于当前API接口限制，无法精确删除特定学院关联
+    // 这里采用先删除所有关联，再重新添加剩余关联的方式
+    
+    // 1. 获取当前开放日的所有学院关联
+    const currentRelations = await listOpenDayCollege({ openDayId: openDay.id })
+    const relations = currentRelations.rows || currentRelations.data || []
+    
+    // 2. 过滤掉要删除的学院
+    const remainingRelations = relations.filter(relation => relation.collegeId !== college.id)
+    
+    // 3. 删除所有关联
+    await delOpenDayCollege(openDay.id)
+    
+    // 4. 重新添加剩余的关联
+    if (remainingRelations.length > 0) {
+      const addPromises = remainingRelations.map(relation => 
+        addOpenDayCollege({
+          openDayId: relation.openDayId,
+          collegeId: relation.collegeId
+        })
+      )
+      await Promise.all(addPromises)
     }
-  ).then(() => {
-    const index = openDay.colleges.findIndex(c => c.id === college.id)
+
+    // 更新前端显示
+    const index = openDay.colleges?.findIndex(c => c.id === college.id)
     if (index > -1) {
       openDay.colleges.splice(index, 1)
       ElMessage.success('学院已从开放日活动中移除')
     }
-  }).catch(() => {
-    // 用户取消删除
-  })
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('移除学院失败:', error)
+      ElMessage.error('移除学院失败，请稍后重试')
+    }
+  }
 }
 
 const openAddCollegeDialog = (openDay) => {
@@ -1012,7 +1112,7 @@ const openAddCollegeDialog = (openDay) => {
   showAddCollegeDialog.value = true
 }
 
-const addColleges = () => {
+const addColleges = async () => {
   if (collegeForm.selectedColleges.length === 0) {
     ElMessage.warning('请选择至少一个学院')
     return
@@ -1020,10 +1120,24 @@ const addColleges = () => {
 
   addingColleges.value = true
 
-  setTimeout(() => {
+  try {
+    // 批量添加学院关联
+    const promises = collegeForm.selectedColleges.map(collegeId => {
+      return addOpenDayCollege({
+        openDayId: currentOpenDay.value.id,
+        collegeId: collegeId
+      })
+    })
+
+    await Promise.all(promises)
+
+    // 更新前端显示
     collegeForm.selectedColleges.forEach(collegeId => {
       const college = availableColleges.value.find(c => c.id === collegeId)
-      if (college && !currentOpenDay.value.colleges.some(c => c.id === collegeId)) {
+      if (college && !currentOpenDay.value.colleges?.some(c => c.id === collegeId)) {
+        if (!currentOpenDay.value.colleges) {
+          currentOpenDay.value.colleges = []
+        }
         currentOpenDay.value.colleges.push({
           id: college.id,
           name: college.name,
@@ -1033,10 +1147,46 @@ const addColleges = () => {
       }
     })
 
-    ElMessage.success('学院添加成功')
+    ElMessage.success('学院指派成功')
     showAddCollegeDialog.value = false
+  } catch (error) {
+    console.error('指派学院失败:', error)
+    ElMessage.error('指派学院失败，请稍后重试')
+  } finally {
     addingColleges.value = false
-  }, 500)
+  }
+}
+
+// 取消指派学院
+const unassignCollege = async (collegeId) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定要取消指派该学院吗？`,
+      '确认取消指派',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+
+    // 调用删除接口
+    await delOpenDayCollege(currentOpenDay.value.id)
+    
+    // 更新前端显示
+    if (currentOpenDay.value.colleges) {
+      currentOpenDay.value.colleges = currentOpenDay.value.colleges.filter(
+        college => college.id !== collegeId
+      )
+    }
+    
+    ElMessage.success('取消指派成功')
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('取消指派失败:', error)
+      ElMessage.error('取消指派失败，请稍后重试')
+    }
+  }
 }
 
 // 负责人选择相关方法
@@ -1975,7 +2125,48 @@ const toggleBatchMode = () => {
   color: #e6a23c;
 }
 
+/* 已指派学院样式 */
+.assigned-college {
+  color: #67c23a;
+  font-weight: 500;
+}
 
+.el-select .el-select-dropdown__item.is-disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.el-select .el-select-dropdown__item.is-disabled .assigned-college {
+  color: #67c23a;
+}
+
+/* 取消指派按钮样式 */
+.unassign-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #ff4d4f, #ff7875);
+  color: white !important;
+  border: none;
+  box-shadow: 0 2px 4px rgba(255, 77, 79, 0.3);
+}
+
+.unassign-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 77, 79, 0.4);
+  background: linear-gradient(135deg, #ff7875, #ff4d4f);
+}
+
+.unassign-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(255, 77, 79, 0.3);
+}
+
+.el-select .el-select-dropdown__item.is-disabled .unassign-btn {
+  opacity: 1;
+  cursor: pointer;
+}
 
 </style>
 
