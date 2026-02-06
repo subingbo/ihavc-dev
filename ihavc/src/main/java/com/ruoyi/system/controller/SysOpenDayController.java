@@ -4,6 +4,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.system.domain.vo.SysOpenDayWithCollegesVo;
+import com.ruoyi.system.domain.vo.SysOpenDayWithUniversityVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -126,6 +127,26 @@ public class SysOpenDayController extends BaseController
         }
         
         SysOpenDayWithCollegesVo result = sysOpenDayService.selectOpenDayWithCollegesById(id);
+        if (result == null) {
+            return error("未找到指定的开放日信息");
+        }
+        
+        return success(result);
+    }
+    
+    /**
+     * 根据开放日ID查询开放日、关联学院及大学信息
+     */
+    @ApiOperation("根据开放日ID查询开放日、关联学院及大学信息")
+    @PreAuthorize("@ss.hasPermi('system:day:query')")
+    @GetMapping("/detailWithUniversity/{id}")
+    public AjaxResult getOpenDayWithUniversity(@PathVariable("id") Long id)
+    {
+        if (id == null) {
+            return error("开放日ID不能为空");
+        }
+        
+        SysOpenDayWithUniversityVo result = sysOpenDayService.selectOpenDayWithUniversityById(id);
         if (result == null) {
             return error("未找到指定的开放日信息");
         }

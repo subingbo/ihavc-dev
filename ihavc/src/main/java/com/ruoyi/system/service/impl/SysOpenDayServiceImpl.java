@@ -3,10 +3,13 @@ package com.ruoyi.system.service.impl;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.system.domain.vo.SysOpenDayWithCollegesVo;
+import com.ruoyi.system.domain.vo.SysOpenDayWithUniversityVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysOpenDayMapper;
+import com.ruoyi.system.mapper.SysUniversityMapper;
 import com.ruoyi.system.domain.SysOpenDay;
+import com.ruoyi.system.domain.SysUniversity;
 import com.ruoyi.system.service.ISysOpenDayService;
 
 /**
@@ -20,6 +23,9 @@ public class SysOpenDayServiceImpl implements ISysOpenDayService
 {
     @Autowired
     private SysOpenDayMapper sysOpenDayMapper;
+    
+    @Autowired
+    private SysUniversityMapper sysUniversityMapper;
 
     /**
      * 查询院校开放日
@@ -105,5 +111,30 @@ public class SysOpenDayServiceImpl implements ISysOpenDayService
     public SysOpenDayWithCollegesVo selectOpenDayWithCollegesById(Long id)
     {
         return sysOpenDayMapper.selectOpenDayWithCollegesById(id);
+    }
+    
+    /**
+     * 根据开放日ID查询开放日、关联学院及大学信息
+     * 
+     * @param id 开放日ID
+     * @return 开放日、学院及大学信息
+     */
+    @Override
+    public SysOpenDayWithUniversityVo selectOpenDayWithUniversityById(Long id)
+    {
+        // 先查询开放日及学院信息
+        SysOpenDayWithCollegesVo openDayWithColleges = sysOpenDayMapper.selectOpenDayWithCollegesById(id);
+        if (openDayWithColleges == null) {
+            return null;
+        }
+        
+        // 查询对应的大学信息
+        com.ruoyi.system.domain.SysUniversity universityInfo = null;
+        if (openDayWithColleges.getUniversityId() != null) {
+            universityInfo = sysUniversityMapper.selectSysUniversityById(openDayWithColleges.getUniversityId());
+        }
+        
+        // 封装结果
+        return new SysOpenDayWithUniversityVo(openDayWithColleges, universityInfo);
     }
 }
