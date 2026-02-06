@@ -215,6 +215,7 @@ const loadOpenDayList = async () => {
       title: openDay.title,
       description: openDay.description,
       universityName: openDay.universityName,
+      universityId: openDay.universityId,
       // 使用默认logo，实际项目中可以从高校信息中获取
       universityLogo: '/images/default-university-logo.png',
       universityLocation: openDay.universityLocation || '未知',
@@ -420,13 +421,14 @@ const goToOpenDayManage = () => {
 // 方法
 const goToOpenDayDetail = (openDay) => {
   console.log('跳转到开放日详情页:', openDay.title)
-  
+
   router.push({
     name: 'OpenDayDetail',
     params: {
       id: openDay.id
     },
     query: {
+      universityId: openDay.universityId,
       university: openDay.universityName,
       location: openDay.universityLocation,
       title: openDay.title

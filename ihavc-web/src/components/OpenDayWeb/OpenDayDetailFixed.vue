@@ -7,6 +7,19 @@
         <div class="schedule-section">
           <h3 class="schedule-title">开放日场次</h3>
 
+          <!-- 加载状态 -->
+          <div v-if="loading" class="loading-container">
+            <el-icon class="is-loading"><Loading /></el-icon>
+            <span>加载中...</span>
+          </div>
+
+          <!-- 空状态 -->
+          <div v-else-if="openDayList.length === 0" class="empty-sessions">
+            <el-icon class="empty-icon"><Calendar /></el-icon>
+            <p class="empty-text">暂无开放日活动</p>
+          </div>
+
+          <template v-else>
           <!-- 正在进行的场次 -->
           <div v-if="groupedSessions.ongoing.length > 0" class="session-group">
             <h4 class="group-title">正在进行</h4>
@@ -22,9 +35,6 @@
               </div>
               <h5 class="session-title">{{ session.title }}</h5>
               <p class="session-description">{{ session.description }}</p>
-              <div class="session-stats">
-                <span class="participants-count">{{ session.participants || 0 }} 人参加</span>
-              </div>
             </div>
           </div>
 
@@ -43,9 +53,6 @@
               </div>
               <h5 class="session-title">{{ session.title }}</h5>
               <p class="session-description">{{ session.description }}</p>
-              <div class="session-stats">
-                <span class="participants-count">{{ session.participants || 0 }} 人预约</span>
-              </div>
             </div>
           </div>
 
@@ -64,9 +71,6 @@
               </div>
               <h5 class="session-title">{{ session.title }}</h5>
               <p class="session-description">{{ session.description }}</p>
-              <div class="session-stats">
-                <span class="participants-count">{{ session.participants || 0 }} 人参加</span>
-              </div>
             </div>
           </div>
 
@@ -75,8 +79,10 @@
             <button class="show-all-btn" @click="showAllSessions">
               <el-icon><List /></el-icon>
               <span>显示全部场次</span>
+              <span>显示全部场次</span>
             </button>
           </div>
+          </template>
         </div>
       </div>
 
@@ -251,9 +257,11 @@ import {
   ChatDotRound,
   Calendar,
   Warning,
-  List
+  List,
+  Loading
 } from '@element-plus/icons-vue'
-import lectureDataJson from '@/data/lectureData.json'
+import { listOpenDay } from '@/api/system/openDay'
+import { getOpenDayCollege } from '@/api/system/openDayCollege'
 
 const router = useRouter()
 const route = useRoute()
@@ -266,10 +274,14 @@ const props = defineProps({
   }
 })
 
+// 从路由参数获取 universityId
+const universityId = computed(() => route.query.universityId)
+
 
 // 响应式数据
 const searchKeyword = ref('')
 const isFavorite = ref(false)
+const loading = ref(false)
 
 // 当前高校数据
 const currentUniversityData = ref({})
@@ -278,8 +290,39 @@ const currentUniversityData = ref({})
 const selectedSession = ref(null)
 const currentSession = ref(null)
 
-// 从JSON获取高校数据
-const universities = computed(() => lectureDataJson.universities || [])
+// 开放日列表数据
+const openDayList = ref([])
+
+// 学院列表数据
+const collegesList = ref([])
+const loadingColleges = ref(false)
+
+// 状态映射函数
+const getStatusMapping = (status) => {
+  // 处理数字状态
+  const statusMap = {
+    '0': 'upcoming',    // 即将开始
+    '1': 'active',      // 正在进行
+    '2': 'ended',       // 已结束
+    'upcoming': 'upcoming',
+    'active': 'active',
+    'ended': 'ended',
+    '即将开始': 'upcoming',
+    '正在进行': 'active',
+    '已结束': 'ended',
+    '报名中': 'upcoming'
+  }
+  return statusMap[String(status)] || 'upcoming'
+}
+
+const getStatusText = (status) => {
+  const statusTextMap = {
+    'upcoming': '即将开始',
+    'active': '正在进行',
+    'ended': '已结束'
+  }
+  return statusTextMap[getStatusMapping(status)] || '未知状态'
+}
 
 
 // 计算属性
@@ -287,7 +330,7 @@ const universityTags = computed(() => currentUniversityData.value.tags || [])
 
 // 场次分组计算属性
 const groupedSessions = computed(() => {
-  const sessions = currentUniversityData.value.openDays || currentUniversityData.value.openDaySessions || []
+  const sessions = openDayList.value || []
   const groups = {
     ongoing: [],
     upcoming: [],
@@ -295,14 +338,15 @@ const groupedSessions = computed(() => {
   }
 
   sessions.forEach(session => {
-    switch (session.status) {
-      case '正在进行':
+    const statusMapping = getStatusMapping(session.status)
+    switch (statusMapping) {
+      case 'active':
         groups.ongoing.push(session)
         break
-      case '即将开始':
+      case 'upcoming':
         groups.upcoming.push(session)
         break
-      case '已结束':
+      case 'ended':
         groups.finished.push(session)
         break
     }
@@ -313,25 +357,13 @@ const groupedSessions = computed(() => {
 
 // 当前场次学院计算属性
 const currentSessionColleges = computed(() => {
-  const allColleges = currentUniversityData.value.colleges || []
-
+  // 如果没有选择场次，返回空数组或所有学院（根据需求）
   if (!currentSession.value) {
-    // 如果没有选择场次，显示所有学院
-    return allColleges
+    return collegesList.value || []
   }
 
-  // 获取当前场次参与的学院ID列表
-  const participatingCollegeIds = currentSession.value.participatingColleges || []
-
-  if (participatingCollegeIds.length === 0) {
-    // 如果场次没有指定参与学院，显示所有学院
-    return allColleges
-  }
-
-  // 只返回参与当前场次的学院
-  return allColleges.filter(college =>
-    participatingCollegeIds.includes(college.id)
-  )
+  // 返回当前场次关联的学院列表
+  return collegesList.value || []
 })
 
 const displayedColleges = computed(() => {
@@ -362,17 +394,74 @@ const displayedColleges = computed(() => {
 })
 
 // 方法
-const findUniversityById = (id) => {
-  const targetId = parseInt(id)
+// 加载开放日列表
+const loadOpenDayList = async () => {
+  if (!universityId.value) {
+    console.warn('未找到 universityId 参数')
+    return
+  }
 
-  // 查找高校数据中的匹配项
-  const university = universities.value.find(university => {
-    return university.id === targetId
-  })
+  try {
+    loading.value = true
+    const response = await listOpenDay({ universityId: universityId.value })
 
-  return university
+    if (response.code === 200 && response.rows) {
+      openDayList.value = response.rows.map(openDay => ({
+        id: openDay.id,
+        sessionId: openDay.id,
+        title: openDay.title,
+        description: openDay.description,
+        startTime: openDay.startTime,
+        endTime: openDay.endTime,
+        registrationDeadline: openDay.registrationDeadline,
+        status: openDay.status,
+        statusText: getStatusText(openDay.status),
+        universityId: openDay.universityId,
+        universityName: openDay.universityName,
+        time: formatDateTimeRange(openDay.startTime, openDay.endTime),
+        // 保留原有的 participatingColleges 字段（如果有的话）
+        participatingColleges: openDay.participatingColleges || []
+      }))
+
+      console.log('加载开放日列表成功:', openDayList.value)
+    } else {
+      openDayList.value = []
+      ElMessage.warning('未找到该高校的开放日信息')
+    }
+  } catch (error) {
+    console.error('加载开放日列表失败:', error)
+    ElMessage.error('加载开放日列表失败')
+    openDayList.value = []
+  } finally {
+    loading.value = false
+  }
 }
 
+// 格式化日期时间范围
+const formatDateTimeRange = (startTime, endTime) => {
+  if (!startTime || !endTime) return ''
+
+  const start = new Date(startTime)
+  const end = new Date(endTime)
+
+  const startDate = start.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).replace(/\//g, '-')
+
+  const startTimeStr = start.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+
+  const endTimeStr = end.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+
+  return `${startDate} ${startTimeStr}-${endTimeStr}`
+}
 
 const toggleFavorite = () => {
   isFavorite.value = !isFavorite.value
@@ -461,34 +550,102 @@ const goToLive = (session) => {
 }
 
 // 场次切换方法
-const switchToSession = (session) => {
+const switchToSession = async (session) => {
   selectedSession.value = session.sessionId || session.id
   currentSession.value = session
 
+  // 加载该开放日关联的学院信息
+  await loadCollegesByOpenDayId(session.id)
+
   // 调试信息
   console.log('切换到场次:', session)
-  console.log('场次参与学院IDs:', session.participatingColleges)
-  console.log('当前显示学院数量:', currentSessionColleges.value ? currentSessionColleges.value.length : 0)
-  console.log('显示的学院列表:', currentSessionColleges.value)
+  console.log('当前显示学院数量:', collegesList.value ? collegesList.value.length : 0)
+}
+
+// 加载开放日关联的学院信息
+const loadCollegesByOpenDay = async (openDayId) => {
+  try {
+    loadingColleges.value = true
+    const response = await getOpenDayCollege(openDayId)
+
+    if (response.code === 200 && response.data) {
+      // 处理返回的学院数据
+      const colleges = response.data.colleges || []
+
+      collegesList.value = colleges.map(college => ({
+        id: college.collegeId,
+        collegeId: college.collegeId,
+        name: college.collegeName,
+        majorDirection: college.advancedSubject || '暂无信息',
+        dean: college.collegeLeader || '暂无信息',
+        studentCount: college.studentNumber || 0,
+        topMajors: college.advancedSubject || '暂无信息',
+        description: college.collegeIntroduction || '暂无简介',
+        email: college.collegeEmail,
+        phone: college.collegePhone,
+        address: college.collegeAddress,
+        website: college.collegeWebsite,
+        logo: college.logo
+      }))
+
+      console.log('加载学院列表成功:', collegesList.value)
+    } else {
+      collegesList.value = []
+      ElMessage.warning('未找到该开放日的学院信息')
+    }
+  } catch (error) {
+    console.error('加载学院列表失败:', error)
+    ElMessage.error('加载学院列表失败')
+    collegesList.value = []
+  } finally {
+    loadingColleges.value = false
+  }
+}
+
+// 加载开放日关联的学院信息（带ID参数）
+const loadCollegesByOpenDayId = async (openDayId) => {
+  await loadCollegesByOpenDay(openDayId)
 }
 
 // 显示所有场次
-const showAllSessions = () => {
+const showAllSessions = async () => {
   selectedSession.value = null
   currentSession.value = null
+
+  // 显示所有开放日的学院（合并所有学院的列表）
+  // 这里可以选择加载所有学院的列表，或者清空学院列表
+  // 暂时保留当前的学院列表
+  if (openDayList.value && openDayList.value.length > 0) {
+    // 加载第一个开放日的学院作为默认显示
+    await loadCollegesByOpenDay(openDayList.value[0].id)
+  }
 }
 
 
 // 生命周期
-onMounted(() => {
-  // 获取高校数据
-  const university = findUniversityById(props.id)
+onMounted(async () => {
+  // 从路由参数获取高校信息
+  if (route.query) {
+    currentUniversityData.value = {
+      id: props.id,
+      name: route.query.university || '',
+      location: route.query.location || '未知',
+      logo: '/images/default-university-logo.png'
+    }
+  }
 
-  if (university) {
-    currentUniversityData.value = university
-    // 检查是否已经关注
+  // 加载开放日列表
+  await loadOpenDayList()
+
+  // 如果有开放日数据，默认加载第一个开放日的学院信息
+  if (openDayList.value && openDayList.value.length > 0) {
+    await loadCollegesByOpenDay(openDayList.value[0].id)
+  }
+
+  // 检查是否已经关注
+  if (props.id) {
     const savedFavorites = JSON.parse(localStorage.getItem('favoriteUniversities') || '[]')
-    isFavorite.value = savedFavorites.includes(university.id)
+    isFavorite.value = savedFavorites.includes(parseInt(props.id))
   }
 })
 </script>
@@ -540,6 +697,43 @@ onMounted(() => {
   margin: 0 0 20px 0;
   padding-bottom: 12px;
   border-bottom: 1px solid #F0F0F0;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 12px;
+  color: #999999;
+  font-size: 14px;
+}
+
+.loading-container .el-icon {
+  font-size: 32px;
+  color: #FF7800;
+}
+
+.empty-sessions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.empty-sessions .empty-icon {
+  font-size: 48px;
+  color: #D9D9D9;
+  margin-bottom: 12px;
+}
+
+.empty-sessions .empty-text {
+  color: #999999;
+  font-size: 14px;
+  margin: 0;
 }
 
 .session-group {
