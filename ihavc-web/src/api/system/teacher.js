@@ -54,10 +54,27 @@ export function updateTeacher(data) {
   })
 }
 
+// 修改院校老师并更新直播间关联
+export function updateTeacherWithLives(data) {
+  return request({
+    url: '/system/teacher/updateWithLives',
+    method: 'put',
+    data: data
+  })
+}
+
 // 删除院校老师
 export function delTeacher(teacherId) {
   return request({
     url: '/system/teacher/' + teacherId,
     method: 'delete'
+  })
+}
+
+// 根据学院ID查询教师列表
+export function listTeacherByCollegeId(collegeId) {
+  return request({
+    url: '/system/teacher/byCollege/' + collegeId,
+    method: 'get'
   })
 }

@@ -77,12 +77,12 @@
             </el-select>
           </div>
 
-          <!-- 用户名 -->
+          <!-- 手机号 -->
           <div class="form-item">
             <el-input
-                v-model="registerForm.username"
+                v-model="registerForm.phone"
                 placeholder="请输入手机号"
-                prefix-icon="User"
+                prefix-icon="Iphone"
                 clearable
                 @keyup.enter="handleSubmit"
             />
@@ -106,9 +106,9 @@
             <template v-else-if="registerForm.identity === 'college'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.deptName"
-                    placeholder="请输入学校名称"
-                    prefix-icon="OfficeBuilding"
+                    v-model="registerForm.universityName"
+                    placeholder="请输入所属高校名称"
+                    prefix-icon="School"
                     clearable
                 />
               </div>
@@ -246,10 +246,11 @@ const captchaEnabled = ref(false)
 
 // 表单数据
   const registerForm = reactive({
-    username: '',
+    phone: '',
     identity: '',
     deptName: '',
     collegeName: '', // 新增：学院名称字段（用于学院用户）
+    universityName: '', // 新增：高校名称字段（用于学院用户）
     userName: '', // 新增：用户名字段（用于个人用户）
     password: '',
     confirmPassword: ''
@@ -299,6 +300,7 @@ const handleIdentityChange = (value) => {
   // 清空之前的组织信息和用户名
   registerForm.deptName = ''
   registerForm.collegeName = ''
+  registerForm.universityName = ''
   registerForm.userName = ''
 }
 
@@ -353,27 +355,17 @@ const validateEmail = (rule, value, callback) => {
   }
 }
 
-// 手机号验证器
+// 手机号验证器（不需要验证）
 const validatePhone = (rule, value, callback) => {
-  if (contactType.value === 'phone') {
-    if (!value) {
-      callback(new Error('请输入手机号码'))
-    } else if (!/^1[3-9]\d{9}$/.test(value)) {
-      callback(new Error('请输入正确的手机号码'))
-    } else {
-      callback()
-    }
-  } else {
-    callback()
-  }
+  // 手机号作为联系方式，不需要强制验证
+  callback()
 }
 
-// 用户名验证器（支持邮箱和手机号）
+// 用户名验证器（根据身份类型验证）
 const validateUsername = (rule, value, callback) => {
-  if (!value) {
-    callback(new Error('请输入邮箱或手机号作为账号名'))
-  } else if (!/^([^\s@]+@[^\s@]+\.[^\s@]+|1[3-9]\d{9})$/.test(value)) {
-    callback(new Error('请输入正确的邮箱地址或手机号码'))
+  // 用户名验证由后端处理，前端主要验证必填
+  if (!value && registerForm.identity) {
+    callback(new Error('请输入用户名'))
   } else {
     callback()
   }
@@ -457,7 +449,8 @@ const validateSchoolCode = (rule, value, callback) => {
 
 // 组织名称验证器
 const validateDeptName = (rule, value, callback) => {
-  if (registerForm.identity !== 'individual' && !value) {
+  // 学院用户不需要填写学校名称，使用学院名称代替
+  if (registerForm.identity !== 'individual' && registerForm.identity !== 'college' && !value) {
     callback(new Error('请输入学校名称'))
   } else {
     callback()
@@ -479,8 +472,8 @@ const validateUserName = (rule, value, callback) => {
 
 // 表单验证规则
 const rules = reactive({
-  username: [
-    { required: true, validator: validateUsername, trigger: 'blur' }
+  phone: [
+    { validator: validatePhone, trigger: 'blur' }
   ],
   identity: [
     { required: true, message: '请选择身份', trigger: 'change' }
@@ -534,7 +527,6 @@ const handleSubmit = async () => {
 
     // 准备注册数据
     const registerData = {
-      username: registerForm.username,
       password: registerForm.password,
       uuid: generateUUID(),
       userType: getIdentityUserType(registerForm.identity)
@@ -543,18 +535,28 @@ const handleSubmit = async () => {
     // 添加身份和组织信息（作为扩展字段）
     registerData.identity = registerForm.identity
     
-    // 设置deptName：对于组织用户使用填写的组织名称，对于个人用户使用用户名字段
+    // 设置用户名和deptName：根据身份类型设置不同的用户名
     if (registerForm.identity !== 'individual') {
-      registerData.deptName = registerForm.deptName
-      
-      // 对于学院用户，添加学院名称到注册数据
+      // 组织用户：使用组织名称作为用户名
       if (registerForm.identity === 'college') {
+        // 学院用户：使用学院名称作为用户名和deptName，并添加高校信息
+        registerData.username = registerForm.collegeName
+        registerData.deptName = registerForm.collegeName
         registerData.collegeName = registerForm.collegeName
+        registerData.universityName = registerForm.universityName
+      } else {
+        // 其他组织用户：使用deptName作为用户名
+        registerData.username = registerForm.deptName
+        registerData.deptName = registerForm.deptName
       }
     } else {
-      // 个人用户：使用用户名字段作为deptName，避免后端user_name字段为空
-      registerData.deptName = registerForm.userName || registerForm.username
+      // 个人用户：使用用户名字段作为用户名
+      registerData.username = registerForm.userName
+      registerData.deptName = registerForm.userName
     }
+    
+    // 添加手机号到注册数据
+    registerData.phone = registerForm.phone
 
     console.log('注册信息:', registerData)
 
@@ -576,18 +578,26 @@ const handleSubmit = async () => {
       
       // 保存注册信息到本地存储
       const userInfo = {
-        username: registerForm.username,
+        phone: registerForm.phone,
         identity: registerForm.identity
       }
       
-      // 如果是组织用户，保存组织名称
+      // 如果是组织用户，保存组织名称作为用户名
       if (registerForm.identity !== 'individual') {
-        userInfo.deptName = registerForm.deptName
-        
-        // 对于学院用户，保存学院名称
         if (registerForm.identity === 'college') {
+          // 学院用户：保存学院名称作为用户名和deptName，以及高校信息
+          userInfo.username = registerForm.collegeName
+          userInfo.deptName = registerForm.collegeName
           userInfo.collegeName = registerForm.collegeName
+          userInfo.universityName = registerForm.universityName
+        } else {
+          // 其他组织用户：保存deptName作为用户名
+          userInfo.username = registerForm.deptName
+          userInfo.deptName = registerForm.deptName
         }
+      } else {
+        // 个人用户，保存用户名
+        userInfo.username = registerForm.userName
       }
       
       localStorage.setItem('userInfo', JSON.stringify(userInfo))
