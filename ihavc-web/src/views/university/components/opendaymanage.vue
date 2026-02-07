@@ -381,10 +381,8 @@
                   size="small" 
                   link
                   @click.stop="unassignCollege(college.id)"
-                  class="unassign-btn"
                 >
-                  <el-icon><Close /></el-icon>
-                  <span style="margin-left: 4px">取消指派</span>
+                  取消指派
                 </el-button>
               </div>
             </el-option>
@@ -495,7 +493,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
-  View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location, Close
+  View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
@@ -541,13 +539,18 @@ const openDays = ref([])
 const loadOpenDays = async () => {
   loading.value = true
   try {
-    const response = await listOpenDay({})
+    // 获取当前用户的universityId并传递给API
+    const universityId = userStore.universityId
+    const response = await listOpenDay({ universityId })
     const allOpenDays = response.rows || response.data || []
     
     // 为每个开放日加载关联的学院信息
     const openDaysWithColleges = await Promise.all(
       allOpenDays.map(async (openDay) => {
         try {
+          // 映射后端状态到前端状态
+          openDay.status = mapBackendStatusToFrontend(openDay.status)
+          
           // 获取该开放日关联的学院
           const collegeResponse = await listOpenDayCollege({ openDayId: openDay.id })
           const collegeRelations = collegeResponse.rows || collegeResponse.data || []
@@ -580,6 +583,19 @@ const loadOpenDays = async () => {
   } finally {
     loading.value = false
   }
+}
+
+// 状态映射函数：将后端状态映射到前端状态
+const mapBackendStatusToFrontend = (backendStatus) => {
+  const statusMap = {
+    '0': 'active',      // 后端返回的"0"对应前端的"active"（进行中）
+    '1': 'upcoming',    // 后端返回的"1"对应前端的"upcoming"（即将开始）
+    '2': 'ended',       // 后端返回的"2"对应前端的"ended"（已结束）
+    'active': 'active',
+    'upcoming': 'upcoming',
+    'ended': 'ended'
+  }
+  return statusMap[backendStatus] || 'upcoming' // 默认返回upcoming
 }
 
 // 组件挂载时加载数据
@@ -2138,34 +2154,6 @@ const toggleBatchMode = () => {
 
 .el-select .el-select-dropdown__item.is-disabled .assigned-college {
   color: #67c23a;
-}
-
-/* 取消指派按钮样式 */
-.unassign-btn {
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  transition: all 0.3s ease;
-  background: linear-gradient(135deg, #ff4d4f, #ff7875);
-  color: white !important;
-  border: none;
-  box-shadow: 0 2px 4px rgba(255, 77, 79, 0.3);
-}
-
-.unassign-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(255, 77, 79, 0.4);
-  background: linear-gradient(135deg, #ff7875, #ff4d4f);
-}
-
-.unassign-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(255, 77, 79, 0.3);
-}
-
-.el-select .el-select-dropdown__item.is-disabled .unassign-btn {
-  opacity: 1;
-  cursor: pointer;
 }
 
 </style>

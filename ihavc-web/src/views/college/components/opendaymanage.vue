@@ -382,6 +382,8 @@ import {
 import useUserStore from '@/store/modules/user'
 import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
 import { listOpenTeacher, addOpenTeacher, delOpenTeacher } from '@/api/system/openTeacher'
+import { getOpenDaysByCollege } from '@/api/system/college'
+import { listTeacherByCollegeId } from '@/api/system/teacher'
 
 // 组件名称
 defineOptions({
@@ -422,11 +424,28 @@ const openDays = ref([])
 const loadOpenDays = async () => {
   loading.value = true
   try {
-    const response = await listOpenDay({})
-    openDays.value = response.rows || response.data || []
+    // 获取当前用户的collegeId并传递给API
+    // 对于学院用户，使用deptId作为collegeId
+    const collegeId = userStore.deptId
+    console.log('当前用户deptId:', collegeId)
+    console.log('当前用户信息:', userStore)
     
-    // 为每个开放日加载关联的老师信息
-    for (const openDay of openDays.value) {
+    if (!collegeId) {
+      ElMessage.error('未获取到学院ID，请先登录')
+      openDays.value = []
+      return
+    }
+    
+    const response = await getOpenDaysByCollege(collegeId)
+    console.log('API响应:', response)
+    const allOpenDays = response.openDays || response.rows || response.data || []
+    console.log('处理后的开放日数据:', allOpenDays)
+    
+    // 为每个开放日映射状态并加载关联的老师信息
+    for (const openDay of allOpenDays) {
+      // 映射后端状态到前端状态
+      openDay.status = mapBackendStatusToFrontend(openDay.status)
+      
       try {
         const teacherResponse = await listOpenTeacher({ openId: openDay.id })
         openDay.teachers = teacherResponse.rows || teacherResponse.data || []
@@ -435,6 +454,8 @@ const loadOpenDays = async () => {
         openDay.teachers = []
       }
     }
+    
+    openDays.value = allOpenDays
   } catch (error) {
     console.error('加载开放日列表失败:', error)
     ElMessage.error('加载开放日列表失败')
@@ -444,9 +465,23 @@ const loadOpenDays = async () => {
   }
 }
 
+// 状态映射函数：将后端状态映射到前端状态
+const mapBackendStatusToFrontend = (backendStatus) => {
+  const statusMap = {
+    '0': 'active',      // 后端返回的"0"对应前端的"active"（进行中）
+    '1': 'upcoming',    // 后端返回的"1"对应前端的"upcoming"（即将开始）
+    '2': 'ended',       // 后端返回的"2"对应前端的"ended"（已结束）
+    'active': 'active',
+    'upcoming': 'upcoming',
+    'ended': 'ended'
+  }
+  return statusMap[backendStatus] || 'upcoming' // 默认返回upcoming
+}
+
 // 组件挂载时加载数据
 onMounted(() => {
   loadOpenDays()
+  loadTeachersByCollege()
 })
 
 // 可选学院列表（模拟数据）
@@ -462,24 +497,41 @@ const availableColleges = ref([
   { id: 14, name: '艺术学院' }
 ])
 
-// 老师列表（模拟数据）
-const allTeachers = ref([
-  { id: 1, name: '张教授', employeeId: 'P001', college: '信息科学技术学院', phone: '010-82529666', title: '教授', email: 'zhang@university.edu.cn' },
-  { id: 2, name: '李老师', employeeId: 'P002', college: '光华管理学院', phone: '010-82753266', title: '副教授', email: 'li@university.edu.cn' },
-  { id: 3, name: '王院长', employeeId: 'P003', college: '元培学院', phone: '010-62751201', title: '院长', email: 'wang@university.edu.cn' },
-  { id: 4, name: '陈教授', employeeId: 'P004', college: '信息科学技术学院', phone: '010-82529688', title: '教授', email: 'chen@university.edu.cn' },
-  { id: 5, name: '刘教授', employeeId: 'P005', college: '数学科学学院', phone: '010-62751800', title: '教授', email: 'liu@university.edu.cn' },
-  { id: 6, name: '赵老师', employeeId: 'P006', college: '物理学院', phone: '010-62751123', title: '讲师', email: 'zhao@university.edu.cn' },
-  { id: 7, name: '孙教授', employeeId: 'P007', college: '化学与分子工程学院', phone: '010-62751500', title: '教授', email: 'sun@university.edu.cn' },
-  { id: 8, name: '周老师', employeeId: 'P008', college: '生命科学学院', phone: '010-62759800', title: '副教授', email: 'zhou@university.edu.cn' },
-  { id: 9, name: '吴教授', employeeId: 'P009', college: '城市与环境学院', phone: '010-62751101', title: '教授', email: 'wu@university.edu.cn' },
-  { id: 10, name: '郑老师', employeeId: 'P010', college: '法学院', phone: '010-62751234', title: '讲师', email: 'zheng@university.edu.cn' },
-  { id: 11, name: '钱教授', employeeId: 'P011', college: '马克思主义学院', phone: '010-62751001', title: '教授', email: 'qian@university.edu.cn' },
-  { id: 12, name: '冯老师', employeeId: 'P012', college: '政府管理学院', phone: '010-62751688', title: '副教授', email: 'feng@university.edu.cn' },
-  { id: 13, name: '卫教授', employeeId: 'P013', college: '外国语学院', phone: '010-62751155', title: '教授', email: 'wei@university.edu.cn' },
-  { id: 14, name: '蒋老师', employeeId: 'P014', college: '艺术学院', phone: '010-62751999', title: '讲师', email: 'jiang@university.edu.cn' },
-  { id: 15, name: '沈教授', employeeId: 'P015', college: '中国语言文学系', phone: '010-62751023', title: '教授', email: 'shen@university.edu.cn' }
-])
+// 老师列表（从API获取）
+const allTeachers = ref([])
+
+// 加载学院老师列表
+const loadTeachersByCollege = async () => {
+  try {
+    const collegeId = userStore.deptId
+    if (!collegeId) {
+      console.warn('未获取到学院ID，无法加载老师列表')
+      allTeachers.value = []
+      return
+    }
+    
+    const response = await listTeacherByCollegeId(collegeId)
+    // 处理API响应，适配不同的响应格式
+    const teachersData = response.rows || response.data || response || []
+    
+    // 映射API返回的数据到前端需要的格式
+    allTeachers.value = teachersData.map(teacher => ({
+      id: teacher.id || teacher.teacherId,
+      name: teacher.name || teacher.teacherName,
+      employeeId: teacher.employeeId || teacher.teacherNo,
+      college: teacher.college || teacher.collegeName,
+      phone: teacher.phone || teacher.telephone,
+      title: teacher.title || teacher.position,
+      email: teacher.email
+    }))
+    
+    console.log('加载到的老师列表:', allTeachers.value)
+  } catch (error) {
+    console.error('加载老师列表失败:', error)
+    ElMessage.error('加载老师列表失败')
+    allTeachers.value = []
+  }
+}
 
 // 高校开放日向中学用户发送邀请
 const value = ref()
@@ -693,8 +745,14 @@ const assignTeachers = (openDay) => {
   showAddTeacherDialog.value = true
 }
 
-const addTeacher = (openDay) => {
+const addTeacher = async (openDay) => {
   currentOpenDay.value = openDay
+  
+  // 确保老师数据已加载
+  if (allTeachers.value.length === 0) {
+    await loadTeachersByCollege()
+  }
+  
   showAssignTeacherDialog.value = true
 }
 
