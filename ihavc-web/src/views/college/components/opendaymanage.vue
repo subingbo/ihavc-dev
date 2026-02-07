@@ -86,10 +86,10 @@
 
             <div v-if="openDay.teachers && openDay.teachers.length > 0">
               <div class="teacher-info" v-for="teacher in openDay.teachers" :key="teacher.id">
-                <el-avatar :size="32">{{ teacher.name && teacher.name.charAt(0) }}</el-avatar>
+                <el-avatar :size="32">{{ (teacher.name || teacher.teacherName) && (teacher.name || teacher.teacherName).charAt(0) }}</el-avatar>
                 <div class="teacher-details">
-                  <div class="teacher-name">{{ teacher.name }}</div>
-                  <div class="teacher-contact">{{ teacher.title }} · {{ teacher.college }}</div>
+                  <div class="teacher-name">{{ teacher.name || teacher.teacherName }}</div>
+                  <div class="teacher-contact">{{ teacher.title || teacher.position }} · {{ teacher.college || teacher.collegeName }}</div>
                   <div class="teacher-status" v-if="teacher.status" :class="getTeacherStatusClass(teacher.status)">
                     <el-icon><Timer /></el-icon>
                     <span>{{ teacher.status }}</span>
@@ -381,9 +381,9 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
-import { listOpenTeacher, addOpenTeacher, delOpenTeacher } from '@/api/system/openTeacher'
+import { listOpenTeacher, addOpenTeacher, delOpenTeacher, delOpenTeacherByTeacherId } from '@/api/system/openTeacher'
 import { getOpenDaysByCollege } from '@/api/system/college'
-import { listTeacherByCollegeId } from '@/api/system/teacher'
+import { listTeacherByCollegeId, getTeacher } from '@/api/system/teacher'
 
 // 组件名称
 defineOptions({
@@ -448,7 +448,47 @@ const loadOpenDays = async () => {
       
       try {
         const teacherResponse = await listOpenTeacher({ openId: openDay.id })
-        openDay.teachers = teacherResponse.rows || teacherResponse.data || []
+        console.log(`开放日 ${openDay.id} 的老师响应:`, teacherResponse)
+        const rawTeachers = teacherResponse.rows || teacherResponse.data || []
+        
+        // 使用 getTeacher 接口获取完整的老师信息
+        openDay.teachers = []
+        for (const teacher of rawTeachers) {
+          try {
+            // 获取老师ID - 尝试多种可能的字段名
+            const teacherId = teacher.teacherId || teacher.id || teacher.userId
+            if (teacherId) {
+              const teacherDetail = await getTeacher(teacherId)
+              const teacherData = teacherDetail.data || teacherDetail
+              
+              // 使用 getTeacher 返回的完整老师信息
+              openDay.teachers.push({
+                id: teacherData.id || teacherId,
+                name: teacherData.name || teacherData.teacherName || '未知老师',
+                title: teacherData.title || teacherData.position || '老师',
+                phone: teacherData.phone || teacherData.telephone || '',
+                email: teacherData.email || '',
+                status: '在线',
+                openTeacherId: teacher.openTeacherId || teacher.id
+              })
+            }
+          } catch (error) {
+            console.error(`获取老师 ${teacher.teacherId || teacher.id} 详细信息失败:`, error)
+            // 如果获取详细信息失败，使用原始数据
+            openDay.teachers.push({
+              id: teacher.id || teacher.teacherId || teacher.userId,
+              name: teacher.name || teacher.teacherName || '未知老师',
+              title: teacher.title || teacher.position || '老师',
+              college: teacher.college || teacher.collegeName || '未知学院',
+              phone: teacher.phone || teacher.telephone || '',
+              email: teacher.email || '',
+              status: '在线',
+              openTeacherId: teacher.openTeacherId || teacher.id
+            })
+          }
+        }
+        
+        console.log(`开放日 ${openDay.id} 的老师数据:`, openDay.teachers)
       } catch (error) {
         console.error(`加载开放日 ${openDay.id} 的老师信息失败:`, error)
         openDay.teachers = []
@@ -768,13 +808,14 @@ const removeTeacher = async (openDay, teacher) => {
       }
     )
     
-    // 调用API删除老师关联
-    await delOpenTeacher(teacher.openTeacherId || teacher.id)
+    // 调用API删除老师关联 - 使用根据教师ID删除的接口
+    await delOpenTeacherByTeacherId(teacher.id)
     
     // 更新本地数据
     if (!openDay.teachers) {
       openDay.teachers = []
     }
+    // 简化过滤逻辑：只移除ID匹配的老师
     openDay.teachers = openDay.teachers.filter(t => t.id !== teacher.id)
     ElMessage.success(`${teacher.name}老师已从活动中移除`)
   } catch (error) {
