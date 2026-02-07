@@ -61,4 +61,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSysOpenTeacherVo"/>
         where open_id = #{openId} and teacher_id = #{teacherId}
     </select>
+    
+    <!-- 根据教师ID删除开放日和老师的关联关系 -->
+    <delete id="deleteSysOpenTeacherByTeacherId" parameterType="Long">
+        delete from sys_open_teacher where teacher_id = #{teacherId}
+    </delete>
 </mapper>

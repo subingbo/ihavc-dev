@@ -112,5 +112,17 @@ public class SysOpenTeacherController extends BaseController
     {
         return toAjax(sysOpenTeacherService.deleteSysOpenTeacherByOpenIds(openIds));
     }
+    
+    /**
+     * 根据教师ID删除开放日和老师的关联关系
+     */
+    @ApiOperation("根据教师ID删除开放日和老师的关联关系")
+    @PreAuthorize("@ss.hasPermi('system:teacher:remove')")
+    @Log(title = "开放日老师关联表", businessType = BusinessType.DELETE)
+    @DeleteMapping("/byTeacherId/{teacherId}")
+    public AjaxResult removeByTeacherId(@PathVariable Long teacherId)
+    {
+        return toAjax(sysOpenTeacherService.deleteSysOpenTeacherByTeacherId(teacherId));
+    }
 
 }

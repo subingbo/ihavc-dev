@@ -111,4 +111,16 @@ public class SysOpenTeacherServiceImpl implements ISysOpenTeacherService
         }
         return rows;
     }
+    
+    /**
+     * 根据教师ID删除开放日和老师的关联关系
+     * 
+     * @param teacherId 教师ID
+     * @return 删除的记录数
+     */
+    @Override
+    public int deleteSysOpenTeacherByTeacherId(Long teacherId)
+    {
+        return sysOpenTeacherMapper.deleteSysOpenTeacherByTeacherId(teacherId);
+    }
 }

@@ -67,4 +67,12 @@ public interface SysOpenTeacherMapper
      * @return 开放日老师关联
      */
     public SysOpenTeacher selectSysOpenTeacherByOpenIdAndTeacherId(Long openId, Long teacherId);
+    
+    /**
+     * 根据教师ID删除开放日和老师的关联关系
+     * 
+     * @param teacherId 教师ID
+     * @return 删除的记录数
+     */
+    public int deleteSysOpenTeacherByTeacherId(Long teacherId);
 }

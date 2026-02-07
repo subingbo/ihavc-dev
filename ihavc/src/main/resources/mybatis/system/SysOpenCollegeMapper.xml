@@ -100,6 +100,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <delete id="deleteSysCollegeByCollegeId" parameterType="Long">
         delete from sys_college where college_id = #{collegeId}
     </delete>
+    
+    <!-- 根据学院ID删除开放日和学院的关联关系 -->
+    <delete id="deleteSysOpenCollegeByCollegeId" parameterType="Long">
+        delete from sys_open_college where college_id = #{collegeId}
+    </delete>
 
     <insert id="batchSysCollege">
         insert into sys_college( university_id, college_id, college_name, college_email, college_phone, college_address, college_website, college_leader, student_number, advanced_subject, college_introduction, create_by, create_time, update_by, update_time) values
