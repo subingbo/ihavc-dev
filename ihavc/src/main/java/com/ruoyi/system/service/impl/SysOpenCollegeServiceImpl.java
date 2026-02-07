@@ -89,7 +89,6 @@ public class SysOpenCollegeServiceImpl implements ISysOpenCollegeService
     @Override
     public int deleteSysOpenCollegeByOpenDayIds(Long[] openDayIds)
     {
-        sysOpenCollegeMapper.deleteSysCollegeByCollegeIds(openDayIds);
         return sysOpenCollegeMapper.deleteSysOpenCollegeByOpenDayIds(openDayIds);
     }
 
