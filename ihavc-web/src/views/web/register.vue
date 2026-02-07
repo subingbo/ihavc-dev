@@ -106,9 +106,9 @@
             <template v-else-if="registerForm.identity === 'college'">
               <div class="form-item">
                 <el-input
-                    v-model="registerForm.deptName"
-                    placeholder="请输入学校名称"
-                    prefix-icon="OfficeBuilding"
+                    v-model="registerForm.universityName"
+                    placeholder="请输入所属高校名称"
+                    prefix-icon="School"
                     clearable
                 />
               </div>
@@ -250,6 +250,7 @@ const captchaEnabled = ref(false)
     identity: '',
     deptName: '',
     collegeName: '', // 新增：学院名称字段（用于学院用户）
+    universityName: '', // 新增：高校名称字段（用于学院用户）
     userName: '', // 新增：用户名字段（用于个人用户）
     password: '',
     confirmPassword: ''
@@ -299,6 +300,7 @@ const handleIdentityChange = (value) => {
   // 清空之前的组织信息和用户名
   registerForm.deptName = ''
   registerForm.collegeName = ''
+  registerForm.universityName = ''
   registerForm.userName = ''
 }
 
@@ -447,7 +449,8 @@ const validateSchoolCode = (rule, value, callback) => {
 
 // 组织名称验证器
 const validateDeptName = (rule, value, callback) => {
-  if (registerForm.identity !== 'individual' && !value) {
+  // 学院用户不需要填写学校名称，使用学院名称代替
+  if (registerForm.identity !== 'individual' && registerForm.identity !== 'college' && !value) {
     callback(new Error('请输入学校名称'))
   } else {
     callback()
@@ -535,12 +538,16 @@ const handleSubmit = async () => {
     // 设置用户名和deptName：根据身份类型设置不同的用户名
     if (registerForm.identity !== 'individual') {
       // 组织用户：使用组织名称作为用户名
-      registerData.username = registerForm.deptName
-      registerData.deptName = registerForm.deptName
-      
-      // 对于学院用户，添加学院名称到注册数据
       if (registerForm.identity === 'college') {
+        // 学院用户：使用学院名称作为用户名和deptName，并添加高校信息
+        registerData.username = registerForm.collegeName
+        registerData.deptName = registerForm.collegeName
         registerData.collegeName = registerForm.collegeName
+        registerData.universityName = registerForm.universityName
+      } else {
+        // 其他组织用户：使用deptName作为用户名
+        registerData.username = registerForm.deptName
+        registerData.deptName = registerForm.deptName
       }
     } else {
       // 个人用户：使用用户名字段作为用户名
@@ -577,12 +584,16 @@ const handleSubmit = async () => {
       
       // 如果是组织用户，保存组织名称作为用户名
       if (registerForm.identity !== 'individual') {
-        userInfo.username = registerForm.deptName
-        userInfo.deptName = registerForm.deptName
-        
-        // 对于学院用户，保存学院名称
         if (registerForm.identity === 'college') {
+          // 学院用户：保存学院名称作为用户名和deptName，以及高校信息
+          userInfo.username = registerForm.collegeName
+          userInfo.deptName = registerForm.collegeName
           userInfo.collegeName = registerForm.collegeName
+          userInfo.universityName = registerForm.universityName
+        } else {
+          // 其他组织用户：保存deptName作为用户名
+          userInfo.username = registerForm.deptName
+          userInfo.deptName = registerForm.deptName
         }
       } else {
         // 个人用户，保存用户名
