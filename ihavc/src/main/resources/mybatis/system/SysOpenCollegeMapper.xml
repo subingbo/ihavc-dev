@@ -101,9 +101,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from sys_college where college_id = #{collegeId}
     </delete>
     
-    <!-- 根据学院ID删除开放日和学院的关联关系 -->
-    <delete id="deleteSysOpenCollegeByCollegeId" parameterType="Long">
-        delete from sys_open_college where college_id = #{collegeId}
+    <!-- 删除特定开放日下的特定学院关联关系 -->
+    <delete id="deleteSysOpenCollegeByOpenDayAndCollegeId" parameterType="map">
+        delete from sys_open_college where open_day_id = #{openDayId} and college_id = #{collegeId}
     </delete>
 
     <insert id="batchSysCollege">

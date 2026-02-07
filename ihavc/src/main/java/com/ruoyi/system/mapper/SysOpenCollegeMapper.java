@@ -103,10 +103,11 @@ public interface SysOpenCollegeMapper
     public List<SysOpenDay> selectOpenDaysByCollegeId(Long collegeId);
     
     /**
-     * 根据学院ID删除开放日和学院的关联关系
+     * 删除特定开放日下的特定学院关联关系
      * 
+     * @param openDayId 开放日ID
      * @param collegeId 学院ID
      * @return 删除的记录数
      */
-    public int deleteSysOpenCollegeByCollegeId(Long collegeId);
+    public int deleteSysOpenCollegeByOpenDayAndCollegeId(Long openDayId, Long collegeId);
 }
