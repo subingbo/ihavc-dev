@@ -52,3 +52,11 @@ export function delOpenTeacher(openIds) {
     method: 'delete'
   })
 }
+
+// 根据教师ID删除开放日和老师的关联关系
+export function delOpenTeacherByTeacherId(teacherId) {
+  return request({
+    url: '/system/openTeacher/byTeacherId/' + teacherId,
+    method: 'delete'
+  })
+}
