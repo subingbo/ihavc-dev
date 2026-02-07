@@ -118,7 +118,7 @@ public class SysOpenDayController extends BaseController
      * 根据开放日ID查询开放日及关联学院信息
      */
     @ApiOperation("根据开放日ID查询开放日及关联学院信息")
-    @PreAuthorize("@ss.hasPermi('system:day:query')")
+//    @PreAuthorize("@ss.hasPermi('system:day:query')")
     @GetMapping("/detailWithColleges/{id}")
     public AjaxResult getOpenDayWithColleges(@PathVariable("id") Long id)
     {
@@ -138,7 +138,7 @@ public class SysOpenDayController extends BaseController
      * 根据开放日ID查询开放日、关联学院及大学信息
      */
     @ApiOperation("根据开放日ID查询开放日、关联学院及大学信息")
-    @PreAuthorize("@ss.hasPermi('system:day:query')")
+//    @PreAuthorize("@ss.hasPermi('system:day:query')")
     @GetMapping("/detailWithUniversity/{id}")
     public AjaxResult getOpenDayWithUniversity(@PathVariable("id") Long id)
     {

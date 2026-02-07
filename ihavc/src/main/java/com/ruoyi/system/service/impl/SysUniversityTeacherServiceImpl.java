@@ -195,7 +195,7 @@ public class SysUniversityTeacherServiceImpl implements ISysUniversityTeacherSer
     }
 
     /**
-     * 删除院校老师及其关联
+     * 删除院校老师及其与高校在线宣讲会的关联
      */
     @Override
     @Transactional

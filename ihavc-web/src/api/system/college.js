@@ -146,3 +146,20 @@ export function deleteBadgeWithToken(collegeId, token) {
         }
     })
 }
+
+// 批量指派教师到开放日
+export function batchAssign(assignDto) {
+    return request({
+        url: '/system/college/batchAssign',
+        method: 'post',
+        data: assignDto
+    })
+}
+
+// 查询学院参加的开放日详细信息
+export function getOpenDaysByCollege(collegeId) {
+    return request({
+        url: '/system/college/openDays/' + collegeId,
+        method: 'get'
+    })
+}

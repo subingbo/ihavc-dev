@@ -89,7 +89,6 @@ public class SysOpenCollegeServiceImpl implements ISysOpenCollegeService
     @Override
     public int deleteSysOpenCollegeByOpenDayIds(Long[] openDayIds)
     {
-        sysOpenCollegeMapper.deleteSysCollegeByCollegeIds(openDayIds);
         return sysOpenCollegeMapper.deleteSysOpenCollegeByOpenDayIds(openDayIds);
     }
 
@@ -154,5 +153,19 @@ public class SysOpenCollegeServiceImpl implements ISysOpenCollegeService
     public List<SysOpenDay> selectOpenDaysByCollegeId(Long collegeId)
     {
         return sysOpenCollegeMapper.selectOpenDaysByCollegeId(collegeId);
+    }
+    
+    /**
+     * 删除特定开放日下的特定学院关联关系
+     * 
+     * @param openDayId 开放日ID
+     * @param collegeId 学院ID
+     * @return 删除的记录数
+     */
+    @Transactional
+    @Override
+    public int deleteSysOpenCollegeByOpenDayAndCollegeId(Long openDayId, Long collegeId)
+    {
+        return sysOpenCollegeMapper.deleteSysOpenCollegeByOpenDayAndCollegeId(openDayId, collegeId);
     }
 }

@@ -67,4 +67,13 @@ public interface ISysOpenTeacherService
      * @return 结果
      */
     public int batchInsertSysOpenTeacher(Long openId, Long[] teacherIds);
+    
+    /**
+     * 删除特定开放日下的特定老师关联关系
+     * 
+     * @param openDayId 开放日ID
+     * @param teacherId 教师ID
+     * @return 删除的记录数
+     */
+    public int deleteSysOpenTeacherByOpenDayAndTeacherId(Long openDayId, Long teacherId);
 }

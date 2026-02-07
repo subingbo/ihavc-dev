@@ -75,4 +75,13 @@ public interface ISysOpenCollegeService
      * @return 开放日列表
      */
     public List<SysOpenDay> selectOpenDaysByCollegeId(Long collegeId);
+    
+    /**
+     * 删除特定开放日下的特定学院关联关系
+     * 
+     * @param openDayId 开放日ID
+     * @param collegeId 学院ID
+     * @return 删除的记录数
+     */
+    public int deleteSysOpenCollegeByOpenDayAndCollegeId(Long openDayId, Long collegeId);
 }
