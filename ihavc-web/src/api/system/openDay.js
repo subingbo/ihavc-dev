@@ -52,3 +52,11 @@ export function delOpenDay(ids) {
         method: 'delete'
     })
 }
+
+// 获取开放日详细信息及关联学院
+export function getOpenDayDetailWithColleges(id) {
+    return request({
+        url: '/system/day/detailWithColleges/' + id,
+        method: 'get'
+    })
+}

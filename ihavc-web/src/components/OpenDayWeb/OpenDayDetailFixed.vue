@@ -260,8 +260,7 @@ import {
   List,
   Loading
 } from '@element-plus/icons-vue'
-import { listOpenDay } from '@/api/system/openDay'
-import { getOpenDayCollege } from '@/api/system/openDayCollege'
+import { listOpenDay, getOpenDayDetailWithColleges } from '@/api/system/openDay'
 
 const router = useRouter()
 const route = useRoute()
@@ -566,7 +565,7 @@ const switchToSession = async (session) => {
 const loadCollegesByOpenDay = async (openDayId) => {
   try {
     loadingColleges.value = true
-    const response = await getOpenDayCollege(openDayId)
+    const response = await getOpenDayDetailWithColleges(openDayId)
 
     if (response.code === 200 && response.data) {
       // 处理返回的学院数据
@@ -589,6 +588,7 @@ const loadCollegesByOpenDay = async (openDayId) => {
       }))
 
       console.log('加载学院列表成功:', collegesList.value)
+      console.log('学院总数:', response.data.collegeCount || 0)
     } else {
       collegesList.value = []
       ElMessage.warning('未找到该开放日的学院信息')
