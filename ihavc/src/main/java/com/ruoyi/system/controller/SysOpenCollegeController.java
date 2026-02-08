@@ -104,7 +104,7 @@ public class SysOpenCollegeController extends BaseController
      * 删除院校开放日和学院关联表
      */
     @ApiOperation("删除院校开放日和学院关联表")
-    @PreAuthorize("@ss.hasPermi('system:college:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:college:remove')")
     @Log(title = "院校开放日和学院关联表", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{openDayIds}")
     public AjaxResult remove(@PathVariable Long[] openDayIds)
@@ -116,7 +116,7 @@ public class SysOpenCollegeController extends BaseController
      * 删除特定开放日下的特定学院关联关系
      */
     @ApiOperation("删除特定开放日下的特定学院关联关系")
-    @PreAuthorize("@ss.hasPermi('system:college:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:college:remove')")
     @Log(title = "院校开放日和学院关联表", businessType = BusinessType.DELETE)
     @DeleteMapping("/byOpenDayAndCollege/{openDayId}/{collegeId}")
     public AjaxResult removeByOpenDayAndCollege(@PathVariable Long openDayId, @PathVariable Long collegeId)
