@@ -2,6 +2,8 @@ package com.ruoyi.system.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.domain.vo.SysOpenLiveTeacherDetailVo;
+import com.ruoyi.system.mapper.SysOpenliveTeacherMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysOpenLiveroomMapper;
@@ -29,6 +31,9 @@ public class SysOpenLiveroomServiceImpl implements ISysOpenLiveroomService
     @Autowired
     private SysOpenLiveroomMapper sysOpenLiveroomMapper;
 
+
+    @Autowired
+    private SysOpenliveTeacherMapper sysOpenliveTeacherMapper;
     /**
      * 查询开放日直播间
      * 
@@ -174,12 +179,18 @@ public class SysOpenLiveroomServiceImpl implements ISysOpenLiveroomService
         }
     }
 
+
+    
     @Override
     public List<SysOpenliveTeacher> selectTeachersByLiveRoomId(Long id)
     {
-        // 这里需要调用对应的mapper方法，暂时返回空列表
-        // 后续需要创建对应的mapper和xml文件
-        return null;
+        return sysOpenliveTeacherMapper.selectTeachersByLiveRoomId(id);
+    }
+    
+    @Override
+    public List<SysOpenLiveTeacherDetailVo> selectTeacherDetailsByLiveRoomId(Long id)
+    {
+        return sysOpenliveTeacherMapper.selectTeacherDetailsByLiveRoomId(id);
     }
 
     @Override

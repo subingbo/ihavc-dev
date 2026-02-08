@@ -3,6 +3,7 @@ package com.ruoyi.system.service;
 import java.util.List;
 import com.ruoyi.system.domain.SysOpenLiveroom;
 import com.ruoyi.system.domain.SysOpenliveTeacher;
+import com.ruoyi.system.domain.vo.SysOpenLiveTeacherDetailVo;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -84,6 +85,14 @@ public interface ISysOpenLiveroomService
      * @return 老师列表
      */
     public List<SysOpenliveTeacher> selectTeachersByLiveRoomId(Long id);
+    
+    /**
+     * 查询直播间关联的老师详细信息列表
+     * 
+     * @param id 直播间ID
+     * @return 老师详细信息列表
+     */
+    public List<SysOpenLiveTeacherDetailVo> selectTeacherDetailsByLiveRoomId(Long id);
 
     /**
      * 为直播间分配老师

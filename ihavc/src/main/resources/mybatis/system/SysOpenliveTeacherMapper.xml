@@ -110,4 +110,43 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{openLiveId}
         </foreach>
     </delete>
+    
+    <!-- 根据直播间ID查询关联的老师列表 -->
+    <select id="selectTeachersByLiveRoomId" parameterType="Long" resultMap="SysOpenliveTeacherResult">
+        <include refid="selectSysOpenliveTeacherVo"/>
+        where open_live_id = #{openLiveId}
+    </select>
+    
+    <!-- 根据直播间ID查询关联的老师详细信息列表 -->
+    <select id="selectTeacherDetailsByLiveRoomId" parameterType="Long" resultType="com.ruoyi.system.domain.vo.SysOpenLiveTeacherDetailVo">
+        SELECT 
+            ot.open_live_id as "openLiveTeacher.openLiveId",
+            ot.teacher_id as "openLiveTeacher.teacherId",
+            ot.line_length as "openLiveTeacher.lineLength",
+            ot.live_url as "openLiveTeacher.liveUrl",
+            ot.viewer_count as "openLiveTeacher.viewerCount",
+            ot.max_viewers as "openLiveTeacher.maxViewers",
+            ot.description as "openLiveTeacher.description",
+            ot.create_time as "openLiveTeacher.createTime",
+            ot.update_time as "openLiveTeacher.updateTime",
+            ot.create_by as "openLiveTeacher.createBy",
+            ot.update_by as "openLiveTeacher.updateBy",
+            ot.start_time as "openLiveTeacher.startTime",
+            ot.end_time as "openLiveTeacher.endTime",
+            ot.status as "openLiveTeacher.status",
+            ut.teacher_id as "teacherDetail.teacherId",
+            ut.college_id as "teacherDetail.collegeId",
+            ut.university_id as "teacherDetail.universityId",
+            ut.teacher_name as "teacherDetail.teacherName",
+            ut.teacher_position as "teacherDetail.teacherPosition",
+            ut.teacher_field as "teacherDetail.teacherField",
+            ut.status as "teacherDetail.status",
+            ut.create_time as "teacherDetail.createTime",
+            ut.create_by as "teacherDetail.createBy",
+            ut.update_time as "teacherDetail.updateTime",
+            ut.update_by as "teacherDetail.updateBy"
+        FROM sys_openLive_teacher ot
+        LEFT JOIN sys_university_teacher ut ON ot.teacher_id = ut.teacher_id
+        WHERE ot.open_live_id = #{openLiveId}
+    </select>
 </mapper>

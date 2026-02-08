@@ -2,6 +2,7 @@ package com.ruoyi.system.mapper;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysOpenliveTeacher;
+import com.ruoyi.system.domain.vo.SysOpenLiveTeacherDetailVo;
 
 /**
  * 开放日直播间和老师的关联表Mapper接口
@@ -58,4 +59,20 @@ public interface SysOpenliveTeacherMapper
      * @return 结果
      */
     public int deleteSysOpenliveTeacherByOpenLiveIds(Long[] openLiveIds);
+    
+    /**
+     * 根据直播间ID查询关联的老师列表
+     * 
+     * @param openLiveId 直播间ID
+     * @return 老师列表
+     */
+    public List<SysOpenliveTeacher> selectTeachersByLiveRoomId(Long openLiveId);
+    
+    /**
+     * 根据直播间ID查询关联的老师详细信息列表
+     * 
+     * @param openLiveId 直播间ID
+     * @return 老师详细信息列表
+     */
+    public List<SysOpenLiveTeacherDetailVo> selectTeacherDetailsByLiveRoomId(Long openLiveId);
 }

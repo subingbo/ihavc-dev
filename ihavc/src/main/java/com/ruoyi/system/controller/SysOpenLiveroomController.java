@@ -4,6 +4,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.system.domain.SysOpenliveTeacher;
+import com.ruoyi.system.domain.vo.SysOpenLiveTeacherDetailVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -222,7 +223,20 @@ public class SysOpenLiveroomController extends BaseController
     }
 
     /**
-     * 查询直播间关联的老师列表
+     * 查询直播间关联的老师详细信息列表
+     */
+    @ApiOperation("查询直播间关联的老师详细信息列表")
+    @PreAuthorize("@ss.hasPermi('system:liveRoom:list')")
+    @GetMapping("/{id}/teachers/detail")
+    public TableDataInfo getTeacherDetailsByLiveRoomId(@PathVariable("id") Long id)
+    {
+        startPage();
+        List<SysOpenLiveTeacherDetailVo> list = sysOpenLiveroomService.selectTeacherDetailsByLiveRoomId(id);
+        return getDataTable(list);
+    }
+    
+    /**
+     * 查询直播间关联的老师列表（仅关联信息）
      */
     @ApiOperation("查询直播间关联的老师列表")
     @PreAuthorize("@ss.hasPermi('system:liveRoom:list')")
