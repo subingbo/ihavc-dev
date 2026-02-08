@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysOpenLiveroomMapper">
+    
+    <resultMap type="SysOpenLiveroom" id="SysOpenLiveroomResult">
+        <result property="id"    column="id"    />
+        <result property="collegeId"    column="college_id"    />
+        <result property="collegeName"    column="college_name"    />
+        <result property="universityId"    column="university_id"    />
+        <result property="universityName"    column="university_name"    />
+        <result property="liveType"    column="live_type"    />
+        <result property="leader"    column="leader"    />
+        <result property="description"    column="description"    />
+        <result property="userName"    column="user_name"    />
+        <result property="userId"    column="user_id"    />
+        <result property="title"    column="title"    />
+        <result property="coverUrl"    column="cover_url"    />
+        <result property="streamKey"    column="stream_key"    />
+        <result property="streamUrl"    column="stream_url"    />
+        <result property="hlsUrl"    column="hls_url"    />
+        <result property="flvUrl"    column="flv_url"    />
+        <result property="status"    column="status"    />
+        <result property="viewCount"    column="view_count"    />
+        <result property="likeCount"    column="like_count"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+    </resultMap>
+
+    <sql id="selectSysOpenLiveroomVo">
+        select id, college_id, college_name, university_id, university_name, live_type, leader, description, user_name, user_id, title, cover_url, stream_key, stream_url, hls_url, flv_url, status, view_count, like_count, start_time, end_time, create_time, create_by, update_time, update_by from sys_open_liveRoom
+    </sql>
+
+    <select id="selectSysOpenLiveroomList" parameterType="SysOpenLiveroom" resultMap="SysOpenLiveroomResult">
+        <include refid="selectSysOpenLiveroomVo"/>
+        <where>  
+            <if test="collegeName != null  and collegeName != ''"> and college_name like concat('%', #{collegeName}, '%')</if>
+            <if test="universityId != null "> and university_id = #{universityId}</if>
+            <if test="universityName != null  and universityName != ''"> and university_name like concat('%', #{universityName}, '%')</if>
+            <if test="liveType != null  and liveType != ''"> and live_type = #{liveType}</if>
+            <if test="leader != null  and leader != ''"> and leader = #{leader}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="coverUrl != null  and coverUrl != ''"> and cover_url = #{coverUrl}</if>
+            <if test="streamKey != null  and streamKey != ''"> and stream_key = #{streamKey}</if>
+            <if test="streamUrl != null  and streamUrl != ''"> and stream_url = #{streamUrl}</if>
+            <if test="hlsUrl != null  and hlsUrl != ''"> and hls_url = #{hlsUrl}</if>
+            <if test="flvUrl != null  and flvUrl != ''"> and flv_url = #{flvUrl}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="viewCount != null "> and view_count = #{viewCount}</if>
+            <if test="likeCount != null "> and like_count = #{likeCount}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysOpenLiveroomById" parameterType="Long" resultMap="SysOpenLiveroomResult">
+        <include refid="selectSysOpenLiveroomVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSysOpenLiveroom" parameterType="SysOpenLiveroom">
+        insert into sys_open_liveRoom
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="collegeId != null">college_id,</if>
+            <if test="collegeName != null">college_name,</if>
+            <if test="universityId != null">university_id,</if>
+            <if test="universityName != null">university_name,</if>
+            <if test="liveType != null">live_type,</if>
+            <if test="leader != null">leader,</if>
+            <if test="description != null">description,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="coverUrl != null">cover_url,</if>
+            <if test="streamKey != null and streamKey != ''">stream_key,</if>
+            <if test="streamUrl != null">stream_url,</if>
+            <if test="hlsUrl != null">hls_url,</if>
+            <if test="flvUrl != null">flv_url,</if>
+            <if test="status != null">status,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="likeCount != null">like_count,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="collegeId != null">#{collegeId},</if>
+            <if test="collegeName != null">#{collegeName},</if>
+            <if test="universityId != null">#{universityId},</if>
+            <if test="universityName != null">#{universityName},</if>
+            <if test="liveType != null">#{liveType},</if>
+            <if test="leader != null">#{leader},</if>
+            <if test="description != null">#{description},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="coverUrl != null">#{coverUrl},</if>
+            <if test="streamKey != null and streamKey != ''">#{streamKey},</if>
+            <if test="streamUrl != null">#{streamUrl},</if>
+            <if test="hlsUrl != null">#{hlsUrl},</if>
+            <if test="flvUrl != null">#{flvUrl},</if>
+            <if test="status != null">#{status},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="likeCount != null">#{likeCount},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysOpenLiveroom" parameterType="SysOpenLiveroom">
+        update sys_open_liveRoom
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="collegeId != null">college_id = #{collegeId},</if>
+            <if test="collegeName != null">college_name = #{collegeName},</if>
+            <if test="universityId != null">university_id = #{universityId},</if>
+            <if test="universityName != null">university_name = #{universityName},</if>
+            <if test="liveType != null">live_type = #{liveType},</if>
+            <if test="leader != null">leader = #{leader},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="streamKey != null and streamKey != ''">stream_key = #{streamKey},</if>
+            <if test="streamUrl != null">stream_url = #{streamUrl},</if>
+            <if test="hlsUrl != null">hls_url = #{hlsUrl},</if>
+            <if test="flvUrl != null">flv_url = #{flvUrl},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysOpenLiveroomById" parameterType="Long">
+        delete from sys_open_liveRoom where id = #{id}
+    </delete>
+
+    <delete id="deleteSysOpenLiveroomByIds" parameterType="String">
+        delete from sys_open_liveRoom where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
