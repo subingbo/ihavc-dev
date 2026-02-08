@@ -2,6 +2,7 @@ package com.ruoyi.system.mapper;
 
 import java.util.List;
 import com.ruoyi.system.domain.SysOpenTeacher;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 开放日老师关联表Mapper接口
@@ -75,5 +76,5 @@ public interface SysOpenTeacherMapper
      * @param teacherId 教师ID
      * @return 删除的记录数
      */
-    public int deleteSysOpenTeacherByOpenDayAndTeacherId(Long openDayId, Long teacherId);
+    public int deleteSysOpenTeacherByOpenDayAndTeacherId(@Param("openDayId") Long openDayId, @Param("teacherId") Long teacherId);
 }
