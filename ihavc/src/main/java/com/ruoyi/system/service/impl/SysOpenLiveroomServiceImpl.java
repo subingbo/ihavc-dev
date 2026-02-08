@@ -196,17 +196,19 @@ public class SysOpenLiveroomServiceImpl implements ISysOpenLiveroomService
     @Override
     public int assignTeacher(SysOpenliveTeacher teacher)
     {
-        // 这里需要调用对应的mapper方法，暂时返回0
-        // 后续需要创建对应的mapper和xml文件
-        return 0;
+        // 设置创建时间和更新时间
+        teacher.setCreateTime(DateUtils.getNowDate());
+        teacher.setUpdateTime(DateUtils.getNowDate());
+        
+        // 调用Mapper插入关联记录
+        return sysOpenliveTeacherMapper.assignTeacher(teacher);
     }
 
     @Override
     public int removeTeacher(Integer openLiveId, Integer teacherId)
     {
-        // 这里需要调用对应的mapper方法，暂时返回0
-        // 后续需要创建对应的mapper和xml文件
-        return 0;
+        // 调用Mapper删除关联记录
+        return sysOpenliveTeacherMapper.removeTeacher(openLiveId, teacherId);
     }
 
     /**

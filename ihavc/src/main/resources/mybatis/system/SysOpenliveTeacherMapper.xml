@@ -149,4 +149,45 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         LEFT JOIN sys_university_teacher ut ON ot.teacher_id = ut.teacher_id
         WHERE ot.open_live_id = #{openLiveId}
     </select>
+    
+    <!-- 为直播间分配老师 -->
+    <insert id="assignTeacher" parameterType="SysOpenliveTeacher">
+        INSERT INTO sys_openLive_teacher (
+            open_live_id,
+            teacher_id,
+            line_length,
+            live_url,
+            viewer_count,
+            max_viewers,
+            description,
+            create_time,
+            update_time,
+            create_by,
+            update_by,
+            start_time,
+            end_time,
+            status
+        ) VALUES (
+            #{openLiveId},
+            #{teacherId},
+            #{lineLength},
+            #{liveUrl},
+            #{viewerCount},
+            #{maxViewers},
+            #{description},
+            NOW(),
+            NOW(),
+            #{createBy},
+            #{updateBy},
+            #{startTime},
+            #{endTime},
+            #{status}
+        )
+    </insert>
+    
+    <!-- 移除直播间关联的老师 -->
+    <delete id="removeTeacher">
+        DELETE FROM sys_openLive_teacher 
+        WHERE open_live_id = #{openLiveId} AND teacher_id = #{teacherId}
+    </delete>
 </mapper>

@@ -3,6 +3,7 @@ package com.ruoyi.system.mapper;
 import java.util.List;
 import com.ruoyi.system.domain.SysOpenliveTeacher;
 import com.ruoyi.system.domain.vo.SysOpenLiveTeacherDetailVo;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 开放日直播间和老师的关联表Mapper接口
@@ -75,4 +76,21 @@ public interface SysOpenliveTeacherMapper
      * @return 老师详细信息列表
      */
     public List<SysOpenLiveTeacherDetailVo> selectTeacherDetailsByLiveRoomId(Long openLiveId);
+    
+    /**
+     * 为直播间分配老师
+     * 
+     * @param sysOpenliveTeacher 老师关联信息
+     * @return 结果
+     */
+    public int assignTeacher(SysOpenliveTeacher sysOpenliveTeacher);
+    
+    /**
+     * 移除直播间关联的老师
+     * 
+     * @param openLiveId 开放日直播ID
+     * @param teacherId 老师ID
+     * @return 结果
+     */
+    public int removeTeacher(@Param("openLiveId") Integer openLiveId, @Param("teacherId") Integer teacherId);
 }
