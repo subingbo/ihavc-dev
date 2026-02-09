@@ -4,6 +4,7 @@ import java.util.List;
 import com.ruoyi.system.domain.SysOpenCollege;
 import com.ruoyi.system.domain.SysCollege;
 import com.ruoyi.system.domain.SysOpenDay;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 院校开放日和学院关联表Mapper接口
@@ -109,5 +110,5 @@ public interface SysOpenCollegeMapper
      * @param collegeId 学院ID
      * @return 删除的记录数
      */
-    public int deleteSysOpenCollegeByOpenDayAndCollegeId(Long openDayId, Long collegeId);
+    public int deleteSysOpenCollegeByOpenDayAndCollegeId(@Param("openDayId") Long openDayId, @Param("collegeId") Long collegeId);
 }

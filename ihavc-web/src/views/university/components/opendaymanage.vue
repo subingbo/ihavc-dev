@@ -497,7 +497,7 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
-import { listOpenDayCollege, addOpenDayCollege, delOpenDayCollege, delOpenDayCollegeByCollegeId } from '@/api/system/openDayCollege'
+import { listOpenDayCollege, addOpenDayCollege, delOpenDayCollege, delOpenDayCollegeByOpenDayAndCollege } from '@/api/system/openDayCollege'
 import { listCollege } from '@/api/system/college'
 
 // 组件名称
@@ -1186,8 +1186,8 @@ const unassignCollege = async (collegeId) => {
       }
     )
 
-    // 调用删除接口 - 根据学院ID删除关联关系
-    await delOpenDayCollegeByCollegeId(collegeId)
+    // 调用删除接口 - 根据开放日ID和学院ID删除关联关系
+    await delOpenDayCollegeByOpenDayAndCollege(currentOpenDay.value.id, collegeId)
     
     // 更新前端显示
     if (currentOpenDay.value.colleges) {

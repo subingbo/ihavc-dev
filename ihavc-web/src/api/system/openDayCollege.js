@@ -53,10 +53,10 @@ export function delOpenDayCollege(openDayIds) {
     })
 }
 
-// 根据学院ID删除开放日和学院的关联关系
-export function delOpenDayCollegeByCollegeId(collegeId) {
+// 删除特定开放日下的特定学院关联关系
+export function delOpenDayCollegeByOpenDayAndCollege(openDayId, collegeId) {
     return request({
-        url: '/system/opendaycollege/byCollegeId/' + collegeId,
+        url: '/system/opendaycollege/byOpenDayAndCollege/' + openDayId + '/' + collegeId,
         method: 'delete'
     })
 }

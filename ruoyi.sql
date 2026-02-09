@@ -11,7 +11,7 @@
  Target Server Version : 80043 (8.0.43)
  File Encoding         : 65001
 
- Date: 14/01/2026 20:23:39
+ Date: 08/02/2026 15:29:35
 */
 
 SET NAMES utf8mb4;
@@ -286,7 +286,7 @@ CREATE TABLE `gen_table`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`table_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 32 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '代码生成业务表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 38 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '代码生成业务表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of gen_table
@@ -301,9 +301,7 @@ INSERT INTO `gen_table` VALUES (15, 'sys_midshcool_lecture', '中学在线咨询
 INSERT INTO `gen_table` VALUES (16, 'live_recording', '直播回放表', NULL, NULL, 'LiveRecording', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'recording', '直播回放', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-11-28 13:11:33', '', '2025-11-28 13:13:27', NULL);
 INSERT INTO `gen_table` VALUES (18, 'live_stream', '直播流信息表', NULL, NULL, 'LiveStream', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'stream', '直播流信息', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-11-28 13:11:33', '', '2025-11-28 13:13:42', NULL);
 INSERT INTO `gen_table` VALUES (19, 'live_room', '直播间信息表', NULL, NULL, 'LiveRoom', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'room', '直播间信息', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-02 20:23:51', '', '2025-12-21 23:53:37', NULL);
-INSERT INTO `gen_table` VALUES (20, 'sys_college', '学院信息', NULL, NULL, 'SysCollege', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'college', '学院信息', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33', NULL);
 INSERT INTO `gen_table` VALUES (21, 'sys_open_college', '院校开放日和学院关联表', 'sys_college', 'college_id', 'SysOpenCollege', 'sub', 'element-plus', 'com.ruoyi.system', 'system', 'college', '院校开放日和学院关联表', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:36:40', NULL);
-INSERT INTO `gen_table` VALUES (22, 'sys_open_day', '院校开放日', NULL, NULL, 'SysOpenDay', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'day', '院校开放日', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10', NULL);
 INSERT INTO `gen_table` VALUES (23, 'sys_university_teacher', '院校老师', NULL, NULL, 'SysUniversityTeacher', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'teacher', '院校老师', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:27:20', NULL);
 INSERT INTO `gen_table` VALUES (24, 'sys_lecture_lives', '查询中学宣讲会的直播间信息', NULL, NULL, 'SysLectureLives', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'lives', '查询中学宣讲会的直播间', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-17 22:40:01', '', '2025-12-17 22:41:15', NULL);
 INSERT INTO `gen_table` VALUES (26, 'sys_message', '消息表', NULL, NULL, 'SysMessage', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'message', '消息', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-20 14:06:36', '', '2025-12-20 14:07:12', NULL);
@@ -311,7 +309,12 @@ INSERT INTO `gen_table` VALUES (27, 'sys_certification', '认证资料表', '', 
 INSERT INTO `gen_table` VALUES (28, 'sys_middle_school', '中学信息', NULL, NULL, 'SysMiddleSchool', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'school', '中学信息', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-21 21:04:22', '', '2025-12-21 21:04:49', NULL);
 INSERT INTO `gen_table` VALUES (29, 'sys_live_teacher', '宣讲会直播间和院校老师的关联表', 'sys_university_teacher', 'teacher_id', 'SysLiveTeacher', 'sub', 'element-plus', 'com.ruoyi.system', 'system', 'teacher', '宣讲会直播间和院校老师的关联表', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-22 18:51:12', '', '2025-12-22 18:54:36', NULL);
 INSERT INTO `gen_table` VALUES (30, 'sys_teacher_queue', '学生咨询老师排队表', NULL, NULL, 'SysTeacherQueue', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'queue', '学生咨询老师排队', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-22 19:21:29', '', '2025-12-22 19:22:16', NULL);
-INSERT INTO `gen_table` VALUES (31, 'sys_university_lecture_status', '院校报名中学宣讲会的状态表', NULL, NULL, 'SysUniversityLectureStatus', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'status', '院校报名中学宣讲会的状态表', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57', NULL);
+INSERT INTO `gen_table` VALUES (32, 'sys_university_lecture_status', '院校报名中学宣讲会的状态表', NULL, NULL, 'SysUniversityLectureStatus', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'status', '院校报名中学宣讲会的状态表', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48', NULL);
+INSERT INTO `gen_table` VALUES (33, 'sys_open_day', '院校开放日', NULL, NULL, 'SysOpenDay', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'day', '院校开放日', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53', NULL);
+INSERT INTO `gen_table` VALUES (34, 'sys_open_teacher', '开放日老师关联表', NULL, NULL, 'SysOpenTeacher', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'teacher', '开放日老师关联表', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2026-02-03 21:58:19', '', '2026-02-03 21:59:31', NULL);
+INSERT INTO `gen_table` VALUES (35, 'sys_college', '学院信息', NULL, NULL, 'SysCollege', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'college', '学院信息', 'ruoyi', '0', '/', '{\"parentMenuId\":3}', 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30', NULL);
+INSERT INTO `gen_table` VALUES (36, 'sys_openLive_teacher', '开放日直播间和老师的关联表', NULL, NULL, 'SysOpenliveTeacher', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'teacher', '开放日直播间和老师的关联表', 'ruoyi', '0', '/', '{}', 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51', NULL);
+INSERT INTO `gen_table` VALUES (37, 'sys_open_liveRoom', '开放日直播间', NULL, NULL, 'SysOpenLiveroom', 'crud', 'element-plus', 'com.ruoyi.system', 'system', 'liveRoom', '开放日直播间', 'ruoyi', '0', '/', '{\"parentMenuId\":1}', 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45', NULL);
 
 -- ----------------------------
 -- Table structure for gen_table_column
@@ -341,7 +344,7 @@ CREATE TABLE `gen_table_column`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`column_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 307 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 383 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of gen_table_column
@@ -424,35 +427,8 @@ INSERT INTO `gen_table_column` VALUES (156, 19, 'create_time', '创建时间', '
 INSERT INTO `gen_table_column` VALUES (157, 19, 'create_by', '创建者', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 23, 'admin', '2025-12-02 20:23:51', '', '2025-12-21 23:53:37');
 INSERT INTO `gen_table_column` VALUES (158, 19, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 24, 'admin', '2025-12-02 20:23:51', '', '2025-12-21 23:53:37');
 INSERT INTO `gen_table_column` VALUES (159, 19, 'update_by', '更新者', 'datetime', 'Date', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 25, 'admin', '2025-12-02 20:23:51', '', '2025-12-21 23:53:37');
-INSERT INTO `gen_table_column` VALUES (160, 20, 'university_id', '院校id', 'int', 'Long', 'universityId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 1, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (161, 20, 'college_id', '学院id', 'int', 'Long', 'collegeId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 2, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (162, 20, 'college_name', '学院名称', 'varchar(255)', 'String', 'collegeName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (163, 20, 'college_email', '学院邮箱', 'varchar(255)', 'String', 'collegeEmail', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (164, 20, 'college_phone', '学院电话', 'varchar(255)', 'String', 'collegePhone', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (165, 20, 'college_address', '学院地址', 'varchar(255)', 'String', 'collegeAddress', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (166, 20, 'college_website', '学院官网', 'varchar(255)', 'String', 'collegeWebsite', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (167, 20, 'college_leader', '学院院长', 'varchar(255)', 'String', 'collegeLeader', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (168, 20, 'student_number', '学生数量', 'int', 'Long', 'studentNumber', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (169, 20, 'advanced_subject', '优势学科', 'varchar(255)', 'String', 'advancedSubject', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (170, 20, 'college_introduction', '学院简介', 'varchar(255)', 'String', 'collegeIntroduction', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (171, 20, 'create_by', '信息创建来源', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (172, 20, 'create_time', '信息创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 13, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (173, 20, 'update_by', '信息更新来源', 'datetime', 'Date', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
-INSERT INTO `gen_table_column` VALUES (174, 20, 'update_time', '信息更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:24:33');
 INSERT INTO `gen_table_column` VALUES (175, 21, 'open_day_id', '开放日id', 'int', 'Long', 'openDayId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:36:40');
 INSERT INTO `gen_table_column` VALUES (176, 21, 'college_id', '学院id', 'int', 'Long', 'collegeId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 2, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:36:40');
-INSERT INTO `gen_table_column` VALUES (177, 22, 'id', '开放日id', 'int', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (178, 22, 'university_id', '院校id', 'int', 'Long', 'universityId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (179, 22, 'university_name', '院校名称', 'varchar(255)', 'String', 'universityName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (180, 22, 'start_time', '活动开始时间', 'datetime', 'Date', 'startTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 4, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (181, 22, 'end_time', '活动结束时间', 'datetime', 'Date', 'endTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 5, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (182, 22, 'registration_deadline', '报名截止时间', 'datetime', 'Date', 'registrationDeadline', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 6, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (183, 22, 'status', '开放日状态', 'varchar(255)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 7, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (184, 22, 'title', '开放日标题', 'varchar(255)', 'String', 'title', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (185, 22, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (186, 22, 'create_by', '创建者', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (187, 22, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 11, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
-INSERT INTO `gen_table_column` VALUES (188, 22, 'update_by', '更新者', 'datetime', 'Date', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:29:10');
 INSERT INTO `gen_table_column` VALUES (189, 23, 'teacher_id', '老师id', 'int', 'Long', 'teacherId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:27:20');
 INSERT INTO `gen_table_column` VALUES (190, 23, 'college_id', '学院id', 'int', 'Long', 'collegeId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:27:20');
 INSERT INTO `gen_table_column` VALUES (191, 23, 'university_id', '院校id', 'int', 'Long', 'universityId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-12-02 20:24:07', '', '2025-12-02 20:27:20');
@@ -547,13 +523,82 @@ INSERT INTO `gen_table_column` VALUES (296, 30, 'create_time', '创建时间', '
 INSERT INTO `gen_table_column` VALUES (297, 30, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 11, 'admin', '2025-12-22 19:21:29', '', '2025-12-22 19:22:16');
 INSERT INTO `gen_table_column` VALUES (298, 30, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-12-22 19:21:29', '', '2025-12-22 19:22:16');
 INSERT INTO `gen_table_column` VALUES (299, 30, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2025-12-22 19:21:29', '', '2025-12-22 19:22:16');
-INSERT INTO `gen_table_column` VALUES (300, 31, 'university_id', '院校id', 'int', 'Long', 'universityId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57');
-INSERT INTO `gen_table_column` VALUES (301, 31, 'lecture_id', '中学宣讲会id', 'int', 'Long', 'lectureId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 2, 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57');
-INSERT INTO `gen_table_column` VALUES (302, 31, 'status', '院校报名中学宣讲会的状态(0 未报名 1 审核中 2 同意 3 拒绝)', 'varchar(255)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 3, 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57');
-INSERT INTO `gen_table_column` VALUES (303, 31, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, '0', 'EQ', 'datetime', '', 4, 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57');
-INSERT INTO `gen_table_column` VALUES (304, 31, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 5, 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57');
-INSERT INTO `gen_table_column` VALUES (305, 31, 'create_by', '创建者', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57');
-INSERT INTO `gen_table_column` VALUES (306, 31, 'update_by', '更新者', 'varchar(255)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-12-27 15:31:25', '', '2025-12-27 15:32:57');
+INSERT INTO `gen_table_column` VALUES (307, 32, 'live_id', '院校直播间id', 'int', 'Long', 'liveId', '1', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 1, 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48');
+INSERT INTO `gen_table_column` VALUES (308, 32, 'lecture_id', '中学宣讲会id', 'int', 'Long', 'lectureId', '1', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48');
+INSERT INTO `gen_table_column` VALUES (309, 32, 'status', '院校报名中学宣讲会的状态(0 未报名 1 审核中 2 同意 3 拒绝)', 'varchar(255)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 3, 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48');
+INSERT INTO `gen_table_column` VALUES (310, 32, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 4, 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48');
+INSERT INTO `gen_table_column` VALUES (311, 32, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 5, 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48');
+INSERT INTO `gen_table_column` VALUES (312, 32, 'create_by', '创建者', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48');
+INSERT INTO `gen_table_column` VALUES (313, 32, 'update_by', '更新者', 'varchar(255)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2026-01-15 20:36:02', '', '2026-01-15 20:36:48');
+INSERT INTO `gen_table_column` VALUES (314, 33, 'id', '开放日id', 'int', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (315, 33, 'university_id', '院校id', 'int', 'Long', 'universityId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (316, 33, 'university_name', '院校名称', 'varchar(255)', 'String', 'universityName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (317, 33, 'start_time', '活动开始时间', 'datetime', 'Date', 'startTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 4, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (318, 33, 'end_time', '活动结束时间', 'datetime', 'Date', 'endTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 5, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (319, 33, 'registration_deadline', '报名截止时间', 'datetime', 'Date', 'registrationDeadline', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 6, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (320, 33, 'status', '开放日状态', 'varchar(255)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 7, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (321, 33, 'title', '开放日标题', 'varchar(255)', 'String', 'title', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (322, 33, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (323, 33, 'create_by', '创建者', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (324, 33, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 11, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (325, 33, 'update_by', '更新者', 'datetime', 'Date', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2026-02-01 23:57:26', '', '2026-02-01 23:57:53');
+INSERT INTO `gen_table_column` VALUES (326, 34, 'open_id', '开放日id', 'int', 'Long', 'openId', '1', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 1, 'admin', '2026-02-03 21:58:19', '', '2026-02-03 21:59:31');
+INSERT INTO `gen_table_column` VALUES (327, 34, 'teacher_id', '老师id', 'int', 'Long', 'teacherId', '1', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 2, 'admin', '2026-02-03 21:58:19', '', '2026-02-03 21:59:31');
+INSERT INTO `gen_table_column` VALUES (328, 35, 'college_id', '学院id', 'int', 'Long', 'collegeId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (329, 35, 'university_id', '院校id', 'int', 'Long', 'universityId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (330, 35, 'college_name', '学院名称', 'varchar(255)', 'String', 'collegeName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (331, 35, 'college_email', '学院邮箱', 'varchar(255)', 'String', 'collegeEmail', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (332, 35, 'college_phone', '学院电话', 'varchar(255)', 'String', 'collegePhone', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (333, 35, 'college_address', '学院地址', 'varchar(255)', 'String', 'collegeAddress', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (334, 35, 'college_website', '学院官网', 'varchar(255)', 'String', 'collegeWebsite', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (335, 35, 'college_leader', '学院院长', 'varchar(255)', 'String', 'collegeLeader', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (336, 35, 'student_number', '学生数量', 'int', 'Long', 'studentNumber', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (337, 35, 'advanced_subject', '优势学科', 'varchar(255)', 'String', 'advancedSubject', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2026-02-03 23:00:07', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (338, 35, 'college_introduction', '学院简介', 'varchar(255)', 'String', 'collegeIntroduction', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2026-02-03 23:00:08', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (339, 35, 'create_by', '信息创建来源', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2026-02-03 23:00:08', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (340, 35, 'create_time', '信息创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 13, 'admin', '2026-02-03 23:00:08', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (341, 35, 'update_by', '信息更新来源', 'varchar(255)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2026-02-03 23:00:08', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (342, 35, 'update_time', '信息更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2026-02-03 23:00:08', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (343, 35, 'logo', '学院院徽', 'varchar(255)', 'String', 'logo', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 16, 'admin', '2026-02-03 23:00:08', '', '2026-02-03 23:00:30');
+INSERT INTO `gen_table_column` VALUES (344, 36, 'open_live_id', '开放日直播id', 'int', 'Long', 'openLiveId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (345, 36, 'teacher_id', '老师id', 'int', 'Long', 'teacherId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 2, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (346, 36, 'line_length', '排队人数', 'bigint', 'Long', 'lineLength', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (347, 36, 'live_url', '直播链接', 'varchar(255)', 'String', 'liveUrl', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (348, 36, 'viewer_count', '观看人数', 'varchar(255)', 'String', 'viewerCount', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (349, 36, 'max_viewers', '最大观看人数限制', 'varchar(255)', 'String', 'maxViewers', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (350, 36, 'description', '直播描述', 'varchar(255)', 'String', 'description', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (351, 36, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (352, 36, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (353, 36, 'create_by', '创建者', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (354, 36, 'update_by', '更新者', 'varchar(255)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (355, 36, 'start_time', '开始时间', 'datetime', 'Date', 'startTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 12, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (356, 36, 'end_time', '结束时间', 'datetime', 'Date', 'endTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 13, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (357, 36, 'status', '状态(0 下线,1 忙碌,2 在线)', 'varchar(255)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 14, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:26:51');
+INSERT INTO `gen_table_column` VALUES (358, 37, 'id', '开放日学院直播间id', 'int', 'Long', 'id', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (359, 37, 'college_id', '学院id', 'int', 'Long', 'collegeId', '1', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 2, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (360, 37, 'college_name', '学院名称', 'varchar(255)', 'String', 'collegeName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (361, 37, 'university_id', '院校id', 'int', 'Long', 'universityId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (362, 37, 'university_name', '院校名称(所属单位名称)', 'varchar(255)', 'String', 'universityName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (363, 37, 'live_type', '直播类型', 'varchar(255)', 'String', 'liveType', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'select', '', 6, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (364, 37, 'leader', '直播负责人', 'varchar(255)', 'String', 'leader', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (365, 37, 'description', '直播描述', 'varchar(255)', 'String', 'description', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (366, 37, 'user_name', '主播姓名', 'varchar(255)', 'String', 'userName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (367, 37, 'user_id', '主播用户ID', 'bigint', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (368, 37, 'title', '直播标题', 'varchar(255)', 'String', 'title', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (369, 37, 'cover_url', '封面URL', 'varchar(1000)', 'String', 'coverUrl', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 12, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (370, 37, 'stream_key', '推流密钥', 'varchar(64)', 'String', 'streamKey', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (371, 37, 'stream_url', '推流地址', 'varchar(255)', 'String', 'streamUrl', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (372, 37, 'hls_url', 'HLS播放地址', 'varchar(255)', 'String', 'hlsUrl', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (373, 37, 'flv_url', 'HTTP-FLV播放地址', 'varchar(255)', 'String', 'flvUrl', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 16, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (374, 37, 'status', '状态：0未开播 1直播中 2直播结束', 'tinyint', 'Long', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', '', 17, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (375, 37, 'view_count', '观看人数', 'bigint', 'Long', 'viewCount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 18, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (376, 37, 'like_count', '点赞数', 'bigint', 'Long', 'likeCount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 19, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (377, 37, 'start_time', '开播时间', 'datetime', 'Date', 'startTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 20, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (378, 37, 'end_time', '结束时间', 'datetime', 'Date', 'endTime', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 21, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (379, 37, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 22, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (380, 37, 'create_by', '创建者', 'varchar(255)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 23, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (381, 37, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 24, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
+INSERT INTO `gen_table_column` VALUES (382, 37, 'update_by', '更新者', 'datetime', 'Date', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 25, 'admin', '2026-02-08 15:22:50', '', '2026-02-08 15:23:45');
 
 -- ----------------------------
 -- Table structure for label_info
@@ -612,7 +657,7 @@ CREATE TABLE `live_room`  (
   `user_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '主播姓名',
   `user_id` bigint NULL DEFAULT NULL COMMENT '主播用户ID',
   `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '直播标题',
-  `cover_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '封面URL',
+  `cover_url` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '封面URL',
   `stream_key` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '推流密钥',
   `stream_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '推流地址',
   `hls_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'HLS播放地址',
@@ -640,8 +685,8 @@ CREATE TABLE `live_room`  (
 INSERT INTO `live_room` VALUES (7, NULL, NULL, NULL, NULL, NULL, NULL, 1005, 'Docker容器技术', 'https://example.com/cover5.jpg', 'docker_live_005', '', 'https://example.com/live/docker005.m3u8', 'https://example.com/live/docker005.flv', 2, 250, 95, '2025-12-02 16:00:00', '2025-12-02 18:00:00', '2025-12-02 13:22:06', '2025-12-21 19:13:04', NULL, NULL, NULL, NULL);
 INSERT INTO `live_room` VALUES (8, 10006, '南京大学', NULL, NULL, NULL, NULL, 1006, 'Redis缓存实战', 'https://example.com/cover6.jpg', 'redis_live_006', '', 'https://example.com/live/redis006.m3u8', 'https://example.com/live/redis006.flv', 2, 160, 55, '2025-12-02 11:00:00', '2025-12-02 13:00:00', '2025-12-02 13:22:13', '2025-12-30 20:59:07', NULL, NULL, NULL, NULL);
 INSERT INTO `live_room` VALUES (9, NULL, NULL, NULL, NULL, NULL, NULL, 1007, '微服务架构设计', 'https://example.com/cover7.jpg', 'micro_live_007', '', 'https://example.com/live/micro007.m3u8', 'https://example.com/live/micro007.flv', 2, 300, 120, '2025-12-02 15:00:00', '2025-12-02 17:00:00', '2025-12-02 13:22:19', '2025-12-21 19:13:04', NULL, NULL, NULL, NULL);
-INSERT INTO `live_room` VALUES (11, 10001, '清华大学', NULL, NULL, NULL, NULL, 1001, '121212', '121212', '2121212', '121212', '12121', '12121', 1, 0, 0, '2026-01-01 09:00:00', '2026-02-01 19:26:54', '2025-12-21 19:26:40', '2026-01-13 15:31:56', NULL, NULL, NULL, NULL);
-INSERT INTO `live_room` VALUES (13, 1, '清华大学', '学术讲座', '张教授', '清华大学公开课：人工智能前沿技术探讨', '张三', 10001, 'AI技术前沿讲座', 'https://example.com/cover1.jpg', 'stream_key_01', 'rtmp://push.example.com/live/01', 'https://play.example.com/hls/001.m3u8', 'https://play.example.com/live/001.flv', 2, 3500, 1200, '2025-12-22 14:00:00', '2025-12-22 16:30:00', '2025-12-21 10:00:00', '2025-12-22 18:49:20', NULL, NULL, NULL, NULL);
+INSERT INTO `live_room` VALUES (11, 10001, '清华大学', NULL, NULL, NULL, NULL, 1001, '121212', '121212', '2121212', '121212', '12121', '12121', 2, 0, 0, '2026-01-01 09:00:00', '2026-02-01 19:26:54', '2025-12-21 19:26:40', '2026-02-01 19:27:00', NULL, NULL, NULL, NULL);
+INSERT INTO `live_room` VALUES (13, 1, '清华大学', '学术讲座', '张教授', '清华大学公开课：人工智能前沿技术探讨', '张三', 10001, 'AI技术前沿讲座', 'https://example.com/cover1.jpg', 'stream_key_01', 'rtmp://push.example.com/live/01', 'https://play.example.com/hls/001.m3u8', 'https://play.example.com/live/001.flv', 2, 3500, 1200, '2026-01-16 14:00:00', '2026-01-20 16:30:00', '2025-12-21 10:00:00', '2026-01-29 21:46:00', NULL, NULL, NULL, NULL);
 INSERT INTO `live_room` VALUES (16, 1, NULL, NULL, NULL, NULL, NULL, NULL, '测试直播间', '/profile/LiveRoomCover/2025/12/26/屏幕截图 2025-12-26 201943_20251226211904A009.png', 'test_stream_key_001', NULL, NULL, NULL, 0, 0, 0, NULL, NULL, '2025-12-26 21:19:03', '2025-12-26 21:19:03', NULL, NULL, NULL, NULL);
 INSERT INTO `live_room` VALUES (20, 2, NULL, NULL, NULL, NULL, NULL, NULL, '测试直播间', '/profile/LiveRoomCover/2025/12/27/屏幕截图 2025-12-26 201943_20251227133723A004.png', 'test_stream_key_002', NULL, NULL, NULL, 0, 0, 0, NULL, NULL, '2025-12-27 13:37:20', '2025-12-27 13:37:20', NULL, NULL, NULL, NULL);
 INSERT INTO `live_room` VALUES (21, 1, NULL, NULL, NULL, NULL, NULL, NULL, '测试直播间', '/profile/LiveRoomCover/2025/12/27/屏幕截图 2025-12-26 201943_20251227133737A005.png', 'test_stream_key_003', NULL, NULL, NULL, 0, 0, 0, NULL, NULL, '2025-12-27 13:37:34', '2025-12-27 13:37:34', NULL, NULL, NULL, NULL);
@@ -862,6 +907,7 @@ CREATE TABLE `sys_certification`  (
   `cert_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '资料名称',
   `file_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '文件存储路径',
   `file_type` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '文件类型',
+  `to_dept` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '接收用户的类型（0高校 1学院 2中学 3个人 4审核员）',
   `upload_user` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '上传用户名称',
   `upload_user_id` int NULL DEFAULT NULL COMMENT '上传用户id',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -874,8 +920,8 @@ CREATE TABLE `sys_certification`  (
 -- ----------------------------
 -- Records of sys_certification
 -- ----------------------------
-INSERT INTO `sys_certification` VALUES (1, 1, '', '/profile/certification/2025/12/21/屏幕截图 2025-11-18 180032_20251221172732A001.png', 'png', NULL, NULL, '2025-12-21 17:27:32', NULL, NULL, NULL);
-INSERT INTO `sys_certification` VALUES (2, 2, '', '/profile/certification/2025/12/21/第五次作业-ch4-2_20251221173201A002.pdf', 'pdf', NULL, NULL, '2025-12-21 17:32:01', NULL, NULL, NULL);
+INSERT INTO `sys_certification` VALUES (1, 1, '', '/profile/certification/2025/12/21/屏幕截图 2025-11-18 180032_20251221172732A001.png', 'png', NULL, NULL, NULL, '2025-12-21 17:27:32', NULL, NULL, NULL);
+INSERT INTO `sys_certification` VALUES (2, 2, '', '/profile/certification/2025/12/21/第五次作业-ch4-2_20251221173201A002.pdf', 'pdf', NULL, NULL, NULL, '2025-12-21 17:32:01', NULL, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_college
@@ -895,16 +941,23 @@ CREATE TABLE `sys_college`  (
   `college_introduction` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '学院简介',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '信息创建来源',
   `create_time` datetime NULL DEFAULT NULL COMMENT '信息创建时间',
-  `update_by` datetime NULL DEFAULT NULL COMMENT '信息更新来源',
+  `update_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '信息更新来源',
   `update_time` datetime NULL DEFAULT NULL COMMENT '信息更新时间',
+  `logo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '学院院徽',
   PRIMARY KEY (`college_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_college
 -- ----------------------------
-INSERT INTO `sys_college` VALUES (1, 10248, '机械学院', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_college` VALUES (101, 10001, '计算机科学与技术学院', 'cs@university.edu.cn', '010-12345678', '北京市海淀区大学路1号', 'https://cs.university.edu.cn', '张明教授', 1200, '计算机科学与技术,软件工程,人工智能', '计算机科学与技术学院是国内领先的计算机人才培养基地，拥有国家级实验教学示范中心和多个省部级重点实验室。', NULL, '2025-12-18 23:28:55', NULL, NULL);
+INSERT INTO `sys_college` VALUES (1, 10248, '机械学院', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_college` VALUES (2, 10248, '电子信息学院', 'ee@sjtu.edu.cn', '021-12345679', '上海市闵行区东川路800号', 'https://ee.sjtu.edu.cn', '李华教授', 800, '电子信息工程,通信工程', '电子信息学院是国内一流的电子信息人才培养基地。', NULL, '2026-02-07 00:40:46', NULL, NULL, NULL);
+INSERT INTO `sys_college` VALUES (3, 10001, '经济学院', 'econ@pku.edu.cn', '010-12345680', '北京市海淀区颐和园路5号', 'https://econ.pku.edu.cn', '王伟教授', 1500, '经济学,金融学', '经济学院是中国经济学研究的重要基地。', NULL, '2026-02-07 00:40:46', NULL, NULL, NULL);
+INSERT INTO `sys_college` VALUES (4, 10246, '医学院', 'med@fudan.edu.cn', '021-12345681', '上海市徐汇区医学院路138号', 'https://med.fudan.edu.cn', '刘芳教授', 2000, '临床医学,基础医学', '复旦大学医学院是国内顶尖的医学教育机构。', NULL, '2026-02-07 00:40:46', NULL, NULL, NULL);
+INSERT INTO `sys_college` VALUES (5, 10248, '材料科学与工程学院', 'mse@sjtu.edu.cn', '021-12345682', '上海市闵行区东川路800号', 'https://mse.sjtu.edu.cn', '陈明教授', 600, '材料科学,纳米技术', '材料学院在材料科学研究领域处于国内领先地位。', NULL, '2026-02-07 00:40:46', NULL, NULL, NULL);
+INSERT INTO `sys_college` VALUES (6, 1005, '计算机学院', 'cs@zju.edu.cn', '0571-12345678', '浙江省杭州市西湖区余杭塘路866号', 'https://cs.zju.edu.cn', '赵刚教授', 1800, '计算机科学,人工智能', '浙江大学计算机学院是国内外知名的计算机人才培养基地。', NULL, '2026-02-07 00:40:46', NULL, NULL, NULL);
+INSERT INTO `sys_college` VALUES (7, 1005, '生物医学工程学院', 'bme@zju.edu.cn', '0571-12345679', '浙江省杭州市西湖区余杭塘路866号', 'https://bme.zju.edu.cn', '孙丽教授', 700, '生物医学工程', '生物医学工程学院在医疗器械研发方面具有突出优势。', NULL, '2026-02-07 00:40:46', NULL, NULL, NULL);
+INSERT INTO `sys_college` VALUES (101, 10001, '计算机科学与技术学院', 'cs@university.edu.cn', '010-12345678', '北京市海淀区大学路1号', 'https://cs.university.edu.cn', '张明教授', 1200, '计算机科学与技术,软件工程,人工智能', '计算机科学与技术学院是国内领先的计算机人才培养基地，拥有国家级实验教学示范中心和多个省部级重点实验室。', NULL, '2025-12-18 23:28:55', NULL, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_config
@@ -1142,7 +1195,7 @@ CREATE TABLE `sys_job`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '备注信息',
   PRIMARY KEY (`job_id`, `job_name`, `job_group`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 101 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '定时任务调度表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 103 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '定时任务调度表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_job
@@ -1151,6 +1204,8 @@ INSERT INTO `sys_job` VALUES (1, '系统默认（无参）', 'DEFAULT', 'ryTask.
 INSERT INTO `sys_job` VALUES (2, '系统默认（有参）', 'DEFAULT', 'ryTask.ryParams(\'ry\')', '0/15 * * * * ?', '3', '1', '1', 'admin', '2025-10-01 02:32:41', '', NULL, '');
 INSERT INTO `sys_job` VALUES (3, '系统默认（多参）', 'DEFAULT', 'ryTask.ryMultipleParams(\'ry\', true, 2000L, 316.50D, 100)', '0/20 * * * * ?', '3', '1', '1', 'admin', '2025-10-01 02:32:41', '', NULL, '');
 INSERT INTO `sys_job` VALUES (100, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '0 * * * * ?', '1', '1', '0', 'admin', '2025-12-21 18:58:53', 'admin', '2025-12-26 20:13:31', '');
+INSERT INTO `sys_job` VALUES (101, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '0 * * * * ?', '1', '1', '0', 'admin', '2026-01-31 10:33:44', 'admin', '2026-01-31 10:34:03', '');
+INSERT INTO `sys_job` VALUES (102, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '0 * * * * ?', '1', '1', '0', 'admin', '2026-01-31 17:48:39', '', '2026-01-31 17:48:42', '');
 
 -- ----------------------------
 -- Table structure for sys_job_log
@@ -1166,430 +1221,314 @@ CREATE TABLE `sys_job_log`  (
   `exception_info` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '异常信息',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (`job_log_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 16743 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '定时任务调度日志表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 19549 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '定时任务调度日志表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_job_log
 -- ----------------------------
-INSERT INTO `sys_job_log` VALUES (16324, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 15:53:56');
-INSERT INTO `sys_job_log` VALUES (16325, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-13 15:54:56');
-INSERT INTO `sys_job_log` VALUES (16326, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 15:55:56');
-INSERT INTO `sys_job_log` VALUES (16327, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 15:56:56');
-INSERT INTO `sys_job_log` VALUES (16328, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 15:57:56');
-INSERT INTO `sys_job_log` VALUES (16329, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 15:58:56');
-INSERT INTO `sys_job_log` VALUES (16330, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 15:59:56');
-INSERT INTO `sys_job_log` VALUES (16331, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-13 16:00:56');
-INSERT INTO `sys_job_log` VALUES (16332, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 16:01:56');
-INSERT INTO `sys_job_log` VALUES (16333, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:02:56');
-INSERT INTO `sys_job_log` VALUES (16334, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:03:56');
-INSERT INTO `sys_job_log` VALUES (16335, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:04:56');
-INSERT INTO `sys_job_log` VALUES (16336, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:05:56');
-INSERT INTO `sys_job_log` VALUES (16337, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:06:56');
-INSERT INTO `sys_job_log` VALUES (16338, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 16:07:56');
-INSERT INTO `sys_job_log` VALUES (16339, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:08:56');
-INSERT INTO `sys_job_log` VALUES (16340, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-13 16:09:56');
-INSERT INTO `sys_job_log` VALUES (16341, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:10:56');
-INSERT INTO `sys_job_log` VALUES (16342, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:11:56');
-INSERT INTO `sys_job_log` VALUES (16343, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 16:12:56');
-INSERT INTO `sys_job_log` VALUES (16344, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:13:56');
-INSERT INTO `sys_job_log` VALUES (16345, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:14:56');
-INSERT INTO `sys_job_log` VALUES (16346, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 16:15:56');
-INSERT INTO `sys_job_log` VALUES (16347, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-13 16:16:56');
-INSERT INTO `sys_job_log` VALUES (16348, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-01-13 16:17:56');
-INSERT INTO `sys_job_log` VALUES (16349, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:18:56');
-INSERT INTO `sys_job_log` VALUES (16350, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-01-13 16:19:56');
-INSERT INTO `sys_job_log` VALUES (16351, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:20:56');
-INSERT INTO `sys_job_log` VALUES (16352, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 16:21:56');
-INSERT INTO `sys_job_log` VALUES (16353, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:22:56');
-INSERT INTO `sys_job_log` VALUES (16354, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 16:23:56');
-INSERT INTO `sys_job_log` VALUES (16355, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:24:56');
-INSERT INTO `sys_job_log` VALUES (16356, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:25:56');
-INSERT INTO `sys_job_log` VALUES (16357, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:26:56');
-INSERT INTO `sys_job_log` VALUES (16358, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:27:56');
-INSERT INTO `sys_job_log` VALUES (16359, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:28:56');
-INSERT INTO `sys_job_log` VALUES (16360, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:30:56');
-INSERT INTO `sys_job_log` VALUES (16361, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:31:56');
-INSERT INTO `sys_job_log` VALUES (16362, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:32:56');
-INSERT INTO `sys_job_log` VALUES (16363, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:33:56');
-INSERT INTO `sys_job_log` VALUES (16364, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:34:56');
-INSERT INTO `sys_job_log` VALUES (16365, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:35:56');
-INSERT INTO `sys_job_log` VALUES (16366, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:36:56');
-INSERT INTO `sys_job_log` VALUES (16367, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:37:56');
-INSERT INTO `sys_job_log` VALUES (16368, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:38:56');
-INSERT INTO `sys_job_log` VALUES (16369, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:39:56');
-INSERT INTO `sys_job_log` VALUES (16370, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:40:56');
-INSERT INTO `sys_job_log` VALUES (16371, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:41:56');
-INSERT INTO `sys_job_log` VALUES (16372, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:42:56');
-INSERT INTO `sys_job_log` VALUES (16373, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:43:56');
-INSERT INTO `sys_job_log` VALUES (16374, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:44:56');
-INSERT INTO `sys_job_log` VALUES (16375, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:45:56');
-INSERT INTO `sys_job_log` VALUES (16376, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:46:56');
-INSERT INTO `sys_job_log` VALUES (16377, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:47:56');
-INSERT INTO `sys_job_log` VALUES (16378, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:48:56');
-INSERT INTO `sys_job_log` VALUES (16379, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 16:49:56');
-INSERT INTO `sys_job_log` VALUES (16380, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 16:50:56');
-INSERT INTO `sys_job_log` VALUES (16381, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:51:56');
-INSERT INTO `sys_job_log` VALUES (16382, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:52:56');
-INSERT INTO `sys_job_log` VALUES (16383, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 16:53:56');
-INSERT INTO `sys_job_log` VALUES (16384, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 16:54:56');
-INSERT INTO `sys_job_log` VALUES (16385, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1062毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16386, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16387, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16388, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16389, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16390, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16391, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16392, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16393, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16394, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16395, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16396, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16397, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16398, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16399, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16400, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16401, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16402, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16403, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16404, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16405, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16406, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16407, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16408, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16409, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16410, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16411, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16412, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16413, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16414, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16415, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16416, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16417, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16418, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16419, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16420, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16421, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16422, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16423, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16424, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16425, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16426, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16427, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：1毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16428, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16429, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16430, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16431, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16432, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：17毫秒', '0', '', '2026-01-13 17:51:24');
-INSERT INTO `sys_job_log` VALUES (16433, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：35毫秒', '0', '', '2026-01-13 17:51:25');
-INSERT INTO `sys_job_log` VALUES (16434, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：217毫秒', '0', '', '2026-01-13 17:51:26');
-INSERT INTO `sys_job_log` VALUES (16435, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：215毫秒', '0', '', '2026-01-13 17:51:30');
-INSERT INTO `sys_job_log` VALUES (16436, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:31');
-INSERT INTO `sys_job_log` VALUES (16437, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:31');
-INSERT INTO `sys_job_log` VALUES (16438, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:51:31');
-INSERT INTO `sys_job_log` VALUES (16439, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:51:31');
-INSERT INTO `sys_job_log` VALUES (16440, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 17:51:31');
-INSERT INTO `sys_job_log` VALUES (16441, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 17:52:00');
-INSERT INTO `sys_job_log` VALUES (16442, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 17:53:00');
-INSERT INTO `sys_job_log` VALUES (16443, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:54:00');
-INSERT INTO `sys_job_log` VALUES (16444, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:54:59');
-INSERT INTO `sys_job_log` VALUES (16445, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:55:55');
-INSERT INTO `sys_job_log` VALUES (16446, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 17:56:55');
-INSERT INTO `sys_job_log` VALUES (16447, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-01-13 17:57:55');
-INSERT INTO `sys_job_log` VALUES (16448, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 17:58:55');
-INSERT INTO `sys_job_log` VALUES (16449, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 17:59:55');
-INSERT INTO `sys_job_log` VALUES (16450, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 18:00:55');
-INSERT INTO `sys_job_log` VALUES (16451, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:01:55');
-INSERT INTO `sys_job_log` VALUES (16452, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:02:55');
-INSERT INTO `sys_job_log` VALUES (16453, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:03:55');
-INSERT INTO `sys_job_log` VALUES (16454, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 18:04:55');
-INSERT INTO `sys_job_log` VALUES (16455, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:06:00');
-INSERT INTO `sys_job_log` VALUES (16456, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:07:00');
-INSERT INTO `sys_job_log` VALUES (16457, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:08:00');
-INSERT INTO `sys_job_log` VALUES (16458, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:09:00');
-INSERT INTO `sys_job_log` VALUES (16459, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:10:00');
-INSERT INTO `sys_job_log` VALUES (16460, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:11:00');
-INSERT INTO `sys_job_log` VALUES (16461, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:12:00');
-INSERT INTO `sys_job_log` VALUES (16462, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:13:00');
-INSERT INTO `sys_job_log` VALUES (16463, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:14:00');
-INSERT INTO `sys_job_log` VALUES (16464, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:15:00');
-INSERT INTO `sys_job_log` VALUES (16465, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:16:00');
-INSERT INTO `sys_job_log` VALUES (16466, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:17:00');
-INSERT INTO `sys_job_log` VALUES (16467, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:18:00');
-INSERT INTO `sys_job_log` VALUES (16468, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-13 18:19:00');
-INSERT INTO `sys_job_log` VALUES (16469, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:20:00');
-INSERT INTO `sys_job_log` VALUES (16470, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:21:00');
-INSERT INTO `sys_job_log` VALUES (16471, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:22:00');
-INSERT INTO `sys_job_log` VALUES (16472, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:23:00');
-INSERT INTO `sys_job_log` VALUES (16473, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-13 18:24:00');
-INSERT INTO `sys_job_log` VALUES (16474, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:25:00');
-INSERT INTO `sys_job_log` VALUES (16475, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:26:00');
-INSERT INTO `sys_job_log` VALUES (16476, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:27:00');
-INSERT INTO `sys_job_log` VALUES (16477, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:28:00');
-INSERT INTO `sys_job_log` VALUES (16478, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:29:00');
-INSERT INTO `sys_job_log` VALUES (16479, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:30:00');
-INSERT INTO `sys_job_log` VALUES (16480, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:31:00');
-INSERT INTO `sys_job_log` VALUES (16481, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 18:32:00');
-INSERT INTO `sys_job_log` VALUES (16482, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:33:00');
-INSERT INTO `sys_job_log` VALUES (16483, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:34:00');
-INSERT INTO `sys_job_log` VALUES (16484, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:35:00');
-INSERT INTO `sys_job_log` VALUES (16485, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:36:00');
-INSERT INTO `sys_job_log` VALUES (16486, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:37:00');
-INSERT INTO `sys_job_log` VALUES (16487, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:38:00');
-INSERT INTO `sys_job_log` VALUES (16488, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:39:00');
-INSERT INTO `sys_job_log` VALUES (16489, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:40:00');
-INSERT INTO `sys_job_log` VALUES (16490, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:41:00');
-INSERT INTO `sys_job_log` VALUES (16491, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:42:00');
-INSERT INTO `sys_job_log` VALUES (16492, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:43:00');
-INSERT INTO `sys_job_log` VALUES (16493, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:44:00');
-INSERT INTO `sys_job_log` VALUES (16494, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:45:00');
-INSERT INTO `sys_job_log` VALUES (16495, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:46:00');
-INSERT INTO `sys_job_log` VALUES (16496, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:47:00');
-INSERT INTO `sys_job_log` VALUES (16497, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:48:00');
-INSERT INTO `sys_job_log` VALUES (16498, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:49:00');
-INSERT INTO `sys_job_log` VALUES (16499, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:50:00');
-INSERT INTO `sys_job_log` VALUES (16500, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 18:51:00');
-INSERT INTO `sys_job_log` VALUES (16501, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:52:00');
-INSERT INTO `sys_job_log` VALUES (16502, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 18:53:00');
-INSERT INTO `sys_job_log` VALUES (16503, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:54:00');
-INSERT INTO `sys_job_log` VALUES (16504, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:55:00');
-INSERT INTO `sys_job_log` VALUES (16505, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:56:00');
-INSERT INTO `sys_job_log` VALUES (16506, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 18:57:00');
-INSERT INTO `sys_job_log` VALUES (16507, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:58:00');
-INSERT INTO `sys_job_log` VALUES (16508, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 18:59:00');
-INSERT INTO `sys_job_log` VALUES (16509, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 19:00:00');
-INSERT INTO `sys_job_log` VALUES (16510, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:01:00');
-INSERT INTO `sys_job_log` VALUES (16511, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:02:00');
-INSERT INTO `sys_job_log` VALUES (16512, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-13 19:03:00');
-INSERT INTO `sys_job_log` VALUES (16513, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:04:00');
-INSERT INTO `sys_job_log` VALUES (16514, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：23毫秒', '0', '', '2026-01-13 19:05:00');
-INSERT INTO `sys_job_log` VALUES (16515, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-13 19:06:00');
-INSERT INTO `sys_job_log` VALUES (16516, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 19:07:00');
-INSERT INTO `sys_job_log` VALUES (16517, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-01-13 19:08:00');
-INSERT INTO `sys_job_log` VALUES (16518, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 19:09:00');
-INSERT INTO `sys_job_log` VALUES (16519, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 19:10:00');
-INSERT INTO `sys_job_log` VALUES (16520, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：13毫秒', '0', '', '2026-01-13 19:11:00');
-INSERT INTO `sys_job_log` VALUES (16521, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-13 19:12:00');
-INSERT INTO `sys_job_log` VALUES (16522, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:13:00');
-INSERT INTO `sys_job_log` VALUES (16523, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：13毫秒', '0', '', '2026-01-13 19:14:00');
-INSERT INTO `sys_job_log` VALUES (16524, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:15:00');
-INSERT INTO `sys_job_log` VALUES (16525, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-13 19:16:00');
-INSERT INTO `sys_job_log` VALUES (16526, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：20毫秒', '0', '', '2026-01-13 19:17:00');
-INSERT INTO `sys_job_log` VALUES (16527, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 19:18:00');
-INSERT INTO `sys_job_log` VALUES (16528, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 19:19:00');
-INSERT INTO `sys_job_log` VALUES (16529, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 19:20:00');
-INSERT INTO `sys_job_log` VALUES (16530, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 19:21:00');
-INSERT INTO `sys_job_log` VALUES (16531, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 19:22:00');
-INSERT INTO `sys_job_log` VALUES (16532, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 19:23:00');
-INSERT INTO `sys_job_log` VALUES (16533, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:24:00');
-INSERT INTO `sys_job_log` VALUES (16534, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:25:00');
-INSERT INTO `sys_job_log` VALUES (16535, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:26:00');
-INSERT INTO `sys_job_log` VALUES (16536, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:27:00');
-INSERT INTO `sys_job_log` VALUES (16537, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:28:00');
-INSERT INTO `sys_job_log` VALUES (16538, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:29:00');
-INSERT INTO `sys_job_log` VALUES (16539, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-01-13 19:30:00');
-INSERT INTO `sys_job_log` VALUES (16540, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：18毫秒', '0', '', '2026-01-13 19:31:00');
-INSERT INTO `sys_job_log` VALUES (16541, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 19:32:00');
-INSERT INTO `sys_job_log` VALUES (16542, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:33:00');
-INSERT INTO `sys_job_log` VALUES (16543, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 19:34:00');
-INSERT INTO `sys_job_log` VALUES (16544, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-13 19:35:00');
-INSERT INTO `sys_job_log` VALUES (16545, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 19:36:00');
-INSERT INTO `sys_job_log` VALUES (16546, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 19:37:00');
-INSERT INTO `sys_job_log` VALUES (16547, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:38:00');
-INSERT INTO `sys_job_log` VALUES (16548, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:39:00');
-INSERT INTO `sys_job_log` VALUES (16549, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:40:00');
-INSERT INTO `sys_job_log` VALUES (16550, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:41:00');
-INSERT INTO `sys_job_log` VALUES (16551, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-13 19:42:00');
-INSERT INTO `sys_job_log` VALUES (16552, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:43:00');
-INSERT INTO `sys_job_log` VALUES (16553, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：13毫秒', '0', '', '2026-01-13 19:44:00');
-INSERT INTO `sys_job_log` VALUES (16554, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:45:00');
-INSERT INTO `sys_job_log` VALUES (16555, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：13毫秒', '0', '', '2026-01-13 19:46:00');
-INSERT INTO `sys_job_log` VALUES (16556, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-13 19:47:00');
-INSERT INTO `sys_job_log` VALUES (16557, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-13 19:48:00');
-INSERT INTO `sys_job_log` VALUES (16558, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-13 19:49:00');
-INSERT INTO `sys_job_log` VALUES (16559, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：21毫秒', '0', '', '2026-01-14 15:06:59');
-INSERT INTO `sys_job_log` VALUES (16560, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：20毫秒', '0', '', '2026-01-14 15:07:59');
-INSERT INTO `sys_job_log` VALUES (16561, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 15:08:59');
-INSERT INTO `sys_job_log` VALUES (16562, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：11毫秒', '0', '', '2026-01-14 15:09:59');
-INSERT INTO `sys_job_log` VALUES (16563, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：19毫秒', '0', '', '2026-01-14 15:10:59');
-INSERT INTO `sys_job_log` VALUES (16564, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 15:11:59');
-INSERT INTO `sys_job_log` VALUES (16565, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 15:12:59');
-INSERT INTO `sys_job_log` VALUES (16566, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 15:13:59');
-INSERT INTO `sys_job_log` VALUES (16567, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-14 15:15:59');
-INSERT INTO `sys_job_log` VALUES (16568, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 15:16:59');
-INSERT INTO `sys_job_log` VALUES (16569, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 15:17:59');
-INSERT INTO `sys_job_log` VALUES (16570, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-14 15:18:59');
-INSERT INTO `sys_job_log` VALUES (16571, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-01-14 15:19:59');
-INSERT INTO `sys_job_log` VALUES (16572, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-14 15:20:59');
-INSERT INTO `sys_job_log` VALUES (16573, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 15:21:59');
-INSERT INTO `sys_job_log` VALUES (16574, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 15:22:59');
-INSERT INTO `sys_job_log` VALUES (16575, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 15:23:59');
-INSERT INTO `sys_job_log` VALUES (16576, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 15:24:59');
-INSERT INTO `sys_job_log` VALUES (16577, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 15:25:59');
-INSERT INTO `sys_job_log` VALUES (16578, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：14毫秒', '0', '', '2026-01-14 15:26:59');
-INSERT INTO `sys_job_log` VALUES (16579, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-01-14 15:27:59');
-INSERT INTO `sys_job_log` VALUES (16580, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 15:28:59');
-INSERT INTO `sys_job_log` VALUES (16581, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 15:29:59');
-INSERT INTO `sys_job_log` VALUES (16582, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：11毫秒', '0', '', '2026-01-14 15:30:59');
-INSERT INTO `sys_job_log` VALUES (16583, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：14毫秒', '0', '', '2026-01-14 15:31:59');
-INSERT INTO `sys_job_log` VALUES (16584, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：15毫秒', '0', '', '2026-01-14 15:32:59');
-INSERT INTO `sys_job_log` VALUES (16585, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-01-14 15:33:59');
-INSERT INTO `sys_job_log` VALUES (16586, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 15:34:59');
-INSERT INTO `sys_job_log` VALUES (16587, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 15:35:59');
-INSERT INTO `sys_job_log` VALUES (16588, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：19毫秒', '0', '', '2026-01-14 17:48:58');
-INSERT INTO `sys_job_log` VALUES (16589, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-14 17:49:58');
-INSERT INTO `sys_job_log` VALUES (16590, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-14 17:50:58');
-INSERT INTO `sys_job_log` VALUES (16591, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 17:51:58');
-INSERT INTO `sys_job_log` VALUES (16592, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 17:52:58');
-INSERT INTO `sys_job_log` VALUES (16593, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 17:53:58');
-INSERT INTO `sys_job_log` VALUES (16594, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 17:54:58');
-INSERT INTO `sys_job_log` VALUES (16595, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 17:55:58');
-INSERT INTO `sys_job_log` VALUES (16596, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-14 17:56:58');
-INSERT INTO `sys_job_log` VALUES (16597, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 17:57:58');
-INSERT INTO `sys_job_log` VALUES (16598, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 17:58:58');
-INSERT INTO `sys_job_log` VALUES (16599, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 17:59:58');
-INSERT INTO `sys_job_log` VALUES (16600, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:00:58');
-INSERT INTO `sys_job_log` VALUES (16601, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:01:58');
-INSERT INTO `sys_job_log` VALUES (16602, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:02:58');
-INSERT INTO `sys_job_log` VALUES (16603, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:03:58');
-INSERT INTO `sys_job_log` VALUES (16604, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-14 18:04:58');
-INSERT INTO `sys_job_log` VALUES (16605, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:05:58');
-INSERT INTO `sys_job_log` VALUES (16606, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 18:06:58');
-INSERT INTO `sys_job_log` VALUES (16607, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:07:58');
-INSERT INTO `sys_job_log` VALUES (16608, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:08:58');
-INSERT INTO `sys_job_log` VALUES (16609, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:09:58');
-INSERT INTO `sys_job_log` VALUES (16610, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:10:58');
-INSERT INTO `sys_job_log` VALUES (16611, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:11:58');
-INSERT INTO `sys_job_log` VALUES (16612, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:12:58');
-INSERT INTO `sys_job_log` VALUES (16613, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 18:13:58');
-INSERT INTO `sys_job_log` VALUES (16614, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 18:14:58');
-INSERT INTO `sys_job_log` VALUES (16615, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:15:58');
-INSERT INTO `sys_job_log` VALUES (16616, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:16:58');
-INSERT INTO `sys_job_log` VALUES (16617, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 18:17:58');
-INSERT INTO `sys_job_log` VALUES (16618, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:18:58');
-INSERT INTO `sys_job_log` VALUES (16619, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:19:58');
-INSERT INTO `sys_job_log` VALUES (16620, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:20:58');
-INSERT INTO `sys_job_log` VALUES (16621, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:21:58');
-INSERT INTO `sys_job_log` VALUES (16622, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:22:58');
-INSERT INTO `sys_job_log` VALUES (16623, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:23:58');
-INSERT INTO `sys_job_log` VALUES (16624, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:24:58');
-INSERT INTO `sys_job_log` VALUES (16625, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:25:58');
-INSERT INTO `sys_job_log` VALUES (16626, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:26:58');
-INSERT INTO `sys_job_log` VALUES (16627, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 18:27:58');
-INSERT INTO `sys_job_log` VALUES (16628, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:28:58');
-INSERT INTO `sys_job_log` VALUES (16629, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:29:58');
-INSERT INTO `sys_job_log` VALUES (16630, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:30:58');
-INSERT INTO `sys_job_log` VALUES (16631, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 18:31:58');
-INSERT INTO `sys_job_log` VALUES (16632, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:32:58');
-INSERT INTO `sys_job_log` VALUES (16633, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:33:58');
-INSERT INTO `sys_job_log` VALUES (16634, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 18:34:58');
-INSERT INTO `sys_job_log` VALUES (16635, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:35:58');
-INSERT INTO `sys_job_log` VALUES (16636, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 18:36:58');
-INSERT INTO `sys_job_log` VALUES (16637, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 18:37:58');
-INSERT INTO `sys_job_log` VALUES (16638, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 18:38:58');
-INSERT INTO `sys_job_log` VALUES (16639, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-01-14 18:39:58');
-INSERT INTO `sys_job_log` VALUES (16640, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12819毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16641, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16642, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16643, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16644, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16645, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16646, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16647, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16648, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16649, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16650, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16651, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16652, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16653, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16654, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16655, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16656, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16657, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16658, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16659, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16660, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16661, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：116毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16662, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16663, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16664, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16665, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16666, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16667, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16668, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16669, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16670, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16671, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16672, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16673, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16674, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16675, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16676, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16677, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16678, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16679, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16680, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16681, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16682, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：11毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16683, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：11毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16684, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：85毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16685, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16686, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16687, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16688, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16689, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 19:30:13');
-INSERT INTO `sys_job_log` VALUES (16690, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：42毫秒', '0', '', '2026-01-14 19:32:37');
-INSERT INTO `sys_job_log` VALUES (16691, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:32:37');
-INSERT INTO `sys_job_log` VALUES (16692, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-01-14 19:33:00');
-INSERT INTO `sys_job_log` VALUES (16693, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:34:00');
-INSERT INTO `sys_job_log` VALUES (16694, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:35:00');
-INSERT INTO `sys_job_log` VALUES (16695, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2098毫秒', '0', '', '2026-01-14 19:36:02');
-INSERT INTO `sys_job_log` VALUES (16696, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:37:00');
-INSERT INTO `sys_job_log` VALUES (16697, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:38:00');
-INSERT INTO `sys_job_log` VALUES (16698, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:39:00');
-INSERT INTO `sys_job_log` VALUES (16699, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:40:00');
-INSERT INTO `sys_job_log` VALUES (16700, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：13毫秒', '0', '', '2026-01-14 19:41:00');
-INSERT INTO `sys_job_log` VALUES (16701, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-14 19:42:00');
-INSERT INTO `sys_job_log` VALUES (16702, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:43:00');
-INSERT INTO `sys_job_log` VALUES (16703, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:44:00');
-INSERT INTO `sys_job_log` VALUES (16704, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：21毫秒', '0', '', '2026-01-14 19:45:00');
-INSERT INTO `sys_job_log` VALUES (16705, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-14 19:46:00');
-INSERT INTO `sys_job_log` VALUES (16706, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：13毫秒', '0', '', '2026-01-14 19:47:00');
-INSERT INTO `sys_job_log` VALUES (16707, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：63毫秒', '0', '', '2026-01-14 19:48:00');
-INSERT INTO `sys_job_log` VALUES (16708, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:49:00');
-INSERT INTO `sys_job_log` VALUES (16709, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:50:00');
-INSERT INTO `sys_job_log` VALUES (16710, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:51:00');
-INSERT INTO `sys_job_log` VALUES (16711, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:52:00');
-INSERT INTO `sys_job_log` VALUES (16712, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:53:00');
-INSERT INTO `sys_job_log` VALUES (16713, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:54:00');
-INSERT INTO `sys_job_log` VALUES (16714, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:55:00');
-INSERT INTO `sys_job_log` VALUES (16715, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 19:56:00');
-INSERT INTO `sys_job_log` VALUES (16716, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-01-14 19:56:59');
-INSERT INTO `sys_job_log` VALUES (16717, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:57:59');
-INSERT INTO `sys_job_log` VALUES (16718, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:58:59');
-INSERT INTO `sys_job_log` VALUES (16719, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 19:59:59');
-INSERT INTO `sys_job_log` VALUES (16720, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：29毫秒', '0', '', '2026-01-14 20:05:36');
-INSERT INTO `sys_job_log` VALUES (16721, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:05:36');
-INSERT INTO `sys_job_log` VALUES (16722, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 20:05:36');
-INSERT INTO `sys_job_log` VALUES (16723, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:05:36');
-INSERT INTO `sys_job_log` VALUES (16724, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:05:36');
-INSERT INTO `sys_job_log` VALUES (16725, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 20:06:00');
-INSERT INTO `sys_job_log` VALUES (16726, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 20:07:00');
-INSERT INTO `sys_job_log` VALUES (16727, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 20:07:59');
-INSERT INTO `sys_job_log` VALUES (16728, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 20:08:59');
-INSERT INTO `sys_job_log` VALUES (16729, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 20:09:59');
-INSERT INTO `sys_job_log` VALUES (16730, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:10:59');
-INSERT INTO `sys_job_log` VALUES (16731, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 20:11:59');
-INSERT INTO `sys_job_log` VALUES (16732, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 20:12:59');
-INSERT INTO `sys_job_log` VALUES (16733, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:13:59');
-INSERT INTO `sys_job_log` VALUES (16734, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：3毫秒', '0', '', '2026-01-14 20:14:59');
-INSERT INTO `sys_job_log` VALUES (16735, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:15:59');
-INSERT INTO `sys_job_log` VALUES (16736, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:16:59');
-INSERT INTO `sys_job_log` VALUES (16737, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-01-14 20:17:59');
-INSERT INTO `sys_job_log` VALUES (16738, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:18:59');
-INSERT INTO `sys_job_log` VALUES (16739, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-01-14 20:19:59');
-INSERT INTO `sys_job_log` VALUES (16740, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-01-14 20:20:59');
-INSERT INTO `sys_job_log` VALUES (16741, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-01-14 20:21:59');
-INSERT INTO `sys_job_log` VALUES (16742, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：2毫秒', '0', '', '2026-01-14 20:22:59');
+INSERT INTO `sys_job_log` VALUES (19246, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：40毫秒', '0', '', '2026-02-03 21:57:57');
+INSERT INTO `sys_job_log` VALUES (19247, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：19毫秒', '0', '', '2026-02-03 21:57:57');
+INSERT INTO `sys_job_log` VALUES (19248, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：34毫秒', '0', '', '2026-02-03 21:57:57');
+INSERT INTO `sys_job_log` VALUES (19249, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-03 21:58:56');
+INSERT INTO `sys_job_log` VALUES (19250, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：11毫秒', '0', '', '2026-02-03 21:58:56');
+INSERT INTO `sys_job_log` VALUES (19251, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：23毫秒', '0', '', '2026-02-03 21:58:56');
+INSERT INTO `sys_job_log` VALUES (19252, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-03 21:59:56');
+INSERT INTO `sys_job_log` VALUES (19253, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-03 21:59:56');
+INSERT INTO `sys_job_log` VALUES (19254, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-03 21:59:56');
+INSERT INTO `sys_job_log` VALUES (19255, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-03 22:00:56');
+INSERT INTO `sys_job_log` VALUES (19256, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-03 22:00:56');
+INSERT INTO `sys_job_log` VALUES (19257, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：17毫秒', '0', '', '2026-02-03 22:00:56');
+INSERT INTO `sys_job_log` VALUES (19258, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-03 22:01:56');
+INSERT INTO `sys_job_log` VALUES (19259, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-03 22:01:56');
+INSERT INTO `sys_job_log` VALUES (19260, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：10毫秒', '0', '', '2026-02-03 22:01:56');
+INSERT INTO `sys_job_log` VALUES (19261, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-03 22:03:56');
+INSERT INTO `sys_job_log` VALUES (19262, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：18毫秒', '0', '', '2026-02-03 22:03:56');
+INSERT INTO `sys_job_log` VALUES (19263, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：19毫秒', '0', '', '2026-02-03 22:03:56');
+INSERT INTO `sys_job_log` VALUES (19264, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-03 22:04:56');
+INSERT INTO `sys_job_log` VALUES (19265, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-03 22:04:56');
+INSERT INTO `sys_job_log` VALUES (19266, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-02-03 22:04:56');
+INSERT INTO `sys_job_log` VALUES (19267, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-03 22:05:56');
+INSERT INTO `sys_job_log` VALUES (19268, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-03 22:05:56');
+INSERT INTO `sys_job_log` VALUES (19269, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-03 22:05:56');
+INSERT INTO `sys_job_log` VALUES (19270, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-03 22:06:56');
+INSERT INTO `sys_job_log` VALUES (19271, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-03 22:06:56');
+INSERT INTO `sys_job_log` VALUES (19272, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：9毫秒', '0', '', '2026-02-03 22:06:56');
+INSERT INTO `sys_job_log` VALUES (19273, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：40毫秒', '0', '', '2026-02-03 22:59:57');
+INSERT INTO `sys_job_log` VALUES (19274, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：19毫秒', '0', '', '2026-02-03 22:59:57');
+INSERT INTO `sys_job_log` VALUES (19275, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：54毫秒', '0', '', '2026-02-03 22:59:57');
+INSERT INTO `sys_job_log` VALUES (19276, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-03 23:00:56');
+INSERT INTO `sys_job_log` VALUES (19277, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-03 23:00:56');
+INSERT INTO `sys_job_log` VALUES (19278, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-02-03 23:00:56');
+INSERT INTO `sys_job_log` VALUES (19279, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-03 23:01:56');
+INSERT INTO `sys_job_log` VALUES (19280, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-02-03 23:01:56');
+INSERT INTO `sys_job_log` VALUES (19281, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-03 23:01:56');
+INSERT INTO `sys_job_log` VALUES (19282, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-03 23:02:56');
+INSERT INTO `sys_job_log` VALUES (19283, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-03 23:02:56');
+INSERT INTO `sys_job_log` VALUES (19284, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-02-03 23:02:56');
+INSERT INTO `sys_job_log` VALUES (19285, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-03 23:03:56');
+INSERT INTO `sys_job_log` VALUES (19286, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-03 23:03:56');
+INSERT INTO `sys_job_log` VALUES (19287, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-03 23:03:56');
+INSERT INTO `sys_job_log` VALUES (19288, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：28毫秒', '0', '', '2026-02-05 19:10:58');
+INSERT INTO `sys_job_log` VALUES (19289, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：54毫秒', '0', '', '2026-02-05 19:10:58');
+INSERT INTO `sys_job_log` VALUES (19290, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：48毫秒', '0', '', '2026-02-05 19:10:58');
+INSERT INTO `sys_job_log` VALUES (19291, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：22毫秒', '0', '', '2026-02-05 19:11:58');
+INSERT INTO `sys_job_log` VALUES (19292, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：17毫秒', '0', '', '2026-02-05 19:11:58');
+INSERT INTO `sys_job_log` VALUES (19293, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：30毫秒', '0', '', '2026-02-05 19:11:58');
+INSERT INTO `sys_job_log` VALUES (19294, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:12:58');
+INSERT INTO `sys_job_log` VALUES (19295, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:12:58');
+INSERT INTO `sys_job_log` VALUES (19296, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:12:58');
+INSERT INTO `sys_job_log` VALUES (19297, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：23毫秒', '0', '', '2026-02-05 19:13:58');
+INSERT INTO `sys_job_log` VALUES (19298, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：22毫秒', '0', '', '2026-02-05 19:13:58');
+INSERT INTO `sys_job_log` VALUES (19299, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：38毫秒', '0', '', '2026-02-05 19:13:58');
+INSERT INTO `sys_job_log` VALUES (19300, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：19毫秒', '0', '', '2026-02-05 19:14:58');
+INSERT INTO `sys_job_log` VALUES (19301, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：21毫秒', '0', '', '2026-02-05 19:14:58');
+INSERT INTO `sys_job_log` VALUES (19302, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：36毫秒', '0', '', '2026-02-05 19:14:58');
+INSERT INTO `sys_job_log` VALUES (19303, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:15:58');
+INSERT INTO `sys_job_log` VALUES (19304, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：10毫秒', '0', '', '2026-02-05 19:15:58');
+INSERT INTO `sys_job_log` VALUES (19305, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：10毫秒', '0', '', '2026-02-05 19:15:58');
+INSERT INTO `sys_job_log` VALUES (19306, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:16:58');
+INSERT INTO `sys_job_log` VALUES (19307, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：16毫秒', '0', '', '2026-02-05 19:16:58');
+INSERT INTO `sys_job_log` VALUES (19308, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：23毫秒', '0', '', '2026-02-05 19:16:58');
+INSERT INTO `sys_job_log` VALUES (19309, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：18毫秒', '0', '', '2026-02-05 19:17:58');
+INSERT INTO `sys_job_log` VALUES (19310, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：39毫秒', '0', '', '2026-02-05 19:17:58');
+INSERT INTO `sys_job_log` VALUES (19311, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：49毫秒', '0', '', '2026-02-05 19:17:58');
+INSERT INTO `sys_job_log` VALUES (19312, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:18:58');
+INSERT INTO `sys_job_log` VALUES (19313, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:18:58');
+INSERT INTO `sys_job_log` VALUES (19314, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：15毫秒', '0', '', '2026-02-05 19:18:58');
+INSERT INTO `sys_job_log` VALUES (19315, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:19:58');
+INSERT INTO `sys_job_log` VALUES (19316, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:19:58');
+INSERT INTO `sys_job_log` VALUES (19317, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：14毫秒', '0', '', '2026-02-05 19:19:58');
+INSERT INTO `sys_job_log` VALUES (19318, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:20:58');
+INSERT INTO `sys_job_log` VALUES (19319, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:20:58');
+INSERT INTO `sys_job_log` VALUES (19320, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:20:58');
+INSERT INTO `sys_job_log` VALUES (19321, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:21:58');
+INSERT INTO `sys_job_log` VALUES (19322, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:21:58');
+INSERT INTO `sys_job_log` VALUES (19323, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:21:58');
+INSERT INTO `sys_job_log` VALUES (19324, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:22:58');
+INSERT INTO `sys_job_log` VALUES (19325, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:22:58');
+INSERT INTO `sys_job_log` VALUES (19326, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:22:58');
+INSERT INTO `sys_job_log` VALUES (19327, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:23:58');
+INSERT INTO `sys_job_log` VALUES (19328, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:23:58');
+INSERT INTO `sys_job_log` VALUES (19329, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:23:58');
+INSERT INTO `sys_job_log` VALUES (19330, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:24:58');
+INSERT INTO `sys_job_log` VALUES (19331, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:24:58');
+INSERT INTO `sys_job_log` VALUES (19332, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:24:58');
+INSERT INTO `sys_job_log` VALUES (19333, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:25:58');
+INSERT INTO `sys_job_log` VALUES (19334, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:25:58');
+INSERT INTO `sys_job_log` VALUES (19335, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:25:58');
+INSERT INTO `sys_job_log` VALUES (19336, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:26:58');
+INSERT INTO `sys_job_log` VALUES (19337, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:26:58');
+INSERT INTO `sys_job_log` VALUES (19338, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:26:58');
+INSERT INTO `sys_job_log` VALUES (19339, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:27:58');
+INSERT INTO `sys_job_log` VALUES (19340, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:27:58');
+INSERT INTO `sys_job_log` VALUES (19341, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:27:58');
+INSERT INTO `sys_job_log` VALUES (19342, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:28:58');
+INSERT INTO `sys_job_log` VALUES (19343, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:28:58');
+INSERT INTO `sys_job_log` VALUES (19344, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:28:58');
+INSERT INTO `sys_job_log` VALUES (19345, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:29:58');
+INSERT INTO `sys_job_log` VALUES (19346, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:29:58');
+INSERT INTO `sys_job_log` VALUES (19347, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:29:58');
+INSERT INTO `sys_job_log` VALUES (19348, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:30:58');
+INSERT INTO `sys_job_log` VALUES (19349, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:30:58');
+INSERT INTO `sys_job_log` VALUES (19350, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:30:58');
+INSERT INTO `sys_job_log` VALUES (19351, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：33毫秒', '0', '', '2026-02-05 19:31:58');
+INSERT INTO `sys_job_log` VALUES (19352, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：35毫秒', '0', '', '2026-02-05 19:31:58');
+INSERT INTO `sys_job_log` VALUES (19353, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：36毫秒', '0', '', '2026-02-05 19:31:58');
+INSERT INTO `sys_job_log` VALUES (19354, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:32:58');
+INSERT INTO `sys_job_log` VALUES (19355, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:32:58');
+INSERT INTO `sys_job_log` VALUES (19356, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：11毫秒', '0', '', '2026-02-05 19:32:58');
+INSERT INTO `sys_job_log` VALUES (19357, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:33:58');
+INSERT INTO `sys_job_log` VALUES (19358, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:33:58');
+INSERT INTO `sys_job_log` VALUES (19359, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:33:58');
+INSERT INTO `sys_job_log` VALUES (19360, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:34:58');
+INSERT INTO `sys_job_log` VALUES (19361, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:34:58');
+INSERT INTO `sys_job_log` VALUES (19362, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-02-05 19:34:58');
+INSERT INTO `sys_job_log` VALUES (19363, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:35:58');
+INSERT INTO `sys_job_log` VALUES (19364, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：31毫秒', '0', '', '2026-02-05 19:35:58');
+INSERT INTO `sys_job_log` VALUES (19365, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：34毫秒', '0', '', '2026-02-05 19:35:58');
+INSERT INTO `sys_job_log` VALUES (19366, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:36:58');
+INSERT INTO `sys_job_log` VALUES (19367, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:36:58');
+INSERT INTO `sys_job_log` VALUES (19368, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：14毫秒', '0', '', '2026-02-05 19:36:58');
+INSERT INTO `sys_job_log` VALUES (19369, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:38:58');
+INSERT INTO `sys_job_log` VALUES (19370, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：14毫秒', '0', '', '2026-02-05 19:38:58');
+INSERT INTO `sys_job_log` VALUES (19371, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：14毫秒', '0', '', '2026-02-05 19:38:58');
+INSERT INTO `sys_job_log` VALUES (19372, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：16毫秒', '0', '', '2026-02-05 19:39:58');
+INSERT INTO `sys_job_log` VALUES (19373, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:39:58');
+INSERT INTO `sys_job_log` VALUES (19374, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：20毫秒', '0', '', '2026-02-05 19:39:58');
+INSERT INTO `sys_job_log` VALUES (19375, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：11毫秒', '0', '', '2026-02-05 19:40:58');
+INSERT INTO `sys_job_log` VALUES (19376, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：13毫秒', '0', '', '2026-02-05 19:40:58');
+INSERT INTO `sys_job_log` VALUES (19377, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：19毫秒', '0', '', '2026-02-05 19:40:58');
+INSERT INTO `sys_job_log` VALUES (19378, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:41:58');
+INSERT INTO `sys_job_log` VALUES (19379, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:41:58');
+INSERT INTO `sys_job_log` VALUES (19380, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：11毫秒', '0', '', '2026-02-05 19:41:58');
+INSERT INTO `sys_job_log` VALUES (19381, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:42:58');
+INSERT INTO `sys_job_log` VALUES (19382, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:42:58');
+INSERT INTO `sys_job_log` VALUES (19383, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：14毫秒', '0', '', '2026-02-05 19:42:58');
+INSERT INTO `sys_job_log` VALUES (19384, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:43:58');
+INSERT INTO `sys_job_log` VALUES (19385, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:43:58');
+INSERT INTO `sys_job_log` VALUES (19386, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:43:58');
+INSERT INTO `sys_job_log` VALUES (19387, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:44:58');
+INSERT INTO `sys_job_log` VALUES (19388, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:44:58');
+INSERT INTO `sys_job_log` VALUES (19389, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：9毫秒', '0', '', '2026-02-05 19:44:58');
+INSERT INTO `sys_job_log` VALUES (19390, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-02-05 19:45:58');
+INSERT INTO `sys_job_log` VALUES (19391, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：10毫秒', '0', '', '2026-02-05 19:45:58');
+INSERT INTO `sys_job_log` VALUES (19392, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：12毫秒', '0', '', '2026-02-05 19:45:58');
+INSERT INTO `sys_job_log` VALUES (19393, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:46:58');
+INSERT INTO `sys_job_log` VALUES (19394, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:46:58');
+INSERT INTO `sys_job_log` VALUES (19395, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:46:58');
+INSERT INTO `sys_job_log` VALUES (19396, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：3毫秒', '0', '', '2026-02-05 19:47:58');
+INSERT INTO `sys_job_log` VALUES (19397, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:47:58');
+INSERT INTO `sys_job_log` VALUES (19398, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:47:58');
+INSERT INTO `sys_job_log` VALUES (19399, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:48:58');
+INSERT INTO `sys_job_log` VALUES (19400, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:48:58');
+INSERT INTO `sys_job_log` VALUES (19401, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:48:58');
+INSERT INTO `sys_job_log` VALUES (19402, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:49:58');
+INSERT INTO `sys_job_log` VALUES (19403, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:49:58');
+INSERT INTO `sys_job_log` VALUES (19404, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:49:58');
+INSERT INTO `sys_job_log` VALUES (19405, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:50:58');
+INSERT INTO `sys_job_log` VALUES (19406, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:50:58');
+INSERT INTO `sys_job_log` VALUES (19407, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：12毫秒', '0', '', '2026-02-05 19:50:58');
+INSERT INTO `sys_job_log` VALUES (19408, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:51:58');
+INSERT INTO `sys_job_log` VALUES (19409, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:51:58');
+INSERT INTO `sys_job_log` VALUES (19410, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:51:58');
+INSERT INTO `sys_job_log` VALUES (19411, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:52:58');
+INSERT INTO `sys_job_log` VALUES (19412, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：3毫秒', '0', '', '2026-02-05 19:52:58');
+INSERT INTO `sys_job_log` VALUES (19413, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:52:58');
+INSERT INTO `sys_job_log` VALUES (19414, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:53:58');
+INSERT INTO `sys_job_log` VALUES (19415, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:53:58');
+INSERT INTO `sys_job_log` VALUES (19416, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:53:58');
+INSERT INTO `sys_job_log` VALUES (19417, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:54:58');
+INSERT INTO `sys_job_log` VALUES (19418, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：16毫秒', '0', '', '2026-02-05 19:54:58');
+INSERT INTO `sys_job_log` VALUES (19419, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：17毫秒', '0', '', '2026-02-05 19:54:58');
+INSERT INTO `sys_job_log` VALUES (19420, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:55:58');
+INSERT INTO `sys_job_log` VALUES (19421, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:55:58');
+INSERT INTO `sys_job_log` VALUES (19422, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:55:58');
+INSERT INTO `sys_job_log` VALUES (19423, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:56:58');
+INSERT INTO `sys_job_log` VALUES (19424, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:56:58');
+INSERT INTO `sys_job_log` VALUES (19425, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:56:58');
+INSERT INTO `sys_job_log` VALUES (19426, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:57:58');
+INSERT INTO `sys_job_log` VALUES (19427, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:57:58');
+INSERT INTO `sys_job_log` VALUES (19428, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:57:58');
+INSERT INTO `sys_job_log` VALUES (19429, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:58:58');
+INSERT INTO `sys_job_log` VALUES (19430, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 19:58:58');
+INSERT INTO `sys_job_log` VALUES (19431, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-05 19:58:58');
+INSERT INTO `sys_job_log` VALUES (19432, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 19:59:58');
+INSERT INTO `sys_job_log` VALUES (19433, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 19:59:58');
+INSERT INTO `sys_job_log` VALUES (19434, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 19:59:58');
+INSERT INTO `sys_job_log` VALUES (19435, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-02-05 20:00:58');
+INSERT INTO `sys_job_log` VALUES (19436, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 20:00:58');
+INSERT INTO `sys_job_log` VALUES (19437, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：4毫秒', '0', '', '2026-02-05 20:00:58');
+INSERT INTO `sys_job_log` VALUES (19438, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:01:58');
+INSERT INTO `sys_job_log` VALUES (19439, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-05 20:01:58');
+INSERT INTO `sys_job_log` VALUES (19440, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:01:58');
+INSERT INTO `sys_job_log` VALUES (19441, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-05 20:02:58');
+INSERT INTO `sys_job_log` VALUES (19442, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：13毫秒', '0', '', '2026-02-05 20:02:58');
+INSERT INTO `sys_job_log` VALUES (19443, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-05 20:02:58');
+INSERT INTO `sys_job_log` VALUES (19444, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:03:58');
+INSERT INTO `sys_job_log` VALUES (19445, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 20:03:58');
+INSERT INTO `sys_job_log` VALUES (19446, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-02-05 20:03:58');
+INSERT INTO `sys_job_log` VALUES (19447, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:04:58');
+INSERT INTO `sys_job_log` VALUES (19448, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-05 20:04:58');
+INSERT INTO `sys_job_log` VALUES (19449, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：13毫秒', '0', '', '2026-02-05 20:04:58');
+INSERT INTO `sys_job_log` VALUES (19450, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-05 20:05:58');
+INSERT INTO `sys_job_log` VALUES (19451, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-05 20:05:58');
+INSERT INTO `sys_job_log` VALUES (19452, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 20:05:58');
+INSERT INTO `sys_job_log` VALUES (19453, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:06:58');
+INSERT INTO `sys_job_log` VALUES (19454, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:06:58');
+INSERT INTO `sys_job_log` VALUES (19455, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：12毫秒', '0', '', '2026-02-05 20:06:58');
+INSERT INTO `sys_job_log` VALUES (19456, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：13毫秒', '0', '', '2026-02-05 20:07:58');
+INSERT INTO `sys_job_log` VALUES (19457, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-02-05 20:07:58');
+INSERT INTO `sys_job_log` VALUES (19458, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：15毫秒', '0', '', '2026-02-05 20:07:58');
+INSERT INTO `sys_job_log` VALUES (19459, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-05 20:08:58');
+INSERT INTO `sys_job_log` VALUES (19460, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-02-05 20:08:58');
+INSERT INTO `sys_job_log` VALUES (19461, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：11毫秒', '0', '', '2026-02-05 20:08:58');
+INSERT INTO `sys_job_log` VALUES (19462, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:09:58');
+INSERT INTO `sys_job_log` VALUES (19463, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:09:58');
+INSERT INTO `sys_job_log` VALUES (19464, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：5毫秒', '0', '', '2026-02-05 20:09:58');
+INSERT INTO `sys_job_log` VALUES (19465, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-05 20:10:58');
+INSERT INTO `sys_job_log` VALUES (19466, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：3毫秒', '0', '', '2026-02-05 20:10:58');
+INSERT INTO `sys_job_log` VALUES (19467, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：15毫秒', '0', '', '2026-02-05 20:10:58');
+INSERT INTO `sys_job_log` VALUES (19468, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：13毫秒', '0', '', '2026-02-05 20:36:58');
+INSERT INTO `sys_job_log` VALUES (19469, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：20毫秒', '0', '', '2026-02-05 20:36:58');
+INSERT INTO `sys_job_log` VALUES (19470, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：22毫秒', '0', '', '2026-02-05 20:36:58');
+INSERT INTO `sys_job_log` VALUES (19471, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-05 20:37:58');
+INSERT INTO `sys_job_log` VALUES (19472, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：9毫秒', '0', '', '2026-02-05 20:37:58');
+INSERT INTO `sys_job_log` VALUES (19473, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-05 20:37:58');
+INSERT INTO `sys_job_log` VALUES (19474, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：23毫秒', '0', '', '2026-02-06 11:05:00');
+INSERT INTO `sys_job_log` VALUES (19475, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：66毫秒', '0', '', '2026-02-06 11:05:00');
+INSERT INTO `sys_job_log` VALUES (19476, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：42毫秒', '0', '', '2026-02-06 11:05:00');
+INSERT INTO `sys_job_log` VALUES (19477, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：17毫秒', '0', '', '2026-02-06 11:06:01');
+INSERT INTO `sys_job_log` VALUES (19478, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：14毫秒', '0', '', '2026-02-06 11:06:01');
+INSERT INTO `sys_job_log` VALUES (19479, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：23毫秒', '0', '', '2026-02-06 11:06:01');
+INSERT INTO `sys_job_log` VALUES (19480, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：15毫秒', '0', '', '2026-02-06 11:06:58');
+INSERT INTO `sys_job_log` VALUES (19481, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：25毫秒', '0', '', '2026-02-06 11:06:58');
+INSERT INTO `sys_job_log` VALUES (19482, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：27毫秒', '0', '', '2026-02-06 11:06:58');
+INSERT INTO `sys_job_log` VALUES (19483, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-06 11:07:58');
+INSERT INTO `sys_job_log` VALUES (19484, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：9毫秒', '0', '', '2026-02-06 11:07:58');
+INSERT INTO `sys_job_log` VALUES (19485, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：16毫秒', '0', '', '2026-02-06 11:07:58');
+INSERT INTO `sys_job_log` VALUES (19486, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：7毫秒', '0', '', '2026-02-06 11:08:58');
+INSERT INTO `sys_job_log` VALUES (19487, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：9毫秒', '0', '', '2026-02-06 11:08:58');
+INSERT INTO `sys_job_log` VALUES (19488, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-02-06 11:08:58');
+INSERT INTO `sys_job_log` VALUES (19489, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-06 11:09:58');
+INSERT INTO `sys_job_log` VALUES (19490, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：8毫秒', '0', '', '2026-02-06 11:09:58');
+INSERT INTO `sys_job_log` VALUES (19491, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：11毫秒', '0', '', '2026-02-06 11:09:58');
+INSERT INTO `sys_job_log` VALUES (19492, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：25毫秒', '0', '', '2026-02-08 11:54:00');
+INSERT INTO `sys_job_log` VALUES (19493, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：44毫秒', '0', '', '2026-02-08 11:54:00');
+INSERT INTO `sys_job_log` VALUES (19494, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：45毫秒', '0', '', '2026-02-08 11:54:00');
+INSERT INTO `sys_job_log` VALUES (19495, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：45毫秒', '0', '', '2026-02-08 11:55:00');
+INSERT INTO `sys_job_log` VALUES (19496, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：23毫秒', '0', '', '2026-02-08 11:55:00');
+INSERT INTO `sys_job_log` VALUES (19497, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：43毫秒', '0', '', '2026-02-08 11:55:00');
+INSERT INTO `sys_job_log` VALUES (19498, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：14毫秒', '0', '', '2026-02-08 11:56:00');
+INSERT INTO `sys_job_log` VALUES (19499, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：23毫秒', '0', '', '2026-02-08 11:56:00');
+INSERT INTO `sys_job_log` VALUES (19500, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：25毫秒', '0', '', '2026-02-08 11:56:00');
+INSERT INTO `sys_job_log` VALUES (19501, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：9毫秒', '0', '', '2026-02-08 11:57:00');
+INSERT INTO `sys_job_log` VALUES (19502, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：14毫秒', '0', '', '2026-02-08 11:57:00');
+INSERT INTO `sys_job_log` VALUES (19503, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：13毫秒', '0', '', '2026-02-08 11:57:00');
+INSERT INTO `sys_job_log` VALUES (19504, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：14毫秒', '0', '', '2026-02-08 11:58:00');
+INSERT INTO `sys_job_log` VALUES (19505, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：10毫秒', '0', '', '2026-02-08 11:58:00');
+INSERT INTO `sys_job_log` VALUES (19506, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：17毫秒', '0', '', '2026-02-08 11:58:00');
+INSERT INTO `sys_job_log` VALUES (19507, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：23毫秒', '0', '', '2026-02-08 11:59:00');
+INSERT INTO `sys_job_log` VALUES (19508, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：17毫秒', '0', '', '2026-02-08 11:59:00');
+INSERT INTO `sys_job_log` VALUES (19509, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：17毫秒', '0', '', '2026-02-08 11:59:00');
+INSERT INTO `sys_job_log` VALUES (19510, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：10毫秒', '0', '', '2026-02-08 12:00:00');
+INSERT INTO `sys_job_log` VALUES (19511, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-08 12:00:00');
+INSERT INTO `sys_job_log` VALUES (19512, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：20毫秒', '0', '', '2026-02-08 12:00:00');
+INSERT INTO `sys_job_log` VALUES (19513, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：8毫秒', '0', '', '2026-02-08 12:01:00');
+INSERT INTO `sys_job_log` VALUES (19514, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-08 12:01:00');
+INSERT INTO `sys_job_log` VALUES (19515, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：14毫秒', '0', '', '2026-02-08 12:01:00');
+INSERT INTO `sys_job_log` VALUES (19516, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：19毫秒', '0', '', '2026-02-08 15:18:59');
+INSERT INTO `sys_job_log` VALUES (19517, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：43毫秒', '0', '', '2026-02-08 15:18:59');
+INSERT INTO `sys_job_log` VALUES (19518, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：50毫秒', '0', '', '2026-02-08 15:18:59');
+INSERT INTO `sys_job_log` VALUES (19519, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：12毫秒', '0', '', '2026-02-08 15:19:59');
+INSERT INTO `sys_job_log` VALUES (19520, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：17毫秒', '0', '', '2026-02-08 15:19:59');
+INSERT INTO `sys_job_log` VALUES (19521, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：11毫秒', '0', '', '2026-02-08 15:19:59');
+INSERT INTO `sys_job_log` VALUES (19522, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-08 15:20:59');
+INSERT INTO `sys_job_log` VALUES (19523, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-02-08 15:20:59');
+INSERT INTO `sys_job_log` VALUES (19524, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：9毫秒', '0', '', '2026-02-08 15:20:59');
+INSERT INTO `sys_job_log` VALUES (19525, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：10毫秒', '0', '', '2026-02-08 15:21:59');
+INSERT INTO `sys_job_log` VALUES (19526, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：6毫秒', '0', '', '2026-02-08 15:21:59');
+INSERT INTO `sys_job_log` VALUES (19527, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：12毫秒', '0', '', '2026-02-08 15:21:59');
+INSERT INTO `sys_job_log` VALUES (19528, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-08 15:22:59');
+INSERT INTO `sys_job_log` VALUES (19529, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-08 15:22:59');
+INSERT INTO `sys_job_log` VALUES (19530, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：12毫秒', '0', '', '2026-02-08 15:22:59');
+INSERT INTO `sys_job_log` VALUES (19531, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-08 15:23:59');
+INSERT INTO `sys_job_log` VALUES (19532, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-08 15:23:59');
+INSERT INTO `sys_job_log` VALUES (19533, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-08 15:23:59');
+INSERT INTO `sys_job_log` VALUES (19534, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-08 15:24:59');
+INSERT INTO `sys_job_log` VALUES (19535, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：7毫秒', '0', '', '2026-02-08 15:24:59');
+INSERT INTO `sys_job_log` VALUES (19536, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：7毫秒', '0', '', '2026-02-08 15:24:59');
+INSERT INTO `sys_job_log` VALUES (19537, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：6毫秒', '0', '', '2026-02-08 15:25:59');
+INSERT INTO `sys_job_log` VALUES (19538, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：5毫秒', '0', '', '2026-02-08 15:25:59');
+INSERT INTO `sys_job_log` VALUES (19539, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：6毫秒', '0', '', '2026-02-08 15:25:59');
+INSERT INTO `sys_job_log` VALUES (19540, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-02-08 15:26:59');
+INSERT INTO `sys_job_log` VALUES (19541, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：4毫秒', '0', '', '2026-02-08 15:26:59');
+INSERT INTO `sys_job_log` VALUES (19542, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：3毫秒', '0', '', '2026-02-08 15:26:59');
+INSERT INTO `sys_job_log` VALUES (19543, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：4毫秒', '0', '', '2026-02-08 15:27:59');
+INSERT INTO `sys_job_log` VALUES (19544, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：4毫秒', '0', '', '2026-02-08 15:27:59');
+INSERT INTO `sys_job_log` VALUES (19545, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：5毫秒', '0', '', '2026-02-08 15:27:59');
+INSERT INTO `sys_job_log` VALUES (19546, '修改中学宣讲会状态', 'DEFAULT', 'midshcoolLectureTask.checkLectureStatusTask()', '修改中学宣讲会状态 总共耗时：8毫秒', '0', '', '2026-02-08 15:28:59');
+INSERT INTO `sys_job_log` VALUES (19547, '修改直播间状态', 'DEFAULT', 'myTask.checkLiveStatusTask()', '修改直播间状态 总共耗时：15毫秒', '0', '', '2026-02-08 15:28:59');
+INSERT INTO `sys_job_log` VALUES (19548, '修改高校在线咨询会状态', 'DEFAULT', 'lectureLiveStatusTask.checkLectureLiveStatusTask()', '修改高校在线咨询会状态 总共耗时：19毫秒', '0', '', '2026-02-08 15:28:59');
 
 -- ----------------------------
 -- Table structure for sys_lecture_lives
@@ -1598,6 +1537,8 @@ DROP TABLE IF EXISTS `sys_lecture_lives`;
 CREATE TABLE `sys_lecture_lives`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '直播id',
   `middle_school_id` int NOT NULL COMMENT '所属中学id',
+  `audit_status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '审核状态(0未报名 1审核中 2已同意 3已拒绝 4已取消',
+  `lecture_id` int NULL DEFAULT NULL COMMENT '宣讲会id',
   `university_id` int NULL DEFAULT NULL COMMENT '直播院校id',
   `university_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '直播院校名称',
   `live_title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '直播标题',
@@ -1622,26 +1563,26 @@ CREATE TABLE `sys_lecture_lives`  (
 -- ----------------------------
 -- Records of sys_lecture_lives
 -- ----------------------------
-INSERT INTO `sys_lecture_lives` VALUES (1, 1, 1, '清华大学', '清华大学2025年招生政策解读', '招生政策', '清华大学招生办主任', '2025-03-15 14:00:00', '直播中', 00000000000000000123, 'https://live.example.com/tsinghua001', 450, 1000, '详细介绍清华大学2025年招生政策和录取标准', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-15 14:00:00', '2025-03-15 16:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (2, 1, 1, '清华大学', '清华理工科专业选择指南', '专业介绍', '清华大学工程学院院长', '2025-03-16 10:00:00', '未开始', 00000000000000000089, 'https://live.example.com/tsinghua002', 0, 800, '针对理工科专业的详细解读和选择建议', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-16 10:00:00', '2025-03-16 12:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (3, 2, 1, '清华大学', '清华大学校园生活分享', '校园文化', '清华大学学生会主席', '2025-03-17 15:30:00', '未开始', 00000000000000000045, 'https://live.example.com/tsinghua003', 0, 600, '真实校园生活体验和学习环境介绍', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-17 15:30:00', '2025-03-17 17:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (4, 3, 1, '清华大学', '清华大学国际交流项目', '国际合作', '清华大学国际处处长', '2025-03-18 09:00:00', '未开始', 00000000000000000067, 'https://live.example.com/tsinghua004', 0, 500, '国际交流项目和海外学习机会介绍', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-18 09:00:00', '2025-03-18 11:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (5, 1, 1, '清华大学', '清华大学奖学金政策说明', '奖学金', '清华大学财务处处长', '2025-03-19 14:00:00', '未开始', 00000000000000000078, 'https://live.example.com/tsinghua005', 0, 400, '各类奖学金申请条件和发放标准', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-19 14:00:00', '2025-03-19 15:30:00');
-INSERT INTO `sys_lecture_lives` VALUES (6, 2, 1002, '北京大学', '北京大学2025年招生新政', '招生政策', '北京大学招生办主任', '2025-03-20 10:00:00', '未开始', 00000000000000000156, 'https://live.example.com/pku001', 0, 1200, '北京大学最新招生政策和改革措施', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-20 10:00:00', '2025-03-20 12:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (7, 3, 1002, '北京大学', '北大文科专业优势分析', '专业介绍', '北京大学文学院教授', '2025-03-21 14:30:00', '未开始', 00000000000000000092, 'https://live.example.com/pku002', 0, 700, '文科专业特色和就业前景分析', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-21 14:30:00', '2025-03-21 16:30:00');
-INSERT INTO `sys_lecture_lives` VALUES (8, 4, 1002, '北京大学', '北京大学医学部招生说明', '医学专业', '北京大学医学部主任', '2025-03-22 09:30:00', '未开始', 00000000000000000134, 'https://live.example.com/pku003', 0, 900, '医学专业招生要求和培养方案', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-22 09:30:00', '2025-03-22 11:30:00');
-INSERT INTO `sys_lecture_lives` VALUES (9, 2, 1002, '北京大学', '北大创新创业教育', '创新教育', '北京大学创新创业学院院长', '2025-03-23 13:00:00', '未开始', 00000000000000000061, 'https://live.example.com/pku004', 0, 550, '创新创业课程和实践活动介绍', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-23 13:00:00', '2025-03-23 15:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (10, 5, 1002, '北京大学', '北京大学国际暑期学校', '暑期项目', '北京大学国际合作处处长', '2025-03-24 15:00:00', '未开始', 00000000000000000043, 'https://live.example.com/pku005', 0, 350, '国际暑期学校项目报名指南', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-24 15:00:00', '2025-03-24 17:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (11, 4, 1003, '复旦大学', '复旦大学2025年综合评价招生', '招生政策', '复旦大学招生办主任', '2025-03-25 10:30:00', '未开始', 00000000000000000112, 'https://live.example.com/fudan001', 0, 850, '综合评价招生政策和申请流程', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-25 10:30:00', '2025-03-25 12:30:00');
-INSERT INTO `sys_lecture_lives` VALUES (12, 6, 1003, '复旦大学', '复旦经济管理类专业解读', '专业介绍', '复旦大学经济学院院长', '2025-03-26 14:00:00', '未开始', 00000000000000000084, 'https://live.example.com/fudan002', 0, 650, '经济管理类专业特色和就业方向', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-26 14:00:00', '2025-03-26 16:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (13, 5, 1003, '复旦大学', '复旦大学上海医学院介绍', '医学专业', '复旦大学上海医学院院长', '2025-03-27 09:00:00', '未开始', 00000000000000000145, 'https://live.example.com/fudan003', 0, 950, '医学院招生政策和专业特色', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-27 09:00:00', '2025-03-27 11:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (14, 7, 1003, '复旦大学', '复旦新闻传播学院专场', '传媒专业', '复旦大学新闻学院教授', '2025-03-28 13:30:00', '未开始', 00000000000000000076, 'https://live.example.com/fudan004', 0, 480, '新闻传播专业培养方案解读', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-28 13:30:00', '2025-03-28 15:30:00');
-INSERT INTO `sys_lecture_lives` VALUES (15, 4, 1003, '复旦大学', '复旦大学国际文化交流', '国际教育', '复旦大学国际文化交流学院', '2025-03-29 16:00:00', '未开始', 00000000000000000039, 'https://live.example.com/fudan005', 0, 300, '国际文化交流项目和语言学习', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-03-29 16:00:00', '2025-03-29 18:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (16, 8, 1004, '上海交通大学', '上海交大工科专业优势', '工科专业', '上海交通大学工程学院', '2025-04-01 10:00:00', '未开始', 00000000000000000128, 'https://live.example.com/sjtu001', 0, 1100, '工科专业特色和科研实力展示', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-04-01 10:00:00', '2025-04-01 12:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (17, 9, 1005, '浙江大学', '浙江大学综合实力介绍', '院校介绍', '浙江大学招生办主任', '2025-04-02 14:00:00', '未开始', 00000000000000000095, 'https://live.example.com/zju001', 0, 750, '浙江大学整体情况和专业设置', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-04-02 14:00:00', '2025-04-02 16:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (18, 10, 1006, '南京大学', '南京大学文科特色专业', '文科专业', '南京大学文学院院长', '2025-04-03 09:30:00', '未开始', 00000000000000000082, 'https://live.example.com/nju001', 0, 580, '文科专业优势和学术传统', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-04-03 09:30:00', '2025-04-03 11:30:00');
-INSERT INTO `sys_lecture_lives` VALUES (19, 7, 1007, '中国科学技术大学', '中科大理科人才培养', '理科教育', '中科大教务处主任', '2025-04-04 13:00:00', '未开始', 00000000000000000107, 'https://live.example.com/ustc001', 0, 680, '理科人才培养模式和科研训练', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-04-04 13:00:00', '2025-04-04 15:00:00');
-INSERT INTO `sys_lecture_lives` VALUES (20, 8, 1008, '哈尔滨工业大学', '哈工大航天特色专业', '航天专业', '哈工大航天学院教授', '2025-04-05 15:30:00', '未开始', 00000000000000000071, 'https://live.example.com/hit001', 0, 520, '航天专业特色和就业前景', '2025-12-17 23:22:55', '2025-12-17 23:22:55', 'admin', 'admin', '2025-04-05 15:30:00', '2025-04-05 17:30:00');
+INSERT INTO `sys_lecture_lives` VALUES (1, 1, NULL, NULL, 1, '清华大学', '清华大学2025年招生政策解读', '招生政策', '清华大学招生办主任', '2025-03-15 14:00:00', '直播中', 00000000000000000123, 'https://live.example.com/tsinghua001', 450, 1000, '详细介绍清华大学2025年招生政策和录取标准', '2025-12-17 23:22:55', '2026-02-01 19:39:00', 'admin', 'admin', '2025-03-15 14:00:00', '2027-03-15 16:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (2, 1, NULL, NULL, 1, '清华大学', '清华理工科专业选择指南', '专业介绍', '清华大学工程学院院长', '2025-03-16 10:00:00', '已结束', 00000000000000000089, 'https://live.example.com/tsinghua002', 0, 800, '针对理工科专业的详细解读和选择建议', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-16 10:00:00', '2025-03-16 12:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (3, 2, NULL, NULL, 1, '清华大学', '清华大学校园生活分享', '校园文化', '清华大学学生会主席', '2025-03-17 15:30:00', '已结束', 00000000000000000045, 'https://live.example.com/tsinghua003', 0, 600, '真实校园生活体验和学习环境介绍', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-17 15:30:00', '2025-03-17 17:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (4, 3, NULL, NULL, 1, '清华大学', '清华大学国际交流项目', '国际合作', '清华大学国际处处长', '2025-03-18 09:00:00', '已结束', 00000000000000000067, 'https://live.example.com/tsinghua004', 0, 500, '国际交流项目和海外学习机会介绍', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-18 09:00:00', '2025-03-18 11:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (5, 1, NULL, NULL, 1, '清华大学', '清华大学奖学金政策说明', '奖学金', '清华大学财务处处长', '2025-03-19 14:00:00', '已结束', 00000000000000000078, 'https://live.example.com/tsinghua005', 0, 400, '各类奖学金申请条件和发放标准', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-19 14:00:00', '2025-03-19 15:30:00');
+INSERT INTO `sys_lecture_lives` VALUES (6, 2, NULL, NULL, 1002, '北京大学', '北京大学2025年招生新政', '招生政策', '北京大学招生办主任', '2025-03-20 10:00:00', '已结束', 00000000000000000156, 'https://live.example.com/pku001', 0, 1200, '北京大学最新招生政策和改革措施', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-20 10:00:00', '2025-03-20 12:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (7, 3, NULL, NULL, 1002, '北京大学', '北大文科专业优势分析', '专业介绍', '北京大学文学院教授', '2025-03-21 14:30:00', '已结束', 00000000000000000092, 'https://live.example.com/pku002', 0, 700, '文科专业特色和就业前景分析', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-21 14:30:00', '2025-03-21 16:30:00');
+INSERT INTO `sys_lecture_lives` VALUES (8, 4, NULL, NULL, 1002, '北京大学', '北京大学医学部招生说明', '医学专业', '北京大学医学部主任', '2025-03-22 09:30:00', '已结束', 00000000000000000134, 'https://live.example.com/pku003', 0, 900, '医学专业招生要求和培养方案', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-22 09:30:00', '2025-03-22 11:30:00');
+INSERT INTO `sys_lecture_lives` VALUES (9, 2, NULL, NULL, 1002, '北京大学', '北大创新创业教育', '创新教育', '北京大学创新创业学院院长', '2025-03-23 13:00:00', '已结束', 00000000000000000061, 'https://live.example.com/pku004', 0, 550, '创新创业课程和实践活动介绍', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-23 13:00:00', '2025-03-23 15:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (10, 5, NULL, NULL, 1002, '北京大学', '北京大学国际暑期学校', '暑期项目', '北京大学国际合作处处长', '2025-03-24 15:00:00', '已结束', 00000000000000000043, 'https://live.example.com/pku005', 0, 350, '国际暑期学校项目报名指南', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-24 15:00:00', '2025-03-24 17:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (11, 4, NULL, NULL, 1003, '复旦大学', '复旦大学2025年综合评价招生', '招生政策', '复旦大学招生办主任', '2025-03-25 10:30:00', '已结束', 00000000000000000112, 'https://live.example.com/fudan001', 0, 850, '综合评价招生政策和申请流程', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-25 10:30:00', '2025-03-25 12:30:00');
+INSERT INTO `sys_lecture_lives` VALUES (12, 6, NULL, NULL, 1003, '复旦大学', '复旦经济管理类专业解读', '专业介绍', '复旦大学经济学院院长', '2025-03-26 14:00:00', '已结束', 00000000000000000084, 'https://live.example.com/fudan002', 0, 650, '经济管理类专业特色和就业方向', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-26 14:00:00', '2025-03-26 16:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (13, 5, NULL, NULL, 1003, '复旦大学', '复旦大学上海医学院介绍', '医学专业', '复旦大学上海医学院院长', '2025-03-27 09:00:00', '已结束', 00000000000000000145, 'https://live.example.com/fudan003', 0, 950, '医学院招生政策和专业特色', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-27 09:00:00', '2025-03-27 11:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (14, 7, NULL, NULL, 1003, '复旦大学', '复旦新闻传播学院专场', '传媒专业', '复旦大学新闻学院教授', '2025-03-28 13:30:00', '已结束', 00000000000000000076, 'https://live.example.com/fudan004', 0, 480, '新闻传播专业培养方案解读', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-28 13:30:00', '2025-03-28 15:30:00');
+INSERT INTO `sys_lecture_lives` VALUES (15, 4, NULL, NULL, 1003, '复旦大学', '复旦大学国际文化交流', '国际教育', '复旦大学国际文化交流学院', '2025-03-29 16:00:00', '已结束', 00000000000000000039, 'https://live.example.com/fudan005', 0, 300, '国际文化交流项目和语言学习', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-03-29 16:00:00', '2025-03-29 18:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (16, 8, NULL, NULL, 1004, '上海交通大学', '上海交大工科专业优势', '工科专业', '上海交通大学工程学院', '2025-04-01 10:00:00', '已结束', 00000000000000000128, 'https://live.example.com/sjtu001', 0, 1100, '工科专业特色和科研实力展示', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-04-01 10:00:00', '2025-04-01 12:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (17, 9, NULL, NULL, 1005, '浙江大学', '浙江大学综合实力介绍', '院校介绍', '浙江大学招生办主任', '2025-04-02 14:00:00', '已结束', 00000000000000000095, 'https://live.example.com/zju001', 0, 750, '浙江大学整体情况和专业设置', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-04-02 14:00:00', '2025-04-02 16:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (18, 10, NULL, NULL, 1006, '南京大学', '南京大学文科特色专业', '文科专业', '南京大学文学院院长', '2025-04-03 09:30:00', '已结束', 00000000000000000082, 'https://live.example.com/nju001', 0, 580, '文科专业优势和学术传统', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-04-03 09:30:00', '2025-04-03 11:30:00');
+INSERT INTO `sys_lecture_lives` VALUES (19, 7, NULL, NULL, 1007, '中国科学技术大学', '中科大理科人才培养', '理科教育', '中科大教务处主任', '2025-04-04 13:00:00', '已结束', 00000000000000000107, 'https://live.example.com/ustc001', 0, 680, '理科人才培养模式和科研训练', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-04-04 13:00:00', '2025-04-04 15:00:00');
+INSERT INTO `sys_lecture_lives` VALUES (20, 8, NULL, NULL, 1008, '哈尔滨工业大学', '哈工大航天特色专业', '航天专业', '哈工大航天学院教授', '2025-04-05 15:30:00', '已结束', 00000000000000000071, 'https://live.example.com/hit001', 0, 520, '航天专业特色和就业前景', '2025-12-17 23:22:55', '2026-01-31 10:34:00', 'admin', 'admin', '2025-04-05 15:30:00', '2025-04-05 17:30:00');
 
 -- ----------------------------
 -- Table structure for sys_live_teacher
@@ -1661,7 +1602,7 @@ CREATE TABLE `sys_live_teacher`  (
   `update_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '更新者',
   `start_time` datetime NULL DEFAULT NULL COMMENT '开始时间',
   `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
-  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '状态',
+  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '状态(0 下线,1 忙碌,2 在线)',
   PRIMARY KEY (`live_id`, `teacher_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
@@ -1694,7 +1635,7 @@ CREATE TABLE `sys_logininfor`  (
   PRIMARY KEY (`info_id`) USING BTREE,
   INDEX `idx_sys_logininfor_s`(`status` ASC) USING BTREE,
   INDEX `idx_sys_logininfor_lt`(`login_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 308 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 349 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_logininfor
@@ -1907,6 +1848,47 @@ INSERT INTO `sys_logininfor` VALUES (304, 'sususu', '127.0.0.1', '内网IP', 'Un
 INSERT INTO `sys_logininfor` VALUES (305, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-13 15:32:47');
 INSERT INTO `sys_logininfor` VALUES (306, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-14 15:07:47');
 INSERT INTO `sys_logininfor` VALUES (307, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-14 17:49:27');
+INSERT INTO `sys_logininfor` VALUES (308, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '注册成功', '2026-01-15 16:56:51');
+INSERT INTO `sys_logininfor` VALUES (309, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-15 16:57:12');
+INSERT INTO `sys_logininfor` VALUES (310, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-15 17:01:13');
+INSERT INTO `sys_logininfor` VALUES (311, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-15 17:02:00');
+INSERT INTO `sys_logininfor` VALUES (312, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-15 17:05:51');
+INSERT INTO `sys_logininfor` VALUES (313, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-15 17:07:59');
+INSERT INTO `sys_logininfor` VALUES (314, '审核员', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '注册成功', '2026-01-15 17:09:48');
+INSERT INTO `sys_logininfor` VALUES (315, '审核员', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-15 17:09:55');
+INSERT INTO `sys_logininfor` VALUES (316, '审核员', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-15 17:10:31');
+INSERT INTO `sys_logininfor` VALUES (317, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-15 20:34:49');
+INSERT INTO `sys_logininfor` VALUES (318, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '退出成功', '2026-01-15 21:03:46');
+INSERT INTO `sys_logininfor` VALUES (319, '中学11', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '注册成功', '2026-01-15 21:04:54');
+INSERT INTO `sys_logininfor` VALUES (320, '中学11', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-15 21:05:06');
+INSERT INTO `sys_logininfor` VALUES (321, '中学11', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '退出成功', '2026-01-15 21:05:51');
+INSERT INTO `sys_logininfor` VALUES (322, '清华大学', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-15 21:06:05');
+INSERT INTO `sys_logininfor` VALUES (323, '清华大学', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-15 21:06:11');
+INSERT INTO `sys_logininfor` VALUES (324, '清华大学', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-16 15:29:30');
+INSERT INTO `sys_logininfor` VALUES (325, '审核员', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-16 16:31:27');
+INSERT INTO `sys_logininfor` VALUES (326, '清华大学', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-16 17:13:31');
+INSERT INTO `sys_logininfor` VALUES (327, '清华大学', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '退出成功', '2026-01-16 17:14:17');
+INSERT INTO `sys_logininfor` VALUES (328, '审核员', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-16 17:14:26');
+INSERT INTO `sys_logininfor` VALUES (329, '审核员', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '退出成功', '2026-01-16 17:14:57');
+INSERT INTO `sys_logininfor` VALUES (330, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-16 20:51:48');
+INSERT INTO `sys_logininfor` VALUES (331, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-31 09:50:02');
+INSERT INTO `sys_logininfor` VALUES (332, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-01-31 10:29:11');
+INSERT INTO `sys_logininfor` VALUES (333, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-01-31 17:23:50');
+INSERT INTO `sys_logininfor` VALUES (334, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-01 18:39:14');
+INSERT INTO `sys_logininfor` VALUES (335, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-01 18:40:25');
+INSERT INTO `sys_logininfor` VALUES (336, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-01 19:20:47');
+INSERT INTO `sys_logininfor` VALUES (337, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-02-01 23:55:59');
+INSERT INTO `sys_logininfor` VALUES (338, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-02 20:42:32');
+INSERT INTO `sys_logininfor` VALUES (339, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-03 21:01:12');
+INSERT INTO `sys_logininfor` VALUES (340, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-02-03 21:58:10');
+INSERT INTO `sys_logininfor` VALUES (341, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-05 19:12:06');
+INSERT INTO `sys_logininfor` VALUES (342, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-05 19:16:16');
+INSERT INTO `sys_logininfor` VALUES (343, '11', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '注册成功', '2026-02-05 19:38:38');
+INSERT INTO `sys_logininfor` VALUES (344, '12121211111212', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-06 11:05:00');
+INSERT INTO `sys_logininfor` VALUES (345, 'susu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '1', '用户不存在/密码错误', '2026-02-08 11:54:16');
+INSERT INTO `sys_logininfor` VALUES (346, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-08 11:54:21');
+INSERT INTO `sys_logininfor` VALUES (347, 'sususu', '127.0.0.1', '内网IP', 'Unknown', 'Unknown', '0', '登录成功', '2026-02-08 11:55:01');
+INSERT INTO `sys_logininfor` VALUES (348, 'admin', '127.0.0.1', '内网IP', 'Chrome 14', 'Windows 10', '0', '登录成功', '2026-02-08 15:22:34');
 
 -- ----------------------------
 -- Table structure for sys_menu
@@ -1934,7 +1916,7 @@ CREATE TABLE `sys_menu`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`menu_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2091 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2109 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_menu
@@ -2099,6 +2081,24 @@ INSERT INTO `sys_menu` VALUES (2087, '认证资料新增', 2085, 2, '#', '', NUL
 INSERT INTO `sys_menu` VALUES (2088, '认证资料修改', 2085, 3, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:certification:edit', '#', 'admin', '2026-01-14 17:50:07', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2089, '认证资料删除', 2085, 4, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:certification:remove', '#', 'admin', '2026-01-14 17:50:07', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2090, '认证资料导出', 2085, 5, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:certification:export', '#', 'admin', '2026-01-14 17:50:07', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2091, '院校报名中学宣讲会的状态表', 3, 1, 'status', 'system/status/index', NULL, '', 1, 0, 'C', '0', '0', 'system:status:list', '#', 'admin', '2026-01-15 20:37:18', '', NULL, '院校报名中学宣讲会的状态表菜单');
+INSERT INTO `sys_menu` VALUES (2092, '院校报名中学宣讲会的状态表查询', 2091, 1, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:status:query', '#', 'admin', '2026-01-15 20:37:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2093, '院校报名中学宣讲会的状态表新增', 2091, 2, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:status:add', '#', 'admin', '2026-01-15 20:37:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2094, '院校报名中学宣讲会的状态表修改', 2091, 3, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:status:edit', '#', 'admin', '2026-01-15 20:37:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2095, '院校报名中学宣讲会的状态表删除', 2091, 4, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:status:remove', '#', 'admin', '2026-01-15 20:37:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2096, '院校报名中学宣讲会的状态表导出', 2091, 5, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:status:export', '#', 'admin', '2026-01-15 20:37:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2097, '院校开放日', 3, 1, 'day', 'system/day/index', NULL, '', 1, 0, 'C', '0', '0', 'system:day:list', '#', 'admin', '2026-02-01 23:58:27', '', NULL, '院校开放日菜单');
+INSERT INTO `sys_menu` VALUES (2098, '院校开放日查询', 2097, 1, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:day:query', '#', 'admin', '2026-02-01 23:58:28', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2099, '院校开放日新增', 2097, 2, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:day:add', '#', 'admin', '2026-02-01 23:58:28', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2100, '院校开放日修改', 2097, 3, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:day:edit', '#', 'admin', '2026-02-01 23:58:28', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2101, '院校开放日删除', 2097, 4, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:day:remove', '#', 'admin', '2026-02-01 23:58:28', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2102, '院校开放日导出', 2097, 5, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:day:export', '#', 'admin', '2026-02-01 23:58:28', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2103, '学院信息', 3, 1, 'college', 'system/college/index', NULL, '', 1, 0, 'C', '0', '0', 'system:college:list', '#', 'admin', '2026-02-03 23:01:00', '', NULL, '学院信息菜单');
+INSERT INTO `sys_menu` VALUES (2104, '学院信息查询', 2103, 1, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:college:query', '#', 'admin', '2026-02-03 23:01:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2105, '学院信息新增', 2103, 2, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:college:add', '#', 'admin', '2026-02-03 23:01:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2106, '学院信息修改', 2103, 3, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:college:edit', '#', 'admin', '2026-02-03 23:01:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2107, '学院信息删除', 2103, 4, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:college:remove', '#', 'admin', '2026-02-03 23:01:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2108, '学院信息导出', 2103, 5, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'system:college:export', '#', 'admin', '2026-02-03 23:01:00', '', NULL, '');
 
 -- ----------------------------
 -- Table structure for sys_message
@@ -2116,6 +2116,8 @@ CREATE TABLE `sys_message`  (
   `to_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '接收用户名称',
   `to_id` int NULL DEFAULT NULL COMMENT '接收用户id',
   `from_user` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '发送者',
+  `from_dept_id` int NULL DEFAULT NULL COMMENT '发送者单位id',
+  `live_id` int NULL DEFAULT NULL COMMENT '高校直播宣讲会id',
   `lecture_id` int NULL DEFAULT NULL COMMENT '宣讲会id',
   `start_time` datetime NULL DEFAULT NULL COMMENT '开始时间',
   `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
@@ -2124,13 +2126,15 @@ CREATE TABLE `sys_message`  (
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   `update_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '更新者',
   PRIMARY KEY (`message_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '消息表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '消息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_message
 -- ----------------------------
-INSERT INTO `sys_message` VALUES (1, '华南师范大学附属中学邀请您参加宣讲会', '华南师范大学附属中学邀请您参加【探索STEM职业生涯，开启科学探索之旅】宣讲会，请及时处理。', '邀请', '1', '0', '0', '0', '清华大学', 1, 'sususu', 1, '2025-11-15 09:18:05', '2025-11-16 09:18:09', '2025-12-26 14:41:01', NULL, '2025-12-26 14:41:00', NULL);
-INSERT INTO `sys_message` VALUES (2, '清华大学报名参加宣讲会', '清华大学申请报名参加【探索STEM职业生涯，开启科学探索之旅】宣讲会，请及时处理。', '大学报名中学宣讲会', '1', '0', '0', '2', '华南师范大学附属中学', NULL, 'sususu', 1, '2025-11-15 09:18:05', '2025-11-16 09:18:09', '2025-12-26 14:42:36', NULL, '2025-12-26 14:42:35', NULL);
+INSERT INTO `sys_message` VALUES (1, '华南师范大学附属中学邀请您参加宣讲会', '华南师范大学附属中学邀请您参加【探索STEM职业生涯，开启科学探索之旅】宣讲会，请及时处理。', '邀请', '1', '0', '0', '0', '清华大学', 1, 'sususu', NULL, NULL, 1, '2025-11-15 09:18:05', '2025-11-16 09:18:09', '2025-12-26 14:41:01', NULL, '2025-12-26 14:41:00', NULL);
+INSERT INTO `sys_message` VALUES (2, '清华大学报名参加宣讲会', '清华大学申请报名参加【探索STEM职业生涯，开启科学探索之旅】宣讲会，请及时处理。', '大学报名中学宣讲会', '1', '0', '0', '2', '华南师范大学附属中学', NULL, 'sususu', NULL, NULL, 1, '2025-11-15 09:18:05', '2025-11-16 09:18:09', '2025-12-26 14:42:36', NULL, '2025-12-26 14:42:35', NULL);
+INSERT INTO `sys_message` VALUES (3, '广东省实验中学邀请您参加宣讲会', '广东省实验中学邀请您参加【国际教育理念与升学路径规划】宣讲会,请及时处理。', '邀请', '1', '0', '0', '0', '上海交通大学', 10248, '清华大学', NULL, NULL, 7, '2024-03-20 19:00:00', '2024-03-20 21:00:00', '2026-01-16 15:30:16', NULL, '2026-01-16 15:30:14', NULL);
+INSERT INTO `sys_message` VALUES (4, '广东省实验中学邀请您参加宣讲会', '广东省实验中学邀请您参加【国际教育理念与升学路径规划】宣讲会,请及时处理。', '邀请', '1', '0', '0', '0', '外交学院', 10040, '清华大学', NULL, NULL, 7, '2024-03-20 19:00:00', '2024-03-20 21:00:00', '2026-01-16 15:30:16', NULL, '2026-01-16 15:30:14', NULL);
 
 -- ----------------------------
 -- Table structure for sys_message_copy1
@@ -2249,7 +2253,8 @@ CREATE TABLE `sys_midshcool_lecture`  (
   `lectureTheme` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '中学在线咨询主题',
   `startTime` datetime NOT NULL COMMENT '开始时间',
   `endTime` datetime NOT NULL COMMENT '结束时间',
-  `status` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '进入' COMMENT '中学在线咨询会状态',
+  `registration_deadline` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '报名截止时间',
+  `status` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '进入' COMMENT '中学在线咨询会状态,(报名咨询会 0， 报名已结束 1， 活动进行中 2， 活动已结束 3)',
   `city` varchar(5) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '中学所在城市',
   `schoolType` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '中学类型',
   `nature` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '办学性质',
@@ -2260,18 +2265,18 @@ CREATE TABLE `sys_midshcool_lecture`  (
 -- ----------------------------
 -- Records of sys_midshcool_lecture
 -- ----------------------------
-INSERT INTO `sys_midshcool_lecture` VALUES (1, '华南师范大学附属中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657138560541.jpg', '探索STEM职业生涯，开启科学探索之旅', '2025-11-15 09:18:05', '2025-11-16 09:18:09', '进入', '广州', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (3, '石门中学', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmYn1GDlOJiH4NNLfyqcZVP4h9mqGRnn713w&s', '艺术与人文学科展示，培养创造性思维', '2024-03-16 15:30:00', '2024-03-16 17:30:00', '进入', '佛山', '完全中学', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (4, '广州市第二中学', 'https://zxxkstatic.zxxk.com/mingxiao/skins/img/more-mx-bg.png', '商业与创业洞察，培养未来商业领袖', '2024-03-17 16:00:00', '2024-03-17 18:00:00', '进入', '佛山', '普通高中', '公办', '省重点');
-INSERT INTO `sys_midshcool_lecture` VALUES (5, '广州市执信中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657137290964.jpg', '医学与健康科学概览，探索生命奥秘', '2024-03-18 14:30:00', '2024-03-18 16:30:00', '进入', '佛山', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (6, '广东广雅中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657135863679.jpg', '工程与技术未来，创新科技发展', '2024-03-19 15:00:00', '2024-03-19 17:00:00', '进入', '深圳', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (7, '广东省实验中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657136423539.jpg', '国际教育理念与升学路径规划', '2024-03-20 19:00:00', '2024-03-20 21:00:00', '进入', '广州', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (8, '广州市执信中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657137290964.jpg', '医学与健康科学概览，探索生命奥秘', '2024-03-18 14:30:00', '2024-03-18 16:30:00', '进入', '佛山', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (9, '广州市执信中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657137290964.jpg', '医学与健康科学概览，探索生命奥秘', '2024-03-18 14:30:00', '2024-03-18 16:30:00', '进入', '佛山', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (10, '广东广雅中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657135863679.jpg', '工程与技术未来，创新科技发展', '2024-03-19 15:00:00', '2024-03-19 17:00:00', '进入', '深圳', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (11, '广东省实验中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657136423539.jpg', '国际教育理念与升学路径规划', '2024-03-20 19:00:00', '2024-03-20 21:00:00', '进入', '广州', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (12, '广东广雅中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657135863679.jpg', '工程与技术未来，创新科技发展', '2024-03-19 15:00:00', '2024-03-19 17:00:00', '进入', '深圳', '普通高中', '公办', '国家级示范性');
-INSERT INTO `sys_midshcool_lecture` VALUES (13, '广东省实验中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657136423539.jpg', '国际教育理念与升学路径规划', '2024-03-20 19:00:00', '2024-03-20 21:00:00', '报名中', '广州', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (1, '华南师范大学附属中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657138560541.jpg', '探索STEM职业生涯，开启科学探索之旅', '2025-11-15 09:18:05', '2025-11-16 09:18:09', NULL, '3', '广州', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (3, '石门中学', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmYn1GDlOJiH4NNLfyqcZVP4h9mqGRnn713w&s', '艺术与人文学科展示，培养创造性思维', '2024-03-16 15:30:00', '2024-03-16 17:30:00', NULL, '3', '佛山', '完全中学', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (4, '广州市第二中学', 'https://zxxkstatic.zxxk.com/mingxiao/skins/img/more-mx-bg.png', '商业与创业洞察，培养未来商业领袖', '2024-03-17 16:00:00', '2024-03-17 18:00:00', NULL, '3', '佛山', '普通高中', '公办', '省重点');
+INSERT INTO `sys_midshcool_lecture` VALUES (5, '广州市执信中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657137290964.jpg', '医学与健康科学概览，探索生命奥秘', '2024-03-18 14:30:00', '2024-03-18 16:30:00', NULL, '3', '佛山', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (6, '广东广雅中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657135863679.jpg', '工程与技术未来，创新科技发展', '2024-03-19 15:00:00', '2024-03-19 17:00:00', NULL, '3', '深圳', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (7, '广东省实验中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657136423539.jpg', '国际教育理念与升学路径规划', '2024-03-20 19:00:00', '2024-03-20 21:00:00', NULL, '3', '广州', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (8, '广州市执信中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657137290964.jpg', '医学与健康科学概览，探索生命奥秘', '2024-03-18 14:30:00', '2024-03-18 16:30:00', NULL, '3', '佛山', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (9, '广州市执信中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657137290964.jpg', '医学与健康科学概览，探索生命奥秘', '2024-03-18 14:30:00', '2024-03-18 16:30:00', NULL, '3', '佛山', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (10, '广东广雅中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657135863679.jpg', '工程与技术未来，创新科技发展', '2024-03-19 15:00:00', '2024-03-19 17:00:00', NULL, '3', '深圳', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (11, '广东省实验中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657136423539.jpg', '国际教育理念与升学路径规划', '2024-03-20 19:00:00', '2024-03-20 21:00:00', NULL, '3', '广州', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (12, '广东广雅中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657135863679.jpg', '工程与技术未来，创新科技发展', '2024-03-19 15:00:00', '2024-03-19 17:00:00', NULL, '3', '深圳', '普通高中', '公办', '国家级示范性');
+INSERT INTO `sys_midshcool_lecture` VALUES (13, '广东省实验中学', 'http://img.zxxk.com/2017-2/ZXXKCOM201702171657136423539.jpg', '国际教育理念与升学路径规划', '2024-03-20 19:00:00', '2027-03-20 21:00:00', NULL, '2', '广州', '普通高中', '公办', '国家级示范性');
 
 -- ----------------------------
 -- Table structure for sys_notice
@@ -2298,6 +2303,33 @@ INSERT INTO `sys_notice` VALUES (1, '温馨提醒：2018-07-01 若依新版本�
 INSERT INTO `sys_notice` VALUES (2, '维护通知：2018-07-01 若依系统凌晨维护', '1', 0xE7BBB4E68AA4E58685E5AEB9, '0', 'admin', '2025-10-01 02:32:41', '', NULL, '管理员');
 
 -- ----------------------------
+-- Table structure for sys_openLive_teacher
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_openLive_teacher`;
+CREATE TABLE `sys_openLive_teacher`  (
+  `open_live_id` int NOT NULL COMMENT '开放日直播id',
+  `teacher_id` int NOT NULL COMMENT '老师id',
+  `college_id` int NULL DEFAULT NULL COMMENT '学院id',
+  `line_length` bigint NULL DEFAULT NULL COMMENT '排队人数',
+  `live_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '直播链接',
+  `viewer_count` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '观看人数',
+  `max_viewers` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '最大观看人数限制',
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '直播描述',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
+  `update_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '更新者',
+  `start_time` datetime NULL DEFAULT NULL COMMENT '开始时间',
+  `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
+  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '状态(0 下线,1 忙碌,2 在线)',
+  PRIMARY KEY (`open_live_id`, `teacher_id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of sys_openLive_teacher
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for sys_open_college
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_open_college`;
@@ -2310,11 +2342,33 @@ CREATE TABLE `sys_open_college`  (
 -- ----------------------------
 -- Records of sys_open_college
 -- ----------------------------
+INSERT INTO `sys_open_college` VALUES (1, 102);
+INSERT INTO `sys_open_college` VALUES (1, 103);
+INSERT INTO `sys_open_college` VALUES (2, 3);
+INSERT INTO `sys_open_college` VALUES (2, 101);
+INSERT INTO `sys_open_college` VALUES (3, 4);
+INSERT INTO `sys_open_college` VALUES (3, 105);
+INSERT INTO `sys_open_college` VALUES (4, 1);
+INSERT INTO `sys_open_college` VALUES (4, 2);
+INSERT INTO `sys_open_college` VALUES (4, 5);
+INSERT INTO `sys_open_college` VALUES (5, 6);
+INSERT INTO `sys_open_college` VALUES (5, 7);
+INSERT INTO `sys_open_college` VALUES (6, 102);
+INSERT INTO `sys_open_college` VALUES (6, 103);
 INSERT INTO `sys_open_college` VALUES (6, 106);
 INSERT INTO `sys_open_college` VALUES (6, 107);
+INSERT INTO `sys_open_college` VALUES (7, 3);
+INSERT INTO `sys_open_college` VALUES (7, 101);
 INSERT INTO `sys_open_college` VALUES (7, 108);
+INSERT INTO `sys_open_college` VALUES (8, 4);
+INSERT INTO `sys_open_college` VALUES (8, 106);
 INSERT INTO `sys_open_college` VALUES (8, 109);
+INSERT INTO `sys_open_college` VALUES (9, 1);
+INSERT INTO `sys_open_college` VALUES (9, 2);
+INSERT INTO `sys_open_college` VALUES (9, 5);
 INSERT INTO `sys_open_college` VALUES (9, 110);
+INSERT INTO `sys_open_college` VALUES (10, 6);
+INSERT INTO `sys_open_college` VALUES (10, 7);
 INSERT INTO `sys_open_college` VALUES (10, 111);
 
 -- ----------------------------
@@ -2328,17 +2382,80 @@ CREATE TABLE `sys_open_day`  (
   `start_time` datetime NULL DEFAULT NULL COMMENT '活动开始时间',
   `end_time` datetime NULL DEFAULT NULL COMMENT '活动结束时间',
   `registration_deadline` datetime NULL DEFAULT NULL COMMENT '报名截止时间',
-  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '开放日状态',
+  `leader` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '负责人',
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '开放日描述',
+  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '开放日状态(未开始 0，报名已截止 1，进行中 2，已结束3)',
   `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '开放日标题',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `update_by` datetime NULL DEFAULT NULL COMMENT '更新者',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_open_day
+-- ----------------------------
+INSERT INTO `sys_open_day` VALUES (1, 1, '清华大学', '2026-03-15 09:00:00', '2026-03-15 17:00:00', '2026-03-10 18:00:00', '张老师', '清华大学春季校园开放日，欢迎广大考生和家长前来参观交流', '0', '清华大学2026年春季校园开放日', '2026-02-01 10:00:00', 'admin', '2026-02-01 10:00:00', '2026-02-01 10:00:00');
+INSERT INTO `sys_open_day` VALUES (2, 10001, '北京大学', '2026-03-22 08:30:00', '2026-03-22 16:30:00', '2026-03-17 17:00:00', '李老师', '北京大学综合招生咨询会，各院系教授现场答疑', '0', '北京大学校园开放日暨招生咨询会', '2026-02-02 14:30:00', 'admin', '2026-02-02 14:30:00', '2026-02-02 14:30:00');
+INSERT INTO `sys_open_day` VALUES (3, 10246, '复旦大学', '2026-04-05 09:30:00', '2026-04-05 17:30:00', '2026-03-31 18:00:00', '王老师', '复旦大学开放日活动，包含校园参观、专业介绍、实验室体验', '0', '复旦大学2026年春季开放日', '2026-02-03 09:15:00', 'admin', '2026-02-03 09:15:00', '2026-02-03 09:15:00');
+INSERT INTO `sys_open_day` VALUES (4, 10248, '上海交通大学', '2026-04-12 08:00:00', '2026-04-12 18:00:00', '2026-04-07 20:00:00', '陈老师', '交大开放日全天活动，包含招生政策解读、学生社团展示', '0', '上海交通大学校园开放日', '2026-02-04 16:20:00', 'admin', '2026-02-04 16:20:00', '2026-02-04 16:20:00');
+INSERT INTO `sys_open_day` VALUES (5, 1005, '浙江大学', '2026-04-18 10:00:00', '2026-04-18 18:00:00', '2026-04-13 17:00:00', '赵老师', '浙大紫金港校区开放日，体验创新人才培养模式', '0', '浙江大学校园开放日活动', '2026-02-05 11:45:00', 'admin', '2026-02-05 11:45:00', '2026-02-05 11:45:00');
+INSERT INTO `sys_open_day` VALUES (6, 1, '清华大学', '2026-05-10 09:00:00', '2026-05-10 17:00:00', '2026-05-05 18:00:00', '刘老师', '清华大学夏季开放日，重点展示科研成果', '0', '清华大学夏季科研开放日', '2026-02-07 00:40:46', 'admin', '2026-02-07 00:40:46', '2026-02-07 00:40:46');
+INSERT INTO `sys_open_day` VALUES (7, 10001, '北京大学', '2026-05-20 08:30:00', '2026-05-20 16:30:00', '2026-05-15 17:00:00', '周老师', '北京大学人文社科专场开放日', '0', '北京大学人文社科开放日', '2026-02-07 00:40:46', 'admin', '2026-02-07 00:40:46', '2026-02-07 00:40:46');
+INSERT INTO `sys_open_day` VALUES (8, 10246, '复旦大学', '2026-06-08 09:30:00', '2026-06-08 17:30:00', '2026-06-03 18:00:00', '吴老师', '复旦大学医学专场开放日', '0', '复旦大学医学开放日', '2026-02-07 00:40:46', 'admin', '2026-02-07 00:40:46', '2026-02-07 00:40:46');
+INSERT INTO `sys_open_day` VALUES (9, 10248, '上海交通大学', '2026-06-15 08:00:00', '2026-06-15 18:00:00', '2026-06-10 20:00:00', '郑老师', '上海交通大学工程类专场', '0', '上海交通大学工程类开放日', '2026-02-07 00:40:46', 'admin', '2026-02-07 00:40:46', '2026-02-07 00:40:46');
+INSERT INTO `sys_open_day` VALUES (10, 1005, '浙江大学', '2026-06-25 10:00:00', '2026-06-25 18:00:00', '2026-06-20 17:00:00', '钱老师', '浙江大学信息技术专场', '0', '浙江大学信息技术开放日', '2026-02-07 00:40:46', 'admin', '2026-02-07 00:40:46', '2026-02-07 00:40:46');
+
+-- ----------------------------
+-- Table structure for sys_open_liveRoom
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_open_liveRoom`;
+CREATE TABLE `sys_open_liveRoom`  (
+  `id` int NOT NULL COMMENT '开放日学院直播间id',
+  `college_id` int NOT NULL COMMENT '学院id',
+  `college_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '学院名称',
+  `university_id` int NULL DEFAULT NULL COMMENT '院校id',
+  `university_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '院校名称(所属单位名称)',
+  `live_type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '直播类型',
+  `leader` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '直播负责人',
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '直播描述',
+  `user_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '主播姓名',
+  `user_id` bigint NULL DEFAULT NULL COMMENT '主播用户ID',
+  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '直播标题',
+  `cover_url` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '封面URL',
+  `stream_key` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '推流密钥',
+  `stream_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '推流地址',
+  `hls_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'HLS播放地址',
+  `flv_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'HTTP-FLV播放地址',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '状态：0未开播 1直播中 2直播结束',
+  `view_count` bigint NOT NULL DEFAULT 0 COMMENT '观看人数',
+  `like_count` bigint NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `start_time` datetime NULL DEFAULT NULL COMMENT '开播时间',
+  `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  `update_by` datetime NULL DEFAULT NULL COMMENT '更新者',
+  PRIMARY KEY (`id`, `college_id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of sys_open_liveRoom
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_open_teacher
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_open_teacher`;
+CREATE TABLE `sys_open_teacher`  (
+  `open_id` int NOT NULL COMMENT '开放日id',
+  `teacher_id` int NOT NULL COMMENT '老师id',
+  PRIMARY KEY (`open_id`, `teacher_id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of sys_open_teacher
 -- ----------------------------
 
 -- ----------------------------
@@ -2367,7 +2484,7 @@ CREATE TABLE `sys_oper_log`  (
   INDEX `idx_sys_oper_log_bt`(`business_type` ASC) USING BTREE,
   INDEX `idx_sys_oper_log_s`(`status` ASC) USING BTREE,
   INDEX `idx_sys_oper_log_ot`(`oper_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 409 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 457 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_oper_log
@@ -2681,6 +2798,54 @@ INSERT INTO `sys_oper_log` VALUES (405, '代码生成', 8, 'com.ruoyi.generator.
 INSERT INTO `sys_oper_log` VALUES (406, '大学报名中学宣讲会', 1, 'com.ruoyi.system.controller.SysUniversityController.signUpLecture()', 'POST', 1, 'sususu', NULL, '/system/university/signUp', '127.0.0.1', '内网IP', '{\"description\":\"详细介绍清华大学2025年招生政策、录取标准及专业选择建议\",\"endTime\":\"2025-03-20 16:00:00\",\"lectureId\":1,\"lecturer\":\"清华大学招生办主任\",\"liveTime\":\"2025-03-20 14:00:00\",\"liveTitle\":\"清华大学2025年招生政策解读直播\",\"liveTopic\":\"招生政策\",\"liveUrl\":\"https://live.example.com/tsinghua-new-001\",\"maxViewers\":1000,\"startTime\":\"2025-03-20 14:00:00\",\"teacherId\":1,\"universityId\":1}', NULL, 1, 'nested exception is org.apache.ibatis.binding.BindingException: Parameter \'universityId\' not found. Available parameters are [arg1, arg0, param1, param2]', '2026-01-14 15:08:01', 87);
 INSERT INTO `sys_oper_log` VALUES (407, '大学报名中学宣讲会', 1, 'com.ruoyi.system.controller.SysUniversityController.signUpLecture()', 'POST', 1, 'sususu', NULL, '/system/university/signUp', '127.0.0.1', '内网IP', '{\"description\":\"详细介绍清华大学2025年招生政策、录取标准及专业选择建议\",\"endTime\":\"2025-03-20 16:00:00\",\"lectureId\":1,\"lecturer\":\"清华大学招生办主任\",\"liveTime\":\"2025-03-20 14:00:00\",\"liveTitle\":\"清华大学2025年招生政策解读直播\",\"liveTopic\":\"招生政策\",\"liveUrl\":\"https://live.example.com/tsinghua-new-001\",\"maxViewers\":1000,\"startTime\":\"2025-03-20 14:00:00\",\"teacherId\":1,\"universityId\":1}', '{\"msg\":\"大学已经报名过此宣讲会\",\"code\":500}', 0, NULL, '2026-01-14 15:15:16', 81);
 INSERT INTO `sys_oper_log` VALUES (408, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_certification\"}', NULL, 0, NULL, '2026-01-14 17:49:46', 311);
+INSERT INTO `sys_oper_log` VALUES (409, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 16:58:06', 25);
+INSERT INTO `sys_oper_log` VALUES (410, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:01:09', 5);
+INSERT INTO `sys_oper_log` VALUES (411, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:01:10', 38);
+INSERT INTO `sys_oper_log` VALUES (412, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:01:28', 6);
+INSERT INTO `sys_oper_log` VALUES (413, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:01:57', 8);
+INSERT INTO `sys_oper_log` VALUES (414, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:02:15', 6);
+INSERT INTO `sys_oper_log` VALUES (415, '角色管理', 2, 'com.ruoyi.system.controller.SysRoleController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/role', '127.0.0.1', '内网IP', '{\"admin\":false,\"dataScope\":\"1\",\"delFlag\":\"0\",\"deptCheckStrictly\":true,\"flag\":false,\"menuCheckStrictly\":true,\"menuIds\":[1,100,1000,1001,1002,1003,1004,1005,1006,101,1007,1008,1009,1010,1011,102,1012,1013,1014,1015,105,1025,1026,1027,1028,1029,106,1030,1031,1032,1033,1034,107,1035,1036,1037,1038,108,500,1039,1040,1041,501,1042,1043,1044,1045,2006,2,109,1046,1047,1048,110,1049,1050,1051,1052,1053,1054,111,112,113,114,3,115,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2071,2072,2073,2074,2075,2076,2077,2078,2079,2080,2081,2082,2083,2084,2085,2086,2087,2088,2089,2090,116,1055,1056,1057,1058,1059,1060,117,1016,1017],\"params\":{},\"roleId\":6,\"roleKey\":\"admin\",\"roleName\":\"审核员\",\"roleSort\":1,\"status\":\"0\"}', '{\"msg\":\"修改角色\'审核员\'失败，角色权限已存在\",\"code\":500}', 0, NULL, '2026-01-15 17:06:38', 17);
+INSERT INTO `sys_oper_log` VALUES (416, '角色管理', 2, 'com.ruoyi.system.controller.SysRoleController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/role', '127.0.0.1', '内网IP', '{\"admin\":false,\"dataScope\":\"1\",\"delFlag\":\"0\",\"deptCheckStrictly\":true,\"flag\":false,\"menuCheckStrictly\":true,\"menuIds\":[1,100,1000,1001,1002,1003,1004,1005,1006,101,1007,1008,1009,1010,1011,102,1012,1013,1014,1015,105,1025,1026,1027,1028,1029,106,1030,1031,1032,1033,1034,107,1035,1036,1037,1038,108,500,1039,1040,1041,501,1042,1043,1044,1045,2006,2,109,1046,1047,1048,110,1049,1050,1051,1052,1053,1054,111,112,113,114,3,115,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2071,2072,2073,2074,2075,2076,2077,2078,2079,2080,2081,2082,2083,2084,2085,2086,2087,2088,2089,2090,116,1055,1056,1057,1058,1059,1060,117,1016,1017],\"params\":{},\"roleId\":6,\"roleKey\":\"shenHe\",\"roleName\":\"审核员\",\"roleSort\":1,\"status\":\"0\",\"updateBy\":\"admin\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 17:06:53', 42);
+INSERT INTO `sys_oper_log` VALUES (417, '角色管理', 4, 'com.ruoyi.system.controller.SysRoleController.selectAuthUserAll()', 'PUT', 1, 'admin', '研发部门', '/system/role/authUser/selectAll', '127.0.0.1', '内网IP', '{\"roleId\":\"6\",\"userIds\":\"129\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 17:07:45', 6);
+INSERT INTO `sys_oper_log` VALUES (418, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:07:55', 14);
+INSERT INTO `sys_oper_log` VALUES (419, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '12121211111212', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"updateBy\":\"12121211111212\",\"userId\":128}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 17:08:15', 11);
+INSERT INTO `sys_oper_log` VALUES (420, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '审核员', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"1\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:10:12', 3);
+INSERT INTO `sys_oper_log` VALUES (421, '角色管理', 4, 'com.ruoyi.system.controller.SysRoleController.selectAuthUserAll()', 'PUT', 1, 'admin', '研发部门', '/system/role/authUser/selectAll', '127.0.0.1', '内网IP', '{\"roleId\":\"6\",\"userIds\":\"130\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 17:10:20', 6);
+INSERT INTO `sys_oper_log` VALUES (422, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '审核员', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"1\",\"userId\":128}', NULL, 1, '没有权限访问用户数据！', '2026-01-15 17:10:26', 5);
+INSERT INTO `sys_oper_log` VALUES (423, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '审核员', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"1\",\"updateBy\":\"审核员\",\"userId\":128}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 17:10:44', 9);
+INSERT INTO `sys_oper_log` VALUES (424, '代码生成', 3, 'com.ruoyi.generator.controller.GenController.remove()', 'DELETE', 1, 'admin', '研发部门', '/tool/gen/31', '127.0.0.1', '内网IP', '[31]', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 20:35:56', 13);
+INSERT INTO `sys_oper_log` VALUES (425, '代码生成', 6, 'com.ruoyi.generator.controller.GenController.importTableSave()', 'POST', 1, 'admin', '研发部门', '/tool/gen/importTable', '127.0.0.1', '内网IP', '{\"tables\":\"sys_university_lecture_status\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 20:36:02', 47);
+INSERT INTO `sys_oper_log` VALUES (426, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"status\",\"className\":\"SysUniversityLectureStatus\",\"columns\":[{\"capJavaField\":\"LiveId\",\"columnComment\":\"院校直播间id\",\"columnId\":307,\"columnName\":\"live_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-01-15 20:36:02\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"1\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"liveId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":true,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":32,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"LectureId\",\"columnComment\":\"中学宣讲会id\",\"columnId\":308,\"columnName\":\"lecture_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-01-15 20:36:02\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"1\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"lectureId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":true,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":32,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"Status\",\"columnComment\":\"院校报名中学宣讲会的状态(0 未报名 1 审核中 2 同意 3 拒绝)\",\"columnId\":309,\"columnName\":\"status\",\"columnType\":\"varchar(255)\",\"createBy\":\"admin\",\"createTime\":\"2026-01-15 20:36:02\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"radio\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"status\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":32,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"CreateTime\",\"columnComment\":\"创建时间\",\"columnId\":310,\"columnName\":\"create_time\",\"columnType\":\"datetime\",\"createBy\":\"admin\",\"createTime\":\"2026-01-15 20:36:02\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"datetime\",\"increment\":false,\"insert\":true,\"isIncre', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-15 20:36:48', 53);
+INSERT INTO `sys_oper_log` VALUES (427, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_university_lecture_status\"}', NULL, 0, NULL, '2026-01-15 20:36:51', 207);
+INSERT INTO `sys_oper_log` VALUES (428, '向院校发出邀请', 1, 'com.ruoyi.system.controller.SysMidshcoolLectureController.inviteUniversity()', 'POST', 1, '清华大学', '学院', '/system/lecture/invite', '127.0.0.1', '内网IP', '{\"universityIds\":\"10248,10040\",\"lectureId\":\"7\"}', '{\"msg\":\"已向2所院校发送邀请\",\"code\":200}', 0, NULL, '2026-01-16 15:30:14', 131);
+INSERT INTO `sys_oper_log` VALUES (429, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '审核员', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"1\",\"updateBy\":\"审核员\",\"userId\":128}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-16 16:31:46', 35);
+INSERT INTO `sys_oper_log` VALUES (430, '用户管理', 2, 'com.ruoyi.system.controller.SysUserController.changePermission()', 'PUT', 1, '审核员', NULL, '/system/user/changePermission', '127.0.0.1', '内网IP', '{\"admin\":false,\"params\":{},\"permission\":\"0\",\"updateBy\":\"审核员\",\"userId\":128}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-16 16:34:18', 39);
+INSERT INTO `sys_oper_log` VALUES (431, '定时任务', 1, 'com.ruoyi.quartz.controller.SysJobController.add()', 'POST', 1, 'admin', '研发部门', '/monitor/job', '127.0.0.1', '内网IP', '{\"concurrent\":\"1\",\"createBy\":\"admin\",\"cronExpression\":\"0 * * * * ?\",\"invokeTarget\":\"lectureLiveStatusTask.checkLectureLiveStatusTask()\",\"jobGroup\":\"DEFAULT\",\"jobId\":101,\"jobName\":\"修改高校在线咨询会状态\",\"misfirePolicy\":\"1\",\"nextValidTime\":\"2026-01-31 10:34:00\",\"params\":{},\"status\":\"1\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-31 10:33:44', 38);
+INSERT INTO `sys_oper_log` VALUES (432, '定时任务', 2, 'com.ruoyi.quartz.controller.SysJobController.changeStatus()', 'PUT', 1, 'admin', '研发部门', '/monitor/job/changeStatus', '127.0.0.1', '内网IP', '{\"jobId\":101,\"misfirePolicy\":\"0\",\"params\":{},\"status\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-31 10:33:49', 20);
+INSERT INTO `sys_oper_log` VALUES (433, '定时任务', 2, 'com.ruoyi.quartz.controller.SysJobController.edit()', 'PUT', 1, 'admin', '研发部门', '/monitor/job', '127.0.0.1', '内网IP', '{\"concurrent\":\"1\",\"createBy\":\"admin\",\"createTime\":\"2026-01-31 10:33:44\",\"cronExpression\":\"0 * * * * ?\",\"invokeTarget\":\"lectureLiveStatusTask.checkLectureLiveStatusTask()\",\"jobGroup\":\"DEFAULT\",\"jobId\":101,\"jobName\":\"修改高校在线咨询会状态\",\"misfirePolicy\":\"1\",\"nextValidTime\":\"2026-01-31 10:35:00\",\"params\":{},\"remark\":\"\",\"status\":\"0\",\"updateBy\":\"admin\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-31 10:33:58', 22);
+INSERT INTO `sys_oper_log` VALUES (434, '定时任务', 2, 'com.ruoyi.quartz.controller.SysJobController.edit()', 'PUT', 1, 'admin', '研发部门', '/monitor/job', '127.0.0.1', '内网IP', '{\"concurrent\":\"1\",\"createBy\":\"admin\",\"createTime\":\"2026-01-31 10:33:44\",\"cronExpression\":\"0 * * * * ?\",\"invokeTarget\":\"lectureLiveStatusTask.checkLectureLiveStatusTask()\",\"jobGroup\":\"DEFAULT\",\"jobId\":101,\"jobName\":\"修改高校在线咨询会状态\",\"misfirePolicy\":\"1\",\"nextValidTime\":\"2026-01-31 10:35:00\",\"params\":{},\"remark\":\"\",\"status\":\"0\",\"updateBy\":\"admin\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-31 10:34:03', 17);
+INSERT INTO `sys_oper_log` VALUES (435, '定时任务', 1, 'com.ruoyi.quartz.controller.SysJobController.add()', 'POST', 1, 'admin', '研发部门', '/monitor/job', '127.0.0.1', '内网IP', '', '{\"msg\":\"新增任务\'修改中学宣讲会状态\'失败，Cron表达式不正确\",\"code\":500}', 0, NULL, '2026-01-31 17:48:30', 9);
+INSERT INTO `sys_oper_log` VALUES (436, '定时任务', 1, 'com.ruoyi.quartz.controller.SysJobController.add()', 'POST', 1, 'admin', '研发部门', '/monitor/job', '127.0.0.1', '内网IP', '{\"concurrent\":\"1\",\"createBy\":\"admin\",\"cronExpression\":\"0 * * * * ?\",\"invokeTarget\":\"midshcoolLectureTask.checkLectureStatusTask()\",\"jobGroup\":\"DEFAULT\",\"jobId\":102,\"jobName\":\"修改中学宣讲会状态\",\"misfirePolicy\":\"1\",\"nextValidTime\":\"2026-01-31 17:49:00\",\"params\":{},\"status\":\"1\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-31 17:48:39', 29);
+INSERT INTO `sys_oper_log` VALUES (437, '定时任务', 2, 'com.ruoyi.quartz.controller.SysJobController.changeStatus()', 'PUT', 1, 'admin', '研发部门', '/monitor/job/changeStatus', '127.0.0.1', '内网IP', '{\"jobId\":102,\"misfirePolicy\":\"0\",\"params\":{},\"status\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-01-31 17:48:42', 17);
+INSERT INTO `sys_oper_log` VALUES (438, '代码生成', 3, 'com.ruoyi.generator.controller.GenController.remove()', 'DELETE', 1, 'admin', '研发部门', '/tool/gen/22', '127.0.0.1', '内网IP', '[22]', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-01 23:57:03', 39);
+INSERT INTO `sys_oper_log` VALUES (439, '代码生成', 6, 'com.ruoyi.generator.controller.GenController.importTableSave()', 'POST', 1, 'admin', '研发部门', '/tool/gen/importTable', '127.0.0.1', '内网IP', '{\"tables\":\"sys_open_day\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-01 23:57:26', 83);
+INSERT INTO `sys_oper_log` VALUES (440, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"day\",\"className\":\"SysOpenDay\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"开放日id\",\"columnId\":314,\"columnName\":\"id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-01 23:57:26\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":true,\"isIncrement\":\"1\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":33,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"UniversityId\",\"columnComment\":\"院校id\",\"columnId\":315,\"columnName\":\"university_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-01 23:57:26\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"universityId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":33,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"UniversityName\",\"columnComment\":\"院校名称\",\"columnId\":316,\"columnName\":\"university_name\",\"columnType\":\"varchar(255)\",\"createBy\":\"admin\",\"createTime\":\"2026-02-01 23:57:26\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"universityName\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":33,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"StartTime\",\"columnComment\":\"活动开始时间\",\"columnId\":317,\"columnName\":\"start_time\",\"columnType\":\"datetime\",\"createBy\":\"admin\",\"createTime\":\"2026-02-01 23:57:26\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"datetime\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-01 23:57:53', 81);
+INSERT INTO `sys_oper_log` VALUES (441, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_open_day\"}', NULL, 0, NULL, '2026-02-01 23:57:56', 52);
+INSERT INTO `sys_oper_log` VALUES (442, '代码生成', 6, 'com.ruoyi.generator.controller.GenController.importTableSave()', 'POST', 1, 'admin', '研发部门', '/tool/gen/importTable', '127.0.0.1', '内网IP', '{\"tables\":\"sys_open_teacher\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-03 21:58:19', 81);
+INSERT INTO `sys_oper_log` VALUES (443, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"teacher\",\"className\":\"SysOpenTeacher\",\"columns\":[{\"capJavaField\":\"OpenId\",\"columnComment\":\"开放日id\",\"columnId\":326,\"columnName\":\"open_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-03 21:58:19\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"1\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"openId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":true,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":34,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"TeacherId\",\"columnComment\":\"老师id\",\"columnId\":327,\"columnName\":\"teacher_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-03 21:58:19\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"1\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"teacherId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":true,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":34,\"updateBy\":\"\",\"usableColumn\":false}],\"crud\":true,\"functionAuthor\":\"ruoyi\",\"functionName\":\"开放日老师关联表\",\"genPath\":\"/\",\"genType\":\"0\",\"moduleName\":\"system\",\"options\":\"{\\\"parentMenuId\\\":3}\",\"packageName\":\"com.ruoyi.system\",\"params\":{\"parentMenuId\":3},\"parentMenuId\":3,\"sub\":false,\"tableComment\":\"开放日老师关联表\",\"tableId\":34,\"tableName\":\"sys_open_teacher\",\"tplCategory\":\"crud\",\"tplWebType\":\"element-plus\",\"tree\":false}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-03 21:59:31', 42);
+INSERT INTO `sys_oper_log` VALUES (444, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_open_teacher\"}', NULL, 0, NULL, '2026-02-03 21:59:35', 187);
+INSERT INTO `sys_oper_log` VALUES (445, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_open_teacher\"}', NULL, 0, NULL, '2026-02-03 22:01:17', 87);
+INSERT INTO `sys_oper_log` VALUES (446, '代码生成', 3, 'com.ruoyi.generator.controller.GenController.remove()', 'DELETE', 1, 'admin', '研发部门', '/tool/gen/20', '127.0.0.1', '内网IP', '[20]', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-03 23:00:04', 46);
+INSERT INTO `sys_oper_log` VALUES (447, '代码生成', 6, 'com.ruoyi.generator.controller.GenController.importTableSave()', 'POST', 1, 'admin', '研发部门', '/tool/gen/importTable', '127.0.0.1', '内网IP', '{\"tables\":\"sys_college\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-03 23:00:08', 160);
+INSERT INTO `sys_oper_log` VALUES (448, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"college\",\"className\":\"SysCollege\",\"columns\":[{\"capJavaField\":\"CollegeId\",\"columnComment\":\"学院id\",\"columnId\":328,\"columnName\":\"college_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-03 23:00:07\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"collegeId\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":35,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"UniversityId\",\"columnComment\":\"院校id\",\"columnId\":329,\"columnName\":\"university_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-03 23:00:07\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"1\",\"javaField\":\"universityId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":true,\"sort\":2,\"superColumn\":false,\"tableId\":35,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"CollegeName\",\"columnComment\":\"学院名称\",\"columnId\":330,\"columnName\":\"college_name\",\"columnType\":\"varchar(255)\",\"createBy\":\"admin\",\"createTime\":\"2026-02-03 23:00:07\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"1\",\"javaField\":\"collegeName\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":true,\"sort\":3,\"superColumn\":false,\"tableId\":35,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"CollegeEmail\",\"columnComment\":\"学院邮箱\",\"columnId\":331,\"columnName\":\"college_email\",\"columnType\":\"varchar(255)\",\"createBy\":\"admin\",\"createTime\":\"2026-02-03 23:00:07\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\"', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-03 23:00:30', 100);
+INSERT INTO `sys_oper_log` VALUES (449, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_college\"}', NULL, 0, NULL, '2026-02-03 23:00:33', 261);
+INSERT INTO `sys_oper_log` VALUES (450, '院校开放日和学院关联表', 3, 'com.ruoyi.system.controller.SysOpenCollegeController.removeByOpenDayAndCollege()', 'DELETE', 1, 'sususu', NULL, '/system/opendaycollege/byOpenDayAndCollege/1/1', '127.0.0.1', '内网IP', '1 1', NULL, 1, 'nested exception is org.apache.ibatis.binding.BindingException: Parameter \'openDayId\' not found. Available parameters are [arg1, arg0, param1, param2]', '2026-02-08 11:55:40', 33);
+INSERT INTO `sys_oper_log` VALUES (451, '院校开放日和学院关联表', 3, 'com.ruoyi.system.controller.SysOpenCollegeController.removeByOpenDayAndCollege()', 'DELETE', 1, 'sususu', NULL, '/system/opendaycollege/byOpenDayAndCollege/1/1', '127.0.0.1', '内网IP', '1 1', '{\"msg\":\"操作失败\",\"code\":500}', 0, NULL, '2026-02-08 12:00:42', 34);
+INSERT INTO `sys_oper_log` VALUES (452, '代码生成', 6, 'com.ruoyi.generator.controller.GenController.importTableSave()', 'POST', 1, 'admin', '研发部门', '/tool/gen/importTable', '127.0.0.1', '内网IP', '{\"tables\":\"sys_open_liveRoom,sys_openLive_teacher\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-08 15:22:50', 221);
+INSERT INTO `sys_oper_log` VALUES (453, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"liveRoom\",\"className\":\"SysOpenLiveroom\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"开放日学院直播间id\",\"columnId\":358,\"columnName\":\"id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":37,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"CollegeId\",\"columnComment\":\"学院id\",\"columnId\":359,\"columnName\":\"college_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"collegeId\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":37,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"CollegeName\",\"columnComment\":\"学院名称\",\"columnId\":360,\"columnName\":\"college_name\",\"columnType\":\"varchar(255)\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"collegeName\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":37,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"UniversityId\",\"columnComment\":\"院校id\",\"columnId\":361,\"columnName\":\"university_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"universi', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-08 15:23:45', 118);
+INSERT INTO `sys_oper_log` VALUES (454, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"teacher\",\"className\":\"SysOpenliveTeacher\",\"columns\":[{\"capJavaField\":\"OpenLiveId\",\"columnComment\":\"开放日直播id\",\"columnId\":344,\"columnName\":\"open_live_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"openLiveId\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":36,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"TeacherId\",\"columnComment\":\"老师id\",\"columnId\":345,\"columnName\":\"teacher_id\",\"columnType\":\"int\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"teacherId\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":36,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"LineLength\",\"columnComment\":\"排队人数\",\"columnId\":346,\"columnName\":\"line_length\",\"columnType\":\"bigint\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"lineLength\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":36,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"LiveUrl\",\"columnComment\":\"直播链接\",\"columnId\":347,\"columnName\":\"live_url\",\"columnType\":\"varchar(255)\",\"createBy\":\"admin\",\"createTime\":\"2026-02-08 15:22:50\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-02-08 15:26:51', 48);
+INSERT INTO `sys_oper_log` VALUES (455, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_open_liveRoom\"}', NULL, 0, NULL, '2026-02-08 15:27:18', 224);
+INSERT INTO `sys_oper_log` VALUES (456, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"sys_openLive_teacher\"}', NULL, 0, NULL, '2026-02-08 15:27:27', 51);
 
 -- ----------------------------
 -- Table structure for sys_post
@@ -2738,7 +2903,8 @@ INSERT INTO `sys_role` VALUES (2, '普通角色', 'common', 2, '2', 1, 1, '0', '
 INSERT INTO `sys_role` VALUES (3, '高校用户', 'teacher', 3, '1', 1, 1, '0', '0', 'admin', '2025-10-01 02:32:38', '', NULL, '高校用户');
 INSERT INTO `sys_role` VALUES (4, '中学用户', 'middle', 4, '1', 1, 1, '0', '0', '', NULL, '', NULL, '中学用户');
 INSERT INTO `sys_role` VALUES (5, '个人用户', 'people', 5, '1', 1, 1, '0', '0', '', NULL, '', NULL, '个人用户');
-INSERT INTO `sys_role` VALUES (6, '审核员', 'shenHe', 6, '1', 1, 1, '0', '0', '', NULL, '', NULL, NULL);
+INSERT INTO `sys_role` VALUES (6, '审核员', 'shenHe', 1, '1', 1, 1, '0', '0', '', NULL, 'admin', '2026-01-15 17:06:53', '审核员');
+INSERT INTO `sys_role` VALUES (7, '学院用户', 'college', 6, '1', 1, 1, '0', '0', '', NULL, '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_role_dept
@@ -2860,43 +3026,242 @@ INSERT INTO `sys_role_menu` VALUES (3, 2020);
 INSERT INTO `sys_role_menu` VALUES (3, 2021);
 INSERT INTO `sys_role_menu` VALUES (3, 2022);
 INSERT INTO `sys_role_menu` VALUES (3, 2023);
+INSERT INTO `sys_role_menu` VALUES (3, 2024);
 INSERT INTO `sys_role_menu` VALUES (3, 2029);
 INSERT INTO `sys_role_menu` VALUES (3, 2031);
 INSERT INTO `sys_role_menu` VALUES (3, 2032);
 INSERT INTO `sys_role_menu` VALUES (3, 2033);
 INSERT INTO `sys_role_menu` VALUES (3, 2034);
 INSERT INTO `sys_role_menu` VALUES (3, 2037);
+INSERT INTO `sys_role_menu` VALUES (3, 2043);
+INSERT INTO `sys_role_menu` VALUES (3, 2044);
+INSERT INTO `sys_role_menu` VALUES (3, 2045);
+INSERT INTO `sys_role_menu` VALUES (3, 2046);
+INSERT INTO `sys_role_menu` VALUES (3, 2047);
+INSERT INTO `sys_role_menu` VALUES (3, 2048);
 INSERT INTO `sys_role_menu` VALUES (3, 2049);
 INSERT INTO `sys_role_menu` VALUES (3, 2050);
 INSERT INTO `sys_role_menu` VALUES (3, 2051);
 INSERT INTO `sys_role_menu` VALUES (3, 2052);
 INSERT INTO `sys_role_menu` VALUES (3, 2053);
+INSERT INTO `sys_role_menu` VALUES (3, 2097);
+INSERT INTO `sys_role_menu` VALUES (3, 2098);
+INSERT INTO `sys_role_menu` VALUES (3, 2099);
+INSERT INTO `sys_role_menu` VALUES (3, 2100);
+INSERT INTO `sys_role_menu` VALUES (3, 2101);
+INSERT INTO `sys_role_menu` VALUES (3, 2102);
 INSERT INTO `sys_role_menu` VALUES (4, 2019);
 INSERT INTO `sys_role_menu` VALUES (4, 2020);
 INSERT INTO `sys_role_menu` VALUES (4, 2021);
 INSERT INTO `sys_role_menu` VALUES (4, 2022);
 INSERT INTO `sys_role_menu` VALUES (4, 2023);
+INSERT INTO `sys_role_menu` VALUES (4, 2024);
 INSERT INTO `sys_role_menu` VALUES (4, 2032);
+INSERT INTO `sys_role_menu` VALUES (4, 2043);
+INSERT INTO `sys_role_menu` VALUES (4, 2044);
+INSERT INTO `sys_role_menu` VALUES (4, 2045);
+INSERT INTO `sys_role_menu` VALUES (4, 2046);
+INSERT INTO `sys_role_menu` VALUES (4, 2047);
+INSERT INTO `sys_role_menu` VALUES (4, 2048);
 INSERT INTO `sys_role_menu` VALUES (4, 2075);
 INSERT INTO `sys_role_menu` VALUES (4, 2079);
 INSERT INTO `sys_role_menu` VALUES (4, 2082);
+INSERT INTO `sys_role_menu` VALUES (4, 2097);
+INSERT INTO `sys_role_menu` VALUES (4, 2098);
+INSERT INTO `sys_role_menu` VALUES (4, 2099);
+INSERT INTO `sys_role_menu` VALUES (4, 2100);
+INSERT INTO `sys_role_menu` VALUES (4, 2101);
+INSERT INTO `sys_role_menu` VALUES (4, 2102);
 INSERT INTO `sys_role_menu` VALUES (5, 2019);
 INSERT INTO `sys_role_menu` VALUES (5, 2020);
 INSERT INTO `sys_role_menu` VALUES (5, 2021);
 INSERT INTO `sys_role_menu` VALUES (5, 2022);
 INSERT INTO `sys_role_menu` VALUES (5, 2023);
+INSERT INTO `sys_role_menu` VALUES (5, 2024);
+INSERT INTO `sys_role_menu` VALUES (5, 2061);
+INSERT INTO `sys_role_menu` VALUES (5, 2062);
+INSERT INTO `sys_role_menu` VALUES (5, 2063);
+INSERT INTO `sys_role_menu` VALUES (5, 2064);
+INSERT INTO `sys_role_menu` VALUES (5, 2065);
+INSERT INTO `sys_role_menu` VALUES (5, 2066);
+INSERT INTO `sys_role_menu` VALUES (6, 1);
+INSERT INTO `sys_role_menu` VALUES (6, 2);
+INSERT INTO `sys_role_menu` VALUES (6, 3);
+INSERT INTO `sys_role_menu` VALUES (6, 100);
+INSERT INTO `sys_role_menu` VALUES (6, 101);
+INSERT INTO `sys_role_menu` VALUES (6, 102);
+INSERT INTO `sys_role_menu` VALUES (6, 105);
+INSERT INTO `sys_role_menu` VALUES (6, 106);
+INSERT INTO `sys_role_menu` VALUES (6, 107);
+INSERT INTO `sys_role_menu` VALUES (6, 108);
+INSERT INTO `sys_role_menu` VALUES (6, 109);
+INSERT INTO `sys_role_menu` VALUES (6, 110);
+INSERT INTO `sys_role_menu` VALUES (6, 111);
+INSERT INTO `sys_role_menu` VALUES (6, 112);
+INSERT INTO `sys_role_menu` VALUES (6, 113);
+INSERT INTO `sys_role_menu` VALUES (6, 114);
+INSERT INTO `sys_role_menu` VALUES (6, 115);
+INSERT INTO `sys_role_menu` VALUES (6, 116);
+INSERT INTO `sys_role_menu` VALUES (6, 117);
+INSERT INTO `sys_role_menu` VALUES (6, 500);
+INSERT INTO `sys_role_menu` VALUES (6, 501);
 INSERT INTO `sys_role_menu` VALUES (6, 1000);
 INSERT INTO `sys_role_menu` VALUES (6, 1001);
 INSERT INTO `sys_role_menu` VALUES (6, 1002);
 INSERT INTO `sys_role_menu` VALUES (6, 1003);
 INSERT INTO `sys_role_menu` VALUES (6, 1004);
 INSERT INTO `sys_role_menu` VALUES (6, 1005);
+INSERT INTO `sys_role_menu` VALUES (6, 1006);
+INSERT INTO `sys_role_menu` VALUES (6, 1007);
+INSERT INTO `sys_role_menu` VALUES (6, 1008);
+INSERT INTO `sys_role_menu` VALUES (6, 1009);
+INSERT INTO `sys_role_menu` VALUES (6, 1010);
+INSERT INTO `sys_role_menu` VALUES (6, 1011);
+INSERT INTO `sys_role_menu` VALUES (6, 1012);
+INSERT INTO `sys_role_menu` VALUES (6, 1013);
+INSERT INTO `sys_role_menu` VALUES (6, 1014);
+INSERT INTO `sys_role_menu` VALUES (6, 1015);
+INSERT INTO `sys_role_menu` VALUES (6, 1016);
+INSERT INTO `sys_role_menu` VALUES (6, 1017);
+INSERT INTO `sys_role_menu` VALUES (6, 1025);
+INSERT INTO `sys_role_menu` VALUES (6, 1026);
+INSERT INTO `sys_role_menu` VALUES (6, 1027);
+INSERT INTO `sys_role_menu` VALUES (6, 1028);
+INSERT INTO `sys_role_menu` VALUES (6, 1029);
+INSERT INTO `sys_role_menu` VALUES (6, 1030);
+INSERT INTO `sys_role_menu` VALUES (6, 1031);
+INSERT INTO `sys_role_menu` VALUES (6, 1032);
+INSERT INTO `sys_role_menu` VALUES (6, 1033);
+INSERT INTO `sys_role_menu` VALUES (6, 1034);
+INSERT INTO `sys_role_menu` VALUES (6, 1035);
+INSERT INTO `sys_role_menu` VALUES (6, 1036);
+INSERT INTO `sys_role_menu` VALUES (6, 1037);
+INSERT INTO `sys_role_menu` VALUES (6, 1038);
+INSERT INTO `sys_role_menu` VALUES (6, 1039);
+INSERT INTO `sys_role_menu` VALUES (6, 1040);
+INSERT INTO `sys_role_menu` VALUES (6, 1041);
+INSERT INTO `sys_role_menu` VALUES (6, 1042);
+INSERT INTO `sys_role_menu` VALUES (6, 1043);
+INSERT INTO `sys_role_menu` VALUES (6, 1044);
+INSERT INTO `sys_role_menu` VALUES (6, 1045);
+INSERT INTO `sys_role_menu` VALUES (6, 1046);
+INSERT INTO `sys_role_menu` VALUES (6, 1047);
+INSERT INTO `sys_role_menu` VALUES (6, 1048);
+INSERT INTO `sys_role_menu` VALUES (6, 1049);
+INSERT INTO `sys_role_menu` VALUES (6, 1050);
+INSERT INTO `sys_role_menu` VALUES (6, 1051);
+INSERT INTO `sys_role_menu` VALUES (6, 1052);
+INSERT INTO `sys_role_menu` VALUES (6, 1053);
+INSERT INTO `sys_role_menu` VALUES (6, 1054);
+INSERT INTO `sys_role_menu` VALUES (6, 1055);
+INSERT INTO `sys_role_menu` VALUES (6, 1056);
+INSERT INTO `sys_role_menu` VALUES (6, 1057);
+INSERT INTO `sys_role_menu` VALUES (6, 1058);
+INSERT INTO `sys_role_menu` VALUES (6, 1059);
+INSERT INTO `sys_role_menu` VALUES (6, 1060);
+INSERT INTO `sys_role_menu` VALUES (6, 2006);
+INSERT INTO `sys_role_menu` VALUES (6, 2007);
+INSERT INTO `sys_role_menu` VALUES (6, 2008);
+INSERT INTO `sys_role_menu` VALUES (6, 2009);
+INSERT INTO `sys_role_menu` VALUES (6, 2010);
+INSERT INTO `sys_role_menu` VALUES (6, 2011);
+INSERT INTO `sys_role_menu` VALUES (6, 2012);
+INSERT INTO `sys_role_menu` VALUES (6, 2013);
+INSERT INTO `sys_role_menu` VALUES (6, 2014);
+INSERT INTO `sys_role_menu` VALUES (6, 2015);
+INSERT INTO `sys_role_menu` VALUES (6, 2016);
+INSERT INTO `sys_role_menu` VALUES (6, 2017);
+INSERT INTO `sys_role_menu` VALUES (6, 2018);
+INSERT INTO `sys_role_menu` VALUES (6, 2019);
+INSERT INTO `sys_role_menu` VALUES (6, 2020);
+INSERT INTO `sys_role_menu` VALUES (6, 2021);
+INSERT INTO `sys_role_menu` VALUES (6, 2022);
+INSERT INTO `sys_role_menu` VALUES (6, 2023);
+INSERT INTO `sys_role_menu` VALUES (6, 2024);
+INSERT INTO `sys_role_menu` VALUES (6, 2025);
+INSERT INTO `sys_role_menu` VALUES (6, 2026);
+INSERT INTO `sys_role_menu` VALUES (6, 2027);
+INSERT INTO `sys_role_menu` VALUES (6, 2028);
+INSERT INTO `sys_role_menu` VALUES (6, 2029);
+INSERT INTO `sys_role_menu` VALUES (6, 2030);
+INSERT INTO `sys_role_menu` VALUES (6, 2031);
+INSERT INTO `sys_role_menu` VALUES (6, 2032);
+INSERT INTO `sys_role_menu` VALUES (6, 2033);
+INSERT INTO `sys_role_menu` VALUES (6, 2034);
+INSERT INTO `sys_role_menu` VALUES (6, 2035);
+INSERT INTO `sys_role_menu` VALUES (6, 2036);
+INSERT INTO `sys_role_menu` VALUES (6, 2037);
+INSERT INTO `sys_role_menu` VALUES (6, 2038);
+INSERT INTO `sys_role_menu` VALUES (6, 2039);
+INSERT INTO `sys_role_menu` VALUES (6, 2040);
+INSERT INTO `sys_role_menu` VALUES (6, 2041);
+INSERT INTO `sys_role_menu` VALUES (6, 2042);
+INSERT INTO `sys_role_menu` VALUES (6, 2043);
+INSERT INTO `sys_role_menu` VALUES (6, 2044);
+INSERT INTO `sys_role_menu` VALUES (6, 2045);
+INSERT INTO `sys_role_menu` VALUES (6, 2046);
+INSERT INTO `sys_role_menu` VALUES (6, 2047);
+INSERT INTO `sys_role_menu` VALUES (6, 2048);
+INSERT INTO `sys_role_menu` VALUES (6, 2049);
+INSERT INTO `sys_role_menu` VALUES (6, 2050);
+INSERT INTO `sys_role_menu` VALUES (6, 2051);
+INSERT INTO `sys_role_menu` VALUES (6, 2052);
+INSERT INTO `sys_role_menu` VALUES (6, 2053);
+INSERT INTO `sys_role_menu` VALUES (6, 2054);
+INSERT INTO `sys_role_menu` VALUES (6, 2055);
+INSERT INTO `sys_role_menu` VALUES (6, 2056);
+INSERT INTO `sys_role_menu` VALUES (6, 2057);
+INSERT INTO `sys_role_menu` VALUES (6, 2058);
+INSERT INTO `sys_role_menu` VALUES (6, 2059);
+INSERT INTO `sys_role_menu` VALUES (6, 2060);
+INSERT INTO `sys_role_menu` VALUES (6, 2061);
+INSERT INTO `sys_role_menu` VALUES (6, 2062);
+INSERT INTO `sys_role_menu` VALUES (6, 2063);
+INSERT INTO `sys_role_menu` VALUES (6, 2064);
+INSERT INTO `sys_role_menu` VALUES (6, 2065);
+INSERT INTO `sys_role_menu` VALUES (6, 2066);
+INSERT INTO `sys_role_menu` VALUES (6, 2067);
+INSERT INTO `sys_role_menu` VALUES (6, 2068);
+INSERT INTO `sys_role_menu` VALUES (6, 2069);
+INSERT INTO `sys_role_menu` VALUES (6, 2070);
+INSERT INTO `sys_role_menu` VALUES (6, 2071);
+INSERT INTO `sys_role_menu` VALUES (6, 2072);
+INSERT INTO `sys_role_menu` VALUES (6, 2073);
+INSERT INTO `sys_role_menu` VALUES (6, 2074);
+INSERT INTO `sys_role_menu` VALUES (6, 2075);
+INSERT INTO `sys_role_menu` VALUES (6, 2076);
+INSERT INTO `sys_role_menu` VALUES (6, 2077);
+INSERT INTO `sys_role_menu` VALUES (6, 2078);
+INSERT INTO `sys_role_menu` VALUES (6, 2079);
+INSERT INTO `sys_role_menu` VALUES (6, 2080);
+INSERT INTO `sys_role_menu` VALUES (6, 2081);
+INSERT INTO `sys_role_menu` VALUES (6, 2082);
+INSERT INTO `sys_role_menu` VALUES (6, 2083);
+INSERT INTO `sys_role_menu` VALUES (6, 2084);
 INSERT INTO `sys_role_menu` VALUES (6, 2085);
 INSERT INTO `sys_role_menu` VALUES (6, 2086);
 INSERT INTO `sys_role_menu` VALUES (6, 2087);
 INSERT INTO `sys_role_menu` VALUES (6, 2088);
 INSERT INTO `sys_role_menu` VALUES (6, 2089);
 INSERT INTO `sys_role_menu` VALUES (6, 2090);
+INSERT INTO `sys_role_menu` VALUES (7, 2019);
+INSERT INTO `sys_role_menu` VALUES (7, 2020);
+INSERT INTO `sys_role_menu` VALUES (7, 2021);
+INSERT INTO `sys_role_menu` VALUES (7, 2022);
+INSERT INTO `sys_role_menu` VALUES (7, 2023);
+INSERT INTO `sys_role_menu` VALUES (7, 2024);
+INSERT INTO `sys_role_menu` VALUES (7, 2043);
+INSERT INTO `sys_role_menu` VALUES (7, 2044);
+INSERT INTO `sys_role_menu` VALUES (7, 2045);
+INSERT INTO `sys_role_menu` VALUES (7, 2046);
+INSERT INTO `sys_role_menu` VALUES (7, 2047);
+INSERT INTO `sys_role_menu` VALUES (7, 2048);
+INSERT INTO `sys_role_menu` VALUES (7, 2103);
+INSERT INTO `sys_role_menu` VALUES (7, 2104);
+INSERT INTO `sys_role_menu` VALUES (7, 2105);
+INSERT INTO `sys_role_menu` VALUES (7, 2106);
+INSERT INTO `sys_role_menu` VALUES (7, 2107);
+INSERT INTO `sys_role_menu` VALUES (7, 2108);
 
 -- ----------------------------
 -- Table structure for sys_teacher_queue
@@ -2961,124 +3326,125 @@ CREATE TABLE `sys_university`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `update_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '更新时间',
+  `rank` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '高校排名',
   PRIMARY KEY (`id` DESC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 101011 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_university
 -- ----------------------------
-INSERT INTO `sys_university` VALUES (101010, '超级无敌贝利亚大学', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-21 01:18:39', '2025-12-21 01:18:39', 'sususu', 'sususu');
-INSERT INTO `sys_university` VALUES (10248, '上海交通大学', 2, '教育部', '本科', '综合', '公办', NULL, 'zsb@sjtu.edu.cn', '021-34200000', ' https://www.sjtu.edu.cn/', '1896', '4500亩', '教育部', '/profile//2025/11/09/奶龙_20251109182438A001.jpeg', NULL, '2025-11-09 18:24:38', NULL, 'admin');
-INSERT INTO `sys_university` VALUES (10246, '复旦大学', 2, '教育部', '本科', '综合', '公办', '上海市杨浦区邯郸路220号', ' admission@fudan.edu.cn', '021-65642222', 'https://www.fudan.edu.cn', '1905', '3616亩', '教育部', '/profile//2025/12/20/屏幕截图 2025-11-18 180032_20251220144846A001.png', NULL, '2025-12-20 14:48:46', NULL, 'admin');
-INSERT INTO `sys_university` VALUES (10040, '外交学院', 1, '外交部', '本科', '语言类', '公办', NULL, 'zhshb@cfau.edu.cn', '010-68354353', ' https://www.cfau.edu.cn/', '1955', '517亩', '外交部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (10018, '北京电子科技学院\r\n', 1, '中央办公厅', '本科', '综合', '公办', NULL, 'zhaosheng@besti.edu.cn', '010-83635284', ' https://www.besti.edu.cn/', '1947', '118亩', '中央办公厅', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (10006, '北京航空航天大学', 1, '工信部', '本科', '理工类', '公办', NULL, 'zsbgs@buaa.edu.cn', '010-83429695', 'https://www.buaa.edu.cn/', '1952', '4000亩', '工信部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (10004, '北京交通大学', 1, '教育部', '本科', '理工类', '公办', NULL, ' ', '010-51688441', 'https://www.bjtu.edu.cn/', '1896', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (10003, '清华大学', 1, '教育部', '本科', '综合', '公办', NULL, 'zsb@tsinghua.edu.cn', '010-62770334', ' https://www.tsinghua.edu.cn', '1911', '7230亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (10002, '中国人民大学', 1, '教育部', '本科', '综合', '公办', NULL, 'zsb@ruc.edu.cn', '400-012-3517', ' https://www.ruc.edu.cn', '1937', '1044亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (10001, '北京大学', 1, '教育部', '本科', '综合', '公办', NULL, 'bdzsb@pku.edu.cn', '010-62751407', ' https://www.pku.edu.cn/', '1898', '4127亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2099, '测试大学99', 1099, '教育部', '本科', '综合', '公办', '测试地址99', 'test99@edu.com', '123456799', 'http://www.test99.edu.cn', '2000', '1000亩', '教育部', '/profile//2025/10/26/奶龙_20251026225354A001.jpeg', NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2098, '测试大学98', 1098, '教育部', '本科', '综合', '公办', '测试地址98', 'test98@edu.com', '123456798', 'http://www.test98.edu.cn', '2000', '1000亩', '教育部', '/profile//2025/10/26/奶龙_20251026230209A001.jpeg', NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2097, '测试大学97', 1097, '教育部', '本科', '综合', '公办', '测试地址97', 'test97@edu.com', '123456797', 'http://www.test97.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2096, '测试大学96', 1096, '教育部', '本科', '综合', '公办', '测试地址96', 'test96@edu.com', '123456796', 'http://www.test96.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2095, '测试大学95', 1095, '教育部', '本科', '综合', '公办', '测试地址95', 'test95@edu.com', '123456795', 'http://www.test95.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2094, '测试大学94', 1094, '教育部', '本科', '综合', '公办', '测试地址94', 'test94@edu.com', '123456794', 'http://www.test94.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2093, '测试大学93', 1093, '教育部', '本科', '综合', '公办', '测试地址93', 'test93@edu.com', '123456793', 'http://www.test93.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2092, '测试大学92', 1092, '教育部', '本科', '综合', '公办', '测试地址92', 'test92@edu.com', '123456792', 'http://www.test92.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2091, '测试大学91', 1091, '教育部', '本科', '综合', '公办', '测试地址91', 'test91@edu.com', '123456791', 'http://www.test91.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2089, '测试大学89', 1089, '教育部', '本科', '综合', '公办', '测试地址89', 'test89@edu.com', '123456789', 'http://www.test89.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2087, '测试大学87', 1087, '教育部', '本科', '综合', '公办', '测试地址87', 'test87@edu.com', '123456787', 'http://www.test87.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2086, '测试大学86', 1086, '教育部', '本科', '综合', '公办', '测试地址86', 'test86@edu.com', '123456786', 'http://www.test86.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2085, '测试大学85', 1085, '教育部', '本科', '综合', '公办', '测试地址85', 'test85@edu.com', '123456785', 'http://www.test85.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2084, '测试大学84', 1084, '教育部', '本科', '综合', '公办', '测试地址84', 'test84@edu.com', '123456784', 'http://www.test84.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2083, '测试大学83', 1083, '教育部', '本科', '综合', '公办', '测试地址83', 'test83@edu.com', '123456783', 'http://www.test83.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2082, '测试大学82', 1082, '教育部', '本科', '综合', '公办', '测试地址82', 'test82@edu.com', '123456782', 'http://www.test82.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2081, '测试大学81', 1081, '教育部', '本科', '综合', '公办', '测试地址81', 'test81@edu.com', '123456781', 'http://www.test81.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2080, '测试大学80', 1080, '教育部', '本科', '综合', '公办', '测试地址80', 'test80@edu.com', '123456780', 'http://www.test80.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2079, '测试大学79', 1079, '教育部', '本科', '综合', '公办', '测试地址79', 'test79@edu.com', '123456779', 'http://www.test79.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2078, '测试大学78', 1078, '教育部', '本科', '综合', '公办', '测试地址78', 'test78@edu.com', '123456778', 'http://www.test78.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2077, '测试大学77', 1077, '教育部', '本科', '综合', '公办', '测试地址77', 'test77@edu.com', '123456777', 'http://www.test77.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2076, '测试大学76', 1076, '教育部', '本科', '综合', '公办', '测试地址76', 'test76@edu.com', '123456776', 'http://www.test76.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2075, '测试大学75', 1075, '教育部', '本科', '综合', '公办', '测试地址75', 'test75@edu.com', '123456775', 'http://www.test75.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2074, '测试大学74', 1074, '教育部', '本科', '综合', '公办', '测试地址74', 'test74@edu.com', '123456774', 'http://www.test74.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2073, '测试大学73', 1073, '教育部', '本科', '综合', '公办', '测试地址73', 'test73@edu.com', '123456773', 'http://www.test73.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2072, '测试大学72', 1072, '教育部', '本科', '综合', '公办', '测试地址72', 'test72@edu.com', '123456772', 'http://www.test72.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2071, '测试大学71', 1071, '教育部', '本科', '综合', '公办', '测试地址71', 'test71@edu.com', '123456771', 'http://www.test71.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2070, '测试大学70', 1070, '教育部', '本科', '综合', '公办', '测试地址70', 'test70@edu.com', '123456770', 'http://www.test70.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2069, '测试大学69', 1069, '教育部', '本科', '综合', '公办', '测试地址69', 'test69@edu.com', '123456769', 'http://www.test69.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2068, '测试大学68', 1068, '教育部', '本科', '综合', '公办', '测试地址68', 'test68@edu.com', '123456768', 'http://www.test68.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2067, '测试大学67', 1067, '教育部', '本科', '综合', '公办', '测试地址67', 'test67@edu.com', '123456767', 'http://www.test67.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2066, '测试大学66', 1066, '教育部', '本科', '综合', '公办', '测试地址66', 'test66@edu.com', '123456766', 'http://www.test66.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2065, '测试大学65', 1065, '教育部', '本科', '综合', '公办', '测试地址65', 'test65@edu.com', '123456765', 'http://www.test65.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2064, '测试大学64', 1064, '教育部', '本科', '综合', '公办', '测试地址64', 'test64@edu.com', '123456764', 'http://www.test64.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2063, '测试大学63', 1063, '教育部', '本科', '综合', '公办', '测试地址63', 'test63@edu.com', '123456763', 'http://www.test63.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2062, '测试大学62', 1062, '教育部', '本科', '综合', '公办', '测试地址62', 'test62@edu.com', '123456762', 'http://www.test62.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2061, '测试大学61', 1061, '教育部', '本科', '综合', '公办', '测试地址61', 'test61@edu.com', '123456761', 'http://www.test61.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2060, '测试大学60', 1060, '教育部', '本科', '综合', '公办', '测试地址60', 'test60@edu.com', '123456760', 'http://www.test60.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2059, '测试大学59', 1059, '教育部', '本科', '综合', '公办', '测试地址59', 'test59@edu.com', '123456759', 'http://www.test59.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2058, '测试大学58', 1058, '教育部', '本科', '综合', '公办', '测试地址58', 'test58@edu.com', '123456758', 'http://www.test58.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2057, '测试大学57', 1057, '教育部', '本科', '综合', '公办', '测试地址57', 'test57@edu.com', '123456757', 'http://www.test57.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2056, '测试大学56', 1056, '教育部', '本科', '综合', '公办', '测试地址56', 'test56@edu.com', '123456756', 'http://www.test56.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2055, '测试大学55', 1055, '教育部', '本科', '综合', '公办', '测试地址55', 'test55@edu.com', '123456755', 'http://www.test55.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2054, '测试大学54', 1054, '教育部', '本科', '综合', '公办', '测试地址54', 'test54@edu.com', '123456754', 'http://www.test54.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2053, '测试大学53', 1053, '教育部', '本科', '综合', '公办', '测试地址53', 'test53@edu.com', '123456753', 'http://www.test53.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2052, '测试大学52', 1052, '教育部', '本科', '综合', '公办', '测试地址52', 'test52@edu.com', '123456752', 'http://www.test52.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2051, '测试大学51', 1051, '教育部', '本科', '综合', '公办', '测试地址51', 'test51@edu.com', '123456751', 'http://www.test51.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2050, '测试大学50', 1050, '教育部', '本科', '综合', '公办', '测试地址50', 'test50@edu.com', '123456750', 'http://www.test50.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2049, '测试大学49', 1049, '教育部', '本科', '综合', '公办', '测试地址49', 'test49@edu.com', '123456749', 'http://www.test49.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2048, '测试大学48', 1048, '教育部', '本科', '综合', '公办', '测试地址48', 'test48@edu.com', '123456748', 'http://www.test48.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2047, '测试大学47', 1047, '教育部', '本科', '综合', '公办', '测试地址47', 'test47@edu.com', '123456747', 'http://www.test47.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2046, '测试大学46', 1046, '教育部', '本科', '综合', '公办', '测试地址46', 'test46@edu.com', '123456746', 'http://www.test46.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2045, '测试大学45', 1045, '教育部', '本科', '综合', '公办', '测试地址45', 'test45@edu.com', '123456745', 'http://www.test45.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2044, '测试大学44', 1044, '教育部', '本科', '综合', '公办', '测试地址44', 'test44@edu.com', '123456744', 'http://www.test44.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2043, '测试大学43', 1043, '教育部', '本科', '综合', '公办', '测试地址43', 'test43@edu.com', '123456743', 'http://www.test43.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2042, '测试大学42', 1042, '教育部', '本科', '综合', '公办', '测试地址42', 'test42@edu.com', '123456742', 'http://www.test42.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2041, '测试大学41', 1041, '教育部', '本科', '综合', '公办', '测试地址41', 'test41@edu.com', '123456741', 'http://www.test41.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2040, '测试大学40', 1040, '教育部', '本科', '综合', '公办', '测试地址40', 'test40@edu.com', '123456740', 'http://www.test40.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2039, '测试大学39', 1039, '教育部', '本科', '综合', '公办', '测试地址39', 'test39@edu.com', '123456739', 'http://www.test39.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2038, '测试大学38', 1038, '教育部', '本科', '综合', '公办', '测试地址38', 'test38@edu.com', '123456738', 'http://www.test38.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2037, '测试大学37', 1037, '教育部', '本科', '综合', '公办', '测试地址37', 'test37@edu.com', '123456737', 'http://www.test37.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2036, '测试大学36', 1036, '教育部', '本科', '综合', '公办', '测试地址36', 'test36@edu.com', '123456736', 'http://www.test36.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2035, '测试大学35', 1035, '教育部', '本科', '综合', '公办', '测试地址35', 'test35@edu.com', '123456735', 'http://www.test35.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2034, '测试大学34', 1034, '教育部', '本科', '综合', '公办', '测试地址34', 'test34@edu.com', '123456734', 'http://www.test34.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2033, '测试大学33', 1033, '教育部', '本科', '综合', '公办', '测试地址33', 'test33@edu.com', '123456733', 'http://www.test33.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2032, '测试大学32', 1032, '教育部', '本科', '综合', '公办', '测试地址32', 'test32@edu.com', '123456732', 'http://www.test32.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2031, '测试大学31', 1031, '教育部', '本科', '综合', '公办', '测试地址31', 'test31@edu.com', '123456731', 'http://www.test31.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2030, '测试大学30', 1030, '教育部', '本科', '综合', '公办', '测试地址30', 'test30@edu.com', '123456730', 'http://www.test30.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2029, '测试大学29', 1029, '教育部', '本科', '综合', '公办', '测试地址29', 'test29@edu.com', '123456729', 'http://www.test29.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2028, '测试大学28', 1028, '教育部', '本科', '综合', '公办', '测试地址28', 'test28@edu.com', '123456728', 'http://www.test28.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2027, '测试大学27', 1027, '教育部', '本科', '综合', '公办', '测试地址27', 'test27@edu.com', '123456727', 'http://www.test27.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2026, '测试大学26', 1026, '教育部', '本科', '综合', '公办', '测试地址26', 'test26@edu.com', '123456726', 'http://www.test26.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2025, '测试大学25', 1025, '教育部', '本科', '综合', '公办', '测试地址25', 'test25@edu.com', '123456725', 'http://www.test25.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2024, '测试大学24', 1024, '教育部', '本科', '综合', '公办', '测试地址24', 'test24@edu.com', '123456724', 'http://www.test24.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2023, '测试大学23', 1023, '教育部', '本科', '综合', '公办', '测试地址23', 'test23@edu.com', '123456723', 'http://www.test23.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2022, '测试大学22', 1022, '教育部', '本科', '综合', '公办', '测试地址22', 'test22@edu.com', '123456722', 'http://www.test22.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2021, '测试大学21', 1021, '教育部', '本科', '综合', '公办', '测试地址21', 'test21@edu.com', '123456721', 'http://www.test21.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2020, '测试大学20', 1020, '教育部', '本科', '综合', '公办', '测试地址20', 'test20@edu.com', '123456720', 'http://www.test20.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2019, '测试大学19', 1019, '教育部', '本科', '综合', '公办', '测试地址19', 'test19@edu.com', '123456719', 'http://www.test19.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2018, '测试大学18', 1018, '教育部', '本科', '综合', '公办', '测试地址18', 'test18@edu.com', '123456718', 'http://www.test18.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2017, '测试大学17', 1017, '教育部', '本科', '综合', '公办', '测试地址17', 'test17@edu.com', '123456717', 'http://www.test17.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2016, '测试大学16', 1016, '教育部', '本科', '综合', '公办', '测试地址16', 'test16@edu.com', '123456716', 'http://www.test16.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2015, '测试大学15', 1015, '教育部', '本科', '综合', '公办', '测试地址15', 'test15@edu.com', '123456715', 'http://www.test15.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2014, '测试大学14', 1014, '教育部', '本科', '综合', '公办', '测试地址14', 'test14@edu.com', '123456714', 'http://www.test14.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2013, '测试大学13', 1013, '教育部', '本科', '综合', '公办', '测试地址13', 'test13@edu.com', '123456713', 'http://www.test13.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2012, '测试大学12', 1012, '教育部', '本科', '综合', '公办', '测试地址12', 'test12@edu.com', '123456712', 'http://www.test12.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2011, '测试大学11', 1011, '教育部', '本科', '综合', '公办', '测试地址11', 'test11@edu.com', '123456711', 'http://www.test11.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2010, '测试大学10', 1010, '教育部', '本科', '综合', '公办', '测试地址10', 'test10@edu.com', '123456710', 'http://www.test10.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2009, '测试大学9', 1009, '教育部', '本科', '综合', '公办', '测试地址9', 'test9@edu.com', '12345679', 'http://www.test9.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2008, '测试大学8', 1008, '教育部', '本科', '综合', '公办', '测试地址8', 'test8@edu.com', '12345678', 'http://www.test8.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2007, '测试大学7', 1007, '教育部', '本科', '综合', '公办', '测试地址7', 'test7@edu.com', '12345677', 'http://www.test7.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2006, '测试大学6', 1006, '教育部', '本科', '综合', '公办', '测试地址6', 'test6@edu.com', '12345676', 'http://www.test6.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2005, '测试大学5', 1005, '教育部', '本科', '综合', '公办', '测试地址5', 'test5@edu.com', '12345675', 'http://www.test5.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2004, '测试大学4', 1004, '教育部', '本科', '综合', '公办', '测试地址4', 'test4@edu.com', '12345674', 'http://www.test4.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2003, '测试大学3', 1003, '教育部', '本科', '综合', '公办', '测试地址3', 'test3@edu.com', '12345673', 'http://www.test3.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2002, '测试大学2', 1002, '教育部', '本科', '综合', '公办', '测试地址2', 'test2@edu.com', '12345672', 'http://www.test2.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2001, '测试大学1', 1001, '教育部', '本科', '综合', '公办', '测试地址1', 'test1@edu.com', '12345671', 'http://www.test1.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (2000, '测试大学0', 1000, '教育部', '本科', '综合', '公办', '测试地址0', 'test0@edu.com', '12345670', 'http://www.test0.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (1048, '北京理工大学', 1, '教育部', '本科', '综合', '公办', NULL, 'admission@bit.edu.cn', '010-68913345', ' https://www.bit.edu.cn/', '1940', '9150亩', '教育部', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (1001, '某大学', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `sys_university` VALUES (112, '某某民办大学', 3, '教育厅', '本科', '财经', '民办', '广东省广州市天河区', 'admission@example.edu.cn', '020-12345678', 'https://www.example.edu.cn', '1990', '100公顷', '教育厅', NULL, '2025-11-07 14:34:26', '2025-11-07 14:34:26', 'admin', 'admin');
-INSERT INTO `sys_university` VALUES (1, '清华大学', 11, '教育部', '本科', '综合', '公办', '北京市海淀区清华园1号', 'info@tsinghua.edu.cn', '010-62782051', 'https://www.tsinghua.edu.cn', '1911', '442.12公顷', '教育部', 'https://example.com/logo/tsinghua.png', NULL, '2025-12-20 10:58:48', NULL, 'admin');
+INSERT INTO `sys_university` VALUES (101010, '超级无敌贝利亚大学', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-21 01:18:39', '2025-12-21 01:18:39', 'sususu', 'sususu', NULL);
+INSERT INTO `sys_university` VALUES (10248, '上海交通大学', 2, '教育部', '本科', '综合', '公办', NULL, 'zsb@sjtu.edu.cn', '021-34200000', ' https://www.sjtu.edu.cn/', '1896', '4500亩', '教育部', '/profile//2025/11/09/奶龙_20251109182438A001.jpeg', NULL, '2025-11-09 18:24:38', NULL, 'admin', NULL);
+INSERT INTO `sys_university` VALUES (10246, '复旦大学', 2, '教育部', '本科', '综合', '公办', '上海市杨浦区邯郸路220号', ' admission@fudan.edu.cn', '021-65642222', 'https://www.fudan.edu.cn', '1905', '3616亩', '教育部', '/profile//2025/12/20/屏幕截图 2025-11-18 180032_20251220144846A001.png', NULL, '2025-12-20 14:48:46', NULL, 'admin', NULL);
+INSERT INTO `sys_university` VALUES (10040, '外交学院', 1, '外交部', '本科', '语言类', '公办', NULL, 'zhshb@cfau.edu.cn', '010-68354353', ' https://www.cfau.edu.cn/', '1955', '517亩', '外交部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (10018, '北京电子科技学院\r\n', 1, '中央办公厅', '本科', '综合', '公办', NULL, 'zhaosheng@besti.edu.cn', '010-83635284', ' https://www.besti.edu.cn/', '1947', '118亩', '中央办公厅', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (10006, '北京航空航天大学', 1, '工信部', '本科', '理工类', '公办', NULL, 'zsbgs@buaa.edu.cn', '010-83429695', 'https://www.buaa.edu.cn/', '1952', '4000亩', '工信部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (10004, '北京交通大学', 1, '教育部', '本科', '理工类', '公办', NULL, ' ', '010-51688441', 'https://www.bjtu.edu.cn/', '1896', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (10003, '清华大学', 1, '教育部', '本科', '综合', '公办', NULL, 'zsb@tsinghua.edu.cn', '010-62770334', ' https://www.tsinghua.edu.cn', '1911', '7230亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (10002, '中国人民大学', 1, '教育部', '本科', '综合', '公办', NULL, 'zsb@ruc.edu.cn', '400-012-3517', ' https://www.ruc.edu.cn', '1937', '1044亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (10001, '北京大学', 1, '教育部', '本科', '综合', '公办', NULL, 'bdzsb@pku.edu.cn', '010-62751407', ' https://www.pku.edu.cn/', '1898', '4127亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2099, '测试大学99', 1099, '教育部', '本科', '综合', '公办', '测试地址99', 'test99@edu.com', '123456799', 'http://www.test99.edu.cn', '2000', '1000亩', '教育部', '/profile//2025/10/26/奶龙_20251026225354A001.jpeg', NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2098, '测试大学98', 1098, '教育部', '本科', '综合', '公办', '测试地址98', 'test98@edu.com', '123456798', 'http://www.test98.edu.cn', '2000', '1000亩', '教育部', '/profile//2025/10/26/奶龙_20251026230209A001.jpeg', NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2097, '测试大学97', 1097, '教育部', '本科', '综合', '公办', '测试地址97', 'test97@edu.com', '123456797', 'http://www.test97.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2096, '测试大学96', 1096, '教育部', '本科', '综合', '公办', '测试地址96', 'test96@edu.com', '123456796', 'http://www.test96.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2095, '测试大学95', 1095, '教育部', '本科', '综合', '公办', '测试地址95', 'test95@edu.com', '123456795', 'http://www.test95.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2094, '测试大学94', 1094, '教育部', '本科', '综合', '公办', '测试地址94', 'test94@edu.com', '123456794', 'http://www.test94.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2093, '测试大学93', 1093, '教育部', '本科', '综合', '公办', '测试地址93', 'test93@edu.com', '123456793', 'http://www.test93.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2092, '测试大学92', 1092, '教育部', '本科', '综合', '公办', '测试地址92', 'test92@edu.com', '123456792', 'http://www.test92.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2091, '测试大学91', 1091, '教育部', '本科', '综合', '公办', '测试地址91', 'test91@edu.com', '123456791', 'http://www.test91.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2089, '测试大学89', 1089, '教育部', '本科', '综合', '公办', '测试地址89', 'test89@edu.com', '123456789', 'http://www.test89.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2087, '测试大学87', 1087, '教育部', '本科', '综合', '公办', '测试地址87', 'test87@edu.com', '123456787', 'http://www.test87.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2086, '测试大学86', 1086, '教育部', '本科', '综合', '公办', '测试地址86', 'test86@edu.com', '123456786', 'http://www.test86.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2085, '测试大学85', 1085, '教育部', '本科', '综合', '公办', '测试地址85', 'test85@edu.com', '123456785', 'http://www.test85.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2084, '测试大学84', 1084, '教育部', '本科', '综合', '公办', '测试地址84', 'test84@edu.com', '123456784', 'http://www.test84.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2083, '测试大学83', 1083, '教育部', '本科', '综合', '公办', '测试地址83', 'test83@edu.com', '123456783', 'http://www.test83.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2082, '测试大学82', 1082, '教育部', '本科', '综合', '公办', '测试地址82', 'test82@edu.com', '123456782', 'http://www.test82.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2081, '测试大学81', 1081, '教育部', '本科', '综合', '公办', '测试地址81', 'test81@edu.com', '123456781', 'http://www.test81.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2080, '测试大学80', 1080, '教育部', '本科', '综合', '公办', '测试地址80', 'test80@edu.com', '123456780', 'http://www.test80.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2079, '测试大学79', 1079, '教育部', '本科', '综合', '公办', '测试地址79', 'test79@edu.com', '123456779', 'http://www.test79.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2078, '测试大学78', 1078, '教育部', '本科', '综合', '公办', '测试地址78', 'test78@edu.com', '123456778', 'http://www.test78.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2077, '测试大学77', 1077, '教育部', '本科', '综合', '公办', '测试地址77', 'test77@edu.com', '123456777', 'http://www.test77.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2076, '测试大学76', 1076, '教育部', '本科', '综合', '公办', '测试地址76', 'test76@edu.com', '123456776', 'http://www.test76.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2075, '测试大学75', 1075, '教育部', '本科', '综合', '公办', '测试地址75', 'test75@edu.com', '123456775', 'http://www.test75.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2074, '测试大学74', 1074, '教育部', '本科', '综合', '公办', '测试地址74', 'test74@edu.com', '123456774', 'http://www.test74.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2073, '测试大学73', 1073, '教育部', '本科', '综合', '公办', '测试地址73', 'test73@edu.com', '123456773', 'http://www.test73.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2072, '测试大学72', 1072, '教育部', '本科', '综合', '公办', '测试地址72', 'test72@edu.com', '123456772', 'http://www.test72.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2071, '测试大学71', 1071, '教育部', '本科', '综合', '公办', '测试地址71', 'test71@edu.com', '123456771', 'http://www.test71.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2070, '测试大学70', 1070, '教育部', '本科', '综合', '公办', '测试地址70', 'test70@edu.com', '123456770', 'http://www.test70.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2069, '测试大学69', 1069, '教育部', '本科', '综合', '公办', '测试地址69', 'test69@edu.com', '123456769', 'http://www.test69.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2068, '测试大学68', 1068, '教育部', '本科', '综合', '公办', '测试地址68', 'test68@edu.com', '123456768', 'http://www.test68.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2067, '测试大学67', 1067, '教育部', '本科', '综合', '公办', '测试地址67', 'test67@edu.com', '123456767', 'http://www.test67.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2066, '测试大学66', 1066, '教育部', '本科', '综合', '公办', '测试地址66', 'test66@edu.com', '123456766', 'http://www.test66.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2065, '测试大学65', 1065, '教育部', '本科', '综合', '公办', '测试地址65', 'test65@edu.com', '123456765', 'http://www.test65.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2064, '测试大学64', 1064, '教育部', '本科', '综合', '公办', '测试地址64', 'test64@edu.com', '123456764', 'http://www.test64.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2063, '测试大学63', 1063, '教育部', '本科', '综合', '公办', '测试地址63', 'test63@edu.com', '123456763', 'http://www.test63.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2062, '测试大学62', 1062, '教育部', '本科', '综合', '公办', '测试地址62', 'test62@edu.com', '123456762', 'http://www.test62.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2061, '测试大学61', 1061, '教育部', '本科', '综合', '公办', '测试地址61', 'test61@edu.com', '123456761', 'http://www.test61.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2060, '测试大学60', 1060, '教育部', '本科', '综合', '公办', '测试地址60', 'test60@edu.com', '123456760', 'http://www.test60.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2059, '测试大学59', 1059, '教育部', '本科', '综合', '公办', '测试地址59', 'test59@edu.com', '123456759', 'http://www.test59.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2058, '测试大学58', 1058, '教育部', '本科', '综合', '公办', '测试地址58', 'test58@edu.com', '123456758', 'http://www.test58.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2057, '测试大学57', 1057, '教育部', '本科', '综合', '公办', '测试地址57', 'test57@edu.com', '123456757', 'http://www.test57.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2056, '测试大学56', 1056, '教育部', '本科', '综合', '公办', '测试地址56', 'test56@edu.com', '123456756', 'http://www.test56.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2055, '测试大学55', 1055, '教育部', '本科', '综合', '公办', '测试地址55', 'test55@edu.com', '123456755', 'http://www.test55.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2054, '测试大学54', 1054, '教育部', '本科', '综合', '公办', '测试地址54', 'test54@edu.com', '123456754', 'http://www.test54.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2053, '测试大学53', 1053, '教育部', '本科', '综合', '公办', '测试地址53', 'test53@edu.com', '123456753', 'http://www.test53.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2052, '测试大学52', 1052, '教育部', '本科', '综合', '公办', '测试地址52', 'test52@edu.com', '123456752', 'http://www.test52.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2051, '测试大学51', 1051, '教育部', '本科', '综合', '公办', '测试地址51', 'test51@edu.com', '123456751', 'http://www.test51.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2050, '测试大学50', 1050, '教育部', '本科', '综合', '公办', '测试地址50', 'test50@edu.com', '123456750', 'http://www.test50.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2049, '测试大学49', 1049, '教育部', '本科', '综合', '公办', '测试地址49', 'test49@edu.com', '123456749', 'http://www.test49.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2048, '测试大学48', 1048, '教育部', '本科', '综合', '公办', '测试地址48', 'test48@edu.com', '123456748', 'http://www.test48.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2047, '测试大学47', 1047, '教育部', '本科', '综合', '公办', '测试地址47', 'test47@edu.com', '123456747', 'http://www.test47.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2046, '测试大学46', 1046, '教育部', '本科', '综合', '公办', '测试地址46', 'test46@edu.com', '123456746', 'http://www.test46.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2045, '测试大学45', 1045, '教育部', '本科', '综合', '公办', '测试地址45', 'test45@edu.com', '123456745', 'http://www.test45.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2044, '测试大学44', 1044, '教育部', '本科', '综合', '公办', '测试地址44', 'test44@edu.com', '123456744', 'http://www.test44.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2043, '测试大学43', 1043, '教育部', '本科', '综合', '公办', '测试地址43', 'test43@edu.com', '123456743', 'http://www.test43.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2042, '测试大学42', 1042, '教育部', '本科', '综合', '公办', '测试地址42', 'test42@edu.com', '123456742', 'http://www.test42.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2041, '测试大学41', 1041, '教育部', '本科', '综合', '公办', '测试地址41', 'test41@edu.com', '123456741', 'http://www.test41.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2040, '测试大学40', 1040, '教育部', '本科', '综合', '公办', '测试地址40', 'test40@edu.com', '123456740', 'http://www.test40.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2039, '测试大学39', 1039, '教育部', '本科', '综合', '公办', '测试地址39', 'test39@edu.com', '123456739', 'http://www.test39.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2038, '测试大学38', 1038, '教育部', '本科', '综合', '公办', '测试地址38', 'test38@edu.com', '123456738', 'http://www.test38.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2037, '测试大学37', 1037, '教育部', '本科', '综合', '公办', '测试地址37', 'test37@edu.com', '123456737', 'http://www.test37.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2036, '测试大学36', 1036, '教育部', '本科', '综合', '公办', '测试地址36', 'test36@edu.com', '123456736', 'http://www.test36.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2035, '测试大学35', 1035, '教育部', '本科', '综合', '公办', '测试地址35', 'test35@edu.com', '123456735', 'http://www.test35.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2034, '测试大学34', 1034, '教育部', '本科', '综合', '公办', '测试地址34', 'test34@edu.com', '123456734', 'http://www.test34.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2033, '测试大学33', 1033, '教育部', '本科', '综合', '公办', '测试地址33', 'test33@edu.com', '123456733', 'http://www.test33.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2032, '测试大学32', 1032, '教育部', '本科', '综合', '公办', '测试地址32', 'test32@edu.com', '123456732', 'http://www.test32.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2031, '测试大学31', 1031, '教育部', '本科', '综合', '公办', '测试地址31', 'test31@edu.com', '123456731', 'http://www.test31.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2030, '测试大学30', 1030, '教育部', '本科', '综合', '公办', '测试地址30', 'test30@edu.com', '123456730', 'http://www.test30.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2029, '测试大学29', 1029, '教育部', '本科', '综合', '公办', '测试地址29', 'test29@edu.com', '123456729', 'http://www.test29.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2028, '测试大学28', 1028, '教育部', '本科', '综合', '公办', '测试地址28', 'test28@edu.com', '123456728', 'http://www.test28.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2027, '测试大学27', 1027, '教育部', '本科', '综合', '公办', '测试地址27', 'test27@edu.com', '123456727', 'http://www.test27.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2026, '测试大学26', 1026, '教育部', '本科', '综合', '公办', '测试地址26', 'test26@edu.com', '123456726', 'http://www.test26.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2025, '测试大学25', 1025, '教育部', '本科', '综合', '公办', '测试地址25', 'test25@edu.com', '123456725', 'http://www.test25.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2024, '测试大学24', 1024, '教育部', '本科', '综合', '公办', '测试地址24', 'test24@edu.com', '123456724', 'http://www.test24.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2023, '测试大学23', 1023, '教育部', '本科', '综合', '公办', '测试地址23', 'test23@edu.com', '123456723', 'http://www.test23.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2022, '测试大学22', 1022, '教育部', '本科', '综合', '公办', '测试地址22', 'test22@edu.com', '123456722', 'http://www.test22.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2021, '测试大学21', 1021, '教育部', '本科', '综合', '公办', '测试地址21', 'test21@edu.com', '123456721', 'http://www.test21.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2020, '测试大学20', 1020, '教育部', '本科', '综合', '公办', '测试地址20', 'test20@edu.com', '123456720', 'http://www.test20.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2019, '测试大学19', 1019, '教育部', '本科', '综合', '公办', '测试地址19', 'test19@edu.com', '123456719', 'http://www.test19.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2018, '测试大学18', 1018, '教育部', '本科', '综合', '公办', '测试地址18', 'test18@edu.com', '123456718', 'http://www.test18.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2017, '测试大学17', 1017, '教育部', '本科', '综合', '公办', '测试地址17', 'test17@edu.com', '123456717', 'http://www.test17.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2016, '测试大学16', 1016, '教育部', '本科', '综合', '公办', '测试地址16', 'test16@edu.com', '123456716', 'http://www.test16.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2015, '测试大学15', 1015, '教育部', '本科', '综合', '公办', '测试地址15', 'test15@edu.com', '123456715', 'http://www.test15.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2014, '测试大学14', 1014, '教育部', '本科', '综合', '公办', '测试地址14', 'test14@edu.com', '123456714', 'http://www.test14.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2013, '测试大学13', 1013, '教育部', '本科', '综合', '公办', '测试地址13', 'test13@edu.com', '123456713', 'http://www.test13.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2012, '测试大学12', 1012, '教育部', '本科', '综合', '公办', '测试地址12', 'test12@edu.com', '123456712', 'http://www.test12.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2011, '测试大学11', 1011, '教育部', '本科', '综合', '公办', '测试地址11', 'test11@edu.com', '123456711', 'http://www.test11.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2010, '测试大学10', 1010, '教育部', '本科', '综合', '公办', '测试地址10', 'test10@edu.com', '123456710', 'http://www.test10.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2009, '测试大学9', 1009, '教育部', '本科', '综合', '公办', '测试地址9', 'test9@edu.com', '12345679', 'http://www.test9.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2008, '测试大学8', 1008, '教育部', '本科', '综合', '公办', '测试地址8', 'test8@edu.com', '12345678', 'http://www.test8.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2007, '测试大学7', 1007, '教育部', '本科', '综合', '公办', '测试地址7', 'test7@edu.com', '12345677', 'http://www.test7.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2006, '测试大学6', 1006, '教育部', '本科', '综合', '公办', '测试地址6', 'test6@edu.com', '12345676', 'http://www.test6.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2005, '测试大学5', 1005, '教育部', '本科', '综合', '公办', '测试地址5', 'test5@edu.com', '12345675', 'http://www.test5.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2004, '测试大学4', 1004, '教育部', '本科', '综合', '公办', '测试地址4', 'test4@edu.com', '12345674', 'http://www.test4.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2003, '测试大学3', 1003, '教育部', '本科', '综合', '公办', '测试地址3', 'test3@edu.com', '12345673', 'http://www.test3.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2002, '测试大学2', 1002, '教育部', '本科', '综合', '公办', '测试地址2', 'test2@edu.com', '12345672', 'http://www.test2.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2001, '测试大学1', 1001, '教育部', '本科', '综合', '公办', '测试地址1', 'test1@edu.com', '12345671', 'http://www.test1.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (2000, '测试大学0', 1000, '教育部', '本科', '综合', '公办', '测试地址0', 'test0@edu.com', '12345670', 'http://www.test0.edu.cn', '2000', '1000亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (1048, '北京理工大学', 1, '教育部', '本科', '综合', '公办', NULL, 'admission@bit.edu.cn', '010-68913345', ' https://www.bit.edu.cn/', '1940', '9150亩', '教育部', NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (1001, '某大学', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `sys_university` VALUES (112, '某某民办大学', 3, '教育厅', '本科', '财经', '民办', '广东省广州市天河区', 'admission@example.edu.cn', '020-12345678', 'https://www.example.edu.cn', '1990', '100公顷', '教育厅', NULL, '2025-11-07 14:34:26', '2025-11-07 14:34:26', 'admin', 'admin', NULL);
+INSERT INTO `sys_university` VALUES (1, '清华大学', 11, '教育部', '本科', '综合', '公办', '北京市海淀区清华园1号', 'info@tsinghua.edu.cn', '010-62782051', 'https://www.tsinghua.edu.cn', '1911', '442.12公顷', '教育部', 'https://example.com/logo/tsinghua.png', NULL, '2025-12-20 10:58:48', NULL, 'admin', NULL);
 
 -- ----------------------------
 -- Table structure for sys_university_college
@@ -3110,14 +3476,14 @@ INSERT INTO `sys_university_college` VALUES (111, 10010);
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_university_lecture_status`;
 CREATE TABLE `sys_university_lecture_status`  (
-  `university_id` int NOT NULL COMMENT '院校id',
+  `live_id` int NOT NULL COMMENT '院校直播间id',
   `lecture_id` int NOT NULL COMMENT '中学宣讲会id',
   `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '院校报名中学宣讲会的状态(0 未报名 1 审核中 2 同意 3 拒绝)',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `update_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '更新者',
-  PRIMARY KEY (`university_id`, `lecture_id`) USING BTREE
+  PRIMARY KEY (`live_id`, `lecture_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -3174,7 +3540,7 @@ CREATE TABLE `sys_user`  (
   `sex` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '用户性别（0男 1女 2未知）',
   `avatar` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '头像地址',
   `password` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '密码',
-  `permission` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '认证状态（0已认证 1未认证）',
+  `permission` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '认证状态（0-未认证 1-已认证 2-审核中）',
   `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '账号状态（0正常 1停用）',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `login_ip` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '最后登录IP',
@@ -3186,36 +3552,42 @@ CREATE TABLE `sys_user`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`user_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 129 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户信息表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 135 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES (1, 103, 'admin', 'admin', '00', 'ry@163.com', '15888888888', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', NULL, '0', '0', '127.0.0.1', '2026-01-14 17:49:29', '2025-10-01 02:32:38', 'admin', '2025-10-01 02:32:38', '', '2025-10-03 17:53:41', '管理员');
-INSERT INTO `sys_user` VALUES (2, 105, 'ry', '若依', '00', 'ry@qq.com', '15666666666', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', NULL, '0', '0', '127.0.0.1', '2025-10-01 02:32:38', '2025-10-01 02:32:38', 'admin', '2025-10-01 02:32:38', '', NULL, '测试员');
-INSERT INTO `sys_user` VALUES (100, 1, 'university', 'uni', '00', 'university@qq.com', '15777777777', '0', '', '', NULL, '0', '0', '', NULL, NULL, '', NULL, '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (104, 0, 'sususu', 'su', '0', '123@qq.com', '12345678901', '0', '123', '$2a$10$X/MmC16JmEPRfM1FIcP2cuzqiy.uGUvXqFUDrPsjiBAKVkyCO8iSi', NULL, '0', '0', '127.0.0.1', '2026-01-14 15:07:48', NULL, 'admin', '2025-11-14 20:44:22', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (106, 3, 'zhangsa', 'zhangsa', '00', '', '', '0', '', '$2a$10$8qk2TyCEHpD2/i23w4pnru.ATnCKgtzMo0wp2rL0qwXmndFuyfmTO', NULL, '0', '0', '', NULL, '2025-12-20 01:29:33', '', '2025-12-20 01:29:32', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (107, 101, 'zhangs', 'zhangs', '00', '', '', '0', '', '$2a$10$Gf/FFtaVBD5hX.NCVgPrfO4i7b5Ee94WLk02bnKj9Jm8r/449dSmW', NULL, '0', '0', '', NULL, '2025-12-20 14:25:54', '', '2025-12-20 14:25:53', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (108, 1, 'zhang', 'zhang', '00', '', '', '0', '', '$2a$10$whLsROUE.Xxw/Iua4P3a6uSdzLyRa.zb7ILGciD2ceLs.kGzaX.lS', NULL, '0', '0', '', NULL, '2025-12-20 14:26:48', '', '2025-12-20 14:26:47', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (110, 1, '清华大学', '清华大学', '0', '', '', '0', '', '$2a$10$TV4J3.3aB/uJ4nbHFOqTQ.SGoiAGY90f.64U3bADgF9c1hibH2Lia', NULL, '0', '0', '127.0.0.1', '2025-12-23 00:25:30', '2025-12-20 17:41:39', '', '2025-12-20 17:41:38', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (111, 103, 'zhangsan', 'zhangsan', '00', '', '', '0', '', '$2a$10$F5KdWbceEIV3rNasVDGzkukbjoXe/xT07TUzuQV6Fti1vaISDIATO', NULL, '0', '0', '', NULL, '2025-12-20 01:26:19', '', '2025-12-20 01:26:19', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (112, 1, '华清大学', '华清大学', '0', '', '', '0', '', '$2a$10$BnzDCoY0zJK2DdL5uLjLouNSAfRyC9DsFjUbxeDiyKMau.1qJw0kK', NULL, '0', '0', '', NULL, '2025-12-21 19:22:50', '', '2025-12-21 19:22:49', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (113, 1, '华hua清大学', '华hua清大学', '0', '', '', '0', '', '$2a$10$j7sgxDEgIVXFk1pD7sjqiuDad.Nl/KpNC3CivKbwnNdFnAjyCpQNi', NULL, '0', '0', '', NULL, '2025-12-21 19:23:33', '', '2025-12-21 19:23:32', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (114, 1, '华hua1清大学', '华hua1清大学', '0', '', '', '0', '', '$2a$10$e9ZDLR9wsoMsFH.N59s2eeXsvrROO4gvVkFcsVMn0XkORUd/E8keu', NULL, '0', '0', '', NULL, '2025-12-21 20:52:29', '', '2025-12-21 20:52:28', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (115, NULL, '1212', '1212', '0', '', '', '0', '', '$2a$10$YTzGraqY/hGIFZAVT3EhreY.v8kLaZe.oszcgf2rjyEk9hNoZTx8K', NULL, '0', '0', '', NULL, '2025-12-22 13:07:53', '', '2025-12-22 13:07:53', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (116, NULL, '12112', '12112', '0', '', '', '0', '', '$2a$10$d2WMKFoH4ypT0NVwxRjxguMRl.aGdArWsfHFONg.miwwTNzo0y06u', NULL, '0', '0', '', NULL, '2025-12-22 13:08:39', '', '2025-12-22 13:08:39', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (117, NULL, '121112', '121112', '0', '', '', '0', '', '$2a$10$xpJanG3vcfTmxN0SRI6BQu7KWkl7ag2mSfAxQWz7gzVBNYqpg3sUy', NULL, '0', '0', '', NULL, '2025-12-22 13:09:06', '', '2025-12-22 13:09:40', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (118, 10003, '1211112', '1211112', '0', '', '', '0', '', '$2a$10$kbqWe4PFOMXgv5ZwlwEVB./28t12M5oYNsSi1cBx4CNesNnqVlT1S', NULL, '0', '0', '', NULL, '2025-12-22 13:28:46', '', '2025-12-22 13:28:46', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (119, 10003, '12111121', '12111121', '0', '', '', '0', '', '$2a$10$H.wr9jCAaxE6/P9YND2A6.AzhwYuuZA8FJhMHJtl.KZldZ0zEaNzO', NULL, '0', '0', '', NULL, '2025-12-22 13:28:58', '', '2025-12-22 13:29:25', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (120, 1, '华h清大学', '华h清大学', '0', '', '', '0', '', '$2a$10$ohIFBsp4EpnxXJb9Wqr7XeofbYrQprx2CivOEL9f9gZWaDJcmjVw.', NULL, '0', '0', '', NULL, '2025-12-22 19:35:27', '', '2025-12-22 19:35:27', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (121, 10003, '清华大学1', '清华大学1', '0', '', '', '0', '', '$2a$10$iPIrY5H.tHyLzLiKcFpi5OxFyL951h72fYj0UBLSzZWs7HBgPDGe2', NULL, '0', '0', '', NULL, '2025-12-22 19:49:53', '', '2025-12-22 19:49:53', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (122, 10040, '121', '121', '0', '', '', '0', '', '$2a$10$dXXFJB9Ah/ql7YZhTKVScupTVOftI2zKRdptnJ1Paw.M6N7K5muyO', NULL, '0', '0', '', NULL, '2025-12-22 20:25:43', '', '2025-12-22 20:25:42', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (123, 10040, '煞笔', '煞笔', '0', '', '', '0', '', '$2a$10$8jVPuJDZtSD/8Awbozlb3eC7nTSOmpCEEZkH3B7K3kWQ9/D4HnKr.', NULL, '0', '0', '', NULL, '2025-12-22 20:29:40', '', '2025-12-22 20:29:39', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (124, 10003, '121212', '121212', '0', '', '', '0', '', '$2a$10$1dkbkozs5oFZ0TRJsQQh9.QqPg9jpRO1CW.jEcT4EHpoX6IkbXjRu', NULL, '0', '0', '', NULL, '2025-12-23 00:24:22', '', '2025-12-23 00:24:22', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (125, 10040, '1212121212', '1212121212', '0', '', '', '0', '', '$2a$10$tcisVglCCsvTHmXATDdWjOC6uBy.JPx/LT1quj8f7Uv/am4NvxZdG', NULL, '0', '0', '', NULL, '2025-12-23 19:53:55', '', '2025-12-23 19:53:54', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (127, 1, '中学', '中学', '2', '', '', '0', '', '$2a$10$RlJcv0fLxftSZymKfk3hjeFRHDTfAAgN3gfV7ZpQGR2MO8luVKnDK', NULL, '0', '0', '', NULL, '2025-12-26 14:37:50', '', '2025-12-26 14:37:48', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (128, 10248, '中学1', '中学1', '0', '', '', '0', '', '$2a$10$6owKuFtA7lWAwzh7zJuKV./cK784mKrkjpDXzLhA9cXj0eXM0.ROa', NULL, '0', '0', '', NULL, '2025-12-26 18:44:33', '', '2025-12-26 18:44:32', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (1, 103, 'admin', 'admin', '00', 'ry@163.com', '15888888888', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '1', '0', '0', '127.0.0.1', '2026-02-08 15:22:35', '2025-10-01 02:32:38', 'admin', '2025-10-01 02:32:38', '', '2025-10-03 17:53:41', '管理员');
+INSERT INTO `sys_user` VALUES (2, 105, 'ry', '若依', '00', 'ry@qq.com', '15666666666', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '1', '0', '0', '127.0.0.1', '2025-10-01 02:32:38', '2025-10-01 02:32:38', 'admin', '2025-10-01 02:32:38', '', NULL, '测试员');
+INSERT INTO `sys_user` VALUES (100, 1, 'university', 'uni', '00', 'university@qq.com', '15777777777', '0', '', '', '1', '0', '0', '', NULL, NULL, '', NULL, '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (104, 0, 'sususu', 'su', '0', '123@qq.com', '12345678901', '0', '123', '$2a$10$X/MmC16JmEPRfM1FIcP2cuzqiy.uGUvXqFUDrPsjiBAKVkyCO8iSi', '1', '0', '0', '127.0.0.1', '2026-02-08 11:55:01', NULL, 'admin', '2025-11-14 20:44:22', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (106, 3, 'zhangsa', 'zhangsa', '00', '', '', '0', '', '$2a$10$8qk2TyCEHpD2/i23w4pnru.ATnCKgtzMo0wp2rL0qwXmndFuyfmTO', '1', '0', '0', '', NULL, '2025-12-20 01:29:33', '', '2025-12-20 01:29:32', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (107, 101, 'zhangs', 'zhangs', '00', '', '', '0', '', '$2a$10$Gf/FFtaVBD5hX.NCVgPrfO4i7b5Ee94WLk02bnKj9Jm8r/449dSmW', '1', '0', '0', '', NULL, '2025-12-20 14:25:54', '', '2025-12-20 14:25:53', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (108, 1, 'zhang', 'zhang', '00', '', '', '0', '', '$2a$10$whLsROUE.Xxw/Iua4P3a6uSdzLyRa.zb7ILGciD2ceLs.kGzaX.lS', '1', '0', '0', '', NULL, '2025-12-20 14:26:48', '', '2025-12-20 14:26:47', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (110, 1, '清华大学', '清华大学', '0', '', '', '0', '', '$2a$10$TV4J3.3aB/uJ4nbHFOqTQ.SGoiAGY90f.64U3bADgF9c1hibH2Lia', '1', '0', '0', '127.0.0.1', '2026-01-16 17:13:33', '2025-12-20 17:41:39', '', '2025-12-20 17:41:38', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (111, 103, 'zhangsan', 'zhangsan', '00', '', '', '0', '', '$2a$10$F5KdWbceEIV3rNasVDGzkukbjoXe/xT07TUzuQV6Fti1vaISDIATO', '1', '0', '0', '', NULL, '2025-12-20 01:26:19', '', '2025-12-20 01:26:19', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (112, 1, '华清大学', '华清大学', '0', '', '', '0', '', '$2a$10$BnzDCoY0zJK2DdL5uLjLouNSAfRyC9DsFjUbxeDiyKMau.1qJw0kK', '1', '0', '0', '', NULL, '2025-12-21 19:22:50', '', '2025-12-21 19:22:49', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (113, 1, '华hua清大学', '华hua清大学', '0', '', '', '0', '', '$2a$10$j7sgxDEgIVXFk1pD7sjqiuDad.Nl/KpNC3CivKbwnNdFnAjyCpQNi', '1', '0', '0', '', NULL, '2025-12-21 19:23:33', '', '2025-12-21 19:23:32', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (114, 1, '华hua1清大学', '华hua1清大学', '0', '', '', '0', '', '$2a$10$e9ZDLR9wsoMsFH.N59s2eeXsvrROO4gvVkFcsVMn0XkORUd/E8keu', '1', '0', '0', '', NULL, '2025-12-21 20:52:29', '', '2025-12-21 20:52:28', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (115, NULL, '1212', '1212', '0', '', '', '0', '', '$2a$10$YTzGraqY/hGIFZAVT3EhreY.v8kLaZe.oszcgf2rjyEk9hNoZTx8K', '1', '0', '0', '', NULL, '2025-12-22 13:07:53', '', '2025-12-22 13:07:53', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (116, NULL, '12112', '12112', '0', '', '', '0', '', '$2a$10$d2WMKFoH4ypT0NVwxRjxguMRl.aGdArWsfHFONg.miwwTNzo0y06u', '1', '0', '0', '', NULL, '2025-12-22 13:08:39', '', '2025-12-22 13:08:39', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (117, NULL, '121112', '121112', '0', '', '', '0', '', '$2a$10$xpJanG3vcfTmxN0SRI6BQu7KWkl7ag2mSfAxQWz7gzVBNYqpg3sUy', '1', '0', '0', '', NULL, '2025-12-22 13:09:06', '', '2025-12-22 13:09:40', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (118, 10003, '1211112', '1211112', '0', '', '', '0', '', '$2a$10$kbqWe4PFOMXgv5ZwlwEVB./28t12M5oYNsSi1cBx4CNesNnqVlT1S', '1', '0', '0', '', NULL, '2025-12-22 13:28:46', '', '2025-12-22 13:28:46', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (119, 10003, '12111121', '12111121', '0', '', '', '0', '', '$2a$10$H.wr9jCAaxE6/P9YND2A6.AzhwYuuZA8FJhMHJtl.KZldZ0zEaNzO', '1', '0', '0', '', NULL, '2025-12-22 13:28:58', '', '2025-12-22 13:29:25', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (120, 1, '华h清大学', '华h清大学', '0', '', '', '0', '', '$2a$10$ohIFBsp4EpnxXJb9Wqr7XeofbYrQprx2CivOEL9f9gZWaDJcmjVw.', '1', '0', '0', '', NULL, '2025-12-22 19:35:27', '', '2025-12-22 19:35:27', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (121, 10003, '清华大学1', '清华大学1', '0', '', '', '0', '', '$2a$10$iPIrY5H.tHyLzLiKcFpi5OxFyL951h72fYj0UBLSzZWs7HBgPDGe2', '1', '0', '0', '', NULL, '2025-12-22 19:49:53', '', '2025-12-22 19:49:53', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (122, 10040, '121', '121', '0', '', '', '0', '', '$2a$10$dXXFJB9Ah/ql7YZhTKVScupTVOftI2zKRdptnJ1Paw.M6N7K5muyO', '1', '0', '0', '', NULL, '2025-12-22 20:25:43', '', '2025-12-22 20:25:42', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (123, 10040, '煞笔', '煞笔', '0', '', '', '0', '', '$2a$10$8jVPuJDZtSD/8Awbozlb3eC7nTSOmpCEEZkH3B7K3kWQ9/D4HnKr.', '1', '0', '0', '', NULL, '2025-12-22 20:29:40', '', '2025-12-22 20:29:39', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (124, 10003, '121212', '121212', '0', '', '', '0', '', '$2a$10$1dkbkozs5oFZ0TRJsQQh9.QqPg9jpRO1CW.jEcT4EHpoX6IkbXjRu', '1', '0', '0', '', NULL, '2025-12-23 00:24:22', '', '2025-12-23 00:24:22', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (125, 10040, '1212121212', '1212121212', '0', '', '', '0', '', '$2a$10$tcisVglCCsvTHmXATDdWjOC6uBy.JPx/LT1quj8f7Uv/am4NvxZdG', '1', '0', '0', '', NULL, '2025-12-23 19:53:55', '', '2025-12-23 19:53:54', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (127, 1, '中学', '中学', '2', '', '', '0', '', '$2a$10$RlJcv0fLxftSZymKfk3hjeFRHDTfAAgN3gfV7ZpQGR2MO8luVKnDK', '1', '0', '0', '', NULL, '2025-12-26 14:37:50', '', '2025-12-26 14:37:48', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (128, 10248, '中学1', '中学1', '0', '', '', '0', '', '$2a$10$6owKuFtA7lWAwzh7zJuKV./cK784mKrkjpDXzLhA9cXj0eXM0.ROa', '1', '0', '0', '', NULL, '2025-12-26 18:44:33', '', '2025-12-26 18:44:32', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (129, NULL, '12121211111212', '12121211111212', '3', '', '', '0', '', '$2a$10$W1TDFpiFeGBImonJyazoYeNt5lS/zpr4OpdziiwyGFMDq.U7INFou', '1', '0', '0', '127.0.0.1', '2026-02-06 11:05:00', '2026-01-15 16:56:53', '', '2026-01-15 16:56:51', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (130, NULL, '审核员', '审核员', '4', '', '', '0', '', '$2a$10$ytdMK2NV10DNdc/OslGAiOI/6N6JXx5jWo.fLiVashsjAZ96yOHW2', '1', '0', '0', '127.0.0.1', '2026-01-16 17:14:28', '2026-01-15 17:09:51', '', '2026-01-15 17:09:48', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (131, 3, '中学11', '中学11', '2', '', '', '0', '', '$2a$10$i5amD0v79u2RVUTsirbYYOZ86LX4x8VIaCUFs.s0QOt3Uyc5IBZMm', '1', '0', '0', '127.0.0.1', '2026-01-15 21:05:08', '2026-01-15 21:04:56', '', '2026-01-15 21:04:54', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (132, NULL, '北京大学', '北京大学', '0', '', '', '0', '', '$2a$10$LGAF57x8nfMhu.BkbVc/p.piM9BhGL69x6pCKARSAodA9kyMaWFb.', '1', '0', '0', '', NULL, NULL, '', '2026-02-05 19:12:01', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (133, NULL, '上海交通大学', '上海交通大学', '0', '', '', '0', '', '$2a$10$mhoDDKT7W6YN6OxbApIJ3emBwa/j.U3IC.O16uPDNfQW6XiSwGN/e', '1', '0', '0', '', NULL, NULL, '', '2026-02-05 19:15:03', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (134, 10248, '11', '11', '0', '', '', '0', '', '$2a$10$MUhV0YmP3vJ1tzH8IgFqx.exRzOFbssLJYn2LaANSnNSx6mj3lfyG', '1', '0', '0', '', NULL, '2026-02-05 19:38:39', '', '2026-02-05 19:38:38', '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_user_post
@@ -3259,6 +3631,8 @@ CREATE TABLE `sys_user_role`  (
 INSERT INTO `sys_user_role` VALUES (1, 1);
 INSERT INTO `sys_user_role` VALUES (2, 2);
 INSERT INTO `sys_user_role` VALUES (104, 3);
+INSERT INTO `sys_user_role` VALUES (129, 6);
+INSERT INTO `sys_user_role` VALUES (130, 6);
 INSERT INTO `sys_user_role` VALUES (1001, 2);
 INSERT INTO `sys_user_role` VALUES (1002, 2);
 INSERT INTO `sys_user_role` VALUES (1003, 2);
@@ -3275,7 +3649,7 @@ INSERT INTO `sys_user_role` VALUES (1010, 2);
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user_type_role`;
 CREATE TABLE `sys_user_type_role`  (
-  `user_type` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '用户类型',
+  `user_type` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '用户类型0高校用户，1学院用户，2中学用户，3个人用户，4资料审核员）',
   `role_id` bigint NOT NULL COMMENT '角色ID',
   PRIMARY KEY (`user_type`, `role_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户类型与角色关联表' ROW_FORMAT = DYNAMIC;
@@ -3284,6 +3658,7 @@ CREATE TABLE `sys_user_type_role`  (
 -- Records of sys_user_type_role
 -- ----------------------------
 INSERT INTO `sys_user_type_role` VALUES ('0', 3);
+INSERT INTO `sys_user_type_role` VALUES ('1', 7);
 INSERT INTO `sys_user_type_role` VALUES ('2', 4);
 INSERT INTO `sys_user_type_role` VALUES ('3', 5);
 INSERT INTO `sys_user_type_role` VALUES ('4', 6);

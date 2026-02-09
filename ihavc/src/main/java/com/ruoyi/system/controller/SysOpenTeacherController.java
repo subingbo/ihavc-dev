@@ -117,7 +117,7 @@ public class SysOpenTeacherController extends BaseController
      * 删除特定开放日下的特定老师关联关系
      */
     @ApiOperation("删除特定开放日下的特定老师关联关系")
-    @PreAuthorize("@ss.hasPermi('system:teacher:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:teacher:remove')")
     @Log(title = "开放日老师关联表", businessType = BusinessType.DELETE)
     @DeleteMapping("/byOpenDayAndTeacher/{openDayId}/{teacherId}")
     public AjaxResult removeByOpenDayAndTeacher(@PathVariable Long openDayId, @PathVariable Long teacherId)

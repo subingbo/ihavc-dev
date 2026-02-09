@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysOpenliveTeacherMapper">
+    
+    <resultMap type="SysOpenliveTeacher" id="SysOpenliveTeacherResult">
+        <result property="openLiveId"    column="open_live_id"    />
+        <result property="teacherId"    column="teacher_id"    />
+        <result property="lineLength"    column="line_length"    />
+        <result property="liveUrl"    column="live_url"    />
+        <result property="viewerCount"    column="viewer_count"    />
+        <result property="maxViewers"    column="max_viewers"    />
+        <result property="description"    column="description"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="status"    column="status"    />
+    </resultMap>
+
+    <sql id="selectSysOpenliveTeacherVo">
+        select open_live_id, teacher_id, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time, status from sys_openLive_teacher
+    </sql>
+
+    <select id="selectSysOpenliveTeacherList" parameterType="SysOpenliveTeacher" resultMap="SysOpenliveTeacherResult">
+        <include refid="selectSysOpenliveTeacherVo"/>
+        <where>  
+            <if test="lineLength != null "> and line_length = #{lineLength}</if>
+            <if test="liveUrl != null  and liveUrl != ''"> and live_url = #{liveUrl}</if>
+            <if test="viewerCount != null  and viewerCount != ''"> and viewer_count = #{viewerCount}</if>
+            <if test="maxViewers != null  and maxViewers != ''"> and max_viewers = #{maxViewers}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysOpenliveTeacherByOpenLiveId" parameterType="Long" resultMap="SysOpenliveTeacherResult">
+        <include refid="selectSysOpenliveTeacherVo"/>
+        where open_live_id = #{openLiveId}
+    </select>
+
+    <insert id="insertSysOpenliveTeacher" parameterType="SysOpenliveTeacher">
+        insert into sys_openLive_teacher
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="openLiveId != null">open_live_id,</if>
+            <if test="teacherId != null">teacher_id,</if>
+            <if test="lineLength != null">line_length,</if>
+            <if test="liveUrl != null">live_url,</if>
+            <if test="viewerCount != null">viewer_count,</if>
+            <if test="maxViewers != null">max_viewers,</if>
+            <if test="description != null">description,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="status != null">status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="openLiveId != null">#{openLiveId},</if>
+            <if test="teacherId != null">#{teacherId},</if>
+            <if test="lineLength != null">#{lineLength},</if>
+            <if test="liveUrl != null">#{liveUrl},</if>
+            <if test="viewerCount != null">#{viewerCount},</if>
+            <if test="maxViewers != null">#{maxViewers},</if>
+            <if test="description != null">#{description},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysOpenliveTeacher" parameterType="SysOpenliveTeacher">
+        update sys_openLive_teacher
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="teacherId != null">teacher_id = #{teacherId},</if>
+            <if test="lineLength != null">line_length = #{lineLength},</if>
+            <if test="liveUrl != null">live_url = #{liveUrl},</if>
+            <if test="viewerCount != null">viewer_count = #{viewerCount},</if>
+            <if test="maxViewers != null">max_viewers = #{maxViewers},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where open_live_id = #{openLiveId}
+    </update>
+
+    <delete id="deleteSysOpenliveTeacherByOpenLiveId" parameterType="Long">
+        delete from sys_openLive_teacher where open_live_id = #{openLiveId}
+    </delete>
+
+    <delete id="deleteSysOpenliveTeacherByOpenLiveIds" parameterType="String">
+        delete from sys_openLive_teacher where open_live_id in 
+        <foreach item="openLiveId" collection="array" open="(" separator="," close=")">
+            #{openLiveId}
+        </foreach>
+    </delete>
+    
+    <!-- 根据直播间ID查询关联的老师列表 -->
+    <select id="selectTeachersByLiveRoomId" parameterType="Long" resultMap="SysOpenliveTeacherResult">
+        <include refid="selectSysOpenliveTeacherVo"/>
+        where open_live_id = #{openLiveId}
+    </select>
+    
+    <!-- 根据直播间ID查询关联的老师详细信息列表 -->
+    <select id="selectTeacherDetailsByLiveRoomId" parameterType="Long" resultType="com.ruoyi.system.domain.vo.SysOpenLiveTeacherDetailVo">
+        SELECT 
+            ot.open_live_id as "openLiveTeacher.openLiveId",
+            ot.teacher_id as "openLiveTeacher.teacherId",
+            ot.line_length as "openLiveTeacher.lineLength",
+            ot.live_url as "openLiveTeacher.liveUrl",
+            ot.viewer_count as "openLiveTeacher.viewerCount",
+            ot.max_viewers as "openLiveTeacher.maxViewers",
+            ot.description as "openLiveTeacher.description",
+            ot.create_time as "openLiveTeacher.createTime",
+            ot.update_time as "openLiveTeacher.updateTime",
+            ot.create_by as "openLiveTeacher.createBy",
+            ot.update_by as "openLiveTeacher.updateBy",
+            ot.start_time as "openLiveTeacher.startTime",
+            ot.end_time as "openLiveTeacher.endTime",
+            ot.status as "openLiveTeacher.status",
+            ut.teacher_id as "teacherDetail.teacherId",
+            ut.college_id as "teacherDetail.collegeId",
+            ut.university_id as "teacherDetail.universityId",
+            ut.teacher_name as "teacherDetail.teacherName",
+            ut.teacher_position as "teacherDetail.teacherPosition",
+            ut.teacher_field as "teacherDetail.teacherField",
+            ut.status as "teacherDetail.status",
+            ut.create_time as "teacherDetail.createTime",
+            ut.create_by as "teacherDetail.createBy",
+            ut.update_time as "teacherDetail.updateTime",
+            ut.update_by as "teacherDetail.updateBy"
+        FROM sys_openLive_teacher ot
+        LEFT JOIN sys_university_teacher ut ON ot.teacher_id = ut.teacher_id
+        WHERE ot.open_live_id = #{openLiveId}
+    </select>
+    
+    <!-- 为直播间分配老师 -->
+    <insert id="assignTeacher" parameterType="SysOpenliveTeacher">
+        INSERT INTO sys_openLive_teacher (
+            open_live_id,
+            teacher_id,
+            line_length,
+            live_url,
+            viewer_count,
+            max_viewers,
+            description,
+            create_time,
+            update_time,
+            create_by,
+            update_by,
+            start_time,
+            end_time,
+            status
+        ) VALUES (
+            #{openLiveId},
+            #{teacherId},
+            #{lineLength},
+            #{liveUrl},
+            #{viewerCount},
+            #{maxViewers},
+            #{description},
+            NOW(),
+            NOW(),
+            #{createBy},
+            #{updateBy},
+            #{startTime},
+            #{endTime},
+            #{status}
+        )
+    </insert>
+    
+    <!-- 移除直播间关联的老师 -->
+    <delete id="removeTeacher">
+        DELETE FROM sys_openLive_teacher 
+        WHERE open_live_id = #{openLiveId} AND teacher_id = #{teacherId}
+    </delete>
+</mapper>
