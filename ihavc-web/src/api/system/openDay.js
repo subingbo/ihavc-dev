@@ -60,3 +60,20 @@ export function getOpenDayDetailWithColleges(id) {
         method: 'get'
     })
 }
+
+// 根据院校ID获取开放日直播间列表
+export function getLiveRoomsByUniversityId(universityId) {
+    return request({
+        url: '/system/liveRoom/list',
+        method: 'get',
+        params: { universityId: universityId }
+    })
+}
+
+// 根据直播间ID获取直播间详细信息
+export function getLiveRoomDetail(id) {
+    return request({
+        url: '/system/liveRoom/' + id,
+        method: 'get'
+    })
+}

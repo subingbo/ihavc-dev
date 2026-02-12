@@ -123,6 +123,11 @@ public class SecurityConfig
                         .antMatchers(HttpMethod.GET,"/system/day/{id:[0-9]+}").permitAll()
                         .antMatchers(HttpMethod.GET, "/system/lives/{id:[0-9]+}").permitAll()
                         .antMatchers("/system/lives/list").permitAll()
+                        .antMatchers("/system/room/list").permitAll()
+                        .antMatchers("/system/liveRoom/list").permitAll()
+                        .antMatchers(HttpMethod.GET, "/system/liveRoom/{id:[0-9]+}").permitAll()
+                        .antMatchers(HttpMethod.GET, "/system/liveRoom/{id:[0-9]+}/teachers").permitAll()
+                        .antMatchers(HttpMethod.GET, "/system/liveRoom/{id:[0-9]+}/teachers/detail").permitAll()
                         .antMatchers("/system/school/list").permitAll()
                         .antMatchers(HttpMethod.GET,"/system/school/{id:[0-9]+}").permitAll()
                         // SSE排队人数订阅，允许匿名访问

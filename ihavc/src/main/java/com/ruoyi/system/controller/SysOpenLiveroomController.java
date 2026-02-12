@@ -39,7 +39,6 @@ public class SysOpenLiveroomController extends BaseController
      * 查询开放日直播间列表
      */
     @ApiOperation("查询开放日直播间列表")
-    @PreAuthorize("@ss.hasPermi('system:liveRoom:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysOpenLiveroom sysOpenLiveroom)
     {
@@ -66,7 +65,6 @@ public class SysOpenLiveroomController extends BaseController
      * 获取开放日直播间详细信息
      */
     @ApiOperation("获取开放日直播间详细信息")
-    @PreAuthorize("@ss.hasPermi('system:liveRoom:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -226,7 +224,6 @@ public class SysOpenLiveroomController extends BaseController
      * 查询直播间关联的老师详细信息列表
      */
     @ApiOperation("查询直播间关联的老师详细信息列表")
-    @PreAuthorize("@ss.hasPermi('system:liveRoom:list')")
     @GetMapping("/{id}/teachers/detail")
     public TableDataInfo getTeacherDetailsByLiveRoomId(@PathVariable("id") Long id)
     {
@@ -239,7 +236,6 @@ public class SysOpenLiveroomController extends BaseController
      * 查询直播间关联的老师列表（仅关联信息）
      */
     @ApiOperation("查询直播间关联的老师列表")
-    @PreAuthorize("@ss.hasPermi('system:liveRoom:list')")
     @GetMapping("/{id}/teachers")
     public TableDataInfo getTeachersByLiveRoomId(@PathVariable("id") Long id)
     {
