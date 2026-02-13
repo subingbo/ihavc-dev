@@ -1965,6 +1965,7 @@ const saveProfile = async () => {
     
     const apiData = {
       collegeId: collegeId,
+      universityId: userStore.universityId || collegeInfo.university_id || collegeInfo.universityId, // 添加universityId字段，防止deptid变为null
       collegeName: collegeInfo.name || '',
       collegeEmail: collegeInfo.email || '',
       collegePhone: collegeInfo.phone || '',

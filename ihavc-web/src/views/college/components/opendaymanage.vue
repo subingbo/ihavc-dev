@@ -381,9 +381,9 @@ import {
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
-import { listOpenTeacher, addOpenTeacher, delOpenTeacher, delOpenTeacherByTeacherId } from '@/api/system/openTeacher'
-import { getOpenDaysByCollege } from '@/api/system/college'
-import { listTeacherByCollegeId, getTeacher } from '@/api/system/teacher'
+import { listOpenTeacher, addOpenTeacher, delOpenTeacher, delOpenTeacherByOpenDayAndTeacher } from '@/api/system/openTeacher'
+import { getOpenDaysByCollege, getCollege } from '@/api/system/college'
+import { listTeacher, listTeacherByCollegeId, getTeacher } from '@/api/system/teacher'
 
 // 组件名称
 defineOptions({
@@ -544,13 +544,33 @@ const allTeachers = ref([])
 const loadTeachersByCollege = async () => {
   try {
     const collegeId = userStore.deptId
+    
     if (!collegeId) {
-      console.warn('未获取到学院ID，无法加载老师列表')
       allTeachers.value = []
       return
     }
     
-    const response = await listTeacherByCollegeId(collegeId)
+    // 使用listTeacher接口，支持传递collegeId和universityId参数
+    const queryParams = {
+      collegeId: collegeId
+    }
+    
+    // 对于学院用户，需要先获取学院信息来获取universityId
+    try {
+      const collegeInfo = await getCollege(collegeId)
+      
+      // 从学院信息中提取universityId
+      const universityId = collegeInfo.data?.universityId || collegeInfo.universityId
+      
+      if (universityId) {
+        queryParams.universityId = universityId
+      }
+    } catch (collegeError) {
+      // 获取学院信息失败，将只使用collegeId查询
+    }
+    
+    const response = await listTeacher(queryParams)
+    
     // 处理API响应，适配不同的响应格式
     const teachersData = response.rows || response.data || response || []
     
@@ -564,8 +584,6 @@ const loadTeachersByCollege = async () => {
       title: teacher.title || teacher.position,
       email: teacher.email
     }))
-    
-    console.log('加载到的老师列表:', allTeachers.value)
   } catch (error) {
     console.error('加载老师列表失败:', error)
     ElMessage.error('加载老师列表失败')
@@ -808,8 +826,8 @@ const removeTeacher = async (openDay, teacher) => {
       }
     )
     
-    // 调用API删除老师关联 - 使用根据教师ID删除的接口
-    await delOpenTeacherByTeacherId(teacher.id)
+    // 调用API删除老师关联 - 使用根据开放日ID和教师ID删除的接口
+    await delOpenTeacherByOpenDayAndTeacher(openDay.id, teacher.id)
     
     // 更新本地数据
     if (!openDay.teachers) {

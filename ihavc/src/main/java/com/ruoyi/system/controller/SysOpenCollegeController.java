@@ -69,7 +69,7 @@ public class SysOpenCollegeController extends BaseController
      * 获取院校开放日和学院关联表详细信息
      */
     @ApiOperation("获取院校开放日和学院关联表详细信息")
-    @PreAuthorize("@ss.hasPermi('system:college:query')")
+//    @PreAuthorize("@ss.hasPermi('system:college:query')")
     @GetMapping(value = "/{openDayId}")
     public AjaxResult getInfo(@PathVariable("openDayId") Long openDayId)
     {

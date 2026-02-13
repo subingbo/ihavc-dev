@@ -36,7 +36,6 @@ public class LiveRoomController extends BaseController
      * 查询直播间信息列表
      */
     @ApiOperation("查询直播间信息列表")
-    @PreAuthorize("@ss.hasPermi('system:room:list')")
     @GetMapping("/list")
     public TableDataInfo list(LiveRoom liveRoom)
     {

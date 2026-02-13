@@ -1,9 +1,15 @@
 <template id="video-lecuture-live">
   <div class="live-container">
+    <!-- 加载状态 -->
+    <div v-if="loading" class="loading-container">
+      <el-icon class="is-loading"><Loading /></el-icon>
+      <p>加载中...</p>
+    </div>
+
     <!-- 错误状态 -->
-    <div v-if="!collegeInfo" class="error-container">
+    <div v-else-if="loadError || !collegeInfo" class="error-container">
       <el-icon class="error-icon"><Warning /></el-icon>
-      <h2>未找到开放日信息</h2>
+      <h2>{{ loadError || '未找到开放日信息' }}</h2>
       <p>抱歉，我们无法找到ID为 {{ collegeId }} 的开放日信息。</p>
       <el-button type="primary" @click="goBack">
         返回上一页
@@ -751,9 +757,9 @@ import { ElMessage } from 'element-plus'
 import {
   ArrowLeft, VideoPlay, User, FullScreen, Check, ArrowDown,
   Star, Share, Delete, Setting, Promotion, Close, Warning,
-  ChatDotRound, Microphone, Clock, View, VideoCameraFilled, Mute, Notification
+  ChatDotRound, Microphone, Clock, View, VideoCameraFilled, Mute, Notification, Loading
 } from '@element-plus/icons-vue'
-import lectureDataJson from '@/data/lectureData.json'
+import { getLiveRoomDetail } from '@/api/system/openDay'
 
 const router = useRouter()
 const route = useRoute()
@@ -797,51 +803,103 @@ const emojis = ['😊', '😂', '❤️', '👍', '🎉', '🔥', '💪', '🎓'
 // Props - 与旧组件保持一致
 const collegeId = computed(() => route.params.collegeId)
 
-// 从JSON获取学院和直播数据 - 与旧组件保持一致
-const findCollegeAndSession = () => {
-  for (const university of lectureDataJson.universities) {
-    for (const college of university.colleges || []) {
-      for (const session of college.openDaySessions || []) {
-        if (session.id == collegeId.value) {
-          return {
-            collegeInfo: college,
-            sessionInfo: session,
-            universityInfo: university
-          }
+// 加载状态
+const loading = ref(true)
+const loadError = ref(null)
+
+// 从API获取直播间数据
+const data = ref(null)
+
+const loadLiveData = async () => {
+  try {
+    loading.value = true
+    loadError.value = null
+
+    const response = await getLiveRoomDetail(collegeId.value)
+
+    if (response.code === 200 && response.data) {
+      const liveRoom = response.data
+
+      // 映射数据到组件需要的格式
+      data.value = {
+        collegeInfo: {
+          id: liveRoom.collegeId,
+          name: liveRoom.collegeName || '未知学院',
+          dean: liveRoom.leader || '暂无',
+          description: liveRoom.description || '暂无描述',
+          logo: liveRoom.coverUrl || ''
+        },
+        sessionInfo: {
+          id: liveRoom.id,
+          title: liveRoom.title || `${liveRoom.collegeName}开放日`,
+          time: liveRoom.startTime ? formatDate(liveRoom.startTime) : '即将开始',
+          speaker: liveRoom.leader || liveRoom.userName || '未知主讲人',
+          status: getLiveStatus(liveRoom.status),
+          statusClass: getStatusClass(liveRoom.status),
+          description: liveRoom.description,
+          viewerCount: liveRoom.viewCount || 0,
+          likeCount: liveRoom.likeCount || 0,
+          hlsUrl: liveRoom.hlsUrl,
+          flvUrl: liveRoom.flvUrl,
+          coverUrl: liveRoom.coverUrl,
+          // 添加用于排队计算的字段
+          queueCount: Math.floor(Math.random() * 100) + 50,
+          registeredCount: Math.floor(Math.random() * 100) + 50
+        },
+        universityInfo: {
+          id: liveRoom.universityId,
+          name: liveRoom.universityName || '未知大学',
+          logo: liveRoom.coverUrl || ''
         }
       }
 
-      // 也检查 liveSessions
-      for (const session of college.liveSessions || []) {
-        if (session.id == collegeId.value) {
-          return {
-            collegeInfo: college,
-            sessionInfo: session,
-            universityInfo: university
-          }
-        }
-      }
+      // 更新观看和点赞数
+      viewerCount.value = liveRoom.viewCount || 1285
+      likeCount.value = liveRoom.likeCount || 3421
 
-      // 备用方案：如果学院ID直接匹配
-      if (college.id == collegeId.value) {
-        return {
-          collegeInfo: college,
-          sessionInfo: {
-            id: college.id,
-            title: `${college.name}开放日`,
-            time: '即将开始',
-            speaker: college.dean,
-            status: '即将开始'
-          },
-          universityInfo: university
-        }
-      }
+      // 更新直播状态
+      isLive.value = liveRoom.status === 1
+
+      console.log('直播间数据加载成功:', data.value)
+    } else {
+      loadError.value = '未找到直播间信息'
+      ElMessage.error('未找到直播间信息')
     }
+  } catch (error) {
+    console.error('加载直播间数据失败:', error)
+    loadError.value = '加载直播间数据失败'
+    ElMessage.error('加载直播间数据失败: ' + (error.message || '未知错误'))
+  } finally {
+    loading.value = false
   }
-  return null
 }
 
-const data = ref(findCollegeAndSession())
+// 格式化日期
+const formatDate = (dateStr) => {
+  if (!dateStr) return '即将开始'
+  const date = new Date(dateStr)
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
+}
+
+// 获取直播状态文字
+const getLiveStatus = (status) => {
+  const statusMap = {
+    0: '未开播',
+    1: '直播中',
+    2: '已结束'
+  }
+  return statusMap[status] || '未知状态'
+}
+
+// 获取状态样式类
+const getStatusClass = (status) => {
+  const classMap = {
+    0: 'upcoming',
+    1: 'live',
+    2: 'finished'
+  }
+  return classMap[status] || 'upcoming'
+}
 
 // 学院数据
 const collegeInfo = computed(() => {
@@ -851,18 +909,20 @@ const collegeInfo = computed(() => {
   return null
 })
 
-// 开放日数据 - 与旧组件保持一致
-const lectureData = ref({
+// 开放日数据 - 改为computed属性以便随data更新
+const lectureData = computed(() => ({
   id: collegeId.value,
   title: data.value?.sessionInfo?.title || '未知开放日',
   collegeName: data.value?.collegeInfo?.name || '未知学院',
   universityLogo: data.value?.universityInfo?.logo || '',
   speaker: data.value?.sessionInfo?.speaker || data.value?.collegeInfo?.dean || '未知主讲人',
-  description: data.value?.collegeInfo?.description || data.value?.collegeInfo?.fullDescription || '暂无描述',
+  description: data.value?.sessionInfo?.description || data.value?.collegeInfo?.description || data.value?.collegeInfo?.fullDescription || '暂无描述',
   time: data.value?.sessionInfo?.time || '',
-  coverImage: `https://via.placeholder.com/800x450/FF7800/FFFFFF?text=${data.value?.collegeInfo?.name || '开放日'}`,
-  status: data.value?.sessionInfo?.status || '未开始'
-})
+  coverImage: data.value?.sessionInfo?.coverUrl || `https://via.placeholder.com/800x450/FF7800/FFFFFF?text=${data.value?.collegeInfo?.name || '开放日'}`,
+  status: data.value?.sessionInfo?.status || '未开始',
+  hlsUrl: data.value?.sessionInfo?.hlsUrl || '',
+  flvUrl: data.value?.sessionInfo?.flvUrl || ''
+}))
 
 // 动态生成聊天消息
 const chatMessages = ref([])
@@ -937,54 +997,11 @@ const initializeData = () => {
   // 确保基础数据存在
   const universityName = data.value?.universityInfo?.name || '未知大学'
 
-  // 初始化排队人数
-  queueCount.value = data.value?.sessionInfo?.queueCount || data.value?.sessionInfo?.registeredCount || Math.floor(Math.random() * 100) + 50
-
   // 注意：聊天消息现在由老师聊天室管理，不再在这里初始化
   // chatMessages.value = [] // 将在initializeTeacherData中初始化
 
-  // 生成相关推荐开放日
-  const recommendations = []
-  const usedIds = new Set([collegeId.value])
-
-  // 从JSON中获取其他高校开放日作为推荐
-  for (const university of lectureDataJson.universities) {
-    for (const college of university.colleges || []) {
-      // 从openDaySessions获取开放日
-      for (const session of college.openDaySessions || []) {
-        if (!usedIds.has(session.id) && recommendations.length < 3) {
-          recommendations.push({
-            id: session.id,
-            title: session.title,
-            collegeName: college.name,
-            universityName: university.name,
-            coverImage: `https://via.placeholder.com/160x90/FF7800/FFFFFF?text=${college.name.slice(0, 2)}`,
-            status: session.status,
-            statusClass: session.statusClass
-          })
-          usedIds.add(session.id)
-        }
-      }
-
-      // 也可以从liveSessions获取直播开放日
-      for (const session of college.liveSessions || []) {
-        if (!usedIds.has(session.id) && recommendations.length < 3) {
-          recommendations.push({
-            id: session.id,
-            title: session.title,
-            collegeName: college.name,
-            universityName: university.name,
-            coverImage: `https://via.placeholder.com/160x90/FF7800/FFFFFF?text=${college.name.slice(0, 2)}`,
-            status: session.status,
-            statusClass: session.statusClass
-          })
-          usedIds.add(session.id)
-        }
-      }
-    }
-  }
-
-  recommendedLectures.value = recommendations
+  // 推荐列表暂时留空，后续可以通过API实现
+  recommendedLectures.value = []
 }
 
 // 默认封面图
@@ -1800,7 +1817,10 @@ const startQueueSimulation = () => {
 
 
 // 生命周期
-onMounted(() => {
+onMounted(async () => {
+  // 先加载直播间数据
+  await loadLiveData()
+
   // 初始化数据
   initializeData()
 
