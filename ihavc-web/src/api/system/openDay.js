@@ -52,3 +52,28 @@ export function delOpenDay(ids) {
         method: 'delete'
     })
 }
+
+// 获取开放日详细信息及关联学院
+export function getOpenDayDetailWithColleges(id) {
+    return request({
+        url: '/system/day/detailWithColleges/' + id,
+        method: 'get'
+    })
+}
+
+// 根据院校ID获取开放日直播间列表
+export function getLiveRoomsByUniversityId(universityId) {
+    return request({
+        url: '/system/liveRoom/list',
+        method: 'get',
+        params: { universityId: universityId }
+    })
+}
+
+// 根据直播间ID获取直播间详细信息
+export function getLiveRoomDetail(id) {
+    return request({
+        url: '/system/liveRoom/' + id,
+        method: 'get'
+    })
+}

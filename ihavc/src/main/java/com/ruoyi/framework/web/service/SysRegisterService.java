@@ -152,6 +152,9 @@ public class SysRegisterService
                     if (universities != null && !universities.isEmpty())
                     {
                         sysUser.setDeptId(universities.get(0).getId());
+                    }else if (universities == null){
+                        msg = "注册失败，所选高校不存在";
+                        return AjaxResult.error(msg);
                     }
                 }
             }
@@ -167,6 +170,9 @@ public class SysRegisterService
                     if (colleges != null && !colleges.isEmpty())
                     {
                         sysUser.setDeptId(colleges.get(0).getCollegeId());
+                    }else if (colleges == null){
+                        msg = "注册失败，所选学院不存在";
+                        return AjaxResult.error(msg);
                     }
                 }
             }
@@ -181,6 +187,9 @@ public class SysRegisterService
                     if (middleSchools != null && !middleSchools.isEmpty())
                     {
                         sysUser.setDeptId(middleSchools.get(0).getId());
+                    }else if (middleSchools == null){
+                        msg = "注册失败，所选中学不存在";
+                        return AjaxResult.error(msg);
                     }
                 }
             }

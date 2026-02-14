@@ -204,10 +204,10 @@
                 {{ college.description }}
               </div>
               <div class="college-actions">
-                <div class="live-actions" v-if="getLiveSession(college)">
+                <div class="live-actions" v-if="college && college.id">
                   <button
                     class="live-btn"
-                    @click="goToLive(getLiveSession(college))"
+                    @click="goToLive(college)"
                   >
                     <el-icon><VideoPlay /></el-icon>
                     <span>参加开放日</span>
@@ -260,8 +260,7 @@ import {
   List,
   Loading
 } from '@element-plus/icons-vue'
-import { listOpenDay } from '@/api/system/openDay'
-import { getOpenDayCollege } from '@/api/system/openDayCollege'
+import { listOpenDay, getLiveRoomsByUniversityId } from '@/api/system/openDay'
 
 const router = useRouter()
 const route = useRoute()
@@ -534,17 +533,17 @@ const getLiveSession = (college) => {
   return null
 }
 
-const goToLive = (session) => {
-  if (!session) return
+const goToLive = (college) => {
+  if (!college) return
 
   router.push({
     name: 'OpenDayLive',
     params: {
-      collegeId: session.id
+      collegeId: college.id || college.liveRoomId  // 使用直播间ID
     },
     query: {
       university: currentUniversityData.value.name,
-      college: session.title
+      college: college.name
     }
   })
 }
@@ -562,40 +561,49 @@ const switchToSession = async (session) => {
   console.log('当前显示学院数量:', collegesList.value ? collegesList.value.length : 0)
 }
 
-// 加载开放日关联的学院信息
+// 加载开放日关联的学院信息（通过universityId获取直播间列表）
 const loadCollegesByOpenDay = async (openDayId) => {
   try {
     loadingColleges.value = true
-    const response = await getOpenDayCollege(openDayId)
+    // 使用 universityId 获取直播间列表
+    const uniId = route.query.universityId || props.id
+    const response = await getLiveRoomsByUniversityId(uniId)
 
-    if (response.code === 200 && response.data) {
-      // 处理返回的学院数据
-      const colleges = response.data.colleges || []
+    if (response.code === 200 && response.rows) {
+      // 处理返回的直播间数据
+      const liveRooms = response.rows || []
 
-      collegesList.value = colleges.map(college => ({
-        id: college.collegeId,
-        collegeId: college.collegeId,
-        name: college.collegeName,
-        majorDirection: college.advancedSubject || '暂无信息',
-        dean: college.collegeLeader || '暂无信息',
-        studentCount: college.studentNumber || 0,
-        topMajors: college.advancedSubject || '暂无信息',
-        description: college.collegeIntroduction || '暂无简介',
-        email: college.collegeEmail,
-        phone: college.collegePhone,
-        address: college.collegeAddress,
-        website: college.collegeWebsite,
-        logo: college.logo
+      collegesList.value = liveRooms.map(liveRoom => ({
+        id: liveRoom.id,
+        collegeId: liveRoom.collegeId,
+        name: liveRoom.collegeName || '未知学院',
+        majorDirection: liveRoom.liveType || '暂无信息',
+        dean: liveRoom.leader || '暂无信息',
+        studentCount: liveRoom.viewCount || 0,
+        topMajors: liveRoom.title || '暂无信息',
+        description: liveRoom.description || '暂无简介',
+        // 以下字段从直播间接取不到，使用默认值
+        email: null,
+        phone: null,
+        address: null,
+        website: null,
+        logo: liveRoom.coverUrl,
+        // 额外保存直播间相关信息
+        liveRoomId: liveRoom.id,
+        status: liveRoom.status,
+        hlsUrl: liveRoom.hlsUrl,
+        flvUrl: liveRoom.flvUrl
       }))
 
-      console.log('加载学院列表成功:', collegesList.value)
+      console.log('加载直播间列表成功:', collegesList.value)
+      console.log('直播间总数:', liveRooms.length)
     } else {
       collegesList.value = []
-      ElMessage.warning('未找到该开放日的学院信息')
+      ElMessage.warning('未找到该院校的直播间信息')
     }
   } catch (error) {
-    console.error('加载学院列表失败:', error)
-    ElMessage.error('加载学院列表失败')
+    console.error('加载直播间列表失败:', error)
+    ElMessage.error('加载直播间列表失败')
     collegesList.value = []
   } finally {
     loadingColleges.value = false
