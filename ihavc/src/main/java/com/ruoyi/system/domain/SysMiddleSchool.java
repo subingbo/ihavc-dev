@@ -76,7 +76,7 @@ public class SysMiddleSchool extends BaseEntity
     private Date endTime;
 
     /** 中学特色标签列表  示范性高中，重点高中，实验学校等*/
-    private List<Integer> labels;
+    private List<String> labels;
 
     /** 中学类型 */
     @Excel(name = "中学类型（普通高中，完全中学，九年一贯制等）")
@@ -226,12 +226,12 @@ public class SysMiddleSchool extends BaseEntity
         return endTime;
     }
 
-    public void setLabels(List<Integer> labels) 
+    public void setLabels(List<String> labels) 
     {
         this.labels = labels;
     }
 
-    public List<Integer> getLabels() 
+    public List<String> getLabels() 
     {
         return labels;
     }

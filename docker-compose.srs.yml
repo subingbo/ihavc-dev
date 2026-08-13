@@ -1,0 +1,56 @@
+services:
+  srs:
+    image: ossrs/srs:5
+    container_name: ihavc-srs
+    restart: unless-stopped
+    ports:
+      - "1935:1935"
+      - "1985:1985"
+      - "8088:8080"
+      - "8000:8000/udp"
+      - "8000:8000/tcp"
+    environment:
+      CANDIDATE: ${SRS_CANDIDATE:-127.0.0.1}
+    volumes:
+      - ./deploy/srs/srs.conf:/usr/local/srs/conf/srs.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["./objs/srs", "-c", "conf/srs.conf"]
+
+  srs-publisher:
+    image: mwader/static-ffmpeg:7.1.1
+    container_name: ihavc-srs-publisher
+    depends_on:
+      - srs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    profiles: ["demo"]
+    command:
+      - -hide_banner
+      - -loglevel
+      - warning
+      - -re
+      - -f
+      - lavfi
+      - -i
+      - testsrc=size=1280x720:rate=30
+      - -f
+      - lavfi
+      - -i
+      - sine=frequency=440:sample_rate=44100
+      - -c:v
+      - libx264
+      - -preset
+      - veryfast
+      - -tune
+      - zerolatency
+      - -pix_fmt
+      - yuv420p
+      - -g
+      - "60"
+      - -c:a
+      - aac
+      - -f
+      - flv
+      - rtmp://host.docker.internal:1935/live/fudan2026

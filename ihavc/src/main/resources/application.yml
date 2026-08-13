@@ -1,12 +1,12 @@
 spring:
   profiles:
-    active: test
+    active: local
 
 nginx:
   rtmp:
-    url: rtmp://localhost:1935/live
+    url: rtmp://127.0.0.1:1935/live
   http:
-    url: http://localhost:80/live
+    url: http://127.0.0.1:8088/live
 
 # OBS WebSocket配置
 obs:
@@ -18,13 +18,17 @@ obs:
 # 流媒体服务器配置
 live:
   srs:
-    server-url: rtmp://192.168.43.102:1935/live
-    api-url: http://192.168.43.102:1985/api
-    http-flv-url: http://192.168.43.102:8080/live
-    hls-url: http://192.168.43.102:8080/live/hls
+    server-url: rtmp://127.0.0.1:1935/live
+    api-url: http://127.0.0.1:1985/api
+    http-flv-url: http://127.0.0.1:8088/live
+    hls-url: http://127.0.0.1:8088/live
+    whip-url: http://127.0.0.1:1985/rtc/v1/whip/
   record:
     save-path: /data/record
   push:
     key-check-enabled: true
     auth-expire: 86400  # 24小时，单位秒
     auth-key: test
+  ffmpeg:
+    image: mwader/static-ffmpeg:7.1.1
+    srs-container: ihavc-srs

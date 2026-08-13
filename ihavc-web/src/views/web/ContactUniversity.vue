@@ -267,6 +267,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { InfoFilled, Close } from '@element-plus/icons-vue'
+import { getAllUniversityInfo } from '@/api/public/university'
 
 // 响应式数据
 const currentPage = ref(1)
@@ -298,8 +299,7 @@ const universityFeatures = ref([
   '五院四系', '两电一邮', '八大美院', '华东五虎'
 ])
 
-// 高校数据
-const universities = ref([
+const fallbackUniversities = [
   {
     id: 1,
     name: '复旦大学',
@@ -390,7 +390,38 @@ const universities = ref([
     queueCount: 4,
     waitTime: 20
   }
-])
+]
+
+const universities = ref([])
+
+const mapContactUniversity = (u) => {
+  const tags = [...(u.characteristics || []), ...(u.label || [])].filter(Boolean)
+  const fallback = fallbackUniversities.find(item => item.id === u.id) || {}
+  return {
+    id: u.id,
+    name: u.name,
+    logo: u.logo || '/images/default-university-logo.png',
+    type: u.professionalType ? (String(u.professionalType).endsWith('类') ? u.professionalType : u.professionalType + '类') : '',
+    province: u.province || '',
+    tags: tags.length ? tags : (fallback.tags || []),
+    queueCount: fallback.queueCount || 0,
+    waitTime: fallback.waitTime || 0
+  }
+}
+
+const loadUniversities = async () => {
+  try {
+    const response = await getAllUniversityInfo({ pageNum: 1, pageSize: 100 })
+    const rows = response.rows || response.data || []
+    if (rows.length) {
+      universities.value = rows.map(mapContactUniversity)
+      return
+    }
+  } catch (error) {
+    console.error('加载连线高校失败:', error)
+  }
+  universities.value = fallbackUniversities
+}
 
 // 计算属性
 const filteredUniversities = computed(() => {
@@ -575,7 +606,7 @@ const confirmContact = () => {
 }
 
 onMounted(() => {
-  console.log('ContactUniversity 组件已挂载')
+  loadUniversities()
 })
 </script>
 

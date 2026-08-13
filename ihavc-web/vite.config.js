@@ -43,7 +43,7 @@ export default defineConfig(({ mode, command }) => {
     },
     // vite 相关配置
     server: {
-      port: 81,
+      port: 82,
       host: true,
       open: true,
       proxy: {
@@ -56,6 +56,14 @@ export default defineConfig(({ mode, command }) => {
         // profile 路径代理（用于访问上传的文件）
         '/profile': {
           target: baseUrl,
+          changeOrigin: true
+        },
+        '/live': {
+          target: 'http://127.0.0.1:8088',
+          changeOrigin: true
+        },
+        '/rtc': {
+          target: 'http://127.0.0.1:1985',
           changeOrigin: true
         },
         // springdoc proxy

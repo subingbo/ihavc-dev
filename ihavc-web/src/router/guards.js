@@ -28,7 +28,8 @@ export function setupRouterGuards(routerInstance) {
     '/lecture/:id',
     '/live/:lectureId',
     '/chat/:lectureId',
-    '/live-stream/:id'
+    '/live-stream/:id',
+    '/live-publish'
   ]
 
   // 路由前置守卫

@@ -35,11 +35,11 @@ public class SrsCallbackController {
         Map<String, Object> result = new HashMap<>();
 
         String param = callbackDto.getParam();
-        Map<String, String> paramMap = HttpUtil.decodeParamMap(param, StandardCharsets.UTF_8);
-        String token = paramMap.get("auth_key");
-        String expire = paramMap.get("expire");
-        callbackDto.setToken(token);
-        callbackDto.setExpire(expire);
+        if (param != null && !param.isEmpty()) {
+            Map<String, String> paramMap = HttpUtil.decodeParamMap(param, StandardCharsets.UTF_8);
+            callbackDto.setToken(paramMap.get("auth_key"));
+            callbackDto.setExpire(paramMap.get("expire"));
+        }
 
         // 验证推流密钥
         boolean valid = liveStreamService.validateStreamKey(

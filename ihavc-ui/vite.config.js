@@ -53,6 +53,14 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         },
+        '/live': {
+          target: 'http://127.0.0.1:8088',
+          changeOrigin: true
+        },
+        '/rtc': {
+          target: 'http://127.0.0.1:1985',
+          changeOrigin: true
+        },
          // springdoc proxy
          '^/v3/api-docs/(.*)': {
           target: baseUrl,

@@ -20,7 +20,7 @@ export function getUniversity(universityId) {
 // 新增院校信息
 export function addUniversity(data) {
     return request({
-        url: '/system/university',
+        url: '/system/university/add',
         method: 'post',
         data: data
     })

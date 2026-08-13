@@ -133,6 +133,9 @@ public class SysUniversity extends BaseEntity {
     @Excel(name = "校徽图片")
     private String logo;
 
+    /** 省份名称（关联 province 表，非持久化展示字段） */
+    private String province;
+
     //@ExcelProperty("标签保研名额")
 
     //@Excel(name = "标签保研名额，军校等")
@@ -340,6 +343,14 @@ public class SysUniversity extends BaseEntity {
 
     public String getLogo() {
         return logo;
+    }
+
+    public void setProvince(String province) {
+        this.province = province;
+    }
+
+    public String getProvince() {
+        return province;
     }
 
     @Override

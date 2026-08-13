@@ -147,6 +147,12 @@ export const constantRoutes = [
         component: () => import("@/components/BriefingWeb/LiveStreamDetail.vue"),
         props: true
       },
+      {
+        path: '/live-publish',
+        name: 'LivePublish',
+        component: () => import('@/views/web/live-publish.vue'),
+        meta: { title: '推流控制' }
+      },
       // 注册页面
       {
         path: 'register',

@@ -165,6 +165,50 @@
             <span class="stream-time">开播时间: {{ streamData.startTime }}</span>
           </div>
 
+          <div v-if="canPublish" class="publish-control">
+            <div class="publish-status">
+              <span :class="publishing ? 'on' : 'off'">{{ publishing ? '推流中' : '未推流' }}</span>
+              <span v-if="streamKey" class="stream-key">密钥 {{ streamKey }}</span>
+            </div>
+            <div class="publish-actions">
+              <el-button
+                type="primary"
+                size="small"
+                :loading="publishBusy && publishAction === 'camera'"
+                :disabled="publishBusy || publishing"
+                @click="handleStartPublish('camera')"
+              >摄像头推流</el-button>
+              <el-button
+                type="primary"
+                size="small"
+                plain
+                :loading="publishBusy && publishAction === 'screen'"
+                :disabled="publishBusy || publishing"
+                @click="handleStartPublish('screen')"
+              >共享屏幕</el-button>
+              <el-button
+                type="danger"
+                size="small"
+                :loading="publishBusy && publishAction === 'stop'"
+                :disabled="publishBusy || !publishing"
+                @click="handleStopPublish"
+              >停止推流</el-button>
+            </div>
+            <div v-if="streamKey" class="obs-hint">
+              OBS 推流：服务器 <code>{{ rtmpServer || 'rtmp://服务器IP:1935/live' }}</code>
+              密钥 <code>{{ streamKey }}</code>
+              （从你的电脑推到流媒体，不是服务器替你推）
+            </div>
+            <video
+              v-show="localPreviewActive"
+              ref="localPreview"
+              class="local-preview"
+              autoplay
+              muted
+              playsinline
+            ></video>
+          </div>
+
           <!-- 直播介绍 -->
           <div class="stream-description">
             <div class="description-content">
@@ -177,7 +221,7 @@
         <div class="player-container" :class="{ 'fullscreen': isFullscreen }">
           <div class="video-player">
             <div class="video-header">
-              <div class="live-indicator">🔴 直播中</div>
+              <div class="live-indicator">{{ publishing ? '🔴 推流中' : (streamData.status === '直播中' ? '🔴 直播中' : '⚪ 未开播') }}</div>
               <div class="viewer-count">👥 {{ streamData.viewers }}人观看</div>
               <button class="fullscreen-btn" @click="toggleFullscreen">
                 <el-icon>
@@ -195,7 +239,6 @@
                 autoplay
                 muted
                 playsinline
-                :src="currentStreamUrl"
                 @error="handleVideoError"
                 @loadstart="handleVideoLoadStart"
                 @canplay="handleVideoCanPlay"
@@ -325,15 +368,36 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { FullScreen, Aim, Clock, View, Loading } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import RecommendedStreamCard from './RecommendedStreamCard.vue'
 import useUserStore from '@/store/modules/user'
+import { getToken } from '@/utils/auth'
 import { getLiveRoomDetail } from '@/api/public/live'
 import { getUniversityLiveRooms } from '@/api/university/liveRooms'
+import { getLivePublishStatus, startLivePublish, stopLivePublish } from '@/api/system/livePublish'
+import { buildWhipUrl, startWhipPublish, stopWhipPublish } from '@/utils/whipPublish'
 import Hls from 'hls.js'
+import flvjs from 'flv.js'
 
 const route = useRoute()
 const router = useRouter()
 const mockUserStore = useUserStore()
+
+const publishing = ref(false)
+const publishBusy = ref(false)
+const publishAction = ref('')
+const streamKey = ref('')
+const rtmpServer = ref('')
+const localPreview = ref(null)
+const localPreviewActive = ref(false)
+let publishTimer = null
+let whipSession = null
+
+const canPublish = computed(() => {
+  if (!getToken() && !mockUserStore.token) return false
+  if (mockUserStore.identity === 'ordinary' || mockUserStore.userType === '3') return false
+  return true
+})
 
 // 加载状态
 const loading = ref(true)
@@ -391,9 +455,9 @@ const isVideoPlaying = ref(false)
 const videoError = ref(null)
 const isVideoLoading = ref(false)
 const hls = ref(null)
+const flvPlayer = ref(null)
 
-// 直播流URL - 使用指定的URL
-const currentStreamUrl = ref('http://localhost:1145/live/test.m3u8')
+const currentStreamUrl = ref('')
 
 // 获取直播间详情数据
 const fetchLiveRoomDetail = async () => {
@@ -440,6 +504,7 @@ const fetchLiveRoomDetail = async () => {
       universityId: data.universityId,
       userId: data.userId
     }
+    streamKey.value = data.streamKey || ''
 
     // 设置当前场次信息
     currentSession.value = {
@@ -449,11 +514,14 @@ const fetchLiveRoomDetail = async () => {
       status: mapStatusFromBackend(data.status), // 使用状态码
       viewers: data.viewCount || 0,
       duration: '',
-      url: data.hlsUrl || data.flvUrl || '',
+      url: data.flvUrl || data.hlsUrl || '',
       coverImage: data.coverUrl || 'https://static-data.gaokao.cn/upload/logo/default.jpg',
       universityId: data.universityId,
       universityName: data.universityName
     }
+
+    currentStreamUrl.value = toPlayableUrl(data.flvUrl || data.hlsUrl || '')
+    nextTick(() => initLivePlayer())
 
     console.log('成功获取直播间详情:', streamData.value.title)
 
@@ -872,50 +940,208 @@ const handleFullscreenChange = () => {
 }
 
 onMounted(() => {
-  // console.log('liveStream 组件已挂载')
-  // 添加全屏变化监听器
   document.addEventListener('fullscreenchange', handleFullscreenChange)
   document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
   document.addEventListener('msfullscreenchange', handleFullscreenChange)
-  
-  // 初始化播放器
-  nextTick(() => {
-    initHlsPlayer()
-  })
+  refreshPublishStatus()
+  publishTimer = setInterval(() => {
+    if (!publishBusy.value) refreshPublishStatus()
+  }, 5000)
 })
 
-// 初始化HLS播放器
+const applyPublishStatus = (data, attachPlayer = false) => {
+  if (!data) return
+  publishing.value = !!data.publishing
+  if (data.streamKey) streamKey.value = data.streamKey
+  if (data.rtmpServer) rtmpServer.value = data.rtmpServer
+  if (data.flvUrl || data.hlsUrl) {
+    currentStreamUrl.value = toPlayableUrl(data.flvUrl || data.hlsUrl)
+  }
+  if (attachPlayer) {
+    nextTick(() => initLivePlayer())
+  }
+}
+
+const refreshPublishStatus = async () => {
+  if (!getToken() || !roomId.value) return
+  try {
+    const res = await getLivePublishStatus(roomId.value)
+    applyPublishStatus(res.data || {})
+  } catch (e) {
+    // 未登录或无权时忽略
+  }
+}
+
+const handleStartPublish = async (kind = 'camera') => {
+  if (!roomId.value) return
+  publishBusy.value = true
+  publishAction.value = kind
+  try {
+    if (kind === 'server-test') {
+      const res = await startLivePublish(roomId.value, 'server-test')
+      applyPublishStatus(res.data || {}, false)
+      ElMessage.success('服务器测试流已开始')
+      setTimeout(() => {
+        applyPublishStatus(res.data || {}, true)
+      }, 2000)
+      return
+    }
+    const statusRes = await getLivePublishStatus(roomId.value)
+    const key = (statusRes.data || {}).streamKey
+    if (!key) {
+      ElMessage.error('直播间没有推流密钥')
+      return
+    }
+    let mediaStream
+    if (kind === 'screen') {
+      try {
+        mediaStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
+      } catch (e) {
+        mediaStream = await navigator.mediaDevices.getDisplayMedia({ video: true })
+      }
+    } else {
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+        audio: true
+      })
+    }
+    whipSession = await startWhipPublish(buildWhipUrl(key), mediaStream)
+    localPreviewActive.value = true
+    await nextTick()
+    if (localPreview.value) {
+      localPreview.value.srcObject = mediaStream
+    }
+    const res = await startLivePublish(roomId.value, 'browser')
+    applyPublishStatus(res.data || {}, false)
+    publishing.value = true
+    ElMessage.success('已从本机开始推流')
+    setTimeout(() => {
+      initLivePlayer()
+    }, 2000)
+  } catch (e) {
+    stopWhipPublish(whipSession)
+    whipSession = null
+    localPreviewActive.value = false
+    if (e && e.name === 'NotAllowedError') {
+      ElMessage.error('请允许浏览器使用摄像头、麦克风或屏幕')
+    } else if (e && e.message) {
+      ElMessage.error(e.message)
+    }
+  } finally {
+    publishBusy.value = false
+    publishAction.value = ''
+  }
+}
+
+const handleStopPublish = async () => {
+  if (!roomId.value) return
+  publishBusy.value = true
+  publishAction.value = 'stop'
+  try {
+    stopWhipPublish(whipSession)
+    whipSession = null
+    localPreviewActive.value = false
+    if (localPreview.value) {
+      localPreview.value.srcObject = null
+    }
+    const res = await stopLivePublish(roomId.value)
+    applyPublishStatus(res.data || {}, false)
+    destroyLivePlayer()
+    ElMessage.success('已停止推流')
+  } catch (e) {
+    // 错误提示由 request 拦截器展示
+  } finally {
+    publishBusy.value = false
+    publishAction.value = ''
+  }
+}
+
+const toPlayableUrl = (url) => {
+  if (!url) return ''
+  try {
+    const parsed = new URL(url, window.location.origin)
+    if (parsed.pathname.startsWith('/live/')) {
+      return parsed.pathname + parsed.search
+    }
+  } catch (e) {
+    // keep original
+  }
+  return url
+}
+
+const destroyLivePlayer = () => {
+  if (hls.value) {
+    hls.value.destroy()
+    hls.value = null
+  }
+  if (flvPlayer.value) {
+    try {
+      flvPlayer.value.pause()
+      flvPlayer.value.unload()
+      flvPlayer.value.detachMediaElement()
+      flvPlayer.value.destroy()
+    } catch (e) {
+      console.warn('销毁 FLV 播放器失败:', e)
+    }
+    flvPlayer.value = null
+  }
+  if (videoPlayer.value) {
+    videoPlayer.value.removeAttribute('src')
+    videoPlayer.value.load()
+  }
+}
+
+const initLivePlayer = () => {
+  if (!videoPlayer.value || !currentStreamUrl.value) {
+    return
+  }
+  destroyLivePlayer()
+  videoError.value = null
+  isVideoLoading.value = true
+  const url = currentStreamUrl.value
+
+  if (url.includes('.flv') && flvjs.isSupported()) {
+    flvPlayer.value = flvjs.createPlayer(
+      { type: 'flv', url, isLive: true, hasAudio: true, hasVideo: true },
+      { enableStashBuffer: false, stashInitialSize: 128 }
+    )
+    flvPlayer.value.attachMediaElement(videoPlayer.value)
+    flvPlayer.value.load()
+    flvPlayer.value.play().catch(err => {
+      console.error('FLV 自动播放失败:', err)
+      videoError.value = '自动播放被阻止，请手动点击播放'
+    })
+    return
+  }
+
+  initHlsPlayer()
+}
+
 const initHlsPlayer = () => {
-  if (!videoPlayer.value) return
-  
-  // 检查浏览器是否原生支持HLS
+  if (!videoPlayer.value || !currentStreamUrl.value) return
+
   if (videoPlayer.value.canPlayType('application/vnd.apple.mpegurl')) {
-    console.log('浏览器原生支持HLS')
-    // 使用原生HLS支持
     videoPlayer.value.src = currentStreamUrl.value
     return
   }
-  
-  // 使用hls.js
+
   if (Hls.isSupported()) {
-    console.log('使用hls.js播放HLS流')
     hls.value = new Hls({
       enableWorker: false,
       lowLatencyMode: true,
       backBufferLength: 90
     })
-    
+
     hls.value.loadSource(currentStreamUrl.value)
     hls.value.attachMedia(videoPlayer.value)
-    
+
     hls.value.on(Hls.Events.MANIFEST_PARSED, () => {
-      console.log('HLS流解析完成，开始播放')
       videoPlayer.value.play().catch(err => {
         console.error('自动播放失败:', err)
         videoError.value = '自动播放被阻止，请手动点击播放'
       })
     })
-    
+
     hls.value.on(Hls.Events.ERROR, (event, data) => {
       console.error('HLS播放错误:', data)
       if (data.fatal) {
@@ -936,7 +1162,7 @@ const initHlsPlayer = () => {
       }
     })
   } else {
-    videoError.value = '您的浏览器不支持HLS视频播放'
+    videoError.value = '您的浏览器不支持当前直播流格式'
   }
 }
 
@@ -974,23 +1200,18 @@ const handleVideoWaiting = () => {
 }
 
 const retryPlayback = () => {
-  console.log('重新尝试播放...')
   videoError.value = null
   isVideoLoading.value = true
-  
-  if (hls.value) {
-    hls.value.destroy()
-    hls.value = null
-  }
-  
-  // 重新初始化播放器
   nextTick(() => {
-    initHlsPlayer()
+    initLivePlayer()
   })
 }
 
-// 组件卸载时清理监听器
 onUnmounted(() => {
+  destroyLivePlayer()
+  stopWhipPublish(whipSession)
+  whipSession = null
+  if (publishTimer) clearInterval(publishTimer)
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
   document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
   document.removeEventListener('msfullscreenchange', handleFullscreenChange)
@@ -1384,6 +1605,66 @@ onUnmounted(() => {
 .stream-time {
   color: rgba(33, 37, 41, 0.7);
   font-size: 14px;
+}
+
+.publish-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #fff7e6;
+  border: 1px solid #ffd591;
+  border-radius: 8px;
+}
+
+.publish-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.publish-status .on {
+  color: #d4380d;
+  font-weight: 600;
+}
+
+.publish-status .off {
+  color: #8c8c8c;
+}
+
+.publish-status .stream-key {
+  color: #666;
+}
+
+.publish-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.obs-hint {
+  width: 100%;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.obs-hint code {
+  background: #fff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: #595959;
+}
+
+.local-preview {
+  width: 180px;
+  height: 102px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #000;
 }
 
 .stream-stats {

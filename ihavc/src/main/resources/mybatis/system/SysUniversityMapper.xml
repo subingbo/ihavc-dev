@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.system.mapper.SysUniversityMapper">
     <resultMap type="SysUniversity" id="SysUniversityResult">
-        <result property="id" column="id"/>
+        <id property="id" column="id"/>
         <result property="name" column="name"/>
         <result property="provinceId" column="province_id"/>
         <result property="department" column="department"/>
@@ -19,14 +19,9 @@
         <result property="area" column="area"/>
         <result property="leader" column="leader"/>
         <result property="logo" column="logo"/>
-
-        <collection property="label" ofType="String">
-            <result column="label_name"/>
-        </collection>
-
-        <collection property="characteristics" ofType="string">
-            <result column="characteristics_name"/>
-        </collection>
+        <result property="province" column="province"/>
+        <collection property="label" ofType="String" select="selectLabelNamesByUniversityId" column="id"/>
+        <collection property="characteristics" ofType="string" select="selectCharacteristicNamesByUniversityId" column="id"/>
     </resultMap>
     <sql id="selectSysUniversityVo"> select su.id,
                                             su.name,
@@ -43,16 +38,22 @@
                                             su.area,
                                             su.leader,
                                             su.logo,
-                                            p.province,
-                                            c.name as characteristics_name,
-                                            li.label as label_name
+                                            p.province
                                      from sys_university su
-                                              left join university_label ul on ul.university_id = su.id
-                                              left join label_info li on ul.label_id = li.id
-                                              left join university_characteristics uc on uc.university_id = su.id
-                                              left join characteristics c on uc.characteristics_id = c.id
                                               left join province p on p.id = su.province_id
      </sql>
+    <select id="selectLabelNamesByUniversityId" resultType="String">
+        select li.label
+        from university_label ul
+                 join label_info li on ul.label_id = li.id
+        where ul.university_id = #{id}
+    </select>
+    <select id="selectCharacteristicNamesByUniversityId" resultType="String">
+        select c.name
+        from university_characteristics uc
+                 join characteristics c on uc.characteristics_id = c.id
+        where uc.university_id = #{id}
+    </select>
     <select id="selectSysUniversityList" parameterType="SysUniversity" resultMap="SysUniversityResult">
         <include refid="selectSysUniversityVo"/>
         <where>
@@ -121,7 +122,6 @@
             (
             #{item.name},
             #{item.provinceId},
-            #{item.id},
             #{item.universityType},
             #{item.department},
             #{item.eucationalLevel},

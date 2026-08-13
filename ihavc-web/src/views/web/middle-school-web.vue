@@ -197,7 +197,7 @@
                             </span>
             </div>
             <nav class="nav">
-              <router-link to="/school_info" class="view-link" @click="viewSchool(school)">
+              <router-link :to="`/school_info?id=${school.id}`" class="view-link" @click="viewSchool(school)">
                 查看详情 >
               </router-link>
             </nav>
@@ -287,6 +287,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Close, Search } from '@element-plus/icons-vue'
+import { listSchoolPublic } from '@/api/public/school'
 
 // 定义props
 const props = defineProps({
@@ -382,7 +383,7 @@ const schoolLevels = ref([
 ])
 
 // 中学数据
-const schools = ref([
+const fallbackSchools = [
   {
     id: 1,
     name: '华南师范大学附属中学',
@@ -464,7 +465,43 @@ const schools = ref([
     nature: '公办',
     tags: ['国家级示范性', '省重点']
   }
-])
+]
+
+const schools = ref([])
+
+const mapSchool = (s) => {
+  const tags = [
+    s.level,
+    ...(s.labels || [])
+  ].filter(Boolean)
+  return {
+    id: s.id,
+    name: s.name,
+    logo: s.logo || '/images/default-university-logo.png',
+    location: s.address || s.city || '',
+    type: s.schoolType || '普通高中',
+    nature: s.nature || '公办',
+    tags: tags.length ? tags : ['公办']
+  }
+}
+
+const loadSchools = async () => {
+  try {
+    const response = await listSchoolPublic({ pageNum: 1, pageSize: 100 })
+    const rows = response.rows || response.data || []
+    if (rows.length) {
+      schools.value = rows.map(mapSchool)
+      return
+    }
+  } catch (error) {
+    console.error('加载中学列表失败:', error)
+  }
+  schools.value = fallbackSchools
+}
+
+onMounted(() => {
+  loadSchools()
+})
 
 // 计算可见页码
 const visiblePages = computed(() => {

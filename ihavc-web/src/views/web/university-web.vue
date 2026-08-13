@@ -329,6 +329,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Close, Search } from '@element-plus/icons-vue'
+import { getAllUniversityInfo } from '@/api/public/university'
 
 // 定义props
 const props = defineProps({
@@ -397,7 +398,7 @@ const otherTags = ref([
 ])
 
 // 大学数据
-const universities = ref([
+const fallbackUniversities = [
   {
     id: 1,
     name: '复旦大学',
@@ -497,7 +498,45 @@ const universities = ref([
     department: '原中央部委',
     tags: ['应用型']
   }
-])
+]
+
+const universities = ref([])
+
+const mapUniversity = (u) => {
+  const tags = [
+    ...(u.characteristics || []),
+    ...(u.label || [])
+  ].filter(Boolean)
+  return {
+    id: u.id,
+    name: u.name,
+    logo: u.logo || '/images/default-university-logo.png',
+    type: u.professionalType ? (String(u.professionalType).endsWith('类') ? u.professionalType : u.professionalType + '类') : '',
+    province: u.province || '',
+    schoolType: u.universityType || '',
+    level: u.eucationalLevel || '',
+    department: u.department || '',
+    tags: tags.length ? tags : []
+  }
+}
+
+const loadUniversities = async () => {
+  try {
+    const response = await getAllUniversityInfo({ pageNum: 1, pageSize: 100 })
+    const rows = response.rows || response.data || []
+    if (rows.length) {
+      universities.value = rows.map(mapUniversity)
+      return
+    }
+  } catch (error) {
+    console.error('加载高校列表失败:', error)
+  }
+  universities.value = fallbackUniversities
+}
+
+onMounted(() => {
+  loadUniversities()
+})
 
 // 计算属性
 const filteredUniversities = computed(() => {

@@ -210,6 +210,21 @@ const useUserStore = defineStore(
             // 保存后端返回的用户类型
             if (user.userType) {
               this.userType = user.userType
+              const typeMap = {
+                '0': 'university',
+                '1': 'college',
+                '2': 'middle_school',
+                '3': 'ordinary',
+                '4': 'reviewer',
+                '00': 'admin'
+              }
+              this.identity = typeMap[user.userType] || this.identity
+              if (user.userType === '0') {
+                this.universityId = user.deptId || this.universityId
+              }
+              if (user.userType === '2') {
+                this.schoolId = user.deptId || this.schoolId
+              }
             }
 
             // 保存其他用户信息字段

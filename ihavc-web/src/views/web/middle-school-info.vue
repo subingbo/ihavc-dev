@@ -11,25 +11,25 @@
             <div class="school-info">
               <img
                   class="school-logo"
-                  src="https://static-data.gaokao.cn/upload/logo/1001.jpg"
-                  alt="华南师范大学附属中学 Logo"
+                  :src="schoolLogo"
+                  :alt="schoolName + ' Logo'"
               />
               <div class="school-details">
                 <div class="title-section">
-                  <h1 class="school-name">华南师范大学附属中学</h1>
+                  <h1 class="school-name">{{ schoolName }}</h1>
                   <div class="location-tag">
                     <el-icon><LocationInformation /></el-icon>
-                    <span class="location-text">广州天河区</span>
+                    <span class="location-text">{{ schoolAddress }}</span>
                   </div>
                 </div>
                 <div class="basic-info">
-                  <span>普通高中</span>
+                  <span>{{ schoolType }}</span>
                   <span class="separator">|</span>
-                  <span>公办</span>
+                  <span>{{ schoolNature }}</span>
                   <span class="separator">|</span>
-                  <span>综合类</span>
+                  <span>{{ schoolLevel }}</span>
                   <span class="separator">|</span>
-                  <span>教育厅</span>
+                  <span>{{ schoolCity }}</span>
                 </div>
               </div>
             </div>
@@ -201,6 +201,17 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { getSchoolPublic } from '@/api/public/school'
+
+const route = useRoute()
+const schoolName = ref('中学详情')
+const schoolLogo = ref('/images/default-university-logo.png')
+const schoolAddress = ref('')
+const schoolType = ref('普通高中')
+const schoolNature = ref('公办')
+const schoolLevel = ref('')
+const schoolCity = ref('')
 
 const isFavorite = ref(false)
 const currentSlide = ref(0)
@@ -284,8 +295,31 @@ const stopAutoPlay = () => {
 
 onMounted(() => {
   startAutoPlay()
-  console.log('SchoolDetail 组件已挂载')
+  loadSchoolDetail()
 })
+
+const loadSchoolDetail = async () => {
+  const id = route.query.id
+  if (!id) return
+  try {
+    const res = await getSchoolPublic(id)
+    const data = res.data || res
+    if (!data || !data.id) return
+    schoolName.value = data.name || schoolName.value
+    schoolLogo.value = data.logo || schoolLogo.value
+    schoolAddress.value = data.address || data.city || ''
+    schoolType.value = data.schoolType || schoolType.value
+    schoolNature.value = data.nature || schoolNature.value
+    schoolLevel.value = data.level || schoolLevel.value
+    schoolCity.value = data.city || schoolCity.value
+    const tags = [data.level, ...(data.labels || [])].filter(Boolean)
+    if (tags.length) {
+      schoolTags.value = tags
+    }
+  } catch (error) {
+    console.error('加载中学详情失败:', error)
+  }
+}
 
 onUnmounted(() => {
   stopAutoPlay()

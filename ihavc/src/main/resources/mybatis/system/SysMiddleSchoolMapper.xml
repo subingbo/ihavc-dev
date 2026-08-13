@@ -5,7 +5,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="com.ruoyi.system.mapper.SysMiddleSchoolMapper">
     
     <resultMap type="SysMiddleSchool" id="SysMiddleSchoolResult">
-        <result property="id"    column="id"    />
+        <id property="id"    column="id"    />
         <result property="name"    column="name"    />
         <result property="graduateSituation"    column="graduate_situation"    />
         <result property="contacts"    column="contacts"    />
@@ -25,9 +25,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="update_by"    />
         <result property="schoolType"    column="school_type"    />
         <result property="nature"    column="nature"    />
-        <collection property="labels" ofType="java.lang.Integer">
-            <result column="label"/>
-        </collection>
+        <collection property="labels" ofType="java.lang.String" select="selectLabelsByMiddleSchoolId" column="id"/>
     </resultMap>
 
     <sql id="selectSysMiddleSchoolVo">
@@ -50,13 +48,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sms.update_time, 
             sms.create_by, 
             sms.update_by,
-            smsl.label,
             sml.schoolType as school_type,
             sml.nature
         from sys_middle_school sms
-        left join sys_middle_label smsl on sms.id = smsl.middle_school_id
-        left join sys_midshcool_lecture sml on sms.name = sml.schoolName
+        left join sys_midshcool_lecture sml on sml.id = (
+            select id from sys_midshcool_lecture where schoolName = sms.name order by id desc limit 1
+        )
     </sql>
+    <select id="selectLabelsByMiddleSchoolId" resultType="java.lang.String">
+        select label from sys_middle_label where middle_school_id = #{id}
+    </select>
 
     <select id="selectSysMiddleSchoolList" parameterType="SysMiddleSchool" resultMap="SysMiddleSchoolResult">
         <include refid="selectSysMiddleSchoolVo"/>
@@ -99,10 +100,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sms.update_time, 
             sms.create_by, 
             sms.update_by,
-            NULL as school_type,
-            NULL as nature,
-            NULL as label
+            sml.schoolType as school_type,
+            sml.nature
         from sys_middle_school sms
+        left join sys_midshcool_lecture sml on sml.id = (
+            select id from sys_midshcool_lecture where schoolName = sms.name order by id desc limit 1
+        )
         where sms.id = #{id}
     </select>
 

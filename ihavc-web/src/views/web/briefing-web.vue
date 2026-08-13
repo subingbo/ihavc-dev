@@ -225,11 +225,11 @@ const fetchActiveLiveRooms = async () => {
     })
 
     // 将后端数据映射到前端期望的格式
-    const mappedData = response.rows.map(room => ({
+    const mappedData = (response.rows || []).map(room => ({
       id: room.id,
       institution: room.universityName || '未知院校',
       title: room.title || '暂无标题',
-      logo: room.universityLogo,
+      logo: room.universityLogo || '/images/default-university-logo.png',
       location: '', // 后端暂无地区信息，需要后续补充
       nature: '未知', // 后端暂无办学性质信息，需要后续补充
       category: '综合', // 默认值
@@ -244,7 +244,7 @@ const fetchActiveLiveRooms = async () => {
         status: room.status === 1 ? '直播中' : room.status === 0 ? '即将开始' : '回放',
         viewers: room.viewCount || 0,
         duration: '',
-        url: room.hlsUrl || room.flvUrl || ''
+        url: room.flvUrl || room.hlsUrl || ''
       }]
     }))
 

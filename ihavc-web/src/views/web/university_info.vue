@@ -9,25 +9,25 @@
             <div class="university-info">
               <img
                   class="university-logo"
-                  src="https://static-data.gaokao.cn/upload/logo/132.jpg"
-                  alt="复旦大学 Logo"
+                  :src="universityLogo"
+                  :alt="universityName + ' Logo'"
               />
               <div class="university-details">
                 <div class="title-section">
-                  <h1 class="university-name">复旦大学</h1>
+                  <h1 class="university-name">{{ universityName }}</h1>
                   <div class="location-tag">
                     <el-icon><LocationInformation /></el-icon>
-                    <span class="location-text">上海杨浦区</span>
+                    <span class="location-text">{{ universityAddress }}</span>
                   </div>
                 </div>
                 <div class="basic-info">
-                  <span>本科</span>
+                  <span>{{ universityLevel }}</span>
                   <span class="separator">|</span>
-                  <span>公办</span>
+                  <span>{{ universitySchoolType }}</span>
                   <span class="separator">|</span>
-                  <span>综合类</span>
+                  <span>{{ universityType }}</span>
                   <span class="separator">|</span>
-                  <span>教育部</span>
+                  <span>{{ universityDepartment }}</span>
                 </div>
               </div>
             </div>
@@ -495,9 +495,21 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import router from '../../router'
 import RecommendedStreamCard from '../../components/BriefingWeb/RecommendedStreamCard.vue'
 import streamsData from '../../data/streams.json'
+import { getUniversityPublic } from '@/api/public/university'
+import { listCollegePublic } from '@/api/public/college'
+
+const route = useRoute()
+const universityName = ref('高校详情')
+const universityLogo = ref('/images/default-university-logo.png')
+const universityAddress = ref('')
+const universityLevel = ref('本科')
+const universitySchoolType = ref('公办')
+const universityType = ref('综合类')
+const universityDepartment = ref('')
 
 const isFavorite = ref(false)
 const currentSlide = ref(0)
@@ -670,8 +682,45 @@ const stopAutoPlay = () => {
 
 onMounted(() => {
   startAutoPlay()
-  console.log('UniversityDetail 组件已挂载')
+  loadUniversityDetail()
 })
+
+const loadUniversityDetail = async () => {
+  const id = route.query.id
+  if (!id) return
+  try {
+    const res = await getUniversityPublic(id)
+    const data = res.data || res
+    if (!data || !data.id) return
+    universityName.value = data.name || universityName.value
+    universityLogo.value = data.logo || universityLogo.value
+    universityAddress.value = data.address || data.province || ''
+    universityLevel.value = data.eucationalLevel || universityLevel.value
+    universitySchoolType.value = data.universityType || universitySchoolType.value
+    universityType.value = data.professionalType ? (String(data.professionalType).endsWith('类') ? data.professionalType : data.professionalType + '类') : universityType.value
+    universityDepartment.value = data.department || universityDepartment.value
+    const tags = [...(data.characteristics || []), ...(data.label || [])].filter(Boolean)
+    if (tags.length) {
+      universityTags.value = tags
+    }
+    try {
+      const collegeRes = await listCollegePublic({ universityId: data.id, pageNum: 1, pageSize: 50 })
+      const collegeRows = collegeRes.rows || []
+      if (collegeRows.length) {
+        colleges.value = collegeRows.map(c => ({
+          id: c.collegeId,
+          name: c.collegeName,
+          description: c.collegeIntroduction || '暂无简介',
+          tags: c.advancedSubject ? String(c.advancedSubject).split(/[,，]/) : []
+        }))
+      }
+    } catch (e) {
+      console.error('加载学院列表失败:', e)
+    }
+  } catch (error) {
+    console.error('加载高校详情失败:', error)
+  }
+}
 
 onUnmounted(() => {
   stopAutoPlay()

@@ -88,7 +88,6 @@ public class SysUniversityController extends BaseController
      * 查询大学信息列表
      */
     @ApiOperation("查询大学信息列表")
-    @PreAuthorize("@ss.hasPermi('system:university:list')")
     @GetMapping("/list")
     public TableDataInfo list(SysUniversity sysUniversity)
     {
@@ -115,7 +114,6 @@ public class SysUniversityController extends BaseController
      * 获取大学信息详细信息
      */
     @ApiOperation("获取大学信息详细信息")
-    @PreAuthorize("@ss.hasPermi('system:university:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -126,7 +124,6 @@ public class SysUniversityController extends BaseController
      * 获取所有院校信息
      */
     @ApiOperation("获取所有院校信息")
-    @PreAuthorize("@ss.hasPermi('system:university:query')")
     @GetMapping("/getAllInfo")
     public TableDataInfo getAllInfo()
     {

@@ -135,7 +135,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import UniversityFilterSection from '@/components/Common/UniversityFilterSection.vue'
-import { listOpenDay } from '@/api/system/openDay'
+import { listOpenDayPublic } from '@/api/public/openDay'
 import useUserStore from '@/store/modules/user'
 
 const router = useRouter()
@@ -206,7 +206,7 @@ const openDayList = ref([])
 const loadOpenDayList = async () => {
   loading.value = true
   try {
-    const response = await listOpenDay({})
+    const response = await listOpenDayPublic({ pageNum: 1, pageSize: 100 })
     const data = response.rows || response.data || []
     
     // 转换后端数据格式为前端需要的格式

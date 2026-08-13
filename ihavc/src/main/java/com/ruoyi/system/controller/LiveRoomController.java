@@ -32,6 +32,9 @@ public class LiveRoomController extends BaseController
     @Autowired
     private ILiveRoomService liveRoomService;
 
+    @Autowired
+    private com.ruoyi.system.service.impl.LiveStreamService liveStreamService;
+
     /**
      * 查询直播间信息列表
      */
@@ -41,6 +44,7 @@ public class LiveRoomController extends BaseController
     {
         startPage();
         List<LiveRoom> list = liveRoomService.selectLiveRoomList(liveRoom);
+        liveStreamService.applyPlaybackUrls(list);
         return getDataTable(list);
     }
 

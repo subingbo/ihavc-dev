@@ -107,20 +107,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="middleSchoolBuildYear"    column="middle_school_build_year"    />
         <result property="middleSchoolCity"    column="middle_school_city"    />
         <result property="lectureTheme"    column="lecture_theme"    />
-        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher" notNullColumn="teacher_id">
-            <id property="teacherId"    column="teacher_id"    />
-            <result property="collegeId"    column="college_id"    />
-            <result property="universityId"    column="university_id"    />
-            <result property="teacherName"    column="teacher_name"    />
-            <result property="teacherPosition"    column="teacher_position"    />
-            <result property="teacherField"    column="teacher_field"    />
-            <result property="status"    column="teacher_status"    />
-        </collection>
+        <collection property="teacherList" ofType="com.ruoyi.system.domain.SysUniversityTeacher" select="selectTeachersByLiveId" column="id"/>
     </resultMap>
 
     <sql id="selectSysLectureLivesVo">
         select id, middle_school_id, lecture_id, audit_status, university_id, university_name, live_title, live_topic, lecturer, live_time, status, line_length, live_url, viewer_count, max_viewers, description, create_time, update_time, create_by, update_by, start_time, end_time from sys_lecture_lives
     </sql>
+
+    <select id="selectTeachersByLiveId" resultType="com.ruoyi.system.domain.SysUniversityTeacher">
+        select sut.teacher_id, sut.college_id, sut.university_id, sut.teacher_name, sut.teacher_position, sut.teacher_field, sut.status
+        from sys_live_teacher slt
+                 join sys_university_teacher sut on slt.teacher_id = sut.teacher_id
+        where slt.live_id = #{id}
+    </select>
 
     <sql id="selectSysLectureLiveVoWithTeacher">
         select 
@@ -263,19 +262,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             sms.logo as middle_school_logo,
             sms.build_year as middle_school_build_year,
             sms.city as middle_school_city,
-            sut.teacher_id,
-            sut.college_id,
-            sut.university_id,
-            sut.teacher_name,
-            sut.teacher_position,
-            sut.teacher_field,
-            sut.status as teacher_status,
             sml.lectureTheme as lecture_theme
         from sys_lecture_lives sll
         left join sys_middle_school sms on sll.middle_school_id = sms.id
-        left join sys_live_teacher slt on sll.id = slt.live_id
-        left join sys_university_teacher sut on slt.teacher_id = sut.teacher_id
-        left join sys_midshcool_lecture sml on sms.name = sml.schoolName
+        left join sys_midshcool_lecture sml on sll.lecture_id = sml.id
         <where>  
             <if test="middleSchoolId != null "> and sll.middle_school_id = #{middleSchoolId}</if>
             <if test="lectureId != null "> and sll.lecture_id = #{lectureId}</if>

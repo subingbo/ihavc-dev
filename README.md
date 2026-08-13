@@ -21,3 +21,58 @@
 ihavc网站界面入口：http://localhost:82
 
 ihavc后台管理入口：http://localhost:81
+
+## 本地同步（其他电脑）
+
+详细 SQL、角色和测试账号见 **[sql/README.md](sql/README.md)**。密码一律 `admin123`，网站登录身份必须与账号类型一致。
+
+### 1. 依赖
+
+```bash
+docker compose up -d mysql redis minio
+docker compose -f docker-compose.srs.yml up -d
+```
+
+若本机 3306/6379 已被占用，可复用已有 MySQL/Redis，库名仍为 `ruoyi`，账号与 `ihavc/src/main/resources/application-local.yml` 保持一致。MinIO 控制台：http://localhost:9001 （`minioadmin` / `minioadmin`），桶名 `ihavc-files`。
+
+SRS 默认 `CANDIDATE=127.0.0.1`。站点不在本机访问时，启动前设置公网或局域网 IP：
+
+```bash
+# Windows PowerShell
+$env:SRS_CANDIDATE = "192.168.x.x"
+docker compose -f docker-compose.srs.yml up -d
+```
+
+端口：后端 `8080`，后台 `81`，网站 `82`，RTMP `1935`，SRS API `1985`，HTTP-FLV/HLS `8088`，WebRTC `8000`。
+
+### 2. 导入数据库（按序）
+
+```bash
+# 容器名 compose 默认为 ihavc-mysql
+docker exec -i ihavc-mysql mysql -uroot -p123456 --default-character-set=utf8mb4 ruoyi < sql/ihavc.sql
+docker exec -i ihavc-mysql mysql -uroot -p123456 --default-character-set=utf8mb4 ruoyi < sql/ihavc-business.sql
+docker exec -i ihavc-mysql mysql -uroot -p123456 --default-character-set=utf8mb4 ruoyi < sql/ihavc-testdata.sql
+```
+
+Windows 请用 `cmd /c "docker exec -i ... < sql\xxx.sql"`，不要用 PowerShell 管道，以免中文乱码。
+
+### 3. 启动服务
+
+后端 profile 为 `local`（见 `application.yml`）。
+
+```bash
+cd ihavc
+mvn spring-boot:run -DskipTests
+
+cd ihavc-ui
+npm install
+npm run dev
+
+cd ihavc-web
+npm install
+npm run dev
+```
+
+常用账号：`admin`（后台）、`fudan`（高校）、`cscollege`（学院）、`hsfz`（中学）、`student`（学生）、`reviewer`（审核员）。完整列表见 [sql/README.md](sql/README.md)。
+
+推流：高校/学院/中学登录网站后打开「推流控制」，浏览器摄像头/屏幕走 WHIP；或用 OBS 推 `rtmp://127.0.0.1:1935/live`，推流码为房间 `streamKey`（如 `fudan2026`）。学生账号不能推流。

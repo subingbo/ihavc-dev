@@ -362,7 +362,7 @@ const getLectureList = async () => {
     })
 
     // 将后端数据映射到前端变量
-    lectureList.value = response.rows.map(item => ({
+    lectureList.value = (response.rows || []).map(item => ({
       id: item.id,
       schoolName: item.schoolName,
       schoolLogo: item.schoolLogo,

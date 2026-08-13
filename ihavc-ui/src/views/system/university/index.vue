@@ -1,26 +1,26 @@
 <template>
     <div class="app-container">
         <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-            <el-form-item label="院校名称" prop="universityName">
+            <el-form-item label="院校名称" prop="name">
                 <el-input
-                        v-model="queryParams.universityName"
+                        v-model="queryParams.name"
                         placeholder="请输入院校名称"
                         clearable
                         @keyup.enter="handleQuery"
                 />
             </el-form-item>
-            <el-form-item label="所在省份" prop="locationProvince">
+            <el-form-item label="院校类型" prop="professionalType">
                 <el-input
-                        v-model="queryParams.locationProvince"
-                        placeholder="请输入所在省份"
+                        v-model="queryParams.professionalType"
+                        placeholder="请输入院校类型"
                         clearable
                         @keyup.enter="handleQuery"
                 />
             </el-form-item>
-            <el-form-item label="所在城市" prop="locationCity">
+            <el-form-item label="办学类型" prop="universityType">
                 <el-input
-                        v-model="queryParams.locationCity"
-                        placeholder="请输入所在城市"
+                        v-model="queryParams.universityType"
+                        placeholder="公办/民办"
                         clearable
                         @keyup.enter="handleQuery"
                 />
@@ -83,13 +83,13 @@
 
         <el-table v-loading="loading" :data="universityList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55" align="center" />
-            <el-table-column label="院校ID" align="center" prop="universityId" />
-            <el-table-column label="院校名称" align="center" prop="universityName" />
-            <el-table-column label="院校类型" align="center" prop="universityType" />
-            <el-table-column label="所在省份" align="center" prop="locationProvince" />
-            <el-table-column label="所在城市" align="center" prop="locationCity" />
+            <el-table-column label="院校ID" align="center" prop="id" />
+            <el-table-column label="院校名称" align="center" prop="name" />
+            <el-table-column label="院校类型" align="center" prop="professionalType" />
+            <el-table-column label="办学类型" align="center" prop="universityType" />
+            <el-table-column label="省份" align="center" prop="province" />
             <el-table-column label="详细地址" align="center" prop="address" />
-            <el-table-column label="院校简介" align="center" prop="description" />
+            <el-table-column label="主管部门" align="center" prop="department" />
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                 <template #default="scope">
                     <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:university:edit']">修改</el-button>
@@ -109,20 +109,23 @@
         <!-- 添加或修改院校信息对话框 -->
         <el-dialog :title="title" v-model="open" width="500px" append-to-body>
             <el-form ref="universityRef" :model="form" :rules="rules" label-width="80px">
-                <el-form-item label="院校名称" prop="universityName">
-                    <el-input v-model="form.universityName" placeholder="请输入院校名称" />
+                <el-form-item label="院校名称" prop="name">
+                    <el-input v-model="form.name" placeholder="请输入院校名称" />
                 </el-form-item>
-                <el-form-item label="所在省份" prop="locationProvince">
-                    <el-input v-model="form.locationProvince" placeholder="请输入所在省份" />
+                <el-form-item label="院校类型" prop="professionalType">
+                    <el-input v-model="form.professionalType" placeholder="综合/理工/财经等" />
                 </el-form-item>
-                <el-form-item label="所在城市" prop="locationCity">
-                    <el-input v-model="form.locationCity" placeholder="请输入所在城市" />
+                <el-form-item label="办学类型" prop="universityType">
+                    <el-input v-model="form.universityType" placeholder="公办/民办" />
+                </el-form-item>
+                <el-form-item label="办学层次" prop="eucationalLevel">
+                    <el-input v-model="form.eucationalLevel" placeholder="本科/专科" />
                 </el-form-item>
                 <el-form-item label="详细地址" prop="address">
                     <el-input v-model="form.address" placeholder="请输入详细地址" />
                 </el-form-item>
-                <el-form-item label="院校简介" prop="description">
-                    <el-input v-model="form.description" type="textarea" placeholder="请输入内容" />
+                <el-form-item label="主管部门" prop="department">
+                    <el-input v-model="form.department" placeholder="请输入主管部门" />
                 </el-form-item>
             </el-form>
             <template #footer>
@@ -203,30 +206,18 @@ const data = reactive({
     queryParams: {
         pageNum: 1,
         pageSize: 10,
-        universityName: null,
-        universityCode: null,
+        name: null,
+        professionalType: null,
         universityType: null,
-        homepageUrl: null,
-        locationProvince: null,
-        locationCity: null,
-        address: null,
-        postalCode: null,
-        phone: null,
-        website: null,
-        is985: null,
-        is211: null,
-        isDoubleFirstClass: null,
-        isProvincialKey: null,
-        description: null,
-        columnName: null,
-        columnName2: null
+        department: null,
+        address: null
     },
     rules: {
-        universityName: [
+        name: [
             { required: true, message: "院校名称不能为空", trigger: "blur" }
         ],
         universityType: [
-            { required: true, message: "院校类型不能为空", trigger: "change" }
+            { required: true, message: "办学类型不能为空", trigger: "blur" }
         ],
     }
 })
@@ -252,25 +243,17 @@ function cancel() {
 // 表单重置
 function reset() {
     form.value = {
-        universityId: null,
-        universityName: null,
-        universityCode: null,
+        id: null,
+        name: null,
+        professionalType: null,
         universityType: null,
-        homepageUrl: null,
-        locationProvince: null,
-        locationCity: null,
+        eucationalLevel: null,
+        department: null,
         address: null,
-        postalCode: null,
         phone: null,
-        website: null,
-        is985: null,
-        is211: null,
-        isDoubleFirstClass: null,
-        isProvincialKey: null,
-        description: null,
-        remark: null,
-        columnName: null,
-        columnName2: null
+        email: null,
+        webAddress: null,
+        leader: null
     }
     proxy.resetForm("universityRef")
 }
@@ -289,7 +272,7 @@ function resetQuery() {
 
 // 多选框选中数据
 function handleSelectionChange(selection) {
-    ids.value = selection.map(item => item.universityId)
+    ids.value = selection.map(item => item.id)
     single.value = selection.length !== 1
     multiple.value = !selection.length
 }
@@ -304,7 +287,7 @@ function handleAdd() {
 /** 修改按钮操作 */
 function handleUpdate(row) {
     reset()
-    const _universityId = row.universityId || ids.value
+    const _universityId = row.id || ids.value
     getUniversity(_universityId).then(response => {
         form.value = response.data
         open.value = true
@@ -316,7 +299,7 @@ function handleUpdate(row) {
 function submitForm() {
     proxy.$refs["universityRef"].validate(valid => {
         if (valid) {
-            if (form.value.universityId != null) {
+            if (form.value.id != null) {
                 updateUniversity(form.value).then(response => {
                     proxy.$modal.msgSuccess("修改成功")
                     open.value = false
@@ -335,7 +318,7 @@ function submitForm() {
 
 /** 删除按钮操作 */
 function handleDelete(row) {
-    const _universityIds = row.universityId || ids.value
+    const _universityIds = row.id || ids.value
     proxy.$modal.confirm('是否确认删除院校信息编号为"' + _universityIds + '"的数据项？').then(function() {
         return delUniversity(_universityIds)
     }).then(() => {

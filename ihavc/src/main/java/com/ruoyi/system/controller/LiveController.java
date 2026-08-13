@@ -8,6 +8,7 @@ import com.ruoyi.system.domain.LiveRoom;
 import com.ruoyi.system.mapper.LiveRoomMapper;
 import com.ruoyi.system.service.impl.LiveRecordingService;
 import com.ruoyi.system.service.impl.LiveStreamService;
+import com.ruoyi.system.service.impl.LivePublishService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,9 @@ public class LiveController extends BaseController {
     @Autowired
     private LiveRoomMapper liveRoomMapper;
 
+    @Autowired
+    private LivePublishService livePublishService;
+
     /**
      * 创建直播间
      */
@@ -57,6 +61,7 @@ public class LiveController extends BaseController {
             if (liveRoom == null) {
                 return error("没找到");
             }
+            liveStreamService.applyPlaybackUrls(liveRoom);
             return success(liveRoom);
         } catch (Exception e) {
             log.error("获取直播间详情异常", e);
@@ -177,6 +182,39 @@ public class LiveController extends BaseController {
             log.error("停止录制直播异常", e);
             return error("停止录制直播异常");
         }
+    }
+
+    /**
+     * 可推流的直播间列表（需登录）
+     */
+    @GetMapping("/publish/rooms")
+    public AjaxResult listPublishRooms() {
+        return success(livePublishService.listRooms());
+    }
+
+    /**
+     * 开始推流。默认 browser：由用户设备推流。source=server-test 才在服务器起 ffmpeg 测试彩条。
+     */
+    @PostMapping("/room/{roomId}/publish/start")
+    public AjaxResult startPublish(@PathVariable Long roomId,
+            @RequestParam(value = "source", defaultValue = "browser") String source) {
+        return success(livePublishService.startPublish(roomId, source));
+    }
+
+    /**
+     * 停止该房间的 ffmpeg 推流
+     */
+    @PostMapping("/room/{roomId}/publish/stop")
+    public AjaxResult stopPublish(@PathVariable Long roomId) {
+        return success(livePublishService.stopPublish(roomId));
+    }
+
+    /**
+     * 查询该房间 ffmpeg 推流状态
+     */
+    @GetMapping("/room/{roomId}/publish/status")
+    public AjaxResult publishStatus(@PathVariable Long roomId) {
+        return success(livePublishService.getPublishStatus(roomId));
     }
 
     /**

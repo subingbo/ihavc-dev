@@ -260,7 +260,7 @@ import {
   List,
   Loading
 } from '@element-plus/icons-vue'
-import { listOpenDay, getLiveRoomsByUniversityId } from '@/api/system/openDay'
+import { listOpenDayPublic, getOpenDayDetailWithUniversityPublic, getOpenDayDetailWithCollegesPublic } from '@/api/public/openDay'
 
 const router = useRouter()
 const route = useRoute()
@@ -393,19 +393,41 @@ const displayedColleges = computed(() => {
 })
 
 // 方法
-// 加载开放日列表
-const loadOpenDayList = async () => {
-  if (!universityId.value) {
+const mapCollege = (college) => ({
+  id: college.collegeId,
+  collegeId: college.collegeId,
+  name: college.collegeName || '未知学院',
+  majorDirection: college.advancedSubject || '暂无信息',
+  dean: college.collegeLeader || '暂无信息',
+  studentCount: college.studentNumber || 0,
+  topMajors: college.advancedSubject || '暂无信息',
+  description: college.collegeIntroduction || '暂无简介',
+  email: college.collegeEmail,
+  phone: college.collegePhone,
+  address: college.collegeAddress,
+  website: college.collegeWebsite,
+  logo: college.logo,
+  liveRoomId: college.collegeId
+})
+
+const applyColleges = (colleges) => {
+  collegesList.value = (colleges || []).filter(item => item && item.collegeId).map(mapCollege)
+}
+
+const loadOpenDayList = async (uniId) => {
+  const targetUniversityId = uniId || universityId.value
+  if (!targetUniversityId) {
     console.warn('未找到 universityId 参数')
     return
   }
 
   try {
     loading.value = true
-    const response = await listOpenDay({ universityId: universityId.value })
+    const response = await listOpenDayPublic({ universityId: targetUniversityId, pageNum: 1, pageSize: 100 })
 
-    if (response.code === 200 && response.rows) {
-      openDayList.value = response.rows.map(openDay => ({
+    const openDayRows = response.rows || response.data || []
+    if (openDayRows.length) {
+      openDayList.value = openDayRows.map(openDay => ({
         id: openDay.id,
         sessionId: openDay.id,
         title: openDay.title,
@@ -418,14 +440,10 @@ const loadOpenDayList = async () => {
         universityId: openDay.universityId,
         universityName: openDay.universityName,
         time: formatDateTimeRange(openDay.startTime, openDay.endTime),
-        // 保留原有的 participatingColleges 字段（如果有的话）
         participatingColleges: openDay.participatingColleges || []
       }))
-
-      console.log('加载开放日列表成功:', openDayList.value)
     } else {
       openDayList.value = []
-      ElMessage.warning('未找到该高校的开放日信息')
     }
   } catch (error) {
     console.error('加载开放日列表失败:', error)
@@ -561,49 +579,16 @@ const switchToSession = async (session) => {
   console.log('当前显示学院数量:', collegesList.value ? collegesList.value.length : 0)
 }
 
-// 加载开放日关联的学院信息（通过universityId获取直播间列表）
 const loadCollegesByOpenDay = async (openDayId) => {
+  if (!openDayId) return
   try {
     loadingColleges.value = true
-    // 使用 universityId 获取直播间列表
-    const uniId = route.query.universityId || props.id
-    const response = await getLiveRoomsByUniversityId(uniId)
-
-    if (response.code === 200 && response.rows) {
-      // 处理返回的直播间数据
-      const liveRooms = response.rows || []
-
-      collegesList.value = liveRooms.map(liveRoom => ({
-        id: liveRoom.id,
-        collegeId: liveRoom.collegeId,
-        name: liveRoom.collegeName || '未知学院',
-        majorDirection: liveRoom.liveType || '暂无信息',
-        dean: liveRoom.leader || '暂无信息',
-        studentCount: liveRoom.viewCount || 0,
-        topMajors: liveRoom.title || '暂无信息',
-        description: liveRoom.description || '暂无简介',
-        // 以下字段从直播间接取不到，使用默认值
-        email: null,
-        phone: null,
-        address: null,
-        website: null,
-        logo: liveRoom.coverUrl,
-        // 额外保存直播间相关信息
-        liveRoomId: liveRoom.id,
-        status: liveRoom.status,
-        hlsUrl: liveRoom.hlsUrl,
-        flvUrl: liveRoom.flvUrl
-      }))
-
-      console.log('加载直播间列表成功:', collegesList.value)
-      console.log('直播间总数:', liveRooms.length)
-    } else {
-      collegesList.value = []
-      ElMessage.warning('未找到该院校的直播间信息')
-    }
+    const response = await getOpenDayDetailWithCollegesPublic(openDayId)
+    const data = response.data || response
+    applyColleges(data.colleges || [])
   } catch (error) {
-    console.error('加载直播间列表失败:', error)
-    ElMessage.error('加载直播间列表失败')
+    console.error('加载学院列表失败:', error)
+    ElMessage.error('加载学院列表失败')
     collegesList.value = []
   } finally {
     loadingColleges.value = false
@@ -632,28 +617,53 @@ const showAllSessions = async () => {
 
 // 生命周期
 onMounted(async () => {
-  // 从路由参数获取高校信息
-  if (route.query) {
+  const openDayId = props.id || route.params.id
+  let resolvedUniversityId = universityId.value
+
+  if (openDayId) {
+    try {
+      const response = await getOpenDayDetailWithUniversityPublic(openDayId)
+      const data = response.data || response
+      const uni = data.universityInfo || {}
+      const openDayInfo = data.openDayInfo || {}
+      resolvedUniversityId = uni.id || openDayInfo.universityId || resolvedUniversityId
+      currentUniversityData.value = {
+        id: uni.id || resolvedUniversityId,
+        name: uni.name || route.query.university || openDayInfo.universityName || '',
+        location: uni.province || uni.address || route.query.location || '',
+        logo: uni.logo || '/images/default-university-logo.png',
+        type: uni.universityType || '',
+        level: uni.eucationalLevel || '',
+        category: uni.professionalType || '',
+        foundedYear: uni.buildYear || '',
+        website: uni.webAddress,
+        tags: [...(uni.characteristics || []), ...(uni.label || [])].filter(Boolean)
+      }
+      applyColleges(data.colleges || openDayInfo.colleges || [])
+    } catch (error) {
+      console.error('加载开放日详情失败:', error)
+    }
+  }
+
+  if (!currentUniversityData.value.name && route.query) {
     currentUniversityData.value = {
-      id: props.id,
+      id: resolvedUniversityId || props.id,
       name: route.query.university || '',
       location: route.query.location || '未知',
       logo: '/images/default-university-logo.png'
     }
   }
 
-  // 加载开放日列表
-  await loadOpenDayList()
+  await loadOpenDayList(resolvedUniversityId)
 
-  // 如果有开放日数据，默认加载第一个开放日的学院信息
-  if (openDayList.value && openDayList.value.length > 0) {
+  if ((!collegesList.value || collegesList.value.length === 0) && openDayList.value.length > 0) {
     await loadCollegesByOpenDay(openDayList.value[0].id)
   }
 
-  // 检查是否已经关注
-  if (props.id) {
+  const favoriteId = currentUniversityData.value.id || props.id
+  if (favoriteId) {
     const savedFavorites = JSON.parse(localStorage.getItem('favoriteUniversities') || '[]')
-    isFavorite.value = savedFavorites.includes(parseInt(props.id))
+    isFavorite.value = savedFavorites.includes(parseInt(favoriteId))
   }
 })
 </script>

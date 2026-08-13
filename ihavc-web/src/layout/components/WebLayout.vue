@@ -39,6 +39,15 @@
                 院校直播
               </router-link>
               <router-link
+                  v-if="showPublishNav"
+                  to="/live-publish"
+                  class="nav-link"
+                  :class="{ active: currentNav === 'publish' }"
+                  @click="setCurrentNav('publish')"
+              >
+                推流控制
+              </router-link>
+              <router-link
                   to="/lecture"
                   class="nav-link"
                   :class="{ active: currentNav === 'lecture' }"
@@ -222,6 +231,13 @@ const isLoggedIn = computed(() => {
   return hasToken && hasUserInfo
 })
 
+const showPublishNav = computed(() => {
+  if (!isLoggedIn.value) {
+    return true
+  }
+  return userStore.userType !== '3' && userStore.identity !== 'ordinary'
+})
+
 // 消息相关数据
 const messages = ref([])
 
@@ -403,8 +419,10 @@ const updateNavFromRoute = () => {
     currentNav.value = 'universities'
   } else if (path === '/school' || path.startsWith('/school_info')) {
     currentNav.value = 'schools'
-  } else if (path === '/briefing') {
+  } else if (path === '/briefing' || path.startsWith('/live-stream')) {
     currentNav.value = 'seminars'
+  } else if (path === '/live-publish') {
+    currentNav.value = 'publish'
   } else if (path === '/lecture') {
     currentNav.value = 'lecture'
   } else if (path === '/open-day') {

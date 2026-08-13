@@ -66,13 +66,7 @@ public class LiveStreamService {
         String streamKey = generateStreamKey(liveRoom.getUserId());
         liveRoom.setStreamKey(streamKey);
 
-        // 构建推流地址
-        String pushUrl = buildPushUrl(streamKey);
-        liveRoom.setStreamUrl(pushUrl);
-
-        // 构建播放地址
-        liveRoom.setHlsUrl(hlsUrl + "/" + streamKey + ".m3u8");
-        liveRoom.setFlvUrl(httpFlvUrl + "/" + streamKey + ".flv");
+        applyPlaybackUrls(liveRoom);
 
         // 设置初始状态
         liveRoom.setStatus(0L);
@@ -85,6 +79,35 @@ public class LiveStreamService {
         liveRoomMapper.insertLiveRoom(liveRoom);
 
         return liveRoom;
+    }
+
+    /**
+     * 按当前 SRS 配置覆盖推流/播放地址，避免库里残留旧局域网 IP。
+     */
+    public void applyPlaybackUrls(LiveRoom liveRoom) {
+        if (liveRoom == null || liveRoom.getStreamKey() == null || liveRoom.getStreamKey().isEmpty()) {
+            return;
+        }
+        String streamKey = liveRoom.getStreamKey();
+        liveRoom.setStreamUrl(buildPushUrl(streamKey));
+        liveRoom.setHlsUrl(trimSlash(hlsUrl) + "/" + streamKey + ".m3u8");
+        liveRoom.setFlvUrl(trimSlash(httpFlvUrl) + "/" + streamKey + ".flv");
+    }
+
+    public void applyPlaybackUrls(List<LiveRoom> rooms) {
+        if (rooms == null) {
+            return;
+        }
+        for (LiveRoom room : rooms) {
+            applyPlaybackUrls(room);
+        }
+    }
+
+    private String trimSlash(String url) {
+        if (url == null) {
+            return "";
+        }
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
     /**
@@ -222,7 +245,7 @@ public class LiveStreamService {
 
         // 查询数据（PageUtils会自动拦截并分页）
         List<LiveRoom> allActiveRooms = liveRoomMapper.selectLiveRoomList(query);
-
+        applyPlaybackUrls(allActiveRooms);
         return allActiveRooms;
 
     }
@@ -239,10 +262,13 @@ public class LiveStreamService {
 
         // 查询所有活跃直播间
         List<LiveRoom> allActiveRooms = liveRoomMapper.selectLiveRoomList(query);
+        applyPlaybackUrls(allActiveRooms);
 
         // 按观看人数排序并限制数量
         return allActiveRooms.stream()
-                .sorted((r1, r2) -> Long.compare(r2.getViewCount(), r1.getViewCount()))
+                .sorted((r1, r2) -> Long.compare(
+                        r2.getViewCount() == null ? 0L : r2.getViewCount(),
+                        r1.getViewCount() == null ? 0L : r1.getViewCount()))
                 .limit(limit)
                 .collect(Collectors.toList());
     }
@@ -321,8 +347,7 @@ public class LiveStreamService {
 //            }
             if (rooms != null && !rooms.isEmpty()) {
                 LiveRoom liveRoom = rooms.get(0);  // 取第一个匹配的
-                if (liveRoom.getStatus() == 0) {
-                    // 开始直播
+                if (liveRoom.getStatus() == null || liveRoom.getStatus() != 1L) {
                     startLiveStream(liveRoom.getId());
                     log.info("直播流发布成功: app={}, stream={}, roomId={}", app, stream, liveRoom.getId());
                 }

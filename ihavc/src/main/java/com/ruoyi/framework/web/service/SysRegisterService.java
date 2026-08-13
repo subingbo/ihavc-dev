@@ -58,6 +58,9 @@ public class SysRegisterService
     @Autowired
     private ISysMiddleSchoolService sysMiddleSchoolService;
 
+    @Autowired
+    private ISysUserTypeRoleService userTypeRoleService;
+
     /**
      * 注册
      */
@@ -128,6 +131,7 @@ public class SysRegisterService
                 }
                 else
                 {
+                    assignRolesByUserType(sysUser);
                     AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
                 }
             }
@@ -203,6 +207,7 @@ public class SysRegisterService
             }
             else
             {
+                assignRolesByUserType(sysUser);
                 AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
             }
         }
@@ -323,6 +328,19 @@ public class SysRegisterService
 //        }
 //        return AjaxResult.error(msg);
 //    }
+
+    private void assignRolesByUserType(SysUser sysUser)
+    {
+        if (sysUser == null || sysUser.getUserId() == null || StringUtils.isEmpty(sysUser.getUserType()))
+        {
+            return;
+        }
+        List<Long> roleIds = userTypeRoleService.selectRoleIdsByUserType(sysUser.getUserType());
+        if (roleIds != null && !roleIds.isEmpty())
+        {
+            userService.insertUserAuth(sysUser.getUserId(), roleIds.toArray(new Long[0]));
+        }
+    }
 
     /**
      * 校验用户类型是否合法
