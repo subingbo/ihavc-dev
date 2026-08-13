@@ -71,6 +71,78 @@
           </div>
         </div>
 
+        <!-- 直播信息 - 可折叠 -->
+        <el-collapse class="live-section-collapse">
+          <el-collapse-item name="live">
+            <template #title>
+              <div class="section-subtitle">
+                <el-icon><VideoCamera /></el-icon>
+                直播设置
+                <el-tag v-if="openDay.liveRoom" size="small" type="success" style="margin-left: 8px">
+                  已配置
+                </el-tag>
+                <el-tag v-else size="small" type="info" style="margin-left: 8px">
+                  未配置
+                </el-tag>
+              </div>
+            </template>
+
+            <div v-if="openDay.liveRoom" class="live-info">
+              <div class="live-field">
+                <div class="field-label">直播标题</div>
+                <div class="field-value">{{ openDay.liveRoom.title || '未设置' }}</div>
+              </div>
+              <div class="live-field">
+                <div class="field-label">直播描述</div>
+                <div class="field-value">{{ openDay.liveRoom.description || '未设置' }}</div>
+              </div>
+              <div class="live-field">
+                <div class="field-label">推流地址</div>
+                <div class="stream-info">
+                  <span class="stream-url">{{ openDay.liveRoom.streamUrl || '未设置' }}</span>
+                  <el-button v-if="openDay.liveRoom.streamUrl" size="small" type="text" @click="copyStreamUrl(openDay.liveRoom.streamUrl)">
+                    复制
+                  </el-button>
+                </div>
+              </div>
+              <div class="live-field">
+                <div class="field-label">推流密钥</div>
+                <div class="stream-info">
+                  <span class="stream-key">{{ openDay.liveRoom.streamKey || '未设置' }}</span>
+                  <el-button v-if="openDay.liveRoom.streamKey" size="small" type="text" @click="copyStreamKey(openDay.liveRoom.streamKey)">
+                    复制
+                  </el-button>
+                </div>
+              </div>
+              <div class="live-field" v-if="openDay.liveRoom.coverUrl">
+                <div class="field-label">直播封面</div>
+                <div class="cover-preview">
+                  <el-image 
+                    :src="openDay.liveRoom.coverUrl" 
+                    :preview-src-list="[openDay.liveRoom.coverUrl]"
+                    fit="cover"
+                    style="width: 80px; height: 60px; border-radius: 4px;"
+                  />
+                </div>
+              </div>
+              <div class="live-actions">
+                <el-button size="small" type="primary" @click="editLiveRoom(openDay)">
+                  编辑直播设置
+                </el-button>
+                <el-button size="small" type="danger" @click="deleteLiveRoom(openDay)">
+                  删除直播
+                </el-button>
+              </div>
+            </div>
+            <div v-else class="no-live-content">
+              <div class="no-live">暂无直播配置</div>
+              <el-button size="small" type="primary" @click="createLiveRoom(openDay)">
+                创建直播配置
+              </el-button>
+            </div>
+          </el-collapse-item>
+        </el-collapse>
+
         <!-- 老师信息 - 可折叠 -->
         <el-collapse class="teacher-section-collapse">
           <el-collapse-item name="teachers">
@@ -282,6 +354,118 @@
       </template>
     </el-dialog>
 
+    <!-- 直播配置对话框 -->
+    <el-dialog
+      v-model="showLiveRoomDialog"
+      :title="editingLiveRoom ? '编辑直播配置' : '创建直播配置'"
+      width="600px"
+      draggable
+      overflow
+      @closed="resetLiveRoomForm"
+    >
+      <el-form :model="liveRoomForm" label-width="100px">
+        <el-form-item label="直播标题" required>
+          <el-input
+            v-model="liveRoomForm.title"
+            placeholder="请输入直播标题"
+            maxlength="50"
+            show-word-limit
+          />
+        </el-form-item>
+
+        <el-form-item label="直播描述">
+          <el-input
+            v-model="liveRoomForm.description"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入直播描述"
+            maxlength="200"
+            show-word-limit
+          />
+        </el-form-item>
+
+        <el-form-item label="推流地址" required>
+          <el-input
+            v-model="liveRoomForm.streamUrl"
+            placeholder="请输入推流地址"
+          />
+        </el-form-item>
+
+        <el-form-item label="推流密钥" required>
+          <el-input
+            v-model="liveRoomForm.streamKey"
+            placeholder="请输入推流密钥"
+            type="password"
+            show-password
+          />
+        </el-form-item>
+
+        <el-form-item label="直播类型" required>
+          <el-select v-model="liveRoomForm.liveType" placeholder="请选择直播类型" style="width: 100%">
+            <el-option label="开放日直播" value="开放日直播" />
+            <el-option label="招生宣讲" value="招生宣讲" />
+            <el-option label="专业介绍" value="专业介绍" />
+            <el-option label="校园参观" value="校园参观" />
+            <el-option label="在线答疑" value="在线答疑" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="直播负责人" required>
+          <el-input
+            v-model="liveRoomForm.leader"
+            placeholder="请输入直播负责人姓名"
+            maxlength="20"
+            show-word-limit
+          />
+        </el-form-item>
+
+        <el-form-item label="主播姓名" required>
+          <el-input
+            v-model="liveRoomForm.userName"
+            placeholder="请输入主播姓名"
+            maxlength="20"
+            show-word-limit
+          />
+        </el-form-item>
+
+        <el-form-item label="直播封面">
+          <el-upload
+            class="cover-uploader"
+            action="#"
+            :show-file-list="false"
+            :before-upload="handleCoverUpload"
+            accept="image/jpeg,image/png"
+          >
+            <div v-if="coverPreviewUrl" class="cover-preview-container">
+              <el-image
+                :src="coverPreviewUrl"
+                fit="cover"
+                class="cover-image"
+              />
+              <div class="cover-overlay">
+                <el-icon><Plus /></el-icon>
+                <span>更换封面</span>
+              </div>
+            </div>
+            <div v-else class="cover-uploader-trigger">
+              <el-icon><Plus /></el-icon>
+              <div class="el-upload__text">点击上传封面</div>
+              <div class="el-upload__tip">支持 JPG/PNG 格式，大小不超过 2MB</div>
+            </div>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="showLiveRoomDialog = false">取消</el-button>
+          <el-button type="primary" @click="submitLiveRoom" :loading="submittingLiveRoom">
+            {{ editingLiveRoom ? '更新' : '创建' }}
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
     <!-- 指派老师对话框 -->
     <el-dialog
       v-model="showAssignTeacherDialog"
@@ -377,13 +561,18 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Plus, Search, Edit, Delete, More, OfficeBuilding, ArrowDown, Check,
-  View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location
+  View, Switch, ChatDotRound, Refresh, Star, Ticket, Calendar, Location, VideoCamera
 } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user'
 import { listOpenDay, addOpenDay, updateOpenDay, delOpenDay, getOpenDay } from '@/api/system/openDay'
 import { listOpenTeacher, addOpenTeacher, delOpenTeacher, delOpenTeacherByOpenDayAndTeacher } from '@/api/system/openTeacher'
 import { getOpenDaysByCollege, getCollege } from '@/api/system/college'
 import { listTeacher, listTeacherByCollegeId, getTeacher } from '@/api/system/teacher'
+import { getUniversity } from '@/api/system/university'
+import { 
+  listLiveRoom, addLiveRoom, updateLiveRoom, delLiveRoom, getLiveRoom, 
+  uploadCover 
+} from '@/api/system/liveRoom'
 
 // 组件名称
 defineOptions({
@@ -400,6 +589,7 @@ const loading = ref(false)
 const showCreateDialog = ref(false)
 const showAddTeacherDialog = ref(false)
 const showAssignTeacherDialog = ref(false)
+const showLiveRoomDialog = ref(false)
 const editingOpenDay = ref(null)
 const currentOpenDay = ref(null)
 const currentTeacher = ref(null)
@@ -411,6 +601,22 @@ const teacherSearchKeyword = ref('')
 const selectedTeacher = ref(null)
 const highlightInput = ref('')
 const formRef = ref()
+
+// 直播相关数据
+const liveRoomForm = ref({
+  title: '',
+  description: '',
+  streamUrl: '',
+  streamKey: '',
+  liveType: '开放日直播',
+  leader: '',
+  userName: '',
+  coverFile: null,
+  coverUrl: ''
+})
+const editingLiveRoom = ref(null)
+const submittingLiveRoom = ref(false)
+const coverPreviewUrl = ref('')
 
 // 消息管理相关数据
 const selectedMessages = ref([])
@@ -441,7 +647,7 @@ const loadOpenDays = async () => {
     const allOpenDays = response.openDays || response.rows || response.data || []
     console.log('处理后的开放日数据:', allOpenDays)
     
-    // 为每个开放日映射状态并加载关联的老师信息
+    // 为每个开放日映射状态并加载关联的老师信息和直播信息
     for (const openDay of allOpenDays) {
       // 映射后端状态到前端状态
       openDay.status = mapBackendStatusToFrontend(openDay.status)
@@ -492,6 +698,17 @@ const loadOpenDays = async () => {
       } catch (error) {
         console.error(`加载开放日 ${openDay.id} 的老师信息失败:`, error)
         openDay.teachers = []
+      }
+      
+      // 加载直播信息
+      try {
+        const liveRoomResponse = await listLiveRoom({ openDayId: openDay.id })
+        console.log(`开放日 ${openDay.id} 的直播响应:`, liveRoomResponse)
+        const liveRooms = liveRoomResponse.rows || liveRoomResponse.data || []
+        openDay.liveRoom = liveRooms.length > 0 ? liveRooms[0] : null
+      } catch (error) {
+        console.error(`加载开放日 ${openDay.id} 的直播信息失败:`, error)
+        openDay.liveRoom = null
       }
     }
     
@@ -1459,6 +1676,196 @@ const toggleBatchMode = () => {
   if (!isBatchMode.value) {
     selectedMessages.value = []
   }
+}
+
+// 直播相关方法
+const copyStreamUrl = (url) => {
+  navigator.clipboard.writeText(url).then(() => {
+    ElMessage.success('推流地址已复制到剪贴板')
+  }).catch(() => {
+    ElMessage.error('复制失败，请手动复制')
+  })
+}
+
+const copyStreamKey = (key) => {
+  navigator.clipboard.writeText(key).then(() => {
+    ElMessage.success('推流密钥已复制到剪贴板')
+  }).catch(() => {
+    ElMessage.error('复制失败，请手动复制')
+  })
+}
+
+const createLiveRoom = (openDay) => {
+  currentOpenDay.value = openDay
+  editingLiveRoom.value = null
+  resetLiveRoomForm()
+  showLiveRoomDialog.value = true
+}
+
+const editLiveRoom = async (openDay) => {
+  currentOpenDay.value = openDay
+  try {
+    const response = await listLiveRoom({ openDayId: openDay.id })
+    const liveRooms = response.rows || response.data || []
+    const liveRoomData = liveRooms.length > 0 ? liveRooms[0] : null
+    
+    if (!liveRoomData) {
+      ElMessage.warning('该开放日暂无直播配置')
+      return
+    }
+    
+    editingLiveRoom.value = liveRoomData
+    
+    // 填充表单数据
+    liveRoomForm.value = {
+      title: liveRoomData.title || '',
+      description: liveRoomData.description || '',
+      streamUrl: liveRoomData.streamUrl || '',
+      streamKey: liveRoomData.streamKey || '',
+      coverFile: null,
+      coverUrl: liveRoomData.coverUrl || ''
+    }
+    coverPreviewUrl.value = liveRoomData.coverUrl || ''
+    
+    showLiveRoomDialog.value = true
+  } catch (error) {
+    console.error('获取直播信息失败:', error)
+    ElMessage.error('获取直播信息失败')
+  }
+}
+
+const deleteLiveRoom = async (openDay) => {
+  try {
+    await ElMessageBox.confirm(
+      '确定要删除该直播配置吗？此操作不可恢复。',
+      '确认删除',
+      {
+        confirmButtonText: '确定删除',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    
+    const response = await listLiveRoom({ openDayId: openDay.id })
+    const liveRooms = response.rows || response.data || []
+    const liveRoomData = liveRooms.length > 0 ? liveRooms[0] : null
+    
+    if (liveRoomData && liveRoomData.id) {
+      await delLiveRoom(liveRoomData.id)
+      openDay.liveRoom = null
+      ElMessage.success('直播配置已删除')
+    } else {
+      ElMessage.warning('未找到该开放日的直播配置')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除直播配置失败:', error)
+      ElMessage.error('删除直播配置失败')
+    }
+  }
+}
+
+const handleCoverUpload = (file) => {
+  const isJPG = file.type === 'image/jpeg'
+  const isPNG = file.type === 'image/png'
+  const isLt2M = file.size / 1024 / 1024 < 2
+
+  if (!isJPG && !isPNG) {
+    ElMessage.error('封面图片只能是 JPG 或 PNG 格式!')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('封面图片大小不能超过 2MB!')
+    return false
+  }
+  
+  liveRoomForm.value.coverFile = file
+  coverPreviewUrl.value = URL.createObjectURL(file)
+  return false // 阻止自动上传
+}
+
+const submitLiveRoom = async () => {
+  submittingLiveRoom.value = true
+  try {
+    // 获取学院信息以获取对应的大学信息
+    let universityId = null
+    let universityName = ''
+    
+    try {
+      const collegeInfo = await getCollege(userStore.deptId)
+      // 从学院信息中提取universityId
+      universityId = collegeInfo.data?.universityId || collegeInfo.universityId
+      
+      if (universityId) {
+        // 复用现有的大学名称，或者使用默认值
+        universityName = userStore.name || userStore.nickName || ''
+      }
+    } catch (error) {
+      console.error('获取学院信息失败:', error)
+      // 如果获取失败，使用默认值
+      universityId = userStore.universityId
+      universityName = userStore.name || userStore.nickName
+    }
+    
+    const liveRoomData = {
+      title: liveRoomForm.value.title,
+      description: liveRoomForm.value.description,
+      streamUrl: liveRoomForm.value.streamUrl,
+      streamKey: liveRoomForm.value.streamKey,
+      openDayId: currentOpenDay.value.id,
+      collegeId: userStore.deptId,
+      collegeName: userStore.name || userStore.nickName,
+      universityId: universityId,
+      universityName: universityName,
+      liveType: liveRoomForm.value.liveType,
+      leader: liveRoomForm.value.leader,
+      userName: liveRoomForm.value.userName,
+      userId: userStore.id,
+      status: 0,
+      viewCount: 0,
+      likeCount: 0
+    }
+    
+    let response
+    if (editingLiveRoom.value) {
+      // 更新直播配置
+      liveRoomData.id = editingLiveRoom.value.id
+      response = await updateLiveRoom(liveRoomData, liveRoomForm.value.coverFile)
+      ElMessage.success('直播配置更新成功')
+    } else {
+      // 创建直播配置
+      response = await addLiveRoom(liveRoomData, liveRoomForm.value.coverFile)
+      ElMessage.success('直播配置创建成功')
+    }
+    
+    // 更新本地数据
+    const newLiveRoom = response.data || response
+    currentOpenDay.value.liveRoom = newLiveRoom
+    
+    showLiveRoomDialog.value = false
+    resetLiveRoomForm()
+  } catch (error) {
+    console.error('保存直播配置失败:', error)
+    ElMessage.error(editingLiveRoom.value ? '更新直播配置失败' : '创建直播配置失败')
+  } finally {
+    submittingLiveRoom.value = false
+  }
+}
+
+const resetLiveRoomForm = () => {
+  liveRoomForm.value = {
+    title: '',
+    description: '',
+    streamUrl: '',
+    streamKey: '',
+    liveType: '开放日直播',
+    leader: '',
+    userName: '',
+    coverFile: null,
+    coverUrl: ''
+  }
+  coverPreviewUrl.value = ''
+  editingLiveRoom.value = null
 }
 </script>
 
@@ -2435,6 +2842,208 @@ const toggleBatchMode = () => {
 .highlight-tag:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(255, 126, 95, 0.4);
+}
+
+/* 直播信息样式 - 与老师样式保持一致 */
+.live-section-collapse {
+  margin: 0;
+  border-top: none;
+}
+
+.live-section-collapse :deep(.el-collapse-item__header) {
+  height: auto;
+  line-height: 1.5;
+  padding: 20px 24px;
+  border: none;
+  background: #f8f9fa;
+  border-radius: 0;
+  margin: 0;
+}
+
+.live-section-collapse :deep(.el-collapse-item__wrap) {
+  border: none;
+  background: #fafbfc;
+}
+
+.live-section-collapse :deep(.el-collapse-item__content) {
+  padding: 20px 24px;
+}
+
+.live-section-collapse .section-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #333;
+  font-size: 15px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.live-section-collapse .section-subtitle:hover {
+  color: #FF7800;
+}
+
+.live-section-collapse .section-subtitle .el-icon {
+  color: #FF7800;
+}
+
+.live-info {
+  padding: 0;
+}
+
+.live-field {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #f0f2f5;
+  transition: all 0.2s ease;
+}
+
+.live-field:hover {
+  border-color: #e1e5eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.live-field:last-child {
+  margin-bottom: 0;
+}
+
+.field-label {
+  width: 80px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  flex-shrink: 0;
+}
+
+.field-value {
+  flex: 1;
+  font-size: 14px;
+  color: #666;
+  word-break: break-all;
+}
+
+.stream-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+}
+
+.stream-url,
+.stream-key {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: #333;
+  background: #f5f5f5;
+  padding: 6px 10px;
+  border-radius: 6px;
+  flex: 1;
+  margin-right: 8px;
+}
+
+.cover-preview {
+  margin-top: 8px;
+}
+
+.live-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.no-live-content {
+  padding: 24px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #f0f2f5;
+}
+
+.no-live {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 16px;
+}
+
+/* 封面上传样式 */
+.cover-uploader {
+  width: 100%;
+}
+
+.cover-preview-container {
+  position: relative;
+  width: 200px;
+  height: 120px;
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cover-image {
+  width: 100%;
+  height: 100%;
+}
+
+.cover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cover-preview-container:hover .cover-overlay {
+  opacity: 1;
+}
+
+.cover-uploader-trigger {
+  width: 200px;
+  height: 120px;
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #8c939d;
+  transition: border-color 0.3s;
+}
+
+.cover-uploader-trigger:hover {
+  border-color: #409eff;
+}
+
+.cover-uploader-trigger .el-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.el-upload__text {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 4px;
+}
+
+.el-upload__tip {
+  font-size: 12px;
+  color: #909399;
 }
 
 /* 报名信息样式 */
