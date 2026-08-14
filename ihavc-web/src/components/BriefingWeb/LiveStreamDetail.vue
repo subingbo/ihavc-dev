@@ -223,6 +223,7 @@
             <div class="video-header">
               <div class="live-indicator">{{ publishing ? '🔴 推流中' : (streamData.status === '直播中' ? '🔴 直播中' : '⚪ 未开播') }}</div>
               <div class="viewer-count">👥 {{ streamData.viewers }}人观看</div>
+              <button class="like-btn" @click="likeStream">👍 {{ streamData.likes || 0 }}</button>
               <button class="fullscreen-btn" @click="toggleFullscreen">
                 <el-icon>
                   <FullScreen v-if="!isFullscreen" />
@@ -393,6 +394,13 @@ const localPreviewActive = ref(false)
 let publishTimer = null
 let whipSession = null
 
+// 直播间 WebSocket（聊天/点赞/状态推送）
+let liveSocket = null
+let wsReconnectTimer = null
+let wsClosedManually = false
+let wsReconnectDelay = 1000
+let wsReconnectAttempts = 0
+
 const canPublish = computed(() => {
   if (!getToken() && !mockUserStore.token) return false
   if (mockUserStore.identity === 'ordinary' || mockUserStore.userType === '3') return false
@@ -468,6 +476,9 @@ const fetchLiveRoomDetail = async () => {
     return
   }
 
+  // 切换/重载房间时先断开旧连接
+  closeLiveSocket()
+
   try {
     loading.value = true
     error.value = null
@@ -525,6 +536,13 @@ const fetchLiveRoomDetail = async () => {
 
     console.log('成功获取直播间详情:', streamData.value.title)
 
+    // 直播中才建立 WebSocket 连接（聊天/点赞/状态推送）
+    if (data.status === 1) {
+      connectLiveSocket()
+    } else {
+      closeLiveSocket()
+    }
+
   } catch (err) {
     console.error('获取直播间详情失败:', err)
     console.log('错误信息:', err)
@@ -533,6 +551,132 @@ const fetchLiveRoomDetail = async () => {
     currentSession.value = null
   } finally {
     loading.value = false
+  }
+}
+
+// 当前登录用户身份（弹幕/点赞用）
+const getDanmakuUsername = () => {
+  if (mockUserStore.nickName) return mockUserStore.nickName
+  if (mockUserStore.name) return mockUserStore.name
+  if (mockUserStore.username) return mockUserStore.username
+  return '游客' + Math.floor(Math.random() * 10000)
+}
+
+const getDanmakuAvatar = () => {
+  if (mockUserStore.avatar) return mockUserStore.avatar
+  return 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + Math.random()
+}
+
+const closeLiveSocket = () => {
+  wsClosedManually = true
+  if (wsReconnectTimer) {
+    clearTimeout(wsReconnectTimer)
+    wsReconnectTimer = null
+  }
+  if (liveSocket) {
+    liveSocket.close()
+    liveSocket = null
+  }
+}
+
+const scheduleReconnect = () => {
+  if (wsReconnectTimer) return
+  if (wsReconnectAttempts >= 5) return
+  wsReconnectAttempts += 1
+  wsReconnectTimer = setTimeout(() => {
+    wsReconnectTimer = null
+    connectLiveSocket()
+  }, wsReconnectDelay)
+  wsReconnectDelay = Math.min(wsReconnectDelay * 2, 15000)
+}
+
+const scrollDanmakuToBottom = () => {
+  nextTick(() => {
+    if (danmakuContainer.value) {
+      const listEl = danmakuContainer.value.querySelector('.danmaku-list')
+      if (listEl) listEl.scrollTop = listEl.scrollHeight
+    }
+  })
+}
+
+const handleStatusMessage = (msg) => {
+  if (msg.status === 2) {
+    ElMessage.info('直播已结束')
+    if (streamData.value) {
+      streamData.value.status = '已结束'
+      streamData.value.statusCode = 'ended'
+    }
+    destroyLivePlayer()
+    closeLiveSocket()
+  } else if (msg.status === 1) {
+    if (streamData.value) {
+      streamData.value.status = '直播中'
+      streamData.value.statusCode = 'live'
+    }
+  }
+}
+
+const handleWsMessage = (raw) => {
+  let msg
+  try {
+    msg = JSON.parse(raw)
+  } catch (e) {
+    return // 忽略纯文本回执（如「连接直播间成功」）
+  }
+
+  switch (msg.type) {
+    case 'history':
+      danmakuList.value = (msg.messages || []).map(m => ({
+        ...m,
+        id: m.id || (Date.now() + Math.random())
+      }))
+      if (streamData.value && msg.likeCount != null) streamData.value.likes = msg.likeCount
+      scrollDanmakuToBottom()
+      break
+    case 'chat':
+      danmakuList.value.push({
+        ...msg,
+        id: msg.id || (Date.now() + Math.random())
+      })
+      scrollDanmakuToBottom()
+      break
+    case 'like':
+      if (streamData.value && msg.likeCount != null) streamData.value.likes = msg.likeCount
+      break
+    case 'status':
+      handleStatusMessage(msg)
+      break
+  }
+}
+
+const connectLiveSocket = () => {
+  if (!roomId.value) return
+  if (liveSocket && (liveSocket.readyState === WebSocket.OPEN || liveSocket.readyState === WebSocket.CONNECTING)) return
+
+  const proto = location.protocol === 'https:' ? 'wss://' : 'ws://'
+  const url = `${proto}${location.host}/websocket/live/${roomId.value}`
+  wsClosedManually = false
+  liveSocket = new WebSocket(url)
+
+  liveSocket.onopen = () => {
+    wsReconnectDelay = 1000
+    wsReconnectAttempts = 0
+  }
+
+  liveSocket.onmessage = (event) => {
+    handleWsMessage(event.data)
+  }
+
+  liveSocket.onerror = () => {
+    // 错误统一由 onclose 处理重连
+  }
+
+  liveSocket.onclose = () => {
+    liveSocket = null
+    if (wsClosedManually) return
+    // 房间已结束则不重连
+    if (streamData.value?.statusCode === 'ended') return
+    scheduleReconnect()
   }
 }
 
@@ -719,7 +863,15 @@ const toggleFullscreen = () => {
 }
 
 const likeStream = () => {
-  console.log('点赞直播:', streamData.value.title)
+  if (!liveSocket || liveSocket.readyState !== WebSocket.OPEN) {
+    ElMessage.warning('连接已断开，请稍后重试')
+    return
+  }
+  liveSocket.send(JSON.stringify({
+    type: 'like',
+    username: getDanmakuUsername(),
+    userId: mockUserStore.id || ''
+  }))
 }
 
 const shareStream = () => {
@@ -798,26 +950,19 @@ const sendDanmaku = () => {
   const text = danmakuText.value.trim()
   if (!text) return
 
-  const newDanmaku = {
-    id: Date.now(),
-    username: '用户' + Math.floor(Math.random() * 10000),
-    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${Math.random()}`,
-    content: text,
-    timestamp: new Date()
+  if (!liveSocket || liveSocket.readyState !== WebSocket.OPEN) {
+    ElMessage.warning('连接已断开，请稍后重试')
+    return
   }
 
-  danmakuList.value.push(newDanmaku)
+  liveSocket.send(JSON.stringify({
+    type: 'chat',
+    content: text,
+    username: getDanmakuUsername(),
+    userId: mockUserStore.id || '',
+    avatar: getDanmakuAvatar()
+  }))
   danmakuText.value = ''
-
-  // 滚动到最新弹幕
-  nextTick(() => {
-    if (danmakuContainer.value) {
-      const danmakuListEl = danmakuContainer.value.querySelector('.danmaku-list')
-      danmakuListEl.scrollTop = danmakuListEl.scrollHeight
-    }
-  })
-
-  // console.log('发送弹幕:', text)
 }
 
 // 格式化时间
@@ -1208,6 +1353,7 @@ const retryPlayback = () => {
 }
 
 onUnmounted(() => {
+  closeLiveSocket()
   destroyLivePlayer()
   stopWhipPublish(whipSession)
   whipSession = null
@@ -1432,6 +1578,22 @@ onUnmounted(() => {
   border-radius: 20px;
   font-size: 12px;
   backdrop-filter: blur(10px);
+}
+
+.like-btn {
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  border: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s ease;
+}
+
+.like-btn:hover {
+  transform: scale(1.08);
 }
 
 .play-overlay {

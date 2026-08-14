@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.ruoyi.common.utils.PageUtils;
+import com.ruoyi.framework.websocket.LiveRoomMessageService;
 import com.ruoyi.system.domain.LiveRoom;
 import com.ruoyi.system.domain.LiveStream;
 import com.ruoyi.system.mapper.LiveRoomMapper;
@@ -33,6 +34,9 @@ public class LiveStreamService {
 
     @Autowired
     private StringRedisTemplate redisTemplate;
+
+    @Autowired
+    private LiveRoomMessageService liveRoomMessageService;
 
     @Value("${live.srs.server-url}")
     private String srsServerUrl;
@@ -167,6 +171,9 @@ public class LiveStreamService {
         // 更新Redis缓存中的活跃直播间
         redisTemplate.opsForSet().add("live:active_rooms", String.valueOf(roomId));
 
+        // 推送直播状态给在线观众
+        liveRoomMessageService.publishStatus(roomId, 1);
+
         log.info("直播开始成功: roomId={}, streamId={}", roomId, liveRoom.getStreamKey());
 
         return liveRoom;
@@ -221,6 +228,9 @@ public class LiveStreamService {
 
         // 从Redis中移除活跃直播间
         redisTemplate.opsForSet().remove("live:active_rooms", String.valueOf(roomId));
+
+        // 推送直播结束状态给在线观众，并清场历史与在线集合
+        liveRoomMessageService.publishStatus(roomId, 2);
 
         log.info("直播结束成功: roomId={}", roomId);
         return liveRoom;

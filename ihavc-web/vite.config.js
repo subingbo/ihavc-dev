@@ -62,6 +62,12 @@ export default defineConfig(({ mode, command }) => {
           target: 'http://127.0.0.1:8088',
           changeOrigin: true
         },
+        // 直播间 WebSocket 代理（聊天/点赞/状态推送）
+        '/websocket': {
+          target: baseUrl,
+          ws: true,
+          changeOrigin: true
+        },
         '/rtc': {
           target: 'http://127.0.0.1:1985',
           changeOrigin: true
